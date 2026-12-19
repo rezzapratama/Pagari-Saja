@@ -125,6 +125,7 @@ interface ImportSample {
 interface ImportReport {
   total_lines: number;
   accepted_block: number;
+  accepted_exception?: number;
   skipped: Partial<SkippedCounts>;
   samples?: ImportSample[];
 }
@@ -1569,8 +1570,11 @@ function skipSummary(report: ImportReport): string {
   const details = SKIP_REASONS.filter((reason) => (skipped[reason] ?? 0) > 0).map(
     (reason) => `${reason} ${skipped[reason]}`,
   );
-  const total = Math.max(0, report.total_lines - report.accepted_block);
-  return `${report.accepted_block} diterima, ${total} dilewati${details.length ? ` (${details.join(", ")})` : ""}`;
+  const exceptions = report.accepted_exception ?? 0;
+  const accepted = report.accepted_block + exceptions;
+  const total = Math.max(0, report.total_lines - accepted);
+  const exceptionNote = exceptions > 0 ? ` (${exceptions} pengecualian)` : "";
+  return `${accepted} diterima${exceptionNote}, ${total} dilewati${details.length ? ` (${details.join(", ")})` : ""}`;
 }
 
 function setFilterStatus(text: string) {

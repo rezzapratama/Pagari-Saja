@@ -40,8 +40,11 @@ impl PolicyEngine {
     /// Ganti seluruh aturan. Payload tidak valid tidak mengubah snapshot.
     pub fn replace_rules_json(&self, json: String) -> Result<(), PolicyError> {
         let rules = parse_rules_json(&json)?;
-        let domain_matcher =
-            DomainMatcher::with_categories(&rules.blocked_domains, &rules.domain_categories);
+        let domain_matcher = DomainMatcher::with_rules(
+            &rules.blocked_domains,
+            &rules.domain_categories,
+            &rules.excepted_domains,
+        );
         let mut state = self.lock();
         state.rules = rules;
         state.domain_matcher = domain_matcher;
@@ -206,6 +209,31 @@ mod tests {
         let decision = engine.check_domain("m.porno.example".into());
         assert!(decision.blocked);
         assert_eq!(decision.category.as_deref(), Some("adult"));
+    }
+
+    #[test]
+    fn exception_wins_over_every_block_source() {
+        let engine = PolicyEngine::new();
+        engine
+            .replace_rules_json(
+                r#"{"blocked_domains": ["contoh.com", "orangtua.example", "iklan.example"], "domain_categories": {"contoh.com": "adult"}, "excepted_domains": ["contoh.com", "orangtua.example"]}"#
+                    .into(),
+            )
+            .expect("payload valid harus diterima");
+
+        let decision = engine.check_domain("sub.contoh.com".into());
+        assert!(!decision.blocked);
+        assert_eq!(decision.category.as_deref(), Some("exception"));
+        assert_eq!(decision.matched_domain, None);
+        assert!(!engine.check_domain("orangtua.example".into()).blocked);
+        // Host lain tetap diblokir.
+        assert!(engine.check_domain("iklan.example".into()).blocked);
+        // Fail-closed: pengecualian diabaikan saat daftar tidak tersedia.
+        assert!(
+            engine
+                .check_domain_with_list("contoh.com".into(), false)
+                .blocked
+        );
     }
 
     #[test]

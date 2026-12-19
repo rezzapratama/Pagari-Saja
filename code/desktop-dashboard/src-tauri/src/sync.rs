@@ -604,6 +604,8 @@ struct FilterMeta {
     #[serde(default)]
     category: String,
     report: ImportReport,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    exceptions: Vec<String>,
     generation: u64,
     chunks: u32,
 }
@@ -624,6 +626,7 @@ impl FilterMeta {
                 self.category
             },
             blocked,
+            exceptions: self.exceptions,
             report: self.report,
         }
     }
@@ -829,6 +832,22 @@ impl SyncState {
         Ok(domains)
     }
 
+    /// Domain yang dikecualikan oleh langganan aktif. Terurut dan unik.
+    pub fn effective_exceptions(&self) -> Result<Vec<String>, String> {
+        let mut domains: Vec<String> = self
+            .filter_subscriptions
+            .iter()
+            .filter(|subscription| subscription.enabled)
+            .flat_map(|subscription| subscription.exceptions.iter().cloned())
+            .collect();
+        domains.sort();
+        domains.dedup();
+        if domains.len() > filterlist::MAX_EFFECTIVE_DOMAINS {
+            return Err("too many effective exceptions".into());
+        }
+        Ok(domains)
+    }
+
     /// Label kategori per domain efektif. Urutan menang: manual, katalog, langganan.
     pub fn effective_domain_categories(&self) -> Result<HashMap<String, String>, String> {
         let mut categories = HashMap::new();
@@ -910,6 +929,7 @@ impl SyncState {
                 enabled: subscription.enabled,
                 category: subscription.category.clone(),
                 report: subscription.report.clone(),
+                exceptions: subscription.exceptions.clone(),
                 generation,
                 chunks: u32::try_from(chunks.len()).map_err(|_| "too many filter chunks")?,
             },
@@ -1011,6 +1031,7 @@ impl SyncState {
                 category.to_string()
             },
             blocked: parsed.blocked,
+            exceptions: parsed.exceptions,
             report: parsed.report,
         };
         self.save_filter(&subscription)?;
@@ -2392,6 +2413,8 @@ struct RulesResponse {
     blocked_packages: Vec<String>,
     time_limits: HashMap<String, u64>,
     blocked_domains: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    excepted_domains: Vec<String>,
     domain_categories: HashMap<String, String>,
     keywords: Vec<String>,
     call_rules: CallRules,
@@ -2430,11 +2453,13 @@ pub fn handle_rules(
 
 fn try_rules_json(s: &SyncState, device: &str) -> Result<String, String> {
     let blocked_domains = s.effective_domains()?;
+    let excepted_domains = s.effective_exceptions()?;
     let domain_categories = s.effective_domain_categories()?;
     serde_json::to_string(&RulesResponse {
         blocked_packages: s.blocked_packages.clone(),
         time_limits: s.time_limits.clone(),
         blocked_domains,
+        excepted_domains,
         domain_categories,
         keywords: s.keywords.clone(),
         call_rules: s.call_rules.clone(),
@@ -2762,6 +2787,7 @@ mod tests {
             blocked_packages: vec!["com.android.chrome".into()],
             time_limits: HashMap::new(),
             blocked_domains: vec![],
+            excepted_domains: vec![],
             domain_categories: HashMap::new(),
             keywords: vec!["judi online".into()],
             call_rules: CallRules {
@@ -2798,6 +2824,7 @@ mod tests {
             blocked_packages: vec![],
             time_limits: limits,
             blocked_domains: vec![],
+            excepted_domains: vec![],
             domain_categories: HashMap::new(),
             keywords: vec![],
             call_rules: CallRules::default(),
@@ -2854,7 +2881,8 @@ mod tests {
         fs::write(&path, "||ads.example^\n@@||allow.example^\n").unwrap();
         let path = path.to_str().unwrap();
         let sub = s.apply_filter_import(path, "Daftar", "ads", false).unwrap();
-        assert_eq!(sub.report.skipped.exception, 1);
+        assert_eq!(sub.report.accepted_exception, 1);
+        assert_eq!(sub.report.skipped.exception, 0);
         assert!(s.apply_filter_import(path, "Daftar", "ads", false).is_err());
         let replaced = s
             .apply_filter_import(path, "Daftar baru", "ads", true)
@@ -2891,21 +2919,21 @@ mod tests {
     }
 
     #[test]
-    fn exception_lines_never_open_domains() {
+    fn exceptions_open_domains_only_from_active_subscriptions() {
         let (mut s, dir) = fresh_state("filter-exception");
-        let before = s.rules_payload_size().unwrap();
         let path = dir.join("only-exception.txt");
         fs::write(&path, "@@||allow.example^\n").unwrap();
         let sub = s
             .apply_filter_import(path.to_str().unwrap(), "Pengecualian", "", false)
             .unwrap();
         assert!(sub.blocked.is_empty());
-        assert!(
-            !s.effective_domains()
-                .unwrap()
-                .contains(&"allow.example".to_string())
-        );
-        assert_eq!(s.rules_payload_size().unwrap(), before);
+        assert_eq!(s.effective_exceptions().unwrap(), ["allow.example"]);
+        let rules = rules_json(&s);
+        assert!(rules.contains(r#""excepted_domains":["allow.example"]"#));
+        assert!(opg_core::policy::parse::parse_rules_json(&rules).is_ok());
+        s.set_filter_subscription_enabled(&sub.id, false).unwrap();
+        assert!(s.effective_exceptions().unwrap().is_empty());
+        assert!(!rules_json(&s).contains("excepted_domains"));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -3026,6 +3054,7 @@ mod tests {
             blocked_packages: vec![],
             time_limits: HashMap::new(),
             blocked_domains: vec!["example.com".into()],
+            excepted_domains: vec!["sekolah.example".into()],
             domain_categories: HashMap::new(),
             keywords: vec![],
             call_rules: CallRules::default(),
@@ -3046,7 +3075,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             json,
-            r#"{"blocked_packages":[],"time_limits":{},"blocked_domains":["example.com"],"domain_categories":{},"keywords":[],"call_rules":{"blocked":[],"allowed":[],"allowed_only":false},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false}"#
+            r#"{"blocked_packages":[],"time_limits":{},"blocked_domains":["example.com"],"excepted_domains":["sekolah.example"],"domain_categories":{},"keywords":[],"call_rules":{"blocked":[],"allowed":[],"allowed_only":false},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false}"#
         );
     }
 
