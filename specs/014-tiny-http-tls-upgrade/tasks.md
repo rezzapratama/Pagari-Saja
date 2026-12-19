@@ -79,7 +79,7 @@
 - [x] T013 [US2] Di `code/desktop-dashboard/src-tauri/vendor/tiny_http/src/ssl/rustls.rs`, ganti `expect()` pada kunci PKCS#8 dan RSA dengan propagasi `Err`.
 - [x] T014 [US2] Jalankan uji pairing yang ada di `code/desktop-dashboard/src-tauri/src/pairing.rs`. Semua harus lulus tanpa perubahan kode aplikasi.
 - [x] T014b [US2] Tambah uji bind di `code/desktop-dashboard/src-tauri/tests/tls_handshake.rs`: server HTTPS pada `("0.0.0.0", 0)` menerima koneksi dari `127.0.0.1` dan dari alamat LAN host, dan port yang dipakai sama dengan port yang dilaporkan server.
-- [ ] T015 [US2] Opsional bila emulator tersedia: jalankan `quickstart.md` langkah 6. Tanpa emulator, tandai belum diverifikasi.
+- [x] T015 [US2] Opsional bila emulator tersedia: jalankan `quickstart.md` langkah 6. Tanpa emulator, tandai belum diverifikasi. (Diverifikasi 2026-12-20: dashboard menampilkan perangkat lama `sdk_gphone64_arm64` Online, filter web aktif, tanpa pairing ulang.)
 
 **Checkpoint**: US2 selesai saat T010-T012 lulus dan uji pairing tetap hijau.
 
