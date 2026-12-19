@@ -38,7 +38,7 @@ Pagari Saja punya batasan arsitektur yang ketat. PR yang melanggarnya akan ditol
 3. Buat perubahan kecil dan fokus. Satu PR = satu tujuan.
 4. Pastikan CI lulus secara lokal (lihat di bawah).
 5. Buka **Pull Request** ke `main`. Isi template PR; tautkan issue terkait (`Closes #123`).
-6. PR butuh minimal satu review yang menyetujui + CI hijau sebelum merge.
+6. PR wajib lulus CI `fmt · clippy · test` sebelum merge. Approval review hanya diminta bila ada reviewer kedua; maintainer saat ini solo.
 
 `main` selalu dalam kondisi bisa dirilis. Semua perubahan masuk lewat PR, tidak pernah push langsung. Detail aturan branch protection ada di [docs/branch-protection.md](docs/branch-protection.md).
 
