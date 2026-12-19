@@ -16,7 +16,11 @@ latest release and these are not fixed upstream. Every change is marked
 - `src/lib.rs`: a failed `accept` is logged and listening goes on. Upstream stopped the
   server, which a client resetting its connection before it is accepted causes on
   Windows (`WSAECONNRESET`).
-- `Cargo.toml`: rustls 0.21.12 instead of 0.20, which has RUSTSEC-2024-0336 (a thread
-  spins forever on a `close_notify` sent during the handshake). Dev-dependencies removed.
+- `Cargo.toml`, `src/ssl/rustls.rs`: rustls 0.23 (with the `ring` provider chosen
+  explicitly instead of the process default) and rustls-pemfile 2. The pinned
+  0.21.12/0.2.1 carried RUSTSEC-2026-0346 and RUSTSEC-2026-0349, plus
+  RUSTSEC-2026-0098, -0099 and -0104 through rustls-webpki. `ring`'s provider is
+  deprecated for lacking post-quantum key exchange, so its use is allowed locally
+  and recorded here. Dev-dependencies removed.
 
 Drop this copy for an upstream release that fixes all of these.
