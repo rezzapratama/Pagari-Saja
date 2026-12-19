@@ -1,35 +1,29 @@
 # Proteksi `main` & tata kelola repo
 
-> **Status (2026-12-13): sudah diterapkan.** Repo sudah di-rename ke `Pagari-Saja`, deskripsi/topics diperbarui, Private Vulnerability Reporting + Discussions aktif, dan proteksi branch `main` terpasang (1 approval + status check CI + blokir force-push & deletion). Dokumen ini jadi referensi tata kelola + mencatat satu jebakan yang perlu dibereskan (lihat di bawah).
+> **Status (2026-12-20): terverifikasi dan diselaraskan.** Repo bernama `Pagari-Saja`. Private Vulnerability Reporting dan Discussions aktif. Proteksi `main` sekarang: wajib PR, 0 approval, required check `fmt · clippy · test`, branch harus up to date, resolve conversation, blokir force-push dan deletion, berlaku juga untuk admin. Maintainer saat ini solo.
 
-## ⚠️ Perlu dibereskan: required check `build` memblokir PR dokumen
+## Required check: hanya yang selalu jalan
 
-Proteksi `main` mewajibkan dua status check: **`build`** dan **`fmt · clippy · test`**.
+Proteksi `main` mewajibkan satu status check: **`fmt · clippy · test`**.
 
-- `fmt · clippy · test` → dari `.github/workflows/core-ci.yml` (PR ini). Jalan di **setiap** PR. ✅
-- `build` → dari workflow di branch kode (`android.yml` job `build`, `rust.yml` job `build`). Keduanya punya **`paths:` filter** sehingga **tidak jalan** pada PR yang tidak menyentuh `android-agent/` atau `desktop-dashboard/` — mis. PR dokumen/infra. GitHub menganggap required check yang tak jalan sebagai *"Expected / pending"* → PR **tidak bisa merge**.
+- `fmt · clippy · test` berasal dari `.github/workflows/core-ci.yml`. Workflow ini tidak memakai `paths:` filter, jadi jalan di **setiap** PR. Job selalu selesai sukses, termasuk saat crate inti belum ada.
+- `build` berasal dari `android.yml` dan `rust.yml`. Keduanya memakai `paths:` filter. Check itu tidak jalan pada PR dokumen atau infra. GitHub menahan required check yang tidak jalan sebagai *"Expected / pending"*.
 
-Akibatnya setiap PR dokumen akan macet menunggu `build`.
-
-**Rekomendasi (pilih satu, perlu maintainer karena ini setelan repo):**
-
-1. **(Disarankan)** Jadikan required hanya check yang jalan di semua PR: **`fmt · clippy · test`**. Hapus `build` dari daftar required sampai ada workflow build yang jalan tanpa path-filter di `main`.
-2. Atau: tambah job "build" yang selalu lapur sukses saat path-nya tak tersentuh (pola *required-but-skipped shim*), lalu `build` aman jadi required.
-
-Selama belum dibereskan, PR dokumen (termasuk PR #3) akan `blocked` pada `build` meski CI inti hijau.
+Karena itu `build` **tidak** diwajibkan. Bila build ingin diwajibkan, tambah job shim yang selalu lapur sukses saat path tidak tersentuh, lalu daftarkan check itu sebagai required.
 
 ## Setelan proteksi `main` (referensi)
 
 **Settings → Branches / Rulesets**, target `main`:
 
 - ✅ Require a pull request before merging — tanpa push langsung.
-  - ✅ Require approvals: **1**.
-  - ✅ Dismiss stale approvals saat ada commit baru.
-- ✅ Require status checks to pass — **`fmt · clippy · test`** (lihat catatan `build` di atas).
+  - ⬜ Require approvals: **0**. Maintainer solo tidak bisa menyetujui PR sendiri. Naikkan ke 1 bila ada reviewer kedua.
+  - ⬜ Dismiss stale approvals: tidak relevan selama approval 0.
+- ✅ Require status checks to pass — **`fmt · clippy · test`** (lihat catatan `build` di atas). Nama ini terikat ke nama job di `core-ci.yml`. Rename job = merge terblokir sampai daftar required diperbarui.
   - ✅ Require branches to be up to date before merging.
 - ✅ Require conversation resolution before merging.
 - ✅ Block force pushes.
 - ✅ Restrict deletions.
+- ✅ Include administrators.
 - (Opsional) Require signed commits.
 
 ## Setelan repo lain (sudah diterapkan)

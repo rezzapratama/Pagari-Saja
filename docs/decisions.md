@@ -8,6 +8,11 @@ kerja sesi tetap lokal di `local/ai/memory/`.
 
 ---
 
+## 2026-12-20 — Proteksi `main`: required check hanya `fmt · clippy · test`, 0 approval
+**Why:** Repo dikelola satu maintainer, jadi syarat approval 1 tidak bisa dipenuhi. Check `build` memakai `paths:` filter dan membuat PR dokumen macet. Proteksi aktual juga sempat tidak mewajibkan check apa pun.
+**Impact:** `main` mewajibkan PR, check `fmt · clippy · test` (strict), resolve conversation, dan aturan berlaku untuk admin. Check `build` Android/Rust tidak menghalangi merge. `CONTRIBUTING.md` dan `docs/branch-protection.md` diselaraskan.
+**Status:** active
+
 ## 2026-12-20 — Pengecualian `@@` memakai semantik adblock penuh
 **Why:** Pengguna memilih semantik adblock: pengecualian menang atas semua blokir domain. Tanpa aturan ini, baris `@@` pada daftar impor dibuang dan tidak berguna.
 **Impact:** Pengecualian dari langganan aktif dapat membuka domain yang diblokir daftar impor, daftar blokir orang tua, atau kategori. Daftar izin orang tua tetap terpisah. Saat daftar filter tidak tersedia, semua host tetap diblokir (fail-closed). Dashboard hanya menampilkan jumlah pengecualian di laporan impor.
