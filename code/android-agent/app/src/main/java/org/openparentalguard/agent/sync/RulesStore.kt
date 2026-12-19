@@ -205,6 +205,9 @@ object RulesStore {
     /** Domains (and their subdomains) to block in supported browsers. */
     val blockedDomains: Set<String> get() = rules()?.blockedDomains?.toSet() ?: emptySet()
 
+    /** Domains exempted by valid `@@` lines; they win over every block. */
+    val exceptedDomains: Set<String> get() = rules()?.exceptedDomains?.toSet() ?: emptySet()
+
     /** Pengecualian sementara dari orang tua: aplikasi diizinkan sampai kedaluwarsa. */
     val appExceptions: List<uniffi.opg_core.TemporaryException>
         get() = rules()?.appExceptions ?: emptyList()

@@ -8,11 +8,13 @@ domain lewat payload `/rules` yang sudah ada.
 
 - Komentar: baris yang diawali `!` atau `#`.
 - `||example.com^`
+- `@@||example.com^` (pengecualian)
 - `0.0.0.0 example.com`, `127.0.0.1 example.com`, atau `:: example.com`
 - `example.com` polos
 
-Bentuk lain dilewati dan dihitung per alasan. Baris `@@` dilaporkan sebagai
-`exception`. Baris `@@` tidak membuka domain apa pun di versi ini.
+Bentuk lain dilewati dan dihitung per alasan. Baris `@@` yang valid menjadi
+pengecualian dan dihitung di `accepted_exception`. Baris `@@` yang tidak valid
+tetap dilewati dengan alasan `exception`.
 
 ## Batas
 
@@ -31,7 +33,9 @@ Berkas yang melewati batas ditolak penuh. Sistem tidak memotong daftar diam-diam
 
 - Domain dinormalisasi dan dideduplikasi. Setiap baris valid tetap dihitung.
 - Domain efektif adalah gabungan blokir manual, katalog aplikasi, dan langganan aktif.
-- Langganan nonaktif tidak ikut. Tidak ada langganan yang dapat menghapus domain.
+- Pengecualian dari langganan aktif digabung terpisah. Pengecualian menang atas semua blokir domain.
+- Saat daftar filter tidak tersedia, semua host diblokir dan pengecualian diabaikan.
+- Langganan nonaktif tidak ikut. Hanya pengecualian yang dapat membuka domain.
 - Impor dengan hash berkas yang sama ditolak, kecuali pengguna memilih ganti.
 - Dashboard menampilkan ukuran payload `/rules` bila melebihi 1 MiB.
 

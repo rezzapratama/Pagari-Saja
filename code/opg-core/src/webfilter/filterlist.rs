@@ -24,6 +24,9 @@ pub struct FilterSubscription {
     #[serde(default)]
     pub category: String,
     pub blocked: Vec<String>,
+    /// Domain dari baris `@@` yang valid.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exceptions: Vec<String>,
     pub report: ImportReport,
 }
 
@@ -32,6 +35,8 @@ pub struct FilterSubscription {
 pub struct ImportReport {
     pub total_lines: u32,
     pub accepted_block: u32,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub accepted_exception: u32,
     pub skipped: SkippedCounts,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub samples: Vec<ImportSample>,
@@ -167,6 +172,8 @@ impl SkipReason {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LineOutcome {
     Block(String),
+    /// Baris `@@` valid: domain ini dibuka dan menang atas blokir.
+    Exception(String),
     Skip(SkipReason),
     Comment,
 }
@@ -183,9 +190,11 @@ pub fn parse_line(raw: &str) -> LineOutcome {
     if line.chars().count() > MAX_LINE_CHARS {
         return LineOutcome::Skip(SkipReason::TooLong);
     }
-    if line.starts_with("@@") {
-        return LineOutcome::Skip(SkipReason::Exception);
-    }
+    let (line, excepted) = match line.strip_prefix("@@") {
+        Some("") => return LineOutcome::Skip(SkipReason::Other),
+        Some(rest) => (rest, true),
+        None => (line, false),
+    };
     if ["##", "#@#", "#$#", "#%#"]
         .iter()
         .any(|marker| line.contains(marker))
@@ -224,9 +233,13 @@ pub fn parse_line(raw: &str) -> LineOutcome {
         return LineOutcome::Skip(SkipReason::Other);
     }
 
-    match crate::webfilter::domain::normalize_domain(candidate) {
+    let outcome = match crate::webfilter::domain::normalize_domain(candidate) {
         Some(domain) => LineOutcome::Block(domain),
         None => LineOutcome::Skip(SkipReason::InvalidDomain),
+    };
+    match (outcome, excepted) {
+        (LineOutcome::Block(domain), true) => LineOutcome::Exception(domain),
+        (outcome, _) => outcome,
     }
 }
 
@@ -246,6 +259,8 @@ fn hosts_domain(line: &str) -> Option<&str> {
 pub struct ParsedFilter {
     /// Domain unik dalam urutan kemunculan pertama.
     pub blocked: Vec<String>,
+    /// Domain dari baris `@@` valid, unik, urutan kemunculan pertama.
+    pub exceptions: Vec<String>,
     pub report: ImportReport,
 }
 
@@ -281,6 +296,7 @@ pub fn parse_filter(input: &[u8]) -> Result<ParsedFilter, FilterListError> {
 
     let mut parsed = ParsedFilter::default();
     let mut seen = HashSet::new();
+    let mut seen_exceptions = HashSet::new();
     for (index, raw) in text.lines().enumerate() {
         match parse_line(raw) {
             LineOutcome::Comment => {}
@@ -289,6 +305,14 @@ pub fn parse_filter(input: &[u8]) -> Result<ParsedFilter, FilterListError> {
                 parsed.report.accepted_block = parsed.report.accepted_block.saturating_add(1);
                 if seen.insert(domain.clone()) {
                     parsed.blocked.push(domain);
+                }
+            }
+            LineOutcome::Exception(domain) => {
+                parsed.report.total_lines = parsed.report.total_lines.saturating_add(1);
+                parsed.report.accepted_exception =
+                    parsed.report.accepted_exception.saturating_add(1);
+                if seen_exceptions.insert(domain.clone()) {
+                    parsed.exceptions.push(domain);
                 }
             }
             LineOutcome::Skip(reason) => {
@@ -304,7 +328,7 @@ pub fn parse_filter(input: &[u8]) -> Result<ParsedFilter, FilterListError> {
             }
         }
     }
-    check_domain_count(parsed.blocked.len())?;
+    check_domain_count(parsed.blocked.len() + parsed.exceptions.len())?;
     Ok(parsed)
 }
 
@@ -363,18 +387,12 @@ mod tests {
             enabled: true,
             category: "ads".into(),
             blocked: vec!["ads.example.com".into()],
+            exceptions: vec!["example.com".into()],
             report: ImportReport {
                 total_lines: 2,
                 accepted_block: 1,
-                skipped: SkippedCounts {
-                    exception: 1,
-                    ..SkippedCounts::default()
-                },
-                samples: vec![ImportSample {
-                    line: 2,
-                    reason: "exception".into(),
-                    excerpt: "@@||example.com^".into(),
-                }],
+                accepted_exception: 1,
+                ..ImportReport::default()
             },
         }
     }
@@ -408,6 +426,32 @@ mod tests {
     }
 
     #[test]
+    fn exception_lines_keep_their_domain() {
+        assert_eq!(
+            parse_line("@@||contoh.com^"),
+            LineOutcome::Exception("contoh.com".into())
+        );
+        assert_eq!(
+            parse_line("@@sekolah.example"),
+            LineOutcome::Exception("sekolah.example".into())
+        );
+        assert_eq!(parse_line("@@"), LineOutcome::Skip(SkipReason::Other));
+        assert_eq!(parse_line("@@/x/"), LineOutcome::Skip(SkipReason::Regex));
+        assert_eq!(
+            parse_line("@@||a.com^$x"),
+            LineOutcome::Skip(SkipReason::Options)
+        );
+        assert_eq!(
+            parse_line("@@##.ad"),
+            LineOutcome::Skip(SkipReason::Cosmetic)
+        );
+        assert_eq!(
+            parse_line("@@||192.0.2.1^"),
+            LineOutcome::Skip(SkipReason::IpRule)
+        );
+    }
+
+    #[test]
     fn comments_and_empty_lines_are_ignored() {
         for line in ["", "   ", "\r\n", "! komentar", "# komentar", "\u{feff}! x"] {
             assert_eq!(parse_line(line), LineOutcome::Comment, "{line:?}");
@@ -417,7 +461,7 @@ mod tests {
     #[test]
     fn unsupported_forms_report_a_reason() {
         for (line, reason) in [
-            ("@@||example.com^", SkipReason::Exception),
+            ("@@", SkipReason::Other),
             ("example.com##.ad", SkipReason::Cosmetic),
             (r"/^ads\./", SkipReason::Regex),
             ("||*.example.com^", SkipReason::Wildcard),
@@ -469,7 +513,9 @@ mod tests {
         assert_eq!(parsed.blocked, ["example.com"]);
         assert_eq!(parsed.report.accepted_block, 1);
         assert_eq!(parsed.report.total_lines, 11);
-        assert_eq!(skipped.exception, 1);
+        assert_eq!(parsed.exceptions, ["a.com"]);
+        assert_eq!(parsed.report.accepted_exception, 1);
+        assert_eq!(skipped.exception, 0);
         assert_eq!(skipped.cosmetic, 1);
         assert_eq!(skipped.regex, 1);
         assert_eq!(skipped.wildcard, 1);
@@ -502,9 +548,11 @@ mod tests {
         let input = b"! komentar\n||example.com^\n0.0.0.0 example.com\n@@||allow.com^\n||ads.com^$third-party\nexample.org\n";
         let parsed = parse_filter(input).expect("parse");
         assert_eq!(parsed.blocked, ["example.com", "example.org"]);
+        assert_eq!(parsed.exceptions, ["allow.com"]);
         assert_eq!(parsed.report.total_lines, 5);
         assert_eq!(parsed.report.accepted_block, 3);
-        assert_eq!(parsed.report.skipped.exception, 1);
+        assert_eq!(parsed.report.accepted_exception, 1);
+        assert_eq!(parsed.report.skipped.exception, 0);
         assert_eq!(parsed.report.skipped.options, 1);
         let skipped = parsed.report.skipped.exception
             + parsed.report.skipped.cosmetic
@@ -518,11 +566,11 @@ mod tests {
             + parsed.report.skipped.other;
         assert_eq!(
             parsed.report.total_lines,
-            parsed.report.accepted_block + skipped
+            parsed.report.accepted_block + parsed.report.accepted_exception + skipped
         );
-        assert_eq!(parsed.report.samples.len(), 2);
-        assert_eq!(parsed.report.samples[0].line, 4);
-        assert_eq!(parsed.report.samples[0].reason, "exception");
+        assert_eq!(parsed.report.samples.len(), 1);
+        assert_eq!(parsed.report.samples[0].line, 5);
+        assert_eq!(parsed.report.samples[0].reason, "options");
     }
 
     #[test]
@@ -536,11 +584,11 @@ mod tests {
     fn samples_are_capped_and_shortened() {
         let mut input = String::new();
         for _ in 0..25 {
-            input.push_str("@@||example.com^\n");
+            input.push_str("a.com##.ad\n");
         }
         input.push_str(&format!("{}\n", "a".repeat(300)));
         let parsed = parse_filter(input.as_bytes()).expect("parse");
-        assert_eq!(parsed.report.skipped.exception, 25);
+        assert_eq!(parsed.report.skipped.cosmetic, 25);
         assert_eq!(parsed.report.samples.len(), MAX_SAMPLES);
         assert!(parsed.report.samples[0].excerpt.chars().count() <= 201);
     }

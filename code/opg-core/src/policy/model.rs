@@ -14,6 +14,8 @@ pub struct FamilyRules {
     pub blocked_packages: Vec<String>,
     pub time_limits: HashMap<String, u32>,
     pub blocked_domains: Vec<String>,
+    /// Domain dari baris `@@` yang valid. Aditif: klien lama mengabaikannya.
+    pub excepted_domains: Vec<String>,
     /// Domain ke label kategori untuk halaman blokir. Aditif.
     pub domain_categories: HashMap<String, String>,
     pub keywords: Vec<String>,

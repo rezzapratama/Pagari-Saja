@@ -4351,6 +4351,10 @@ data class FamilyRules (
     var `timeLimits`: Map<kotlin.String, kotlin.UInt>, 
     var `blockedDomains`: List<kotlin.String>, 
     /**
+     * Domain dari baris `@@` yang valid. Aditif: klien lama mengabaikannya.
+     */
+    var `exceptedDomains`: List<kotlin.String>, 
+    /**
      * Domain ke label kategori untuk halaman blokir. Aditif.
      */
     var `domainCategories`: Map<kotlin.String, kotlin.String>, 
@@ -4397,6 +4401,7 @@ public object FfiConverterTypeFamilyRules: FfiConverterRustBuffer<FamilyRules> {
             FfiConverterSequenceString.read(buf),
             FfiConverterMapStringUInt.read(buf),
             FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
             FfiConverterMapStringString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterTypeCallRules.read(buf),
@@ -4416,6 +4421,7 @@ public object FfiConverterTypeFamilyRules: FfiConverterRustBuffer<FamilyRules> {
             FfiConverterSequenceString.allocationSize(value.`blockedPackages`) +
             FfiConverterMapStringUInt.allocationSize(value.`timeLimits`) +
             FfiConverterSequenceString.allocationSize(value.`blockedDomains`) +
+            FfiConverterSequenceString.allocationSize(value.`exceptedDomains`) +
             FfiConverterMapStringString.allocationSize(value.`domainCategories`) +
             FfiConverterSequenceString.allocationSize(value.`keywords`) +
             FfiConverterTypeCallRules.allocationSize(value.`callRules`) +
@@ -4434,6 +4440,7 @@ public object FfiConverterTypeFamilyRules: FfiConverterRustBuffer<FamilyRules> {
             FfiConverterSequenceString.write(value.`blockedPackages`, buf)
             FfiConverterMapStringUInt.write(value.`timeLimits`, buf)
             FfiConverterSequenceString.write(value.`blockedDomains`, buf)
+            FfiConverterSequenceString.write(value.`exceptedDomains`, buf)
             FfiConverterMapStringString.write(value.`domainCategories`, buf)
             FfiConverterSequenceString.write(value.`keywords`, buf)
             FfiConverterTypeCallRules.write(value.`callRules`, buf)
