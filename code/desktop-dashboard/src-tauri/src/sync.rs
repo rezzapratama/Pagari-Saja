@@ -3786,7 +3786,7 @@ mod tests {
 
     #[test]
     fn status_location_is_kept_in_history() {
-        let (mut s, dir) = consented_state("location-history");
+        let (mut s, dir) = consented_state("location-history-status");
         s.capabilities.location = true;
         let sync = SharedSyncState::new(s);
         let pairing = paired_pixel(&dir);
