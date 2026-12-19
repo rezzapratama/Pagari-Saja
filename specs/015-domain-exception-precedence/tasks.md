@@ -109,7 +109,7 @@
 - [x] T024 Jalankan semua gerbang: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` di kedua crate, `npm test`, dan `./gradlew testDebugUnitTest`.
 - [x] T025 Jalankan skenario `specs/015-domain-exception-precedence/quickstart.md` dan cocokkan tabel bukti SC-001 sampai SC-005.
 - [x] T026 Perbarui `local/ai/memory/status.md` dan `local/ai/memory/FACTS.md`.
-- [ ] T027 Commit perubahan lalu buka PR yang menautkan `specs/015-domain-exception-precedence/spec.md`.
+- [x] T027 Commit perubahan lalu buka PR yang menautkan `specs/015-domain-exception-precedence/spec.md`.
 
 ---
 
