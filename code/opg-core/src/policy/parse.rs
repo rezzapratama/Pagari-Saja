@@ -3,8 +3,8 @@
 use crate::policy::model::{DowntimeSchedule, FamilyRules, PolicyError};
 use serde_json::{Map, Value};
 
-/// Sembilan kunci yang dikenal payload `/rules`, dalam urutan wire.
-pub const RULES_KEYS: [&str; 9] = [
+/// Sepuluh kunci yang dikenal payload `/rules`, dalam urutan wire.
+pub const RULES_KEYS: [&str; 10] = [
     "blocked_packages",
     "time_limits",
     "blocked_domains",
@@ -14,6 +14,7 @@ pub const RULES_KEYS: [&str; 9] = [
     "downtime",
     "always_allowed",
     "app_exceptions",
+    "excepted_domains",
 ];
 
 /// Periksa rentang menit dan jendela tidak kosong untuk setiap jadwal.
@@ -57,6 +58,7 @@ fn validate_object(object: &Map<String, Value>) -> Result<(), PolicyError> {
         "blocked_domains",
         "keywords",
         "always_allowed",
+        "excepted_domains",
     ] {
         if let Some(value) = object.get(key) {
             expect_string_array(value)?;

@@ -8,9 +8,19 @@ kerja sesi tetap lokal di `local/ai/memory/`.
 
 ---
 
+## 2026-12-20 — Pengecualian `@@` memakai semantik adblock penuh
+**Why:** Pengguna memilih semantik adblock: pengecualian menang atas semua blokir domain. Tanpa aturan ini, baris `@@` pada daftar impor dibuang dan tidak berguna.
+**Impact:** Pengecualian dari langganan aktif dapat membuka domain yang diblokir daftar impor, daftar blokir orang tua, atau kategori. Daftar izin orang tua tetap terpisah. Saat daftar filter tidak tersedia, semua host tetap diblokir (fail-closed). Dashboard hanya menampilkan jumlah pengecualian di laporan impor.
+**Status:** active
+
 ## 2026-12-19 — Berbagi template dan skrip `.specify`
 **Why:** Kontributor butuh template spec yang sama untuk melanjutkan pekerjaan.
 **Impact:** `.specify/templates/` dan `.specify/scripts/` terlacak. State mesin (`feature.json`, cache, integrations) tetap lokal. `.agents/`, `.opencodereview/`, dan `skills-lock.json` masuk `.gitignore`.
+**Status:** active
+
+## 2026-12-19 — Folder aset merek `final/` dihapus
+**Why:** 38 berkas di `assets/brand/pagari-saja/final/` duplikat set non-final (hash sha256 sama). Dua berkas `.md` di dalamnya melanggar kontrak spec 012. Salinan dokumen di `docs/brand/` identik atau lebih baru.
+**Impact:** Folder `final/` dihapus. `specs/PATH-HISTORY.md` tidak lagi memakai fallback final. Tidak ada aset unik yang hilang. README tetap memakai set non-final.
 **Status:** active
 
 ## 2026-12-19 — Spec historis diberi anotasi path

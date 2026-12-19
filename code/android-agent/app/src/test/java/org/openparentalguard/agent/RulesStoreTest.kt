@@ -54,6 +54,27 @@ class RulesStoreTest {
         assertEquals(setOf("judi"), RulesStore.keywords)
         assertTrue(RulesStore.capabilities.location)
         assertTrue(RulesStore.rules()?.downtime?.isEmpty() == true)
+        assertEquals(emptySet<String>(), RulesStore.exceptedDomains)
+    }
+
+    @Test
+    fun exceptedDomainsWinOverEveryBlockSource() {
+        assertTrue(
+            RulesStore.replace(
+                """{"blocked_domains":["contoh.com","iklan.example"],"domain_categories":{"contoh.com":"adult"},"excepted_domains":["contoh.com"]}""",
+            ),
+        )
+        RulesStore.rulesLoaded = true
+        assertEquals(setOf("contoh.com"), RulesStore.exceptedDomains)
+        val engine = RulesStore.policy!!
+        val excepted = engine.checkDomain("sub.contoh.com")
+        assertFalse(excepted.blocked)
+        assertEquals("exception", excepted.category)
+        // Jalur aksesibilitas dan jalur filter web memberi hasil sama.
+        assertEquals(excepted.blocked, engine.checkDomainWithList("sub.contoh.com", true).blocked)
+        assertTrue(engine.checkDomain("iklan.example").blocked)
+        // Fail-closed saat daftar tidak tersedia.
+        assertTrue(engine.checkDomainWithList("contoh.com", false).blocked)
     }
 
     @Test

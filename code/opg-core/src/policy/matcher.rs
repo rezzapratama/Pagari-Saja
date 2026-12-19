@@ -43,31 +43,30 @@ pub fn extract_host(text: &str) -> String {
 pub struct DomainMatcher {
     domains: HashSet<String>,
     categories: HashMap<String, String>,
+    excepted: HashSet<String>,
 }
 
 impl DomainMatcher {
     pub fn new(blocked: &[String]) -> Self {
-        Self::with_categories(blocked, &HashMap::new())
+        Self::with_rules(blocked, &HashMap::new(), &[])
     }
 
     pub fn with_categories(blocked: &[String], categories: &HashMap<String, String>) -> Self {
+        Self::with_rules(blocked, categories, &[])
+    }
+
+    pub fn with_rules(
+        blocked: &[String],
+        categories: &HashMap<String, String>,
+        excepted: &[String],
+    ) -> Self {
         let categories = categories
             .iter()
             .map(|(domain, label)| (domain.trim().to_lowercase(), label.clone()))
             .collect();
-        let domains = blocked
-            .iter()
-            .filter_map(|raw| {
-                let normalized = raw.trim().to_lowercase();
-                let domain = normalized
-                    .trim_end_matches('.')
-                    .strip_prefix("www.")
-                    .unwrap_or(normalized.trim_end_matches('.'));
-                (!domain.is_empty()).then(|| domain.to_string())
-            })
-            .collect();
         Self {
-            domains,
+            domains: normalize_set(blocked),
+            excepted: normalize_set(excepted),
             categories,
         }
     }
@@ -78,25 +77,27 @@ impl DomainMatcher {
 
     /// Kembalikan domain terpanjang yang cocok dengan host.
     pub fn matches(&self, host: &str) -> Option<String> {
-        let host = host.trim().trim_end_matches('.').to_lowercase();
-        let host = host.strip_prefix("www.").unwrap_or(&host);
-        if host.is_empty() {
-            return None;
-        }
-        let mut start = 0;
-        loop {
-            let candidate = &host[start..];
-            if self.domains.contains(candidate) {
-                return Some(candidate.to_string());
-            }
-            let pos = host[start..].find('.')?;
-            start += pos + 1;
-        }
+        matches_in(&self.domains, host)
+    }
+
+    /// Kembalikan domain pengecualian terpanjang yang cocok dengan host.
+    pub fn matches_excepted(&self, host: &str) -> Option<String> {
+        matches_in(&self.excepted, host)
     }
 
     /// Keputusan domain lengkap untuk satu teks URL bar.
+    ///
+    /// Pengecualian menang atas blokir. Kegagalan daftar ditangani pemanggil.
     pub fn check_domain(&self, text: &str) -> DomainDecision {
         let host = extract_host(text);
+        if self.matches_excepted(&host).is_some() {
+            return DomainDecision {
+                blocked: false,
+                host,
+                matched_domain: None,
+                category: Some("exception".to_string()),
+            };
+        }
         let matched_domain = self.matches(&host);
         let category = matched_domain
             .as_ref()
@@ -107,6 +108,38 @@ impl DomainMatcher {
             matched_domain,
             category,
         }
+    }
+}
+
+fn normalize_set(domains: &[String]) -> HashSet<String> {
+    domains
+        .iter()
+        .filter_map(|raw| {
+            let normalized = raw.trim().to_lowercase();
+            let domain = normalized
+                .trim_end_matches('.')
+                .strip_prefix("www.")
+                .unwrap_or(normalized.trim_end_matches('.'));
+            (!domain.is_empty()).then(|| domain.to_string())
+        })
+        .collect()
+}
+
+/// Cari sufiks label terpanjang dari `host` yang ada di `set`.
+fn matches_in(set: &HashSet<String>, host: &str) -> Option<String> {
+    let host = host.trim().trim_end_matches('.').to_lowercase();
+    let host = host.strip_prefix("www.").unwrap_or(&host);
+    if host.is_empty() {
+        return None;
+    }
+    let mut start = 0;
+    loop {
+        let candidate = &host[start..];
+        if set.contains(candidate) {
+            return Some(candidate.to_string());
+        }
+        let pos = host[start..].find('.')?;
+        start += pos + 1;
     }
 }
 
@@ -487,6 +520,37 @@ mod tests {
         let decision = matcher.check_domain("https://m.example.com/x");
         assert_eq!(decision.category.as_deref(), Some("adult"));
         assert_eq!(matcher.check_domain("other.test").category, None);
+    }
+
+    #[test]
+    fn exception_matching_stays_on_label_boundaries() {
+        let matcher = DomainMatcher::with_rules(&[], &HashMap::new(), &words(&["contoh.com"]));
+        for host in [
+            "contoh.com",
+            "sub.contoh.com",
+            "www.contoh.com",
+            "a.b.contoh.com",
+        ] {
+            assert!(
+                matcher.matches_excepted(host).is_some(),
+                "{host} harus cocok"
+            );
+        }
+        for host in ["bukancontoh.com", "contoh.com.evil.net", "contoh.co"] {
+            assert!(
+                matcher.matches_excepted(host).is_none(),
+                "{host} tidak boleh cocok"
+            );
+        }
+
+        // Pengecualian subdomain hanya membuka host itu, bukan domain induk.
+        let matcher = DomainMatcher::with_rules(
+            &words(&["contoh.com"]),
+            &HashMap::new(),
+            &words(&["sub.contoh.com"]),
+        );
+        assert!(!matcher.check_domain("sub.contoh.com").blocked);
+        assert!(matcher.check_domain("contoh.com").blocked);
     }
 
     #[test]
