@@ -108,7 +108,7 @@
 - [x] T021 Jalankan semua gerbang: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, dan `npm test`.
 - [x] T022 Jalankan seluruh skenario `code/desktop-dashboard/src-tauri` di `specs/014-tiny-http-tls-upgrade/quickstart.md` dan cocokkan tabel bukti SC-001 sampai SC-006.
 - [x] T023 Perbarui `local/ai/memory/status.md` dan `local/ai/memory/FACTS.md` dengan hasil akhir.
-- [ ] T024 Commit patch vendor dan uji, lalu buka PR yang menautkan `specs/014-tiny-http-tls-upgrade/spec.md`.
+- [x] T024 Commit patch vendor dan uji, lalu buka PR yang menautkan `specs/014-tiny-http-tls-upgrade/spec.md`.
 
 ---
 
