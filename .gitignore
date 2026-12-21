@@ -90,3 +90,6 @@ service-account*.json
 
 # Graphify local tool config
 .graphifyrc
+
+# Aset brand lokal (tidak masuk repo)
+assets/brand/pagari-saja/
