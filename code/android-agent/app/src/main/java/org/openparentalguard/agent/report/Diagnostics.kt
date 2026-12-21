@@ -9,6 +9,7 @@ import org.openparentalguard.agent.R
 import org.openparentalguard.agent.service.AppMonitorAccessibilityService
 import org.openparentalguard.agent.service.GuardNotificationListenerService
 import org.openparentalguard.agent.sync.RulesStore
+import org.openparentalguard.agent.ui.LanguageStore
 import uniffi.opg_core.DiagnosticItem
 import uniffi.opg_core.DiagnosticKey
 import java.text.SimpleDateFormat
@@ -43,11 +44,13 @@ object Diagnostics {
         if (rulesVersion > 0uL) {
             add(DiagnosticItem(DiagnosticKey.RULES_VERSION, rulesVersion.toString()))
         }
+        // Format waktu ikut bahasa antarmuka aktif, bukan bahasa sistem.
+        val stampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.forLanguageTag(LanguageStore.current(context)))
         LastErrorStore.read()?.let { (code, at) ->
-            val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(at))
-            add(DiagnosticItem(DiagnosticKey.LAST_ERROR, "$code @ $stamp"))
+            add(DiagnosticItem(DiagnosticKey.LAST_ERROR, "$code @ ${stampFormat.format(Date(at))}"))
         }
         add(DiagnosticItem(DiagnosticKey.PAIRING_STATUS, pairingStatus(context)))
+        add(DiagnosticItem(DiagnosticKey.REPORT_TIME, stampFormat.format(Date())))
     }
 
     private fun onOff(value: Boolean) = if (value) "on" else "off"

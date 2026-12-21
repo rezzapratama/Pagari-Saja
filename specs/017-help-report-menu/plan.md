@@ -79,7 +79,10 @@ code/
 │   │   │   ├── MainActivity.kt            # Bagian Bantuan + pemilih bahasa
 │   │   │   ├── ui/ReportActivity.kt       # Formulir, pratinjau, kirim
 │   │   │   ├── ui/LanguageStore.kt        # Simpan pilihan bahasa
-│   │   │   └── report/Diagnostics.kt      # Kumpulkan diagnostik perangkat
+│   │   │   ├── report/Diagnostics.kt      # Kumpulkan diagnostik perangkat
+│   │   │   └── report/LastErrorStore.kt   # Simpan galat terakhir
+│   │   ├── res/values/config.xml          # Alamat email dukungan
+│   │   ├── res/values/ids.xml             # ID stabil isian formulir
 │   │   ├── res/values/strings.xml         # Indonesia (default)
 │   │   ├── res/values-en/strings.xml      # Inggris
 │   │   ├── res/values-ms-rMY/strings.xml  # Melayu Malaysia
@@ -101,9 +104,12 @@ code/
     ├── index.html                       # Grup Bantuan
     └── src/
         ├── i18n.ts                      # Kamus id/en/ms-MY
+        ├── dom-i18n.ts                  # Terjemahan teks DOM
         ├── report.ts                    # Merakit laporan dari diagnostik
+        ├── help-report.ts               # Alur Bantuan dan laporan
         ├── main.ts
         ├── i18n.test.ts
+        ├── help-report.test.ts
         └── report.test.ts
 ```
 

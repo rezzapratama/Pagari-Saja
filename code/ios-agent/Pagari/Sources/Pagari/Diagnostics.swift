@@ -28,6 +28,11 @@ enum DeviceDiagnostics {
                 value: HelpText.text(paired ? .pairingPaired : .pairingUnpaired, language)
             ),
         ]
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: language.rawValue)
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        items.append(DiagnosticItem(key: .reportTime, value: formatter.string(from: Date())))
         if let rulesVersion {
             items.append(DiagnosticItem(key: .rulesVersion, value: "\(rulesVersion)"))
         }

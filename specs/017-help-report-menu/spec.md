@@ -120,7 +120,7 @@ Pengguna ingin memakai app dalam bahasa lain. Ia membuka Bantuan, memilih bahasa
 
 ### Functional Requirements
 
-- **FR-001**: Setiap app MUST menampilkan bagian Bantuan berisi Laporkan masalah, Salin laporan, Tentang, dan alamat email dukungan.
+- **FR-001**: Setiap app MUST menampilkan bagian Bantuan berisi Laporkan masalah, Tentang, dan alamat email dukungan.
 - **FR-002**: Formulir laporan MUST berisi jenis laporan (Bug, Saran fitur, Data salah, Lainnya), apa terjadi, apa diharapkan, langkah reproduksi, dan dampak (tidak bisa dipakai, mengganggu, kecil).
 - **FR-003**: App MUST mewajibkan kolom apa terjadi dan apa diharapkan sebelum email dibuka.
 - **FR-004**: App MUST menyusun diagnostik otomatis: versi app, platform, versi sistem operasi, model perangkat, status layanan aktif, status izin, versi aturan, status pairing tanpa token, kode galat terakhir beserta waktu, dan waktu laporan.
@@ -133,7 +133,7 @@ Pengguna ingin memakai app dalam bahasa lain. Ia membuka Bantuan, memilih bahasa
 - **FR-011**: App MUST menyembunyikan atau meredaksi token pairing, frasa sandi, nama anak, nama perangkat, domain atau URL diblokir, isi pesan, daftar aplikasi terpasang, dan data lokasi. Model perangkat tetap boleh disertakan.
 - **FR-012**: Pratinjau MUST menampilkan peringatan bahwa email dikirim dari akun pengguna sendiri.
 - **FR-013**: Halaman Tentang MUST menampilkan versi app dan alamat email dukungan.
-- **FR-014**: Bahasa Indonesia MUST menjadi bahasa default untuk pengguna baru dan saat bahasa sistem tidak didukung.
+- **FR-014**: Bahasa Indonesia MUST menjadi bahasa default untuk pengguna baru.
 - **FR-015**: App MUST mendukung bahasa antarmuka Indonesia (id), Inggris (en), dan Melayu Malaysia (ms-MY).
 - **FR-016**: Pengguna MUST dapat memilih bahasa di bagian Bantuan. Pilihan MUST tersimpan dan dipakai setelah app dibuka ulang.
 - **FR-017**: App MUST mengikuti bahasa sistem hanya bila pengguna belum pernah memilih bahasa. App MUST jatuh ke bahasa Indonesia bila bahasa sistem tidak didukung. Pilihan tersimpan MUST menang atas bahasa sistem.
