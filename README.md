@@ -30,6 +30,10 @@ Memberi orang tua alat pemantauan dan pembatasan perangkat anak yang **100% grat
 
 ## Arsitektur ringkas
 
+![Arsitektur runtime Pagari Saja](.archify/architecture-pagari-runtime-20261220-043147/pagari-runtime.svg)
+
+[Lihat diagram interaktif](.archify/architecture-pagari-runtime-20261220-043147/pagari-runtime.html)
+
 ```
 Inti bersama (Rust)
   opg-core · opg-net

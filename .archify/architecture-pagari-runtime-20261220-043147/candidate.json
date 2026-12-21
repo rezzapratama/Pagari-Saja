@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arsitektur runtime Pagari Saja",
+    "subtitle": "Kontrol orang tua, penegakan di perangkat anak, dan penyimpanan lokal",
+    "locale": "id",
+    "output": ".archify/architecture-pagari-runtime-20261220-043147/pagari-runtime.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rezzapratama/Pagari-Saja",
+      "provider": "github",
+      "revision": "235d61244858aceb6b723e17fcb9ffedf5ad604a"
+    },
+    "visual_preset": "signal-flow"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "parent-ui",
+      "type": "frontend",
+      "label": "Dashboard orang tua",
+      "sublabel": "Tauri + React",
+      "sources": [
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/lib.rs",
+          "line": 1
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/sync.rs",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "pairing",
+      "type": "security",
+      "label": "Pairing & sesi E2E",
+      "sublabel": "X25519 + ChaCha20-Poly1305",
+      "sources": [
+        {
+          "path": "code/opg-core/src/pairing.rs",
+          "line": 129
+        },
+        {
+          "path": "code/opg-core/src/session.rs",
+          "line": 133
+        }
+      ]
+    },
+    {
+      "id": "net-server",
+      "type": "backend",
+      "label": "Server sinkron LAN",
+      "sublabel": "TCP framing + mDNS",
+      "sources": [
+        {
+          "path": "code/opg-net/src/tcp.rs",
+          "line": 15
+        },
+        {
+          "path": "code/opg-net/src/mdns.rs",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "id": "parent-store",
+      "type": "database",
+      "label": "State dashboard",
+      "sublabel": "Aturan, audit, kunci",
+      "sources": [
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/persist.rs",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "opg-cli",
+      "sublabel": "Diagnosa & kunci",
+      "icon": "terminal",
+      "sources": [
+        {
+          "path": "code/opg-cli/src/main.rs",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "id": "child-android",
+      "type": "frontend",
+      "label": "Agen Android",
+      "sublabel": "Kotlin + UniFFI",
+      "icon": "mobile",
+      "sources": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/AppMonitorAccessibilityService.kt",
+          "line": 48
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/SyncForegroundService.kt",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "id": "child-ios",
+      "type": "frontend",
+      "label": "Agen iOS",
+      "sublabel": "Swift + PolicyCore",
+      "icon": "mobile",
+      "sources": [
+        {
+          "path": "code/ios-agent/Pagari/Sources/PolicyCore/PolicyBridge.swift",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "id": "os-shims",
+      "type": "backend",
+      "label": "Layanan OS perangkat",
+      "sublabel": "Accessibility, VPN, Device Owner",
+      "sources": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
+          "line": 43
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/GuardAdminReceiver.kt",
+          "line": 9
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/CallGuardService.kt",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "Mesin kebijakan",
+      "sublabel": "Blokir, izin, waktu, darurat",
+      "sources": [
+        {
+          "path": "code/opg-core/src/policy/matcher.rs",
+          "line": 43
+        },
+        {
+          "path": "code/opg-core/src/policy/decision.rs",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "type": "backend",
+      "label": "Deteksi & filter web",
+      "sublabel": "Teks layar, gambar, domain",
+      "sources": [
+        {
+          "path": "code/opg-core/src/detect/mod.rs",
+          "line": 193
+        },
+        {
+          "path": "code/opg-core/src/webfilter/mod.rs",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "child-store",
+      "type": "database",
+      "label": "Penyimpanan lokal",
+      "sublabel": "SQLite + kunci perangkat",
+      "sources": [
+        {
+          "path": "code/opg-core/src/storage/mod.rs",
+          "line": 27
+        },
+        {
+          "path": "code/opg-core/src/storage/schema.rs",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "id": "tailscale",
+      "type": "external",
+      "label": "Tailscale",
+      "sublabel": "Akses jarak jauh opsional",
+      "sources": [
+        {
+          "path": "code/remote/tsnetshim/internal/tsnetpatch/tsnet.go",
+          "line": 424
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Klien publik / tak tepercaya",
+      "wraps": [
+        "parent-ui",
+        "cli"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge / autentikasi",
+      "wraps": [
+        "pairing",
+        "net-server"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Runtime internal / data",
+      "wraps": [
+        "parent-store",
+        "child-android",
+        "child-ios",
+        "os-shims",
+        "policy",
+        "detect",
+        "child-store"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Pihak ketiga eksternal",
+      "wraps": [
+        "tailscale"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "configure",
+      "from": "parent-ui",
+      "to": "parent-store",
+      "label": "Tulis state lokal"
+    },
+    {
+      "id": "start-pair",
+      "from": "parent-ui",
+      "to": "pairing",
+      "label": "Auth: minta kode pairing",
+      "variant": "security"
+    },
+    {
+      "id": "exchange-android",
+      "from": "pairing",
+      "to": "child-android",
+      "label": "Verifikasi kunci publik",
+      "variant": "security"
+    },
+    {
+      "id": "exchange-ios",
+      "from": "pairing",
+      "to": "child-ios",
+      "label": "Verifikasi kunci publik",
+      "variant": "security"
+    },
+    {
+      "id": "advertise",
+      "from": "net-server",
+      "to": "child-android",
+      "label": "Discovery LAN (tanpa rahasia)",
+      "variant": "dashed"
+    },
+    {
+      "id": "push-android",
+      "from": "net-server",
+      "to": "child-android",
+      "label": "Verifikasi sesi + frame E2E",
+      "variant": "emphasis"
+    },
+    {
+      "id": "status",
+      "from": "child-android",
+      "to": "net-server",
+      "label": "Status E2E (nonce)",
+      "variant": "dashed"
+    },
+    {
+      "id": "push-ios",
+      "from": "net-server",
+      "to": "child-ios",
+      "label": "Verifikasi sesi + frame E2E"
+    },
+    {
+      "id": "enforce",
+      "from": "child-android",
+      "to": "policy",
+      "label": "Evaluasi aplikasi & URL",
+      "variant": "emphasis"
+    },
+    {
+      "id": "inspect",
+      "from": "child-android",
+      "to": "detect",
+      "label": "Teks layar & gambar"
+    },
+    {
+      "id": "decide",
+      "from": "policy",
+      "to": "os-shims",
+      "label": "Blokir atau izinkan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "persist",
+      "from": "policy",
+      "to": "child-store",
+      "label": "Simpan aturan & audit"
+    },
+    {
+      "id": "ios-policy",
+      "from": "child-ios",
+      "to": "policy",
+      "label": "Inti kebijakan yang sama"
+    },
+    {
+      "id": "remote-route",
+      "from": "net-server",
+      "to": "tailscale",
+      "label": "Egress: rute Tailscale",
+      "variant": "dashed"
+    },
+    {
+      "id": "wan-tunnel",
+      "from": "tailscale",
+      "to": "child-android",
+      "label": "Ingress: terowongan WAN",
+      "variant": "dashed"
+    },
+    {
+      "id": "cli-keys",
+      "from": "cli",
+      "to": "pairing",
+      "label": "Auth: pair-code & keygen",
+      "variant": "dashed"
+    },
+    {
+      "id": "verify-session",
+      "from": "net-server",
+      "to": "pairing",
+      "label": "Verifikasi token sesi & nonce",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Kanal E2E",
+      "items": [
+        "Kunci publik ditukar saat pairing.",
+        "Setiap frame disegel sebelum melewati LAN."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Penegakan lokal",
+      "items": [
+        "Kebijakan dievaluasi di perangkat anak.",
+        "Penyimpanan lokal memakai kunci perangkat."
+      ]
+    }
+  ]
+}
