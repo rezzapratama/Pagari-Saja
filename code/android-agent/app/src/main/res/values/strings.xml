@@ -27,6 +27,11 @@
     <string name="pair_invalid_code">Kode tidak cocok. Periksa dashboard.</string>
     <string name="pair_expired">Kode kedaluwarsa. Minta kode baru.</string>
     <string name="pair_unreachable">Dashboard tidak dapat dihubungi. Periksa alamat dan port.</string>
+    <string name="pair_consent_title">Setujui orang tua ini?</string>
+    <string name="pair_consent_message">Anda akan mempercayai:\n%1$s\n\nHanya setujui bila Anda mengenali alamat ini.</string>
+    <string name="pair_consent_approve">Setujui</string>
+    <string name="pair_consent_reject">Batal</string>
+    <string name="pair_cancelled">Pairing dibatalkan.</string>
 
     <string name="qr_camera_hint">Arahkan kamera ke QR di dashboard.</string>
     <string name="qr_manual">Isi manual</string>
@@ -125,5 +130,10 @@
     <string name="more_options">Opsi lainnya</string>
     <string name="section_pairing">Pairing</string>
     <string name="section_permissions">Izin</string>
+    <string name="section_special_access">Akses khusus</string>
     <string name="section_actions">Tindakan</string>
+    <string name="pair_advanced">Koneksi LAN lanjutan</string>
+    <string name="pair_guide_title">Di mana kode ikat?</string>
+    <string name="pair_guide_body">1. Buka dasbor Pagari Saja di perangkat orang tua.\n2. Tampilkan QR pairing.\n3. Pindai QR, atau masukkan host, port, dan kode secara manual.</string>
+    <string name="pair_guide_scan">Pindai QR</string>
 </resources>

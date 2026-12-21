@@ -15,7 +15,11 @@ import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -26,6 +30,7 @@ import android.widget.ScrollView
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.openparentalguard.agent.pairing.DeviceIdentity
 import org.openparentalguard.agent.pairing.E2EPairing
@@ -70,10 +75,13 @@ class MainActivity : Activity() {
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
     private lateinit var codeInput: EditText
+    private val permissionStatus = mutableListOf<Pair<View, () -> Boolean?>>()
+    private var heroAnimator: ObjectAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LanguageStore.restore(this)
+        permissionStatus.clear()
 
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         ContextCompat.startForegroundService(this, Intent(this, SyncForegroundService::class.java))
@@ -122,21 +130,27 @@ class MainActivity : Activity() {
                 val requiredPin = PairingProtocol.pinForPairing(prefs.getString("token", null), prefs.getString("cert_pin", null))
                 PairingClient.pair(host, port, code, deviceName, DeviceIdentity.childId(this@MainActivity), requiredPin) { result ->
                     if (result.success) {
-                        prefs.edit()
-                            .putString("token", result.token)
-                            .putString("host", host)
-                            .putString("port", port)
-                            .putString("device_name", deviceName)
-                            .putString("release_code", result.releaseCode)
-                            .putString("cert_pin", result.certPin)
-                            .apply()
-                        // The dashboard is authoritative for the remote path: drop
-                        // the old one, then take what this pairing brought.
-                        RemoteKeyStore.clear(this@MainActivity)
-                        prefs.edit().remove("remote_host").apply()
-                        result.remoteHost?.let { prefs.edit().putString("remote_host", it).apply() }
-                        result.remoteAuthKey?.let { RemoteKeyStore.save(this@MainActivity, it) }
-                        renderPairState("✓", getString(R.string.pair_paired, host), R.color.pagari_positive_deep)
+                        askParentConsent(host, port, result) { approved ->
+                            if (!approved) {
+                                renderPairState("!", getString(R.string.pair_cancelled), R.color.pagari_warning_deep)
+                                return@askParentConsent
+                            }
+                            prefs.edit()
+                                .putString("token", result.token)
+                                .putString("host", host)
+                                .putString("port", port)
+                                .putString("device_name", deviceName)
+                                .putString("release_code", result.releaseCode)
+                                .putString("cert_pin", result.certPin)
+                                .apply()
+                            // The dashboard is authoritative for the remote path: drop
+                            // the old one, then take what this pairing brought.
+                            RemoteKeyStore.clear(this@MainActivity)
+                            prefs.edit().remove("remote_host").apply()
+                            result.remoteHost?.let { prefs.edit().putString("remote_host", it).apply() }
+                            result.remoteAuthKey?.let { RemoteKeyStore.save(this@MainActivity, it) }
+                            renderPairState("✓", getString(R.string.pair_paired, host), R.color.pagari_positive_deep)
+                        }
                     } else {
                         renderPairFailure(result)
                     }
@@ -155,6 +169,19 @@ class MainActivity : Activity() {
         val headerIcon = ImageView(this).apply {
             setImageResource(R.drawable.ic_pagari_symbol)
             contentDescription = null // Decorative: the status text follows it.
+        }
+        // AirDroid's home illustration loops for about six seconds; mirror that cadence.
+        heroAnimator = ObjectAnimator.ofPropertyValuesHolder(
+            headerIcon,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.04f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.04f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 1f),
+        ).apply {
+            duration = 6000L
+            repeatCount = ObjectAnimator.INFINITE
+            repeatMode = ObjectAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
         }
         val iconSize = resources.getDimensionPixelSize(R.dimen.space_2xl)
         listOf(hostInput, portInput, codeInput, nameInput).forEach { input ->
@@ -203,6 +230,13 @@ class MainActivity : Activity() {
             setPadding(0, resources.getDimensionPixelSize(R.dimen.space_xl), 0, 0)
         }
 
+        val lanFields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            addView(hostInput)
+            addView(portInput)
+        }
+
         val content = ScrollView(this).apply {
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -214,28 +248,37 @@ class MainActivity : Activity() {
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_pairing)))
                 addView(PagariViews.card(this@MainActivity).apply {
-                    addView(hostInput)
-                    addView(portInput)
                     addView(codeInput)
                     addView(nameInput)
-                    addView(scanButton, matchWidth())
+                    addView(PagariViews.row(this@MainActivity, getString(R.string.pair_advanced)) {
+                        lanFields.visibility =
+                            if (lanFields.visibility == View.GONE) View.VISIBLE else View.GONE
+                    })
+                    addView(lanFields)
+                    addView(scanButton, matchWidth().apply { topMargin = gap })
                     addView(pairButton, matchWidth().apply { topMargin = gap })
+                    addView(PagariViews.divider(this@MainActivity))
+                    addView(PagariViews.row(this@MainActivity, getString(R.string.pair_guide_title)) {
+                        showPairGuideDialog()
+                    })
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_permissions)))
                 addView(PagariViews.card(this@MainActivity).apply {
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.perm_location)) { requestLocationAccess() })
+                    addView(permissionRow(R.string.perm_location, ::locationGranted) { requestLocationAccess() })
                     addView(PagariViews.divider(this@MainActivity))
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.perm_comms)) { requestCommsAccess() })
+                    addView(permissionRow(R.string.perm_comms, ::commsGranted) { requestCommsAccess() })
                     addView(PagariViews.divider(this@MainActivity))
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.perm_calls)) { requestCallScreening() })
+                    addView(permissionRow(R.string.perm_calls, ::callsGranted) { requestCallScreening() })
                     addView(PagariViews.divider(this@MainActivity))
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.perm_media)) { requestMediaAccess() })
-                    addView(PagariViews.divider(this@MainActivity))
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.perm_notifications)) {
+                    addView(permissionRow(R.string.perm_media, ::mediaGranted) { requestMediaAccess() })
+                })
+                addView(PagariViews.section(this@MainActivity, getString(R.string.section_special_access)))
+                addView(PagariViews.card(this@MainActivity).apply {
+                    addView(permissionRow(R.string.perm_notifications, ::notificationsGranted) {
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     })
                     addView(PagariViews.divider(this@MainActivity))
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.perm_web)) { requestWebFilter() })
+                    addView(permissionRow(R.string.perm_web, ::webGranted) { requestWebFilter() })
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_actions)))
                 addView(PagariViews.card(this@MainActivity).apply {
@@ -256,6 +299,11 @@ class MainActivity : Activity() {
         applyEdgeToEdgeInsets(root)
     }
 
+    override fun onDestroy() {
+        heroAnimator?.cancel()
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         // Here, not only at creation: the dashboard can unpair the phone while this screen is open.
@@ -266,12 +314,15 @@ class MainActivity : Activity() {
         } else {
             renderPairState("", getString(R.string.pair_not_paired), R.color.pagari_text)
         }
+        refreshPermissionStatus()
     }
 
     /** Satu keadaan pairing: simbol, kata, dan warna. Bukan warna saja. */
     private fun renderPairState(symbol: String, text: String, colorRes: Int) {
         statusView.text = if (symbol.isEmpty()) text else "$symbol $text"
         statusView.setTextColor(ContextCompat.getColor(this, colorRes))
+        statusView.alpha = 0.4f
+        statusView.animate().alpha(1f).setDuration(640L).start()
     }
 
     private fun renderPairFailure(result: PairingResult) {
@@ -287,6 +338,18 @@ class MainActivity : Activity() {
             else ->
                 renderPairState("×", getString(R.string.pair_unreachable), R.color.pagari_negative_text)
         }
+    }
+
+    /** Identitas orang tua harus terlihat sebelum kepercayaan disimpan. */
+    private fun askParentConsent(host: String, port: String, result: PairingResult, onChoice: (Boolean) -> Unit) {
+        val identity = PairingProtocol.parentIdentityLabel(host, port, result.certPin)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.pair_consent_title))
+            .setMessage(getString(R.string.pair_consent_message, identity))
+            .setPositiveButton(getString(R.string.pair_consent_approve)) { _, _ -> onChoice(true) }
+            .setNegativeButton(getString(R.string.pair_consent_reject)) { _, _ -> onChoice(false) }
+            .setCancelable(false)
+            .show()
     }
 
     private fun matchWidth() = LinearLayout.LayoutParams(
@@ -343,6 +406,60 @@ class MainActivity : Activity() {
             .setPositiveButton(android.R.string.ok, null)
             .show()
     }
+
+    private fun showPairGuideDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pair_guide_title)
+            .setMessage(R.string.pair_guide_body)
+            .setPositiveButton(R.string.pair_guide_scan) { _, _ ->
+                startActivityForResult(Intent(this, QrScannerActivity::class.java), REQ_SCAN)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun permissionRow(titleRes: Int, granted: () -> Boolean?, action: () -> Unit): LinearLayout {
+        val row = PagariViews.row(
+            this,
+            getString(titleRes),
+            statusColorRes = statusColor(granted()),
+            onClick = action,
+        )
+        row.findViewById<View>(R.id.status_dot)?.let { permissionStatus += it to granted }
+        return row
+    }
+
+    private fun statusColor(granted: Boolean?): Int = when (granted) {
+        true -> R.color.pagari_positive_deep
+        false -> R.color.pagari_negative
+        null -> R.color.pagari_text_mute
+    }
+
+    private fun refreshPermissionStatus() {
+        permissionStatus.forEach { (dot, granted) ->
+            val color = ContextCompat.getColor(this, statusColor(granted()))
+            (dot.background as? GradientDrawable)?.setColor(color)
+        }
+    }
+
+    private fun granted(permission: String) =
+        checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun locationGranted(): Boolean? =
+        granted(Manifest.permission.ACCESS_FINE_LOCATION) || granted(Manifest.permission.ACCESS_COARSE_LOCATION)
+
+    private fun commsGranted(): Boolean? = COMMS_PERMISSIONS.all(::granted)
+
+    private fun callsGranted(): Boolean? =
+        getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+
+    private fun mediaGranted(): Boolean? =
+        granted(Manifest.permission.CAMERA) && granted(Manifest.permission.RECORD_AUDIO)
+
+    private fun notificationsGranted(): Boolean? =
+        NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+
+    private fun webGranted(): Boolean? = WebFilterService.isRunning
 
     private fun requestMediaAccess() {
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&

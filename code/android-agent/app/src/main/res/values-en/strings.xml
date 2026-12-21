@@ -27,6 +27,11 @@
     <string name="pair_invalid_code">Code does not match. Check the dashboard.</string>
     <string name="pair_expired">Code expired. Ask for a new code.</string>
     <string name="pair_unreachable">Dashboard unreachable. Check address and port.</string>
+    <string name="pair_consent_title">Approve this parent?</string>
+    <string name="pair_consent_message">You are about to trust:\n%1$s\n\nApprove only if you recognize this address.</string>
+    <string name="pair_consent_approve">Approve</string>
+    <string name="pair_consent_reject">Cancel</string>
+    <string name="pair_cancelled">Pairing cancelled.</string>
 
     <string name="qr_camera_hint">Point the camera at the QR on the dashboard.</string>
     <string name="qr_manual">Fill manually</string>
@@ -122,4 +127,8 @@
     <string name="camera_screen">screen</string>
     <string name="sync_notice_title">Pagari Saja is active</string>
     <string name="sync_notice_channel">Parental monitoring notice</string>
+    <string name="more_options">More options</string>
+    <string name="section_pairing">Pairing</string>
+    <string name="section_permissions">Permissions</string>
+    <string name="section_actions">Actions</string>
 </resources>

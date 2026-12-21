@@ -122,4 +122,13 @@
     <string name="camera_screen">skrin</string>
     <string name="sync_notice_title">Pagari Saja aktif</string>
     <string name="sync_notice_channel">Pemberitahuan pemantauan ibu bapa</string>
+    <string name="more_options">Pilihan lain</string>
+    <string name="section_pairing">Pemasangan</string>
+    <string name="section_permissions">Kebenaran</string>
+    <string name="section_actions">Tindakan</string>
+    <string name="pair_consent_title">Setujui ibu bapa ini?</string>
+    <string name="pair_consent_message">Anda akan mempercayai:\n%1$s\n\nHanya setujui jika anda mengenali alamat ini.</string>
+    <string name="pair_consent_approve">Setuju</string>
+    <string name="pair_consent_reject">Batal</string>
+    <string name="pair_cancelled">Pemasangan dibatalkan.</string>
 </resources>

@@ -286,3 +286,7 @@ T026 Diagnostik iOS
 ### Suggested MVP Scope
 
 US1 saja: formulir dan email terisi di ketiga app.
+
+## Phase 11: Convergence
+
+- [x] T081 Lengkapi terjemahan Android yang hilang di `values-en` dan `values-ms-rMY` (termasuk `section_*`, `more_options`, dan teks persetujuan pairing) per FR-018 (partial)

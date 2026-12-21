@@ -231,3 +231,8 @@ Task: "Implementasikan siklus tiket di code/desktop-dashboard/src-tauri/src/pair
 - Label [Story] memetakan tugas ke cerita.
 - Jalankan `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `npm test`, dan `./gradlew testDebugUnitTest assembleDebug` pada crate yang berubah.
 - Setiap cerita harus lulus uji mandiri sebelum pindah prioritas.
+
+## Phase 8: Convergence
+
+- [x] T061 Tampilkan identitas orang tua (host, port, sidik jari sertifikat) dan minta persetujuan eksplisit sebelum menyimpan kredensial pairing di `MainActivity.kt` per FR-004 (partial)
+

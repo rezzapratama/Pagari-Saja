@@ -49,6 +49,18 @@ class ProtocolTest {
     }
 
     @Test
+    fun parentIdentityShowsAddressAndShortPin() {
+        val label = PairingProtocol.parentIdentityLabel("192.168.1.5", "48219", "888ec62ea5c24c9d")
+        assertEquals("192.168.1.5:48219 · sertifikat 888ec62ea5c2", label)
+    }
+
+    @Test
+    fun parentIdentityWithoutPinStaysReadable() {
+        val label = PairingProtocol.parentIdentityLabel("10.0.0.2", "48219", null)
+        assertEquals("10.0.0.2:48219 · sertifikat -", label)
+    }
+
+    @Test
     fun pairingInvalidCodeHasNoToken() {
         val r = PairingProtocol.parseResponse("""{"status":"invalid_code","token":null}""")
         assertFalse(r.success)

@@ -28,6 +28,15 @@ object PairingProtocol {
      */
     fun pinForPairing(token: String?, certPin: String?): String? = if (token != null) certPin else null
 
+    /**
+     * Identitas orang tua yang ditampilkan sebelum kepercayaan disimpan: alamat
+     * yang dihubungi dan potongan sidik jari sertifikat yang dipin.
+     */
+    fun parentIdentityLabel(host: String, port: String, certPin: String?): String {
+        val pin = certPin?.take(12)?.ifEmpty { null } ?: "-"
+        return "$host:$port · sertifikat $pin"
+    }
+
     fun parseResponse(json: String): PairingResult = try {
         val obj = JSONObject(json)
         val token = if (obj.isNull("token")) null else obj.optString("token").ifEmpty { null }
