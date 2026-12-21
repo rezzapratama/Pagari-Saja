@@ -19,6 +19,7 @@ Cari titik masuk di issue berlabel [`good-first-issue`](https://github.com/rezza
 - `specs/` berisi catatan spec. Spec lama memakai path lama. Lihat `specs/PATH-HISTORY.md`.
 - `assets/` berisi aset merek.
 - `.specify/memory/constitution.md` adalah aturan proyek yang dibagi lewat repo.
+- Diagram arsitektur runtime ada di README bagian “Arsitektur ringkas”. Versi interaktif ada di `.archify/`.
 - `local/`, `AGENTS.md`, `.claude/`, dan `.opencode/` hanya lokal. Berkas itu tidak ada di klon baru.
 
 ## Prinsip yang tidak bisa ditawar
