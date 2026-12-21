@@ -5,6 +5,7 @@ pub mod exception;
 pub mod matcher;
 pub mod model;
 pub mod parse;
+pub mod profile;
 
 use crate::policy::exception::TemporaryException;
 use crate::policy::matcher::DomainMatcher;
@@ -20,6 +21,8 @@ pub(crate) struct State {
     pub(crate) downtime_latch: Option<u64>,
     pub(crate) domain_matcher: DomainMatcher,
     pub(crate) exceptions: Vec<TemporaryException>,
+    /// Versi kebijakan terakhir diterapkan. Naik satu per perubahan.
+    pub(crate) version: u64,
 }
 
 /// Objek stateful yang memegang snapshot aturan berlaku.
@@ -49,7 +52,39 @@ impl PolicyEngine {
         state.rules = rules;
         state.domain_matcher = domain_matcher;
         state.downtime_latch = None;
+        state.version = state.version.saturating_add(1);
         Ok(())
+    }
+
+    /// Terapkan aturan hanya bila versi harapan cocok.
+    ///
+    /// Anak menetapkan versi. Orang tua mengirim versi harapan. Setelah
+    /// menerima, anak menaikkan versinya satu.
+    pub fn apply_rules_json_versioned(
+        &self,
+        json: String,
+        expected_version: u64,
+    ) -> Result<u64, PolicyError> {
+        let rules = parse_rules_json(&json)?;
+        let domain_matcher = DomainMatcher::with_rules(
+            &rules.blocked_domains,
+            &rules.domain_categories,
+            &rules.excepted_domains,
+        );
+        let mut state = self.lock();
+        if expected_version != state.version {
+            return Err(PolicyError::VersionConflict);
+        }
+        state.rules = rules;
+        state.domain_matcher = domain_matcher;
+        state.downtime_latch = None;
+        state.version = state.version.saturating_add(1);
+        Ok(state.version)
+    }
+
+    /// Versi kebijakan yang sedang berlaku.
+    pub fn rules_version(&self) -> u64 {
+        self.lock().version
     }
 
     /// Kosongkan aturan dan latch.
@@ -195,6 +230,28 @@ mod tests {
             .replace_rules_json(r#"{"keywords": ["judi"]}"#.into())
             .expect("payload valid harus diterima");
         assert_eq!(engine.rules().keywords, vec!["judi"]);
+    }
+
+    #[test]
+    fn versi_harapan_harus_cocok() {
+        let engine = PolicyEngine::new();
+        assert_eq!(engine.rules_version(), 0);
+        assert_eq!(
+            engine.apply_rules_json_versioned(r#"{"keywords": ["judi"]}"#.into(), 0),
+            Ok(1)
+        );
+        assert_eq!(engine.rules_version(), 1);
+        assert_eq!(engine.rules().keywords, vec!["judi"]);
+        assert_eq!(
+            engine.apply_rules_json_versioned(r#"{"keywords": ["porno"]}"#.into(), 0),
+            Err(PolicyError::VersionConflict)
+        );
+        assert_eq!(engine.rules().keywords, vec!["judi"]);
+        assert_eq!(
+            engine.apply_rules_json_versioned(r#"{"keywords": ["porno"]}"#.into(), 1),
+            Ok(2)
+        );
+        assert_eq!(engine.rules().keywords, vec!["porno"]);
     }
 
     #[test]

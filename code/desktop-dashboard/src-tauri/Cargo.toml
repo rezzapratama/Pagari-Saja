@@ -29,6 +29,7 @@ argon2 = "0.6.0"
 rcgen = { version = "0.14", default-features = false, features = ["pem", "ring"] }
 opg-core = { path = "../../opg-core" }
 opg-net = { path = "../../opg-net" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 tauri-plugin-dialog = "2.9.0"
 
 [patch.crates-io]

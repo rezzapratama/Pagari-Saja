@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pagari Saja</string>
-    <string name="accessibility_service_description">Lets Pagari Saja see which app is open and read the text on screen, to enforce the app limits and website blocks a parent set, and to alert the parent when a word they chose is typed or shown. Only the word, the app and the time reach the parent, never the text itself.</string>
-    <!-- Halaman blokir. Bahasa Indonesia adalah bawaan; values-en berisi versi Inggris. -->
+    <string name="accessibility_service_description">Memungkinkan Pagari Saja melihat app yang terbuka dan membaca teks di layar, untuk menegakkan batas app dan blokir situs dari orang tua, serta memberi tahu orang tua saat kata yang dipilih mereka diketik atau tampil. Hanya kata, app, dan waktu yang dikirim ke orang tua, bukan teksnya.</string>
+
     <string name="block_title">Akses dibatasi</string>
     <string name="block_hint">Minta orang tua memberi izin tambahan bila diperlukan.</string>
     <string name="block_request_exception">Minta pengecualian</string>
@@ -10,4 +10,120 @@
     <string name="block_request_sent">Permintaan terkirim</string>
     <string name="block_request_sent_hint">Permintaan sudah dikirim ke orang tua. Tunggu persetujuan.</string>
     <string name="block_home">Kembali ke beranda</string>
+
+    <string name="pair_host_hint">IP dashboard (contoh 192.168.1.10)</string>
+    <string name="pair_port_hint">Port (contoh 48219)</string>
+    <string name="pair_code_hint">Kode 6 digit</string>
+    <string name="pair_device_name_hint">Nama perangkat</string>
+    <string name="pair_scan_qr">Pindai QR</string>
+    <string name="pair_submit">Pasangkan</string>
+    <string name="pair_fill_all">Isi semua kolom</string>
+    <string name="pair_name_length">Nama harus 1 sampai %1$d karakter</string>
+    <string name="pair_check_name">Periksa nama perangkat.</string>
+    <string name="pair_waiting">Menunggu dashboard…</string>
+    <string name="pair_paired">Terpasang dengan %1$s</string>
+    <string name="pair_not_paired">Pagari Saja — belum dipasangkan.</string>
+    <string name="pair_locked">Terlalu banyak percobaan. Tunggu satu menit.</string>
+    <string name="pair_invalid_code">Kode tidak cocok. Periksa dashboard.</string>
+    <string name="pair_expired">Kode kedaluwarsa. Minta kode baru.</string>
+    <string name="pair_unreachable">Dashboard tidak dapat dihubungi. Periksa alamat dan port.</string>
+
+    <string name="qr_camera_hint">Arahkan kamera ke QR di dashboard.</string>
+    <string name="qr_manual">Isi manual</string>
+    <string name="qr_camera_denied">Izin kamera ditolak. Isi alamat dan kode secara manual.</string>
+    <string name="qr_empty">QR kosong. Coba lagi atau isi manual.</string>
+    <string name="qr_ok">QR terbaca. Tekan Pasangkan.</string>
+    <string name="qr_parent">QR ini untuk perangkat orang tua.</string>
+    <string name="qr_broken">QR rusak. Coba lagi atau isi manual.</string>
+
+    <string name="perm_location">Izinkan lokasi (sepanjang waktu)</string>
+    <string name="perm_comms">Bagikan log panggilan, log SMS, dan kontak (tanpa isi pesan)</string>
+    <string name="perm_calls">Izinkan aturan panggilan orang tua memblokir panggilan masuk</string>
+    <string name="perm_media">Izinkan kamera untuk sesi yang diminta orang tua</string>
+    <string name="perm_sos">Kirim SOS ke orang tua</string>
+    <string name="perm_web">Nyalakan filter web</string>
+    <string name="perm_notifications">Nyalakan metadata notifikasi</string>
+    <string name="perm_media_ok">Kamera dan mikrofon diizinkan untuk sesi yang diminta orang tua</string>
+    <string name="perm_comms_ok">Log panggilan, log SMS, dan kontak dibagikan</string>
+    <string name="perm_calls_unsupported">Ponsel ini tidak mendukung app penyaring panggilan</string>
+    <string name="perm_calls_active">Aturan panggilan aktif</string>
+    <string name="perm_calls_needs_10">Pemblokiran panggilan butuh Android 10 atau lebih baru</string>
+    <string name="perm_location_ok">Lokasi diizinkan sepanjang waktu</string>
+    <string name="sos_queued">SOS dikirim ke orang tua</string>
+    <string name="sos_already">SOS sudah dikirim. Tunggu satu menit</string>
+
+    <string name="help_title">Bantuan</string>
+    <string name="help_report">Laporkan masalah</string>
+    <string name="help_copy">Salin laporan</string>
+    <string name="help_about">Tentang</string>
+    <string name="help_language">Bahasa</string>
+    <string name="help_support">Email dukungan</string>
+    <string name="help_version">Versi %1$s</string>
+    <string name="help_copied">Laporan disalin</string>
+    <string name="help_copy_failed">Tidak dapat menyalin laporan</string>
+    <string name="donation">Donasi</string>
+    <string name="donation_hint">Sukarela. Semua fitur tetap tersedia tanpa donasi.</string>
+    <string name="donation_no_browser">Tidak ada browser. Salin tautan dan buka manual.</string>
+    <string name="donation_copy">Salin tautan</string>
+    <string name="donation_copied">Tautan disalin</string>
+    <string name="donation_copy_failed">Tidak dapat menyalin tautan</string>
+    <string name="donation_close">Tutup</string>
+
+    <string name="report_title">Laporkan masalah</string>
+    <string name="report_kind">Jenis</string>
+    <string name="report_kind_bug">Bug</string>
+    <string name="report_kind_feature">Saran fitur</string>
+    <string name="report_kind_data">Data salah</string>
+    <string name="report_kind_other">Lainnya</string>
+    <string name="report_observed">Apa terjadi</string>
+    <string name="report_expected">Apa diharapkan</string>
+    <string name="report_steps">Langkah reproduksi (opsional)</string>
+    <string name="report_impact">Dampak</string>
+    <string name="report_impact_blocked">Tidak bisa dipakai</string>
+    <string name="report_impact_annoying">Mengganggu</string>
+    <string name="report_impact_minor">Kecil</string>
+    <string name="report_preview">Pratinjau</string>
+    <string name="report_send">Kirim</string>
+    <string name="report_required">Wajib diisi</string>
+    <string name="report_preview_title">Pratinjau laporan</string>
+    <string name="report_remove">Hapus</string>
+    <string name="report_warning">Email dikirim dari akun email Anda sendiri. Periksa isi sebelum kirim.</string>
+    <string name="report_no_email">Tidak ada app email. Salin laporan.</string>
+    <string name="report_diagnostics">Diagnostik</string>
+    <string name="report_empty_diagnostics">Tidak ada data diagnostik</string>
+    <string name="report_too_long">Teks terlalu panjang. Maksimum 4000 karakter.</string>
+    <string name="report_too_many_diagnostics">Terlalu banyak data diagnostik.</string>
+
+    <string name="lang_id">Indonesia</string>
+    <string name="lang_en">Inggris</string>
+    <string name="lang_ms">Melayu Malaysia</string>
+
+    <string name="diag_pairing_paired">Terpasang</string>
+    <string name="diag_pairing_pending">Menunggu</string>
+    <string name="diag_pairing_unpaired">Belum dipasangkan</string>
+    <string name="diag_none">Tidak ada</string>
+    <string name="diag_label_app_version">Versi app</string>
+    <string name="diag_label_platform">Platform</string>
+    <string name="diag_label_os_version">Versi sistem</string>
+    <string name="diag_label_device_model">Model perangkat</string>
+    <string name="diag_label_service_status">Layanan aktif</string>
+    <string name="diag_label_permission_status">Izin</string>
+    <string name="diag_label_rules_version">Versi aturan</string>
+    <string name="diag_label_pairing_status">Status pairing</string>
+    <string name="diag_label_last_error">Galat terakhir</string>
+    <string name="diag_label_report_time">Waktu laporan</string>
+    <string name="app_limit_five_minutes">Waktu aplikasi ini tinggal 5 menit.</string>
+    <string name="remote_session_title">Sesi jarak jauh aktif</string>
+    <string name="remote_session_text">Orang tua membuka %1$s. Sesi berakhir otomatis.</string>
+    <string name="remote_session_channel">Sesi jarak jauh</string>
+    <string name="camera_front">kamera depan</string>
+    <string name="camera_back">kamera belakang</string>
+    <string name="camera_microphone">mikrofon</string>
+    <string name="camera_screen">layar</string>
+    <string name="sync_notice_title">Pagari Saja aktif</string>
+    <string name="sync_notice_channel">Pemberitahuan pemantauan orang tua</string>
+    <string name="more_options">Opsi lainnya</string>
+    <string name="section_pairing">Pairing</string>
+    <string name="section_permissions">Izin</string>
+    <string name="section_actions">Tindakan</string>
 </resources>

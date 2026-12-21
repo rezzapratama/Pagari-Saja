@@ -1,7 +1,10 @@
+mod access;
 mod cert;
 mod e2e;
 mod lock;
 mod pairing;
+mod parent;
+mod parent_client;
 mod persist;
 mod sync;
 
@@ -26,21 +29,175 @@ struct PairingInfo {
     code: String,
     lan_ip: String,
     port: u16,
+    qr_uri: String,
     remote_host: String,
     remote_has_key: bool,
+    seconds_left: u64,
+    expired: bool,
+}
+
+fn pairing_info(guard: &pairing::PairingState) -> PairingInfo {
+    let remote = guard.remote_config();
+    let now = pairing::now_secs();
+    let lan_ip = pairing::local_lan_ip();
+    let qr_uri = opg_core::PairUri {
+        host: lan_ip.clone(),
+        port: pairing::PAIRING_PORT,
+        code: guard.code.clone(),
+        purpose: opg_core::PairPurpose::Child,
+    }
+    .to_uri();
+    PairingInfo {
+        code: guard.code.clone(),
+        lan_ip,
+        port: pairing::PAIRING_PORT,
+        qr_uri,
+        remote_host: remote.host,
+        remote_has_key: !remote.auth_key.is_empty(),
+        seconds_left: guard.seconds_left(now),
+        expired: guard.code_expired(now),
+    }
 }
 
 #[tauri::command]
 fn get_pairing_info(state: tauri::State<Arc<SharedPairingState>>) -> PairingInfo {
-    let guard = state.lock().unwrap();
-    let remote = guard.remote_config();
-    PairingInfo {
-        code: guard.code.clone(),
-        lan_ip: pairing::local_lan_ip(),
-        port: pairing::PAIRING_PORT,
-        remote_host: remote.host,
-        remote_has_key: !remote.auth_key.is_empty(),
+    pairing_info(&state.lock().unwrap())
+}
+
+/// Tiket baru atas permintaan pengguna. Kode tidak pernah diputar otomatis.
+#[tauri::command]
+fn new_pairing_code(state: tauri::State<Arc<SharedPairingState>>) -> PairingInfo {
+    let mut guard = state.lock().unwrap();
+    guard.rotate_code(pairing::now_secs());
+    pairing_info(&guard)
+}
+
+#[derive(Serialize)]
+struct InviteSummary {
+    host: String,
+    port: u16,
+}
+
+/// Validasi URI undangan di Rust, lalu simpan untuk kanal pairing berikutnya.
+#[tauri::command]
+fn accept_invite_uri(
+    state: tauri::State<Arc<SharedPairingState>>,
+    uri: String,
+) -> Result<InviteSummary, String> {
+    let parsed = opg_core::PairUri::parse(&uri).map_err(|e| e.to_string())?;
+    if parsed.purpose != opg_core::PairPurpose::Parent {
+        return Err("QR ini bukan undangan perangkat orang tua.".to_string());
     }
+    let mut guard = state.lock().unwrap();
+    guard.pending_invite = Some(pairing::PendingInvite {
+        host: parsed.host.clone(),
+        port: parsed.port,
+        code: parsed.code,
+    });
+    Ok(InviteSummary {
+        host: parsed.host,
+        port: parsed.port,
+    })
+}
+
+/// Input manual: URI disusun di Rust, lalu divalidasi lewat jalur yang sama.
+#[tauri::command]
+fn accept_invite_manual(
+    state: tauri::State<Arc<SharedPairingState>>,
+    host: String,
+    port: u16,
+    code: String,
+) -> Result<InviteSummary, String> {
+    let uri = opg_core::PairUri {
+        host,
+        port,
+        code,
+        purpose: opg_core::PairPurpose::Parent,
+    }
+    .to_uri();
+    accept_invite_uri(state, uri)
+}
+
+/// QR undangan untuk perangkat orang tua kedua: tiket dashboard ini dengan
+/// `purpose=parent`, untuk anak dan peran yang dipilih pemilik.
+#[tauri::command]
+fn create_parent_invite(
+    state: tauri::State<Arc<SharedPairingState>>,
+    child_token: String,
+    role: String,
+) -> Result<String, String> {
+    let role = opg_core::roles::Role::parse(&role).ok_or("Peran tidak dikenal.")?;
+    let mut guard = state.lock().unwrap();
+    let child_id = guard
+        .devices
+        .iter()
+        .find(|device| device.token == child_token)
+        .map(pairing::PairedDevice::identity)
+        .ok_or("Perangkat anak tidak ditemukan.")?;
+    guard.pending_parent_invite = Some(pairing::PendingParentInvite { child_id, role });
+    Ok(opg_core::PairUri {
+        host: pairing::local_lan_ip(),
+        port: pairing::PAIRING_PORT,
+        code: guard.code.clone(),
+        purpose: opg_core::PairPurpose::Parent,
+    }
+    .to_uri())
+}
+
+/// Dashboard orang tua kedua: tukar undangan dengan dashboard pemilik.
+#[tauri::command]
+fn connect_parent_invite(
+    state: tauri::State<Arc<SharedPairingState>>,
+    owner: tauri::State<Arc<parent::OwnerKey>>,
+    sessions: tauri::State<Arc<Mutex<parent::ParentSessions>>>,
+) -> Result<String, String> {
+    let invite = state
+        .lock()
+        .unwrap()
+        .pending_invite
+        .clone()
+        .ok_or("Tempel URI undangan dulu.")?;
+    let public = owner.public_hex();
+    let identity = opg_core::child_id_from_token(&public);
+    let result = parent_client::connect(
+        &invite.host,
+        invite.port,
+        &invite.code,
+        "dashboard-2",
+        &identity,
+        &public,
+        None,
+    )?;
+    let mut sessions = sessions.lock().unwrap();
+    sessions.current = parent::ParentSession {
+        host: invite.host,
+        port: invite.port,
+        token: result.token,
+        cert_pin: result.cert_pin.clone(),
+    };
+    sessions.save()?;
+    Ok(result.cert_pin)
+}
+
+#[tauri::command]
+fn list_parent_grants(state: tauri::State<Arc<SharedPairingState>>) -> Vec<parent::ParentGrant> {
+    state.lock().unwrap().parent_grants.list()
+}
+
+/// Cabut perangkat orang tua. Tanda tangan pemilik dibuat di sini dari kunci lokal.
+#[tauri::command]
+fn revoke_parent_device(
+    parent_id: String,
+    child_id: String,
+    state: tauri::State<Arc<SharedPairingState>>,
+    owner: tauri::State<Arc<parent::OwnerKey>>,
+) -> Result<parent::ParentGrant, String> {
+    let revoked_at_ms = pairing::now_secs() * 1000;
+    state
+        .lock()
+        .unwrap()
+        .parent_grants
+        .revoke_signed(&owner, &parent_id, &child_id, revoked_at_ms)
 }
 
 /// Saves the optional tailnet path the next pairing hands to the phone. An
@@ -76,11 +233,40 @@ fn get_blocked_apps(state: tauri::State<Arc<SharedSyncState>>) -> Vec<String> {
     state.lock().unwrap().blocked_packages.clone()
 }
 
+/// Payload `/rules` efektif untuk satu perangkat, termasuk override.
+#[tauri::command]
+fn get_device_rules(
+    token: String,
+    state: tauri::State<Arc<SharedSyncState>>,
+) -> Result<String, String> {
+    state.lock().unwrap().device_rules_json(&token)
+}
+
+/// Simpan override aturan untuk satu perangkat saja.
+#[tauri::command]
+fn set_device_rules(
+    token: String,
+    json: String,
+    state: tauri::State<Arc<SharedSyncState>>,
+    lock: tauri::State<SharedLock>,
+) -> Result<(), String> {
+    require_reauth(&lock, "set_device_rules")?;
+    let mut guard = state.lock().unwrap();
+    guard.set_device_rules(token.clone(), json)?;
+    guard.record_audit(
+        "device.rules",
+        &format!("device rules: {}", &token[..token.len().min(8)]),
+    );
+    Ok(())
+}
+
 #[tauri::command]
 fn set_blocked_apps(
     packages: Vec<String>,
     state: tauri::State<Arc<SharedSyncState>>,
+    lock: tauri::State<SharedLock>,
 ) -> Result<(), String> {
+    require_reauth(&lock, "set_blocked_apps")?;
     let mut guard = state.lock().unwrap();
     guard.set_blocked_packages(packages.clone())?;
     guard.record_audit(
@@ -152,7 +338,9 @@ fn import_app_catalog(
 fn set_blocked_domains(
     domains: Vec<String>,
     state: tauri::State<Arc<SharedSyncState>>,
+    lock: tauri::State<SharedLock>,
 ) -> Result<(), String> {
+    require_reauth(&lock, "set_blocked_domains")?;
     let mut guard = state.lock().unwrap();
     guard.set_blocked_domains(domains.clone())?;
     guard.record_audit(
@@ -721,7 +909,9 @@ fn unpair_device(
     token: String,
     pairing: tauri::State<Arc<SharedPairingState>>,
     sync: tauri::State<Arc<SharedSyncState>>,
+    lock: tauri::State<SharedLock>,
 ) -> Result<bool, String> {
+    require_reauth(&lock, "unpair_device")?;
     let removed = pairing.lock().unwrap().unpair(&token)?;
     let mut guard = sync.lock().unwrap();
     guard.statuses.remove(&token);
@@ -731,6 +921,185 @@ fn unpair_device(
 }
 
 type SharedLock = Mutex<DashboardLock>;
+/// Peran perangkat orang tua yang sedang memakai dashboard ini.
+/// Default pemilik agar perangkat lama tetap bisa dipakai.
+type SharedParentRole = Arc<Mutex<opg_core::roles::Role>>;
+
+/// Tolak aksi sensitif bila passphrase belum dimasukkan ulang.
+fn require_reauth(lock: &tauri::State<SharedLock>, command: &str) -> Result<(), String> {
+    if !lock::command_needs_reauth(command) {
+        return Ok(());
+    }
+    if lock.lock().unwrap().is_reauthenticated(pairing::now_secs()) {
+        Ok(())
+    } else {
+        Err("reauth_required".to_string())
+    }
+}
+
+#[tauri::command]
+fn reauth_dashboard(
+    passphrase: String,
+    lock: tauri::State<SharedLock>,
+    sync: tauri::State<Arc<SharedSyncState>>,
+) -> Result<(), String> {
+    let result = lock
+        .lock()
+        .unwrap()
+        .reauth(&passphrase, pairing::now_secs());
+    if result.is_err() {
+        sync.lock()
+            .unwrap()
+            .record_audit("auth.reauth_fail", "wrong passphrase");
+    }
+    result
+}
+
+#[derive(Serialize)]
+struct ReportDiagnosticView {
+    index: usize,
+    key: String,
+    value: String,
+}
+
+#[derive(Serialize)]
+struct ReportReply {
+    subject: String,
+    body_summary: String,
+    body_full: String,
+    attachment_name: String,
+    needs_attachment: bool,
+    diagnostics: Vec<ReportDiagnosticView>,
+}
+
+#[derive(serde::Deserialize)]
+struct ReportDraftArgs {
+    kind: String,
+    observed: String,
+    expected: String,
+    steps: String,
+    impact: String,
+    language: String,
+    excluded: Vec<usize>,
+}
+
+/// Susun laporan terredaksi. Logika ada di `opg-core`; perintah ini hanya
+/// menyediakan diagnostik platform dan meneruskan hasilnya ke UI.
+#[tauri::command]
+fn build_report(
+    sync: tauri::State<'_, Arc<SharedSyncState>>,
+    draft: ReportDraftArgs,
+) -> Result<ReportReply, String> {
+    let ReportDraftArgs {
+        kind,
+        observed,
+        expected,
+        steps,
+        impact,
+        language,
+        excluded,
+    } = draft;
+    let diagnostics = dashboard_diagnostics(&sync);
+    let selected = diagnostics
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| !excluded.contains(index))
+        .map(|(_, item)| item.clone())
+        .collect();
+    let input = opg_core::ReportInput {
+        draft: opg_core::ReportDraft {
+            kind: match kind.as_str() {
+                "feature" => opg_core::ReportKind::Feature,
+                "data" => opg_core::ReportKind::DataError,
+                "other" => opg_core::ReportKind::Other,
+                _ => opg_core::ReportKind::Bug,
+            },
+            observed,
+            expected,
+            steps,
+            impact: match impact.as_str() {
+                "blocked" => opg_core::ReportImpact::Blocked,
+                "minor" => opg_core::ReportImpact::Minor,
+                _ => opg_core::ReportImpact::Annoying,
+            },
+        },
+        diagnostics: selected,
+        language: match language.as_str() {
+            "en" => opg_core::ReportLanguage::En,
+            "ms-MY" => opg_core::ReportLanguage::MsMy,
+            _ => opg_core::ReportLanguage::Id,
+        },
+        generated_at_ms: now_ms(),
+    };
+    let rendered = opg_core::build_report(input).map_err(|error| error.to_string())?;
+    Ok(ReportReply {
+        subject: rendered.subject,
+        body_summary: rendered.body_summary,
+        body_full: rendered.body_full,
+        attachment_name: rendered.attachment_name,
+        needs_attachment: rendered.needs_attachment,
+        diagnostics: diagnostics
+            .iter()
+            .enumerate()
+            .map(|(index, item)| ReportDiagnosticView {
+                index,
+                key: format!("{:?}", item.key),
+                value: item.value.clone(),
+            })
+            .collect(),
+    })
+}
+
+fn dashboard_diagnostics(sync: &SharedSyncState) -> Vec<opg_core::DiagnosticItem> {
+    let (paired_devices, rules_version, last_error) = {
+        let guard = sync.lock().unwrap();
+        let version = guard
+            .statuses
+            .values()
+            .map(|status| status.rules_version)
+            .max()
+            .unwrap_or(0);
+        (guard.statuses.len(), version, guard.last_error.clone())
+    };
+    let mut items = vec![
+        opg_core::DiagnosticItem {
+            key: opg_core::DiagnosticKey::AppVersion,
+            value: env!("CARGO_PKG_VERSION").to_string(),
+        },
+        opg_core::DiagnosticItem {
+            key: opg_core::DiagnosticKey::Platform,
+            value: format!("{} ({})", std::env::consts::OS, std::env::consts::ARCH),
+        },
+        opg_core::DiagnosticItem {
+            key: opg_core::DiagnosticKey::PairingStatus,
+            value: if paired_devices == 0 {
+                "unpaired".to_string()
+            } else {
+                format!("paired_devices={paired_devices}")
+            },
+        },
+    ];
+    if rules_version > 0 {
+        items.push(opg_core::DiagnosticItem {
+            key: opg_core::DiagnosticKey::RulesVersion,
+            value: rules_version.to_string(),
+        });
+    }
+    if let Some((code, at)) = last_error {
+        items.push(opg_core::DiagnosticItem {
+            key: opg_core::DiagnosticKey::LastError,
+            value: format!("{code} @ {at}"),
+        });
+    }
+    items
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as i64)
+        .unwrap_or(0)
+}
 
 #[tauri::command]
 fn lock_status(lock: tauri::State<SharedLock>) -> LockStatus {
@@ -761,6 +1130,7 @@ fn recovery_status(lock: tauri::State<SharedLock>) -> bool {
 
 #[tauri::command]
 fn create_recovery_code(lock: tauri::State<SharedLock>) -> Result<String, String> {
+    require_reauth(&lock, "create_recovery_code")?;
     lock.lock().unwrap().create_recovery()
 }
 
@@ -809,6 +1179,13 @@ pub fn run() {
             )));
             app.manage(pairing_state.clone());
             app.manage(sync_state.clone());
+            app.manage(Arc::new(Mutex::new(opg_core::roles::Role::Owner)));
+            let owner_key =
+                parent::OwnerKey::load_or_create(&data_dir).map_err(std::io::Error::other)?;
+            app.manage(Arc::new(owner_key));
+            app.manage(Arc::new(Mutex::new(parent::ParentSessions::load(
+                &data_dir,
+            ))));
 
             let handle = app.handle().clone();
             let server_cert = cert::load_or_generate(
@@ -848,23 +1225,44 @@ fn gated<R: tauri::Runtime>(invoke: tauri::ipc::Invoke<R>) -> bool {
         invoke.resolver.reject("The dashboard is locked.");
         return true;
     }
+    let role = invoke
+        .message
+        .webview()
+        .try_state::<SharedParentRole>()
+        .map(|role| *role.lock().unwrap())
+        .unwrap_or(opg_core::roles::Role::Owner);
+    if !access::command_allowed(invoke.message.command(), role) {
+        invoke.resolver.reject("This role cannot run this command.");
+        return true;
+    }
     commands(invoke)
 }
 
 fn commands<R: tauri::Runtime>(invoke: tauri::ipc::Invoke<R>) -> bool {
     let handler: fn(tauri::ipc::Invoke<R>) -> bool = tauri::generate_handler![
         lock_status,
+        build_report,
         create_passphrase,
         unlock_dashboard,
         lock_dashboard,
+        reauth_dashboard,
         change_passphrase,
         recovery_status,
         create_recovery_code,
         recover_dashboard,
         get_pairing_info,
+        new_pairing_code,
+        accept_invite_uri,
+        accept_invite_manual,
+        create_parent_invite,
+        connect_parent_invite,
+        list_parent_grants,
+        revoke_parent_device,
         set_remote_config,
         list_paired_devices,
         get_blocked_apps,
+        get_device_rules,
+        set_device_rules,
         set_blocked_apps,
         get_blocked_domains,
         set_blocked_domains,
@@ -954,9 +1352,9 @@ fn commands<R: tauri::Runtime>(invoke: tauri::ipc::Invoke<R>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::{Value, json};
+    use serde_json::{json, Value};
     use tauri::test::{
-        INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, mock_context, noop_assets,
+        get_ipc_response, mock_builder, mock_context, noop_assets, MockRuntime, INVOKE_KEY,
     };
 
     fn call(
@@ -1001,14 +1399,12 @@ mod tests {
         assert_eq!(call(&webview, "list_paired_devices", json!({})), locked);
         assert_eq!(call(&webview, "get_pairing_info", json!({})), locked);
         assert!(call(&webview, "lock_status", json!({})).is_ok());
-        assert!(
-            call(
-                &webview,
-                "create_passphrase",
-                json!({ "passphrase": "correct horse" })
-            )
-            .is_ok()
-        );
+        assert!(call(
+            &webview,
+            "create_passphrase",
+            json!({ "passphrase": "correct horse" })
+        )
+        .is_ok());
         assert_eq!(
             call(&webview, "list_paired_devices", json!({})),
             Ok(json!([]))
@@ -1016,23 +1412,19 @@ mod tests {
 
         assert!(call(&webview, "lock_dashboard", json!({})).is_ok());
         assert_eq!(call(&webview, "list_paired_devices", json!({})), locked);
-        assert!(
-            call(
-                &webview,
-                "unlock_dashboard",
-                json!({ "passphrase": "wrong one" })
-            )
-            .is_err()
-        );
+        assert!(call(
+            &webview,
+            "unlock_dashboard",
+            json!({ "passphrase": "wrong one" })
+        )
+        .is_err());
         assert_eq!(call(&webview, "list_paired_devices", json!({})), locked);
-        assert!(
-            call(
-                &webview,
-                "unlock_dashboard",
-                json!({ "passphrase": "correct horse" })
-            )
-            .is_ok()
-        );
+        assert!(call(
+            &webview,
+            "unlock_dashboard",
+            json!({ "passphrase": "correct horse" })
+        )
+        .is_ok());
         assert_eq!(
             call(&webview, "list_paired_devices", json!({})),
             Ok(json!([]))

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Pagari.Text.Display" parent="@android:style/TextAppearance.Material.Headline">
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:textColor">@color/pagari_text</item>
+    </style>
+
+    <style name="Pagari.Text.Title" parent="@android:style/TextAppearance.Material.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textColor">@color/pagari_text</item>
+    </style>
+
+    <style name="Pagari.Text.Subtitle" parent="@android:style/TextAppearance.Material.Subhead">
+        <item name="android:textSize">@dimen/text_subtitle</item>
+        <item name="android:textColor">@color/pagari_text</item>
+    </style>
+
+    <style name="Pagari.Text.Body" parent="@android:style/TextAppearance.Material.Body1">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/pagari_text</item>
+    </style>
+
+    <style name="Pagari.Text.Hint" parent="@android:style/TextAppearance.Material.Body1">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/pagari_text_secondary</item>
+    </style>
+</resources>

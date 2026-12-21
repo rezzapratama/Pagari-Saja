@@ -864,6 +864,20 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -921,6 +935,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_opg_core_fn_constructor_policyengine_new(uniffi_out_err: UniffiRustCallStatus, 
     ): Pointer
+    fun uniffi_opg_core_fn_method_policyengine_apply_rules_json_versioned(`ptr`: Pointer,`json`: RustBuffer.ByValue,`expectedVersion`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
     fun uniffi_opg_core_fn_method_policyengine_check_domain(`ptr`: Pointer,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_method_policyengine_check_domain_with_list(`ptr`: Pointer,`text`: RustBuffer.ByValue,`listAvailable`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -943,6 +959,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_opg_core_fn_method_policyengine_rules(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_method_policyengine_rules_version(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
     fun uniffi_opg_core_fn_method_policyengine_should_reject_call(`ptr`: Pointer,`number`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_method_policyengine_warning_due(`ptr`: Pointer,`package`: RustBuffer.ByValue,`usedMsToday`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1003,13 +1021,19 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_aggregate_categories(`reasons`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_build_report(`input`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_bypass_code(`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_category_of(`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_child_id_for_token(`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_classify_image_scores(`scores`: RustBuffer.ByValue,`thresholds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_detect_bypass(`signals`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_digest_audit_entries(`entries`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_dns_nxdomain(`packet`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1017,6 +1041,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_domain_blocked(`domain`: RustBuffer.ByValue,`blocked`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    fun uniffi_opg_core_fn_func_encode_release_report(`report`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_generate_keypair(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_generate_pairing_code(uniffi_out_err: UniffiRustCallStatus, 
@@ -1028,6 +1054,8 @@ internal interface UniffiLib : Library {
     fun uniffi_opg_core_fn_func_normalize_host(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_open(`recipient`: RustBuffer.ByValue,`senderPublic`: RustBuffer.ByValue,`aad`: RustBuffer.ByValue,`sealed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_parse_pair_uri(`uri`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_parse_rules_json(`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1159,19 +1187,27 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_opg_core_checksum_func_aggregate_categories(
     ): Short
+    fun uniffi_opg_core_checksum_func_build_report(
+    ): Short
     fun uniffi_opg_core_checksum_func_bypass_code(
     ): Short
     fun uniffi_opg_core_checksum_func_category_of(
     ): Short
+    fun uniffi_opg_core_checksum_func_child_id_for_token(
+    ): Short
     fun uniffi_opg_core_checksum_func_classify_image_scores(
     ): Short
     fun uniffi_opg_core_checksum_func_detect_bypass(
+    ): Short
+    fun uniffi_opg_core_checksum_func_digest_audit_entries(
     ): Short
     fun uniffi_opg_core_checksum_func_dns_nxdomain(
     ): Short
     fun uniffi_opg_core_checksum_func_dns_question(
     ): Short
     fun uniffi_opg_core_checksum_func_domain_blocked(
+    ): Short
+    fun uniffi_opg_core_checksum_func_encode_release_report(
     ): Short
     fun uniffi_opg_core_checksum_func_generate_keypair(
     ): Short
@@ -1184,6 +1220,8 @@ internal interface UniffiLib : Library {
     fun uniffi_opg_core_checksum_func_normalize_host(
     ): Short
     fun uniffi_opg_core_checksum_func_open(
+    ): Short
+    fun uniffi_opg_core_checksum_func_parse_pair_uri(
     ): Short
     fun uniffi_opg_core_checksum_func_parse_rules_json(
     ): Short
@@ -1221,6 +1259,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_opg_core_checksum_method_notificationqueue_to_json(
     ): Short
+    fun uniffi_opg_core_checksum_method_policyengine_apply_rules_json_versioned(
+    ): Short
     fun uniffi_opg_core_checksum_method_policyengine_check_domain(
     ): Short
     fun uniffi_opg_core_checksum_method_policyengine_check_domain_with_list(
@@ -1242,6 +1282,8 @@ internal interface UniffiLib : Library {
     fun uniffi_opg_core_checksum_method_policyengine_replace_rules_json(
     ): Short
     fun uniffi_opg_core_checksum_method_policyengine_rules(
+    ): Short
+    fun uniffi_opg_core_checksum_method_policyengine_rules_version(
     ): Short
     fun uniffi_opg_core_checksum_method_policyengine_should_reject_call(
     ): Short
@@ -1319,16 +1361,25 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_opg_core_checksum_func_aggregate_categories() != 13595.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_opg_core_checksum_func_build_report() != 23195.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_opg_core_checksum_func_bypass_code() != 19801.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_category_of() != 49833.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_opg_core_checksum_func_child_id_for_token() != 2704.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_opg_core_checksum_func_classify_image_scores() != 61401.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_detect_bypass() != 10827.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_digest_audit_entries() != 57011.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_dns_nxdomain() != 5791.toShort()) {
@@ -1338,6 +1389,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_domain_blocked() != 37420.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_encode_release_report() != 34529.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_generate_keypair() != 59615.toShort()) {
@@ -1356,6 +1410,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_open() != 38147.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_parse_pair_uri() != 12155.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_parse_rules_json() != 64785.toShort()) {
@@ -1412,6 +1469,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_opg_core_checksum_method_notificationqueue_to_json() != 62134.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_opg_core_checksum_method_policyengine_apply_rules_json_versioned() != 63980.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_opg_core_checksum_method_policyengine_check_domain() != 42468.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1443,6 +1503,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_method_policyengine_rules() != 50735.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_method_policyengine_rules_version() != 13397.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_method_policyengine_should_reject_call() != 46255.toShort()) {
@@ -1642,6 +1705,29 @@ public object FfiConverterULong: FfiConverter<ULong, Long> {
 
     override fun write(value: ULong, buf: ByteBuffer) {
         buf.putLong(value.toLong())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterLong: FfiConverter<Long, Long> {
+    override fun lift(value: Long): Long {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Long {
+        return buf.getLong()
+    }
+
+    override fun lower(value: Long): Long {
+        return value
+    }
+
+    override fun allocationSize(value: Long) = 8UL
+
+    override fun write(value: Long, buf: ByteBuffer) {
+        buf.putLong(value)
     }
 }
 
@@ -2598,6 +2684,14 @@ public object FfiConverterTypeNotificationQueue: FfiConverter<NotificationQueue,
 public interface PolicyEngineInterface {
     
     /**
+     * Terapkan aturan hanya bila versi harapan cocok.
+     *
+     * Anak menetapkan versi. Orang tua mengirim versi harapan. Setelah
+     * menerima, anak menaikkan versinya satu.
+     */
+    fun `applyRulesJsonVersioned`(`json`: kotlin.String, `expectedVersion`: kotlin.ULong): kotlin.ULong
+    
+    /**
      * Keputusan untuk satu teks domain atau URL.
      */
     fun `checkDomain`(`text`: kotlin.String): DomainDecision
@@ -2654,6 +2748,11 @@ public interface PolicyEngineInterface {
      * Salinan snapshot aturan berlaku.
      */
     fun `rules`(): FamilyRules
+    
+    /**
+     * Versi kebijakan yang sedang berlaku.
+     */
+    fun `rulesVersion`(): kotlin.ULong
     
     /**
      * Keputusan untuk satu nomor panggilan masuk.
@@ -2758,6 +2857,25 @@ open class PolicyEngine: Disposable, AutoCloseable, PolicyEngineInterface {
             UniffiLib.INSTANCE.uniffi_opg_core_fn_clone_policyengine(pointer!!, status)
         }
     }
+
+    
+    /**
+     * Terapkan aturan hanya bila versi harapan cocok.
+     *
+     * Anak menetapkan versi. Orang tua mengirim versi harapan. Setelah
+     * menerima, anak menaikkan versinya satu.
+     */
+    @Throws(PolicyException::class)override fun `applyRulesJsonVersioned`(`json`: kotlin.String, `expectedVersion`: kotlin.ULong): kotlin.ULong {
+            return FfiConverterULong.lift(
+    callWithPointer {
+    uniffiRustCallWithError(PolicyException) { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_method_policyengine_apply_rules_json_versioned(
+        it, FfiConverterString.lower(`json`),FfiConverterULong.lower(`expectedVersion`),_status)
+}
+    }
+    )
+    }
+    
 
     
     /**
@@ -2919,6 +3037,21 @@ open class PolicyEngine: Disposable, AutoCloseable, PolicyEngineInterface {
     callWithPointer {
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_method_policyengine_rules(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Versi kebijakan yang sedang berlaku.
+     */override fun `rulesVersion`(): kotlin.ULong {
+            return FfiConverterULong.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_method_policyengine_rules_version(
         it, _status)
 }
     }
@@ -4181,6 +4314,41 @@ public object FfiConverterTypeDetectionEvent: FfiConverterRustBuffer<DetectionEv
 
 
 /**
+ * Satu fakta diagnostik yang diizinkan.
+ */
+data class DiagnosticItem (
+    var `key`: DiagnosticKey, 
+    var `value`: kotlin.String
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDiagnosticItem: FfiConverterRustBuffer<DiagnosticItem> {
+    override fun read(buf: ByteBuffer): DiagnosticItem {
+        return DiagnosticItem(
+            FfiConverterTypeDiagnosticKey.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DiagnosticItem) = (
+            FfiConverterTypeDiagnosticKey.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`value`)
+    )
+
+    override fun write(value: DiagnosticItem, buf: ByteBuffer) {
+            FfiConverterTypeDiagnosticKey.write(value.`key`, buf)
+            FfiConverterString.write(value.`value`, buf)
+    }
+}
+
+
+
+/**
  * Satu pertanyaan DNS dari paket kueri.
  */
 data class DnsQuestion (
@@ -5027,6 +5195,49 @@ public object FfiConverterTypeNotificationMeta: FfiConverterRustBuffer<Notificat
 
 
 
+/**
+ * Isi QR yang sudah divalidasi.
+ */
+data class PairUri (
+    var `host`: kotlin.String, 
+    var `port`: kotlin.UShort, 
+    var `code`: kotlin.String, 
+    var `purpose`: PairPurpose
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePairUri: FfiConverterRustBuffer<PairUri> {
+    override fun read(buf: ByteBuffer): PairUri {
+        return PairUri(
+            FfiConverterString.read(buf),
+            FfiConverterUShort.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypePairPurpose.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PairUri) = (
+            FfiConverterString.allocationSize(value.`host`) +
+            FfiConverterUShort.allocationSize(value.`port`) +
+            FfiConverterString.allocationSize(value.`code`) +
+            FfiConverterTypePairPurpose.allocationSize(value.`purpose`)
+    )
+
+    override fun write(value: PairUri, buf: ByteBuffer) {
+            FfiConverterString.write(value.`host`, buf)
+            FfiConverterUShort.write(value.`port`, buf)
+            FfiConverterString.write(value.`code`, buf)
+            FfiConverterTypePairPurpose.write(value.`purpose`, buf)
+    }
+}
+
+
+
 data class Record (
     var `id`: kotlin.String, 
     var `kind`: RecordKind, 
@@ -5115,6 +5326,100 @@ public object FfiConverterTypeRecordInput: FfiConverterRustBuffer<RecordInput> {
 
 
 
+/**
+ * Pesan terakhir anak sebelum data lokal dihapus.
+ */
+data class ReleaseReport (
+    var `childId`: kotlin.String, 
+    var `releasedAtMs`: kotlin.ULong, 
+    var `policyVersion`: kotlin.ULong, 
+    var `auditDigest`: kotlin.String, 
+    var `reason`: ReleaseReason
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReleaseReport: FfiConverterRustBuffer<ReleaseReport> {
+    override fun read(buf: ByteBuffer): ReleaseReport {
+        return ReleaseReport(
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeReleaseReason.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReleaseReport) = (
+            FfiConverterString.allocationSize(value.`childId`) +
+            FfiConverterULong.allocationSize(value.`releasedAtMs`) +
+            FfiConverterULong.allocationSize(value.`policyVersion`) +
+            FfiConverterString.allocationSize(value.`auditDigest`) +
+            FfiConverterTypeReleaseReason.allocationSize(value.`reason`)
+    )
+
+    override fun write(value: ReleaseReport, buf: ByteBuffer) {
+            FfiConverterString.write(value.`childId`, buf)
+            FfiConverterULong.write(value.`releasedAtMs`, buf)
+            FfiConverterULong.write(value.`policyVersion`, buf)
+            FfiConverterString.write(value.`auditDigest`, buf)
+            FfiConverterTypeReleaseReason.write(value.`reason`, buf)
+    }
+}
+
+
+
+/**
+ * Laporan siap dikirim.
+ */
+data class RenderedReport (
+    var `subject`: kotlin.String, 
+    var `bodySummary`: kotlin.String, 
+    var `bodyFull`: kotlin.String, 
+    var `attachmentName`: kotlin.String, 
+    var `needsAttachment`: kotlin.Boolean
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRenderedReport: FfiConverterRustBuffer<RenderedReport> {
+    override fun read(buf: ByteBuffer): RenderedReport {
+        return RenderedReport(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RenderedReport) = (
+            FfiConverterString.allocationSize(value.`subject`) +
+            FfiConverterString.allocationSize(value.`bodySummary`) +
+            FfiConverterString.allocationSize(value.`bodyFull`) +
+            FfiConverterString.allocationSize(value.`attachmentName`) +
+            FfiConverterBoolean.allocationSize(value.`needsAttachment`)
+    )
+
+    override fun write(value: RenderedReport, buf: ByteBuffer) {
+            FfiConverterString.write(value.`subject`, buf)
+            FfiConverterString.write(value.`bodySummary`, buf)
+            FfiConverterString.write(value.`bodyFull`, buf)
+            FfiConverterString.write(value.`attachmentName`, buf)
+            FfiConverterBoolean.write(value.`needsAttachment`, buf)
+    }
+}
+
+
+
 data class Report (
     var `fromMs`: kotlin.ULong, 
     var `toMs`: kotlin.ULong, 
@@ -5182,6 +5487,96 @@ public object FfiConverterTypeReportCount: FfiConverterRustBuffer<ReportCount> {
     override fun write(value: ReportCount, buf: ByteBuffer) {
             FfiConverterTypeRecordKind.write(value.`kind`, buf)
             FfiConverterULong.write(value.`count`, buf)
+    }
+}
+
+
+
+/**
+ * Isi laporan yang diketik pengguna.
+ */
+data class ReportDraft (
+    var `kind`: ReportKind, 
+    var `observed`: kotlin.String, 
+    var `expected`: kotlin.String, 
+    var `steps`: kotlin.String, 
+    var `impact`: ReportImpact
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportDraft: FfiConverterRustBuffer<ReportDraft> {
+    override fun read(buf: ByteBuffer): ReportDraft {
+        return ReportDraft(
+            FfiConverterTypeReportKind.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeReportImpact.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReportDraft) = (
+            FfiConverterTypeReportKind.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`observed`) +
+            FfiConverterString.allocationSize(value.`expected`) +
+            FfiConverterString.allocationSize(value.`steps`) +
+            FfiConverterTypeReportImpact.allocationSize(value.`impact`)
+    )
+
+    override fun write(value: ReportDraft, buf: ByteBuffer) {
+            FfiConverterTypeReportKind.write(value.`kind`, buf)
+            FfiConverterString.write(value.`observed`, buf)
+            FfiConverterString.write(value.`expected`, buf)
+            FfiConverterString.write(value.`steps`, buf)
+            FfiConverterTypeReportImpact.write(value.`impact`, buf)
+    }
+}
+
+
+
+/**
+ * Masukan lengkap untuk [`build_report`].
+ */
+data class ReportInput (
+    var `draft`: ReportDraft, 
+    var `diagnostics`: List<DiagnosticItem>, 
+    var `language`: ReportLanguage, 
+    var `generatedAtMs`: kotlin.Long
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportInput: FfiConverterRustBuffer<ReportInput> {
+    override fun read(buf: ByteBuffer): ReportInput {
+        return ReportInput(
+            FfiConverterTypeReportDraft.read(buf),
+            FfiConverterSequenceTypeDiagnosticItem.read(buf),
+            FfiConverterTypeReportLanguage.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReportInput) = (
+            FfiConverterTypeReportDraft.allocationSize(value.`draft`) +
+            FfiConverterSequenceTypeDiagnosticItem.allocationSize(value.`diagnostics`) +
+            FfiConverterTypeReportLanguage.allocationSize(value.`language`) +
+            FfiConverterLong.allocationSize(value.`generatedAtMs`)
+    )
+
+    override fun write(value: ReportInput, buf: ByteBuffer) {
+            FfiConverterTypeReportDraft.write(value.`draft`, buf)
+            FfiConverterSequenceTypeDiagnosticItem.write(value.`diagnostics`, buf)
+            FfiConverterTypeReportLanguage.write(value.`language`, buf)
+            FfiConverterLong.write(value.`generatedAtMs`, buf)
     }
 }
 
@@ -5694,6 +6089,47 @@ public object FfiConverterTypeDetectError : FfiConverterRustBuffer<DetectExcepti
 
 
 /**
+ * Kunci diagnostik yang diizinkan. Di luar daftar ini tidak dapat dikirim.
+ */
+
+enum class DiagnosticKey {
+    
+    APP_VERSION,
+    PLATFORM,
+    OS_VERSION,
+    DEVICE_MODEL,
+    SERVICE_STATUS,
+    PERMISSION_STATUS,
+    RULES_VERSION,
+    PAIRING_STATUS,
+    LAST_ERROR,
+    REPORT_TIME;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDiagnosticKey: FfiConverterRustBuffer<DiagnosticKey> {
+    override fun read(buf: ByteBuffer) = try {
+        DiagnosticKey.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: DiagnosticKey) = 4UL
+
+    override fun write(value: DiagnosticKey, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
  * Kategori gambar yang diskor model.
  */
 
@@ -5881,6 +6317,218 @@ public object FfiConverterTypeMediaKind: FfiConverterRustBuffer<MediaKind> {
 
 
 
+/**
+ * Tujuan tiket. Menentukan alur mana yang boleh memakai QR.
+ */
+
+enum class PairPurpose {
+    
+    /**
+     * Perangkat anak memindai QR dashboard.
+     */
+    CHILD,
+    /**
+     * Perangkat orang tua tambahan menerima undangan.
+     */
+    PARENT;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePairPurpose: FfiConverterRustBuffer<PairPurpose> {
+    override fun read(buf: ByteBuffer) = try {
+        PairPurpose.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: PairPurpose) = 4UL
+
+    override fun write(value: PairPurpose, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+
+sealed class PairUriException: kotlin.Exception() {
+    
+    class TooLong(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class BadScheme(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class BadVersion(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class BadParam(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class MissingParam(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class BadHost(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class BadPort(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class BadCode(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+    class BadPurpose(
+        ) : PairUriException() {
+        override val message
+            get() = ""
+    }
+    
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<PairUriException> {
+        override fun lift(error_buf: RustBuffer.ByValue): PairUriException = FfiConverterTypePairUriError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePairUriError : FfiConverterRustBuffer<PairUriException> {
+    override fun read(buf: ByteBuffer): PairUriException {
+        
+
+        return when(buf.getInt()) {
+            1 -> PairUriException.TooLong()
+            2 -> PairUriException.BadScheme()
+            3 -> PairUriException.BadVersion()
+            4 -> PairUriException.BadParam()
+            5 -> PairUriException.MissingParam()
+            6 -> PairUriException.BadHost()
+            7 -> PairUriException.BadPort()
+            8 -> PairUriException.BadCode()
+            9 -> PairUriException.BadPurpose()
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: PairUriException): ULong {
+        return when(value) {
+            is PairUriException.TooLong -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.BadScheme -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.BadVersion -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.BadParam -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.MissingParam -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.BadHost -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.BadPort -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.BadCode -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PairUriException.BadPurpose -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: PairUriException, buf: ByteBuffer) {
+        when(value) {
+            is PairUriException.TooLong -> {
+                buf.putInt(1)
+                Unit
+            }
+            is PairUriException.BadScheme -> {
+                buf.putInt(2)
+                Unit
+            }
+            is PairUriException.BadVersion -> {
+                buf.putInt(3)
+                Unit
+            }
+            is PairUriException.BadParam -> {
+                buf.putInt(4)
+                Unit
+            }
+            is PairUriException.MissingParam -> {
+                buf.putInt(5)
+                Unit
+            }
+            is PairUriException.BadHost -> {
+                buf.putInt(6)
+                Unit
+            }
+            is PairUriException.BadPort -> {
+                buf.putInt(7)
+                Unit
+            }
+            is PairUriException.BadCode -> {
+                buf.putInt(8)
+                Unit
+            }
+            is PairUriException.BadPurpose -> {
+                buf.putInt(9)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
 
 
 /**
@@ -5918,6 +6566,12 @@ sealed class PolicyException: kotlin.Exception() {
             get() = ""
     }
     
+    class VersionConflict(
+        ) : PolicyException() {
+        override val message
+            get() = ""
+    }
+    
 
     companion object ErrorHandler : UniffiRustCallStatusErrorHandler<PolicyException> {
         override fun lift(error_buf: RustBuffer.ByValue): PolicyException = FfiConverterTypePolicyError.lift(error_buf)
@@ -5939,6 +6593,7 @@ public object FfiConverterTypePolicyError : FfiConverterRustBuffer<PolicyExcepti
             3 -> PolicyException.InvalidValue()
             4 -> PolicyException.InvalidSchedule()
             5 -> PolicyException.InvalidException()
+            6 -> PolicyException.VersionConflict()
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -5962,6 +6617,10 @@ public object FfiConverterTypePolicyError : FfiConverterRustBuffer<PolicyExcepti
                 4UL
             )
             is PolicyException.InvalidException -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PolicyException.VersionConflict -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
@@ -5990,6 +6649,10 @@ public object FfiConverterTypePolicyError : FfiConverterRustBuffer<PolicyExcepti
                 buf.putInt(5)
                 Unit
             }
+            is PolicyException.VersionConflict -> {
+                buf.putInt(6)
+                Unit
+            }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 
@@ -6010,6 +6673,7 @@ enum class RecordKind {
     KEYWORD,
     ENFORCEMENT_FAILURE,
     PARENT_DEVICE,
+    PARENT_GRANT,
     CHILD_DEVICE,
     PAIRING,
     PROTECTION_PROFILE,
@@ -6050,6 +6714,300 @@ public object FfiConverterTypeRecordKind: FfiConverterRustBuffer<RecordKind> {
     override fun allocationSize(value: RecordKind) = 4UL
 
     override fun write(value: RecordKind, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+
+/**
+ * Galat laporan pelepasan untuk platform.
+ */
+sealed class ReleaseException: kotlin.Exception() {
+    
+    class Invalid(
+        ) : ReleaseException() {
+        override val message
+            get() = ""
+    }
+    
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<ReleaseException> {
+        override fun lift(error_buf: RustBuffer.ByValue): ReleaseException = FfiConverterTypeReleaseError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReleaseError : FfiConverterRustBuffer<ReleaseException> {
+    override fun read(buf: ByteBuffer): ReleaseException {
+        
+
+        return when(buf.getInt()) {
+            1 -> ReleaseException.Invalid()
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: ReleaseException): ULong {
+        return when(value) {
+            is ReleaseException.Invalid -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: ReleaseException, buf: ByteBuffer) {
+        when(value) {
+            is ReleaseException.Invalid -> {
+                buf.putInt(1)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+/**
+ * Alasan perangkat anak berhenti terpasang.
+ */
+
+enum class ReleaseReason {
+    
+    OWNER_RELEASE,
+    OWNER_RECOVER,
+    CHILD_RESET;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReleaseReason: FfiConverterRustBuffer<ReleaseReason> {
+    override fun read(buf: ByteBuffer) = try {
+        ReleaseReason.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: ReleaseReason) = 4UL
+
+    override fun write(value: ReleaseReason, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+
+/**
+ * Kesalahan laporan.
+ */
+sealed class ReportException: kotlin.Exception() {
+    
+    class EmptyObserved(
+        ) : ReportException() {
+        override val message
+            get() = ""
+    }
+    
+    class EmptyExpected(
+        ) : ReportException() {
+        override val message
+            get() = ""
+    }
+    
+    class TooLong(
+        ) : ReportException() {
+        override val message
+            get() = ""
+    }
+    
+    class TooManyDiagnostics(
+        ) : ReportException() {
+        override val message
+            get() = ""
+    }
+    
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<ReportException> {
+        override fun lift(error_buf: RustBuffer.ByValue): ReportException = FfiConverterTypeReportError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportError : FfiConverterRustBuffer<ReportException> {
+    override fun read(buf: ByteBuffer): ReportException {
+        
+
+        return when(buf.getInt()) {
+            1 -> ReportException.EmptyObserved()
+            2 -> ReportException.EmptyExpected()
+            3 -> ReportException.TooLong()
+            4 -> ReportException.TooManyDiagnostics()
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: ReportException): ULong {
+        return when(value) {
+            is ReportException.EmptyObserved -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is ReportException.EmptyExpected -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is ReportException.TooLong -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is ReportException.TooManyDiagnostics -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: ReportException, buf: ByteBuffer) {
+        when(value) {
+            is ReportException.EmptyObserved -> {
+                buf.putInt(1)
+                Unit
+            }
+            is ReportException.EmptyExpected -> {
+                buf.putInt(2)
+                Unit
+            }
+            is ReportException.TooLong -> {
+                buf.putInt(3)
+                Unit
+            }
+            is ReportException.TooManyDiagnostics -> {
+                buf.putInt(4)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+/**
+ * Dampak masalah bagi pengguna.
+ */
+
+enum class ReportImpact {
+    
+    BLOCKED,
+    ANNOYING,
+    MINOR;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportImpact: FfiConverterRustBuffer<ReportImpact> {
+    override fun read(buf: ByteBuffer) = try {
+        ReportImpact.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: ReportImpact) = 4UL
+
+    override fun write(value: ReportImpact, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * Jenis laporan.
+ */
+
+enum class ReportKind {
+    
+    BUG,
+    FEATURE,
+    DATA_ERROR,
+    OTHER;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportKind: FfiConverterRustBuffer<ReportKind> {
+    override fun read(buf: ByteBuffer) = try {
+        ReportKind.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: ReportKind) = 4UL
+
+    override fun write(value: ReportKind, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * Bahasa label laporan. Mengikuti bahasa antarmuka aktif.
+ */
+
+enum class ReportLanguage {
+    
+    ID,
+    EN,
+    MS_MY;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportLanguage: FfiConverterRustBuffer<ReportLanguage> {
+    override fun read(buf: ByteBuffer) = try {
+        ReportLanguage.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: ReportLanguage) = 4UL
+
+    override fun write(value: ReportLanguage, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -6608,6 +7566,34 @@ public object FfiConverterSequenceTypeDetectionEvent: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeDiagnosticItem: FfiConverterRustBuffer<List<DiagnosticItem>> {
+    override fun read(buf: ByteBuffer): List<DiagnosticItem> {
+        val len = buf.getInt()
+        return List<DiagnosticItem>(len) {
+            FfiConverterTypeDiagnosticItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DiagnosticItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDiagnosticItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DiagnosticItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDiagnosticItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeDowntimeSchedule: FfiConverterRustBuffer<List<DowntimeSchedule>> {
     override fun read(buf: ByteBuffer): List<DowntimeSchedule> {
         val len = buf.getInt()
@@ -7031,6 +8017,19 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     
 
         /**
+         * Susun laporan terredaksi dari masukan yang aman.
+         */
+    @Throws(ReportException::class) fun `buildReport`(`input`: ReportInput): RenderedReport {
+            return FfiConverterTypeRenderedReport.lift(
+    uniffiRustCallWithError(ReportException) { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_build_report(
+        FfiConverterTypeReportInput.lower(`input`),_status)
+}
+    )
+    }
+    
+
+        /**
          * Kode stabil satu jenis bypass, untuk laporan dan dashboard.
          */ fun `bypassCode`(`kind`: BypassKind): kotlin.String {
             return FfiConverterString.lift(
@@ -7052,6 +8051,15 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_category_of(
         FfiConverterString.lower(`reason`),_status)
+}
+    )
+    }
+    
+ fun `childIdForToken`(`token`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_child_id_for_token(
+        FfiConverterString.lower(`token`),_status)
 }
     )
     }
@@ -7080,6 +8088,15 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_detect_bypass(
         FfiConverterTypeBypassSignals.lower(`signals`),_status)
+}
+    )
+    }
+    
+ fun `digestAuditEntries`(`entries`: kotlin.ByteArray): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_digest_audit_entries(
+        FfiConverterByteArray.lower(`entries`),_status)
 }
     )
     }
@@ -7116,6 +8133,16 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_domain_blocked(
         FfiConverterString.lower(`domain`),FfiConverterSequenceString.lower(`blocked`),_status)
+}
+    )
+    }
+    
+
+    @Throws(ReleaseException::class) fun `encodeReleaseReport`(`report`: ReleaseReport): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    uniffiRustCallWithError(ReleaseException) { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_encode_release_report(
+        FfiConverterTypeReleaseReport.lower(`report`),_status)
 }
     )
     }
@@ -7187,6 +8214,19 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCallWithError(CryptoException) { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_open(
         FfiConverterTypeKeyPair.lower(`recipient`),FfiConverterByteArray.lower(`senderPublic`),FfiConverterByteArray.lower(`aad`),FfiConverterByteArray.lower(`sealed`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Urai URI QR dari Kotlin atau Swift. Logika tetap di sini, bukan di platform.
+         */
+    @Throws(PairUriException::class) fun `parsePairUri`(`uri`: kotlin.String): PairUri {
+            return FfiConverterTypePairUri.lift(
+    uniffiRustCallWithError(PairUriException) { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_parse_pair_uri(
+        FfiConverterString.lower(`uri`),_status)
 }
     )
     }

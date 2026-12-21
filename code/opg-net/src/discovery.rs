@@ -47,6 +47,18 @@ mod tests {
     }
 
     #[test]
+    fn txt_tidak_membawa_identitas_cloud() {
+        let txt = build_txt(5555);
+        assert!(txt
+            .iter()
+            .all(|(key, _)| key == TXT_PORT_KEY || key == TXT_VERSION_KEY));
+        // Kunci asing dari layanan lain diabaikan, bukan dipakai sebagai identitas.
+        let mut with_extra = txt;
+        with_extra.push(("issuer".to_string(), "https://accounts.example".to_string()));
+        assert_eq!(parse_txt(&with_extra), Some(5555));
+    }
+
+    #[test]
     fn versi_hilang_atau_salah_diabaikan() {
         let no_ver = vec![("port".to_string(), "5555".to_string())];
         assert_eq!(parse_txt(&no_ver), None);

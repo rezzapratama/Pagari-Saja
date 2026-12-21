@@ -5,20 +5,26 @@
     <link rel="stylesheet" href="/src/styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pagari Saja — Dasbor</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F6F9FC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
     <script type="module" src="/src/main.ts" defer></script>
   </head>
 
   <body>
   <a id="skip-link" class="skip-link" href="#main-content">Lewati ke konten</a>
     <section id="lock-screen" class="container" hidden>
+      <img class="brand-mark" src="/favicon.svg" alt="" width="40" height="40" />
       <h1>Pagari Saja</h1>
       <form id="lock-form">
         <p id="lock-prompt"></p>
         <p>
-          <input id="lock-passphrase" type="password" autocomplete="current-password" placeholder="frasa sandi" aria-label="Frasa sandi" />
-          <input id="lock-confirm" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi" aria-label="Ulangi frasa sandi" hidden />
+          <input id="lock-passphrase" type="password" autocomplete="current-password" placeholder="frasa sandi" aria-label="Frasa sandi" aria-describedby="lock-error" />
+          <input id="lock-confirm" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi" aria-label="Ulangi frasa sandi" aria-describedby="lock-error" hidden />
           <label><input id="lock-reveal" type="checkbox" /> Tampilkan</label>
-          <button id="lock-submit" type="submit">Buka kunci</button>
+          <button id="lock-submit" class="primary" type="submit">Buka kunci</button>
         </p>
         <p id="lock-caps" class="hint" hidden>Huruf besar aktif.</p>
       </form>
@@ -58,6 +64,7 @@
         <a href="#group-rules">Aturan</a>
         <a href="#group-activity">Aktivitas</a>
         <a href="#group-settings">Pengaturan</a>
+        <a href="#group-help" data-i18n="help.group">Bantuan</a>
       </nav>
       <p id="save-error" role="alert" hidden>
         <span id="save-error-text"></span>
@@ -115,7 +122,7 @@
         <summary>Pasangkan perangkat</summary>
         <ol>
           <li>Buka aplikasi agen di ponsel anak.</li>
-          <li>Masukkan alamat dan kode di bawah.</li>
+          <li>Pindai QR di ponsel anak, atau masukkan alamat dan kode.</li>
           <li>Setujui pemasangan di ponsel anak.</li>
         </ol>
         <p>
@@ -124,8 +131,42 @@
           Kode: <strong id="pairing-code">...</strong>
           <button id="copy-code-btn" type="button">Salin</button>
         </p>
-        <div id="pairing-qr" class="pairing-qr" role="img" aria-label="Kode QR berisi alamat dan kode pairing"></div>
+        <div id="pairing-qr" class="pairing-qr" role="img" aria-label="Kode QR berisi alamat, kode, dan tujuan pairing"></div>
+        <p id="pairing-expiry" class="hint" role="status">Kedaluwarsa dalam 10:00</p>
+        <button id="new-code-btn" type="button" hidden>Kode baru</button>
       </details>
+      <details id="parent-invite-details">
+        <summary>Undang orang tua lain</summary>
+        <p class="hint">Pilih perangkat anak dan peran. QR memakai tiket di atas, jadi hanya berlaku selama tiket itu berlaku.</p>
+        <p>
+          <select id="parent-invite-child" aria-label="Perangkat anak"></select>
+          <select id="parent-invite-role" aria-label="Peran perangkat orang tua">
+            <option value="viewer">Penonton</option>
+            <option value="admin">Admin</option>
+            <option value="owner">Pemilik</option>
+          </select>
+          <button id="parent-invite-btn" type="button">Tampilkan QR undangan</button>
+        </p>
+        <div id="parent-invite-qr" class="pairing-qr" role="img" aria-label="Kode QR undangan perangkat orang tua"></div>
+        <p id="parent-invite-status" class="hint" role="status"></p>
+        <h3>Perangkat orang tua</h3>
+        <ul id="parent-grant-list"></ul>
+        <p id="parent-grant-status" class="hint" role="status"></p>
+        <h3>Terima undangan</h3>
+        <p>
+          <input id="invite-uri" placeholder="Tempel URI undangan" aria-label="URI undangan" />
+          <button id="invite-accept-uri" type="button">Terima URI</button>
+        </p>
+        <p>
+          <input id="invite-host" placeholder="host" aria-label="Host dashboard" />
+          <input id="invite-port" placeholder="port" aria-label="Port" inputmode="numeric" />
+          <input id="invite-code" placeholder="kode 6 digit" aria-label="Kode pairing" inputmode="numeric" />
+          <button id="invite-accept-manual" type="button">Terima manual</button>
+        </p>
+        <button id="invite-connect" type="button">Hubungkan ke dashboard pemilik</button>
+        <p id="invite-status" class="hint" role="status"></p>
+      </details>
+      <div id="remote-section" hidden>
       <p>
         Path jarak jauh (opsional):
         <input id="remote-host" placeholder="alamat dasbor (LAN atau Tailscale)" aria-label="Host jarak jauh" size="24" />
@@ -133,6 +174,7 @@
         <button id="remote-save">Simpan</button>
         <span id="remote-status" role="status"></span>
       </p>
+      </div>
       </details>
 
       <details class="group" id="group-queue">
@@ -144,7 +186,23 @@
       </details>
       <details class="group" id="group-rules">
         <summary>Aturan <span class="stamp" data-stamp="rules"></span></summary>
-        <p class="hint">Aturan di grup ini berlaku untuk semua perangkat yang terpasang.</p>
+        <details id="device-policy-details">
+          <summary>Aturan per perangkat</summary>
+          <p class="hint">Pilih perangkat, lalu sunting payload aturannya. Aturan ini hanya berlaku untuk perangkat itu. Perangkat tanpa aturan khusus mengikuti aturan bawaan di bawah.</p>
+          <label>Perangkat
+            <select id="device-policy-select"></select>
+          </label>
+          <textarea id="device-policy-json" rows="10" spellcheck="false" aria-label="Payload aturan JSON perangkat"></textarea>
+          <button id="device-policy-load" type="button">Muat</button>
+          <button id="device-policy-apply" type="button">Terapkan</button>
+          <p id="device-policy-status" class="hint" role="status"></p>
+          <div id="device-policy-conflict" hidden>
+            <p id="device-policy-conflict-text" class="hint" role="alert"></p>
+            <button id="device-policy-reload" type="button">Muat ulang</button>
+            <button id="device-policy-resend" type="button">Kirim ulang</button>
+          </div>
+        </details>
+        <p class="hint">Aturan bawaan berlaku untuk perangkat yang belum punya aturan khusus.</p>
         <p class="hint">Tiga sumber aturan: daftar langsung (package/domain spesifik), katalog aplikasi (domain aplikasi), dan daftar filter (domain eksternal). Periksa ketiganya sebelum menambah aturan ganda.</p>
       <h2>Peringatan kata kunci</h2>
       <p>
@@ -310,9 +368,9 @@
       </p>
       <svg id="location-map" viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Peta lokasi terakhir anak dan zona aman"></svg>
       <ul class="map-legend">
-        <li><span class="legend-dot" style="background:#16a34a"></span> Lokasi terakhir</li>
-        <li><span class="legend-dot" style="background:#6b7280"></span> Sampel riwayat</li>
-        <li><span class="legend-dot" style="background:#f59e0b"></span> Tidak tepercaya</li>
+        <li><span class="legend-dot legend-last"></span> Lokasi terakhir</li>
+        <li><span class="legend-dot legend-sample"></span> Sampel riwayat</li>
+        <li><span class="legend-dot legend-untrusted"></span> Tidak tepercaya</li>
         <li><span class="legend-dot legend-ring"></span> Zona aman</li>
       </ul>
       <p id="map-detail" class="hint" role="status">Pilih titik di peta untuk melihat detailnya.</p>
@@ -426,6 +484,74 @@
         <span id="recovery-create-result" role="status"></span>
       </p>
       <p class="hint">Kode pemulihan dipakai sekali jika frasa sandi lupa. Simpan di tempat aman.</p>
+      </details>
+
+      <details class="group" id="group-help">
+        <summary><span data-i18n="help.group">Bantuan</span> <span class="stamp" data-stamp="help"></span></summary>
+
+        <h2 data-i18n="help.language">Bahasa</h2>
+        <p class="hint" data-i18n="help.languageHint">Bahasa untuk bagian Bantuan dan laporan.</p>
+        <p>
+          <select id="ui-language" aria-label="Bahasa antarmuka">
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+            <option value="ms-MY">Bahasa Melayu</option>
+          </select>
+        </p>
+
+        <h2 data-i18n="help.reportTitle">Laporkan masalah</h2>
+        <div class="row">
+          <select id="report-kind" data-i18n-aria="help.kind">
+            <option value="bug" data-i18n="help.kind.bug">Bug</option>
+            <option value="feature" data-i18n="help.kind.feature">Saran fitur</option>
+            <option value="data" data-i18n="help.kind.data">Data salah</option>
+            <option value="other" data-i18n="help.kind.other">Lainnya</option>
+          </select>
+          <select id="report-impact" data-i18n-aria="help.impact">
+            <option value="annoying" data-i18n="help.impact.annoying">Mengganggu</option>
+            <option value="blocked" data-i18n="help.impact.blocked">Tidak bisa dipakai</option>
+            <option value="minor" data-i18n="help.impact.minor">Kecil</option>
+          </select>
+        </div>
+        <p>
+          <label for="report-observed" data-i18n="help.observed">Apa terjadi</label>
+          <textarea id="report-observed" rows="3"></textarea>
+        </p>
+        <p>
+          <label for="report-expected" data-i18n="help.expected">Apa diharapkan</label>
+          <textarea id="report-expected" rows="3"></textarea>
+        </p>
+        <p>
+          <label for="report-steps" data-i18n="help.steps">Langkah reproduksi (opsional)</label>
+          <textarea id="report-steps" rows="2"></textarea>
+        </p>
+        <p>
+          <button id="report-preview" type="button" data-i18n="help.preview">Pratinjau</button>
+          <button id="report-send" type="button" disabled data-i18n="help.send">Kirim</button>
+          <button id="report-copy" type="button" disabled data-i18n="help.copy">Salin laporan</button>
+          <button id="report-download" type="button" disabled data-i18n="help.download">Unduh laporan</button>
+        </p>
+        <p id="report-error" role="alert" hidden></p>
+        <p class="hint" data-i18n="help.warning">Email dikirim dari akun email Anda sendiri. Periksa isi sebelum kirim.</p>
+        <div id="report-preview-box" hidden>
+          <h3 data-i18n="help.diagnostics">Diagnostik</h3>
+          <div id="report-diagnostics"></div>
+          <pre id="report-preview-text"></pre>
+        </div>
+
+        <h2 data-i18n="help.donation">Donasi</h2>
+        <p class="hint" data-i18n="help.donationHint">Sukarela. Semua fitur tetap tersedia tanpa donasi.</p>
+        <p>
+          <a href="https://m.dana.id/n/link/minta?full_url=https://qr.dana.id/v1/281012012020070891395810" target="_blank" rel="noopener noreferrer">DANA</a>
+          <a href="https://www.paypal.com/ncp/payment/WRXSP6NTTDZX6" target="_blank" rel="noopener noreferrer">PayPal</a>
+        </p>
+
+        <h2 data-i18n="help.about">Tentang</h2>
+        <p><span data-i18n="help.version">Versi</span> <span id="about-version"></span></p>
+        <p>
+          <span data-i18n="help.support">Email dukungan</span>:
+          <a id="about-support" href="#"></a>
+        </p>
       </details>
     </main>
   </body>

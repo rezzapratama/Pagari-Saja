@@ -42,7 +42,10 @@ let package = Package(
         .target(name: "PagariKit"),
         .target(
             name: "Pagari",
-            dependencies: ["PagariKit", "PolicyCore"]
+            dependencies: ["PagariKit", "PolicyCore"],
+            // Build toko App Store menyembunyikan donasi. Default: tampil.
+            swiftSettings: ProcessInfo.processInfo.environment["PAGARI_STORE_BUILD"] == "1"
+                ? [.define("STORE_BUILD")] : []
         ),
         .testTarget(
             name: "PagariKitTests",

@@ -9,10 +9,16 @@
 //! Modul ini MURNI (tanpa I/O): menghasilkan & mengonsumsi byte pesan. Transport
 //! (TCP) yang mengantarnya ada di crate `opg-net`.
 
+use std::collections::{HashSet, VecDeque};
+
+use crate::audit::{AuditAction, AuditEntry, AuditResult, AuditScope};
 use crate::crypto::{open_with_key, seal_with_key, KeyPair};
+use crate::roles::{allowed, Action, Role};
+use crate::storage::pairing_records::{ParentDeviceRecord, ParentGrantRecord};
 use hkdf::Hkdf;
 use rand::{rngs::OsRng, RngCore};
-use sha2::Sha256;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use spake2::{Ed25519Group, Identity, Password, Spake2};
 use zeroize::Zeroizing;
 
@@ -53,6 +59,21 @@ pub enum PairingError {
     Expired,
     #[error("kode pairing sudah dipakai")]
     AlreadyRedeemed,
+    #[error("amplop undangan rusak")]
+    InviteMalformed,
+    #[error("amplop undangan melebihi batas")]
+    InviteTooLarge,
+    #[error("nonce sudah dipakai")]
+    Replay,
+    #[error("laporan pelepasan rusak")]
+    ReleaseMalformed,
+}
+
+/// Galat laporan pelepasan untuk platform.
+#[derive(Debug, thiserror::Error, PartialEq, Eq, uniffi::Error)]
+pub enum ReleaseError {
+    #[error("laporan pelepasan tidak valid")]
+    Invalid,
 }
 
 /// Kode pairing berlaku satu kali selama 10 menit.
@@ -231,6 +252,585 @@ impl PairingAttempts {
     pub fn reset(&mut self) {
         self.fails = 0;
         self.locked_until_ms = None;
+    }
+}
+
+/// Amplop undangan perangkat orang tua. Dikirim setelah tiket ditukar.
+///
+/// Format biner ringkas: magic, grant, alamat anak, port, dan identitas anak.
+/// Kontrak: `contracts/parent-grant.md`.
+pub const INVITE_MAGIC: &[u8; 8] = b"OPGINV1\0";
+/// Batas amplop, termasuk grant.
+pub const MAX_INVITE_BYTES: usize = 1024;
+const MAX_GRANT_BYTES: usize = 768;
+const MAX_CHILD_ID_BYTES: usize = 128;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InviteEnvelope {
+    /// Grant kanonik ditambah tanda tangan pemilik.
+    pub grant: Vec<u8>,
+    pub child_host: String,
+    pub child_port: u16,
+    pub child_id: String,
+}
+
+impl InviteEnvelope {
+    pub fn encode(&self) -> Result<Vec<u8>, PairingError> {
+        self.validate()?;
+        let host = self.child_host.as_bytes();
+        let child = self.child_id.as_bytes();
+        let mut out = Vec::with_capacity(11 + self.grant.len() + host.len() + child.len());
+        out.extend_from_slice(INVITE_MAGIC);
+        out.extend_from_slice(&(self.grant.len() as u16).to_be_bytes());
+        out.extend_from_slice(&self.grant);
+        out.push(host.len() as u8);
+        out.extend_from_slice(host);
+        out.extend_from_slice(&self.child_port.to_be_bytes());
+        out.push(child.len() as u8);
+        out.extend_from_slice(child);
+        if out.len() > MAX_INVITE_BYTES {
+            return Err(PairingError::InviteTooLarge);
+        }
+        Ok(out)
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self, PairingError> {
+        if bytes.len() > MAX_INVITE_BYTES {
+            return Err(PairingError::InviteTooLarge);
+        }
+        let mut cursor = Cursor::new(bytes);
+        if cursor.take(INVITE_MAGIC.len())? != INVITE_MAGIC {
+            return Err(PairingError::InviteMalformed);
+        }
+        let grant_len = cursor.u16()? as usize;
+        let grant = cursor.take(grant_len)?.to_vec();
+        let host_len = cursor.u8()? as usize;
+        let host = std::str::from_utf8(cursor.take(host_len)?)
+            .map_err(|_| PairingError::InviteMalformed)?
+            .to_string();
+        let child_port = cursor.u16()?;
+        let child_len = cursor.u8()? as usize;
+        let child_id = std::str::from_utf8(cursor.take(child_len)?)
+            .map_err(|_| PairingError::InviteMalformed)?
+            .to_string();
+        if !cursor.is_empty() {
+            return Err(PairingError::InviteMalformed);
+        }
+        let value = Self {
+            grant,
+            child_host: host,
+            child_port,
+            child_id,
+        };
+        value.validate()?;
+        Ok(value)
+    }
+
+    /// Identitas anak di amplop harus sama dengan yang ada di grant.
+    pub fn matches_child(&self, child_id: &str) -> bool {
+        !child_id.is_empty() && self.child_id == child_id
+    }
+
+    fn validate(&self) -> Result<(), PairingError> {
+        if self.grant.is_empty()
+            || self.grant.len() > MAX_GRANT_BYTES
+            || !crate::pairing_qr::valid_host(&self.child_host)
+            || self.child_port == 0
+            || self.child_id.is_empty()
+            || self.child_id.len() > MAX_CHILD_ID_BYTES
+            || self.child_id.chars().any(|c| c.is_control())
+        {
+            return Err(PairingError::InviteMalformed);
+        }
+        Ok(())
+    }
+}
+
+struct Cursor<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> Cursor<'a> {
+    fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, pos: 0 }
+    }
+
+    fn take(&mut self, len: usize) -> Result<&'a [u8], PairingError> {
+        let end = self
+            .pos
+            .checked_add(len)
+            .ok_or(PairingError::InviteMalformed)?;
+        let slice = self
+            .bytes
+            .get(self.pos..end)
+            .ok_or(PairingError::InviteMalformed)?;
+        self.pos = end;
+        Ok(slice)
+    }
+
+    fn u8(&mut self) -> Result<u8, PairingError> {
+        Ok(self.take(1)?[0])
+    }
+
+    fn u16(&mut self) -> Result<u16, PairingError> {
+        let bytes = self.take(2)?;
+        Ok(u16::from_be_bytes([bytes[0], bytes[1]]))
+    }
+
+    fn is_empty(&self) -> bool {
+        self.pos == self.bytes.len()
+    }
+}
+
+/// Domain tanda tangan untuk aktivasi koneksi pertama.
+pub const HELLO_DOMAIN: &[u8] = b"pagari-parent-hello-v1";
+/// Nonce lama dibuang setelah batas ini.
+pub const MAX_SEEN_NONCES: usize = 1024;
+
+/// Hash grant kanonik tanpa tanda tangan.
+pub fn grant_hash(canonical_grant_without_signature: &[u8]) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(canonical_grant_without_signature);
+    hasher.finalize().into()
+}
+
+/// Pesan yang ditandatangani calon perangkat orang tua.
+pub fn hello_message(child_id: &str, nonce: &[u8; 32], grant_hash: &[u8; 32]) -> Vec<u8> {
+    let mut message = Vec::with_capacity(HELLO_DOMAIN.len() + 4 + child_id.len() + 64);
+    message.extend_from_slice(HELLO_DOMAIN);
+    message.extend_from_slice(&(child_id.len() as u32).to_be_bytes());
+    message.extend_from_slice(child_id.as_bytes());
+    message.extend_from_slice(nonce);
+    message.extend_from_slice(grant_hash);
+    message
+}
+
+/// Bukti kepemilikan kunci privat yang tercatat di grant.
+pub fn verify_parent_hello(
+    parent_public_key: Vec<u8>,
+    child_id: &str,
+    nonce: &[u8; 32],
+    grant_hash: &[u8; 32],
+    signature: Vec<u8>,
+) -> Result<(), PairingError> {
+    crate::crypto::verify_signature(
+        parent_public_key,
+        hello_message(child_id, nonce, grant_hash),
+        signature,
+    )
+    .map_err(|_| PairingError::BadMessage)
+}
+
+/// Penjaga nonce agar hello yang sama tidak diulang.
+#[derive(Debug, Default)]
+pub struct HelloReplayGuard {
+    seen: HashSet<[u8; 32]>,
+    order: VecDeque<[u8; 32]>,
+}
+
+impl HelloReplayGuard {
+    pub fn accept(&mut self, nonce: [u8; 32]) -> Result<(), PairingError> {
+        if !self.seen.insert(nonce) {
+            return Err(PairingError::Replay);
+        }
+        self.order.push_back(nonce);
+        while self.order.len() > MAX_SEEN_NONCES {
+            if let Some(old) = self.order.pop_front() {
+                self.seen.remove(&old);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Status aktivasi grant pada perangkat anak.
+///
+/// Grant belum aktif sampai hello terbukti dan nonce baru diterima.
+#[derive(Debug, Default)]
+pub struct GrantActivation {
+    pub activated_at_ms: Option<u64>,
+    replay: HelloReplayGuard,
+}
+
+impl GrantActivation {
+    pub fn is_active(&self) -> bool {
+        self.activated_at_ms.is_some()
+    }
+
+    /// Aktifkan sekali. Panggilan kedua ditolak.
+    pub fn activate(
+        &mut self,
+        parent_public_key: Vec<u8>,
+        child_id: &str,
+        nonce: [u8; 32],
+        grant_hash: [u8; 32],
+        signature: Vec<u8>,
+        now_ms: u64,
+    ) -> Result<(), PairingError> {
+        if self.is_active() {
+            return Err(PairingError::BadMessage);
+        }
+        verify_parent_hello(parent_public_key, child_id, &nonce, &grant_hash, signature)?;
+        self.replay.accept(nonce)?;
+        self.activated_at_ms = Some(now_ms);
+        Ok(())
+    }
+}
+
+/// Versi pesan pelepasan perangkat.
+pub const RELEASE_VERSION: &str = "pagari-release-v1";
+/// Batas ukuran pesan pelepasan.
+pub const MAX_RELEASE_BYTES: usize = 512;
+
+/// Alasan perangkat anak berhenti terpasang.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum ReleaseReason {
+    OwnerRelease,
+    OwnerRecover,
+    ChildReset,
+}
+
+/// Pesan terakhir anak sebelum data lokal dihapus.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
+pub struct ReleaseReport {
+    pub child_id: String,
+    pub released_at_ms: u64,
+    pub policy_version: u64,
+    pub audit_digest: String,
+    pub reason: ReleaseReason,
+}
+
+#[derive(Serialize, Deserialize)]
+struct ReleaseWire {
+    version: String,
+    child_id: String,
+    released_at_ms: u64,
+    policy_version: u64,
+    audit_digest: String,
+    reason: ReleaseReason,
+}
+
+impl ReleaseReport {
+    pub fn encode(&self) -> Result<Vec<u8>, PairingError> {
+        self.validate()?;
+        let wire = ReleaseWire {
+            version: RELEASE_VERSION.to_string(),
+            child_id: self.child_id.clone(),
+            released_at_ms: self.released_at_ms,
+            policy_version: self.policy_version,
+            audit_digest: self.audit_digest.clone(),
+            reason: self.reason,
+        };
+        let bytes = serde_json::to_vec(&wire).map_err(|_| PairingError::ReleaseMalformed)?;
+        if bytes.len() > MAX_RELEASE_BYTES {
+            return Err(PairingError::ReleaseMalformed);
+        }
+        Ok(bytes)
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self, PairingError> {
+        if bytes.len() > MAX_RELEASE_BYTES {
+            return Err(PairingError::ReleaseMalformed);
+        }
+        let wire: ReleaseWire =
+            serde_json::from_slice(bytes).map_err(|_| PairingError::ReleaseMalformed)?;
+        if wire.version != RELEASE_VERSION {
+            return Err(PairingError::ReleaseMalformed);
+        }
+        let value = Self {
+            child_id: wire.child_id,
+            released_at_ms: wire.released_at_ms,
+            policy_version: wire.policy_version,
+            audit_digest: wire.audit_digest,
+            reason: wire.reason,
+        };
+        value.validate()?;
+        Ok(value)
+    }
+
+    fn validate(&self) -> Result<(), PairingError> {
+        if self.child_id.is_empty()
+            || self.child_id.len() > 128
+            || self.child_id.chars().any(|c| c.is_control())
+            || !is_hex_64(&self.audit_digest)
+        {
+            return Err(PairingError::ReleaseMalformed);
+        }
+        Ok(())
+    }
+}
+
+fn is_hex_64(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn hex(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        out.push_str(&format!("{b:02x}"));
+    }
+    out
+}
+
+/// Id perangkat anak yang stabil dari token.
+///
+/// shortcut: hash token menjadi pengganti fingerprint kunci publik sampai
+/// handshake pairing menyimpan kunci anak. Naikkan saat kunci sudah tersimpan.
+pub fn child_id_from_token(token: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"pagari-child-id-v1");
+    hasher.update(token.as_bytes());
+    hex(&hasher.finalize())
+}
+
+/// Digest log audit lokal sebelum log dihapus.
+pub fn audit_digest(entries: &[u8]) -> String {
+    hex(&Sha256::digest(entries))
+}
+
+#[uniffi::export]
+pub fn encode_release_report(report: ReleaseReport) -> Result<Vec<u8>, ReleaseError> {
+    report.encode().map_err(|_| ReleaseError::Invalid)
+}
+
+#[uniffi::export]
+pub fn child_id_for_token(token: String) -> String {
+    child_id_from_token(&token)
+}
+
+#[uniffi::export]
+pub fn digest_audit_entries(entries: Vec<u8>) -> String {
+    audit_digest(&entries)
+}
+
+/// Domain tanda tangan untuk penukaran kode pemulihan.
+pub const RECOVER_DOMAIN: &[u8] = b"pagari-owner-recover-v1";
+
+/// Hash kode pemulihan. Simpan hash, bukan kode.
+pub fn recovery_code_hash(code: &str) -> [u8; 32] {
+    Sha256::digest(code.as_bytes()).into()
+}
+
+/// Cocokkan kode dengan hash tersimpan secara waktu tetap.
+pub fn redeem_recovery_code(code: &str, stored_hash: &[u8; 32]) -> Result<(), PairingError> {
+    if code.is_empty() {
+        return Err(PairingError::CodeMismatch);
+    }
+    let digest = recovery_code_hash(code);
+    let mut diff = 0u8;
+    for (a, b) in digest.iter().zip(stored_hash.iter()) {
+        diff |= a ^ b;
+    }
+    if diff == 0 {
+        Ok(())
+    } else {
+        Err(PairingError::CodeMismatch)
+    }
+}
+
+/// Bukti penukaran kode pemulihan oleh pemilik baru.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnerRecovery {
+    pub child_id: String,
+    pub new_owner_public_key: Vec<u8>,
+    pub redeemed_at_ms: u64,
+    pub nonce: [u8; 32],
+}
+
+impl OwnerRecovery {
+    /// Isi yang ditandatangani. Harus sama di semua platform.
+    pub fn message(&self) -> Vec<u8> {
+        let mut message =
+            Vec::with_capacity(RECOVER_DOMAIN.len() + 4 + self.child_id.len() + 32 + 8 + 32);
+        message.extend_from_slice(RECOVER_DOMAIN);
+        message.extend_from_slice(&(self.child_id.len() as u32).to_be_bytes());
+        message.extend_from_slice(self.child_id.as_bytes());
+        message.extend_from_slice(&self.new_owner_public_key);
+        message.extend_from_slice(&self.redeemed_at_ms.to_be_bytes());
+        message.extend_from_slice(&self.nonce);
+        message
+    }
+
+    /// Tanda tangan memakai kunci privat pemilik baru.
+    pub fn verify(&self, signature: &[u8]) -> Result<(), PairingError> {
+        if self.child_id.is_empty() || self.new_owner_public_key.len() != 32 {
+            return Err(PairingError::BadMessage);
+        }
+        crate::crypto::verify_signature(
+            self.new_owner_public_key.clone(),
+            self.message(),
+            signature.to_vec(),
+        )
+        .map_err(|_| PairingError::BadMessage)
+    }
+}
+
+/// Hasil penukaran kode pemulihan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecoveryResult {
+    pub promoted_parent_id: String,
+    pub revoked_parent_id: Option<String>,
+}
+
+/// Angkat pemilik baru dan cabut pemilik lama.
+///
+/// Kode pemulihan sudah dicocokkan pemanggil lewat [`redeem_recovery_code`].
+/// Setelah berhasil, hash kode harus dihapus agar tidak dapat dipakai lagi.
+pub fn recover_owner(
+    grants: &mut Vec<ParentGrantRecord>,
+    recovery: &OwnerRecovery,
+    signature: Vec<u8>,
+    expires_at_ms: u64,
+) -> Result<RecoveryResult, PairingError> {
+    recovery.verify(&signature)?;
+    if expires_at_ms <= recovery.redeemed_at_ms {
+        return Err(PairingError::BadMessage);
+    }
+    let new_key = hex(&recovery.new_owner_public_key);
+    let parent_id = format!("recovered:{}", &new_key[..16]);
+
+    let revoked_parent_id = {
+        let old_owner = grants.iter_mut().find(|grant| {
+            grant.child_id == recovery.child_id
+                && grant.revoked_at_ms.is_none()
+                && grant.role == Role::Owner
+        });
+        let Some(old_owner) = old_owner else {
+            return Err(PairingError::BadMessage);
+        };
+        if old_owner.parent_id == parent_id {
+            return Err(PairingError::AlreadyRedeemed);
+        }
+        old_owner.revoked_at_ms = Some(recovery.redeemed_at_ms);
+        old_owner.parent_id.clone()
+    };
+
+    grants.push(ParentGrantRecord {
+        child_id: recovery.child_id.clone(),
+        parent_id: parent_id.clone(),
+        role: Role::Owner,
+        issued_at_ms: recovery.redeemed_at_ms,
+        expires_at_ms,
+        activated_at_ms: Some(recovery.redeemed_at_ms),
+        revoked_at_ms: None,
+        owner_signature: hex(&signature),
+    });
+    Ok(RecoveryResult {
+        promoted_parent_id: parent_id,
+        revoked_parent_id: Some(revoked_parent_id),
+    })
+}
+
+/// Domain tanda tangan pencabutan perangkat orang tua.
+pub const REVOKE_PARENT_DOMAIN: &[u8] = b"pagari-parent-revoke-v1";
+
+/// Entri audit untuk aksi grant. Selalu terikat satu anak.
+pub fn parent_audit(action: AuditAction, actor_id: &str, child_id: &str, at_ms: u64) -> AuditEntry {
+    AuditEntry {
+        at_ms,
+        actor_id: actor_id.to_string(),
+        action,
+        result: AuditResult::Accepted,
+        scope: AuditScope::Device,
+        device_id: Some(child_id.to_string()),
+        reason: None,
+    }
+}
+
+/// Perintah orang tua hanya sah bila perangkat, grant, dan peran masih aktif.
+pub fn parent_may_act(
+    device: &ParentDeviceRecord,
+    grant: &ParentGrantRecord,
+    action: Action,
+    now_ms: u64,
+) -> bool {
+    device.revoked_at_ms.is_none()
+        && device.parent_id == grant.parent_id
+        && grant.revoked_at_ms.is_none()
+        && grant.activated_at_ms.is_some()
+        && now_ms < grant.expires_at_ms
+        && allowed(grant.role, action)
+}
+
+/// Pencabutan satu perangkat orang tua, ditandatangani pemilik.
+/// Pesan mengikuti `contracts/parent-grant.md`:
+/// domain || child_id(32) || parent_public_key(32) || revoked_at(8) || nonce(16).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParentRevocation {
+    pub child_id: Vec<u8>,
+    pub parent_public_key: Vec<u8>,
+    pub revoked_at_ms: u64,
+    pub nonce: [u8; 16],
+}
+
+impl ParentRevocation {
+    /// Isi yang ditandatangani. Harus sama di semua platform.
+    pub fn message(&self) -> Vec<u8> {
+        let mut message = Vec::with_capacity(REVOKE_PARENT_DOMAIN.len() + 88);
+        message.extend_from_slice(REVOKE_PARENT_DOMAIN);
+        message.extend_from_slice(&self.child_id);
+        message.extend_from_slice(&self.parent_public_key);
+        message.extend_from_slice(&self.revoked_at_ms.to_be_bytes());
+        message.extend_from_slice(&self.nonce);
+        message
+    }
+
+    pub fn verify(&self, owner_public_key: &[u8], signature: &[u8]) -> Result<(), PairingError> {
+        if self.child_id.len() != 32 || self.parent_public_key.len() != 32 {
+            return Err(PairingError::BadMessage);
+        }
+        crate::crypto::verify_signature(
+            owner_public_key.to_vec(),
+            self.message(),
+            signature.to_vec(),
+        )
+        .map_err(|_| PairingError::BadMessage)
+    }
+
+    /// Cabut perangkat dan semua grant-nya pada anak ini.
+    /// Pemilik terakhir tidak boleh dicabut; pakai pemulihan atau angkat pemilik baru.
+    pub fn apply(
+        &self,
+        actor_id: &str,
+        device: &mut ParentDeviceRecord,
+        grants: &mut [ParentGrantRecord],
+    ) -> Result<AuditEntry, PairingError> {
+        if device.public_key != hex(&self.parent_public_key) {
+            return Err(PairingError::BadMessage);
+        }
+        let child_id = hex(&self.child_id);
+        let is_owner = grants.iter().any(|grant| {
+            grant.child_id == child_id
+                && grant.parent_id == device.parent_id
+                && grant.role == Role::Owner
+                && grant.revoked_at_ms.is_none()
+        });
+        let another_owner = grants.iter().any(|grant| {
+            grant.child_id == child_id
+                && grant.parent_id != device.parent_id
+                && grant.role == Role::Owner
+                && grant.revoked_at_ms.is_none()
+        });
+        if is_owner && !another_owner {
+            return Err(PairingError::BadMessage);
+        }
+        device.revoked_at_ms = Some(self.revoked_at_ms);
+        for grant in grants
+            .iter_mut()
+            .filter(|grant| grant.child_id == child_id && grant.parent_id == device.parent_id)
+        {
+            if grant.revoked_at_ms.is_none() {
+                grant.revoked_at_ms = Some(self.revoked_at_ms);
+            }
+        }
+        Ok(parent_audit(
+            AuditAction::GrantRevoke,
+            actor_id,
+            &child_id,
+            self.revoked_at_ms,
+        ))
     }
 }
 
@@ -414,5 +1014,371 @@ mod tests {
         second.redeem("222222", 1).unwrap();
         assert_eq!(first.state(2), TicketState::Redeemed);
         assert_eq!(second.state(2), TicketState::Redeemed);
+    }
+
+    fn amplop() -> InviteEnvelope {
+        InviteEnvelope {
+            grant: vec![7; 64],
+            child_host: "192.168.1.20".into(),
+            child_port: 8787,
+            child_id: "c".repeat(64),
+        }
+    }
+
+    #[test]
+    fn amplop_undangan_bolak_balik() {
+        let value = amplop();
+        let bytes = value.encode().unwrap();
+        assert_eq!(InviteEnvelope::decode(&bytes), Ok(value));
+    }
+
+    #[test]
+    fn amplop_undangan_menolak_bentuk_rusak() {
+        let value = amplop();
+        let bytes = value.encode().unwrap();
+        assert_eq!(
+            InviteEnvelope::decode(&bytes[..bytes.len() - 1]),
+            Err(PairingError::InviteMalformed)
+        );
+        let mut trailing = bytes.clone();
+        trailing.push(0);
+        assert_eq!(
+            InviteEnvelope::decode(&trailing),
+            Err(PairingError::InviteMalformed)
+        );
+        let mut magic = bytes;
+        magic[0] = b'X';
+        assert_eq!(
+            InviteEnvelope::decode(&magic),
+            Err(PairingError::InviteMalformed)
+        );
+
+        let mut no_port = amplop();
+        no_port.child_port = 0;
+        assert_eq!(no_port.encode(), Err(PairingError::InviteMalformed));
+
+        assert!(value.matches_child(&value.child_id));
+        assert!(!value.matches_child("d".repeat(64).as_str()));
+    }
+
+    #[test]
+    fn amplop_undangan_terlalu_besar_ditolak() {
+        let host = format!(
+            "{}.{}.{}.{}",
+            "a".repeat(63),
+            "b".repeat(63),
+            "c".repeat(63),
+            "d".repeat(61)
+        );
+        let value = InviteEnvelope {
+            grant: vec![7; MAX_GRANT_BYTES],
+            child_host: host,
+            child_port: 8787,
+            child_id: "c".repeat(MAX_CHILD_ID_BYTES),
+        };
+        assert_eq!(value.encode(), Err(PairingError::InviteTooLarge));
+    }
+
+    #[test]
+    fn hello_hanya_dari_kunci_yang_benar() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let signing = SigningKey::from_bytes(&[7u8; 32]);
+        let public = signing.verifying_key().to_bytes().to_vec();
+        let nonce = [1u8; 32];
+        let hash = grant_hash(b"grant");
+        let signature = signing
+            .sign(&hello_message("anak-1", &nonce, &hash))
+            .to_bytes()
+            .to_vec();
+        assert_eq!(
+            verify_parent_hello(public.clone(), "anak-1", &nonce, &hash, signature.clone()),
+            Ok(())
+        );
+        assert_eq!(
+            verify_parent_hello(public.clone(), "anak-2", &nonce, &hash, signature.clone()),
+            Err(PairingError::BadMessage)
+        );
+        assert_eq!(
+            verify_parent_hello(public, "anak-1", &[2u8; 32], &hash, signature),
+            Err(PairingError::BadMessage)
+        );
+    }
+
+    #[test]
+    fn nonce_tidak_boleh_diulang() {
+        let mut guard = HelloReplayGuard::default();
+        assert_eq!(guard.accept([1; 32]), Ok(()));
+        assert_eq!(guard.accept([1; 32]), Err(PairingError::Replay));
+        assert_eq!(guard.accept([2; 32]), Ok(()));
+    }
+
+    #[test]
+    fn grant_hanya_aktif_sekali() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let signing = SigningKey::from_bytes(&[9u8; 32]);
+        let public = signing.verifying_key().to_bytes().to_vec();
+        let nonce = [3u8; 32];
+        let hash = grant_hash(b"grant");
+        let signature = signing
+            .sign(&hello_message("anak", &nonce, &hash))
+            .to_bytes()
+            .to_vec();
+        let mut activation = GrantActivation::default();
+        assert!(!activation.is_active());
+        assert_eq!(
+            activation.activate(
+                public.clone(),
+                "anak",
+                nonce,
+                hash,
+                signature.clone(),
+                1_000
+            ),
+            Ok(())
+        );
+        assert!(activation.is_active());
+        assert_eq!(activation.activated_at_ms, Some(1_000));
+        assert_eq!(
+            activation.activate(public, "anak", nonce, hash, signature, 2_000),
+            Err(PairingError::BadMessage)
+        );
+        assert_eq!(activation.activated_at_ms, Some(1_000));
+    }
+
+    #[test]
+    fn laporan_pelepasan_bolak_balik() {
+        let report = ReleaseReport {
+            child_id: child_id_from_token("tok"),
+            released_at_ms: 5,
+            policy_version: 2,
+            audit_digest: audit_digest(b""),
+            reason: ReleaseReason::OwnerRelease,
+        };
+        let bytes = report.encode().unwrap();
+        assert_eq!(ReleaseReport::decode(&bytes), Ok(report));
+        let mut trailing = bytes;
+        trailing.push(b'x');
+        assert_eq!(
+            ReleaseReport::decode(&trailing),
+            Err(PairingError::ReleaseMalformed)
+        );
+    }
+
+    #[test]
+    fn id_anak_stabil_dan_bukan_token() {
+        let id = child_id_from_token("tok");
+        assert_eq!(id, child_id_from_token("tok"));
+        assert_ne!(id, "tok");
+        assert_ne!(id, child_id_from_token("tok-2"));
+        assert_eq!(id.len(), 64);
+    }
+
+    #[test]
+    fn laporan_dengan_digest_rusak_ditolak() {
+        let mut report = ReleaseReport {
+            child_id: "anak".into(),
+            released_at_ms: 1,
+            policy_version: 0,
+            audit_digest: audit_digest(b""),
+            reason: ReleaseReason::ChildReset,
+        };
+        report.audit_digest = "x".into();
+        assert_eq!(report.encode(), Err(PairingError::ReleaseMalformed));
+    }
+
+    fn owner_grant(parent: &str) -> ParentGrantRecord {
+        ParentGrantRecord {
+            child_id: "anak-1".into(),
+            parent_id: parent.into(),
+            role: Role::Owner,
+            issued_at_ms: 1,
+            expires_at_ms: 1_000,
+            activated_at_ms: Some(1),
+            revoked_at_ms: None,
+            owner_signature: "00".into(),
+        }
+    }
+
+    fn recovery(signing: &ed25519_dalek::SigningKey) -> OwnerRecovery {
+        OwnerRecovery {
+            child_id: "anak-1".into(),
+            new_owner_public_key: signing.verifying_key().to_bytes().to_vec(),
+            redeemed_at_ms: 2_000,
+            nonce: [1u8; 32],
+        }
+    }
+
+    fn parent_device(parent: &str) -> ParentDeviceRecord {
+        ParentDeviceRecord {
+            parent_id: parent.into(),
+            name: "hp".into(),
+            public_key: "00".repeat(32),
+            created_at_ms: 1,
+            revoked_at_ms: None,
+        }
+    }
+
+    #[test]
+    fn pencabutan_menandatangani_dan_menutup_grant() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let signing = SigningKey::from_bytes(&[9u8; 32]);
+        let child = vec![7u8; 32];
+        let mut device = parent_device("ibu");
+        let mut grants = vec![owner_grant("ibu"), owner_grant("ayah")];
+        for grant in &mut grants {
+            grant.child_id = hex(&child);
+        }
+        let revocation = ParentRevocation {
+            child_id: child.clone(),
+            parent_public_key: vec![0u8; 32],
+            revoked_at_ms: 500,
+            nonce: [3u8; 16],
+        };
+        let signature = signing.sign(&revocation.message()).to_bytes().to_vec();
+        assert!(revocation
+            .verify(&signing.verifying_key().to_bytes(), &signature)
+            .is_ok());
+        assert!(revocation
+            .verify(&signing.verifying_key().to_bytes(), &[0u8; 64])
+            .is_err());
+
+        let audit = revocation.apply("owner", &mut device, &mut grants).unwrap();
+        assert_eq!(audit.action, AuditAction::GrantRevoke);
+        assert_eq!(device.revoked_at_ms, Some(500));
+        assert_eq!(grants[0].revoked_at_ms, Some(500));
+        assert_eq!(grants[1].revoked_at_ms, None);
+    }
+
+    #[test]
+    fn pemilik_terakhir_tidak_boleh_dicabut() {
+        let child = vec![7u8; 32];
+        let mut device = parent_device("ibu");
+        let mut grants = vec![owner_grant("ibu")];
+        grants[0].child_id = hex(&child);
+        let revocation = ParentRevocation {
+            child_id: child,
+            parent_public_key: vec![0u8; 32],
+            revoked_at_ms: 500,
+            nonce: [3u8; 16],
+        };
+        assert_eq!(
+            revocation.apply("owner", &mut device, &mut grants),
+            Err(PairingError::BadMessage)
+        );
+        assert_eq!(device.revoked_at_ms, None);
+        assert_eq!(grants[0].revoked_at_ms, None);
+    }
+
+    #[test]
+    fn pencabutan_dengan_kunci_berbeda_ditolak() {
+        let mut device = parent_device("ibu");
+        let mut grants = vec![owner_grant("ibu")];
+        let revocation = ParentRevocation {
+            child_id: vec![7u8; 32],
+            parent_public_key: vec![9u8; 32],
+            revoked_at_ms: 500,
+            nonce: [3u8; 16],
+        };
+        assert_eq!(
+            revocation.apply("owner", &mut device, &mut grants),
+            Err(PairingError::BadMessage)
+        );
+    }
+
+    #[test]
+    fn perangkat_tercabut_tidak_boleh_berperintah() {
+        let mut device = parent_device("ibu");
+        let mut grant = owner_grant("ibu");
+        assert!(parent_may_act(&device, &grant, Action::UpdatePolicy, 2));
+        device.revoked_at_ms = Some(3);
+        assert!(!parent_may_act(&device, &grant, Action::UpdatePolicy, 4));
+        device.revoked_at_ms = None;
+        grant.revoked_at_ms = Some(3);
+        assert!(!parent_may_act(&device, &grant, Action::UpdatePolicy, 4));
+        grant.revoked_at_ms = None;
+        assert!(!parent_may_act(
+            &device,
+            &grant,
+            Action::UpdatePolicy,
+            1_000
+        ));
+        assert!(!parent_may_act(&device, &grant, Action::View, 1_000));
+    }
+
+    #[test]
+    fn audit_grant_create_dan_owner_recover() {
+        let create = parent_audit(AuditAction::GrantCreate, "owner", "anak-1", 10);
+        assert_eq!(create.scope, AuditScope::Device);
+        assert_eq!(create.device_id.as_deref(), Some("anak-1"));
+        assert_eq!(create.validate(), Ok(()));
+        let recover = parent_audit(AuditAction::OwnerRecover, "pemilik-baru", "anak-1", 20);
+        assert_eq!(recover.action, AuditAction::OwnerRecover);
+        assert_eq!(recover.validate(), Ok(()));
+    }
+
+    #[test]
+    fn kode_pemulihan_sekali_pakai() {
+        let hash = recovery_code_hash("kode-rahasia");
+        assert_eq!(redeem_recovery_code("kode-rahasia", &hash), Ok(()));
+        assert_eq!(
+            redeem_recovery_code("salah", &hash),
+            Err(PairingError::CodeMismatch)
+        );
+        assert_eq!(
+            redeem_recovery_code("", &hash),
+            Err(PairingError::CodeMismatch)
+        );
+    }
+
+    #[test]
+    fn pemulihan_mengangkat_pemilik_baru_dan_mencabut_lama() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let signing = SigningKey::from_bytes(&[4u8; 32]);
+        let recovery = recovery(&signing);
+        let signature = signing.sign(&recovery.message()).to_bytes().to_vec();
+        let mut grants = vec![owner_grant("lama")];
+
+        let result = recover_owner(&mut grants, &recovery, signature.clone(), 9_000).unwrap();
+        assert_eq!(result.revoked_parent_id.as_deref(), Some("lama"));
+        assert_eq!(grants[0].revoked_at_ms, Some(2_000));
+        let promoted = grants
+            .iter()
+            .find(|grant| grant.parent_id == result.promoted_parent_id)
+            .unwrap();
+        assert_eq!(promoted.role, Role::Owner);
+        assert_eq!(promoted.activated_at_ms, Some(2_000));
+
+        assert_eq!(
+            recover_owner(&mut grants, &recovery, signature, 9_000),
+            Err(PairingError::AlreadyRedeemed)
+        );
+    }
+
+    #[test]
+    fn pemulihan_menolak_tanda_tangan_dari_kunci_lain() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let signing = SigningKey::from_bytes(&[4u8; 32]);
+        let other = SigningKey::from_bytes(&[5u8; 32]);
+        let recovery = recovery(&signing);
+        let signature = other.sign(&recovery.message()).to_bytes().to_vec();
+        let mut grants = vec![owner_grant("lama")];
+        assert_eq!(
+            recover_owner(&mut grants, &recovery, signature, 9_000),
+            Err(PairingError::BadMessage)
+        );
+        assert_eq!(grants[0].revoked_at_ms, None);
+    }
+
+    #[test]
+    fn pemulihan_menolak_masa_berlaku_habis() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let signing = SigningKey::from_bytes(&[4u8; 32]);
+        let recovery = recovery(&signing);
+        let signature = signing.sign(&recovery.message()).to_bytes().to_vec();
+        let mut grants = vec![owner_grant("lama")];
+        assert_eq!(
+            recover_owner(&mut grants, &recovery, signature, 2_000),
+            Err(PairingError::BadMessage)
+        );
     }
 }

@@ -18,7 +18,7 @@ use chacha20poly1305::{
     aead::{Aead, KeyInit, Payload},
     Key, XChaCha20Poly1305, XNonce,
 };
-use ed25519_dalek::{Signature, VerifyingKey};
+use ed25519_dalek::{Signature, Signer, VerifyingKey};
 use hkdf::Hkdf;
 use rand::{rngs::OsRng, RngCore};
 use sha2::Sha256;
@@ -160,6 +160,49 @@ pub fn generate_keypair() -> KeyPair {
         public: public.to_bytes().to_vec(),
         secret: secret.to_bytes().to_vec(),
     }
+}
+
+/// Keypair tanda tangan Ed25519 untuk perangkat orang tua. Bukan untuk enkripsi.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SigningKeyPair {
+    pub public: Vec<u8>,
+    pub secret: Vec<u8>,
+}
+
+/// Buat keypair tanda tangan. Kunci privat disimpan perangkat, tidak pernah dikirim.
+pub fn generate_signing_keypair() -> SigningKeyPair {
+    let mut secret = [0u8; 32];
+    OsRng.fill_bytes(&mut secret);
+    let signing = ed25519_dalek::SigningKey::from_bytes(&secret);
+    SigningKeyPair {
+        public: signing.verifying_key().to_bytes().to_vec(),
+        secret: secret.to_vec(),
+    }
+}
+
+/// Tanda tangani `message` dengan kunci privat 32 byte.
+pub fn sign_message(secret: Vec<u8>, message: Vec<u8>) -> Result<Vec<u8>, CryptoError> {
+    let secret: [u8; 32] = secret.try_into().map_err(|_| CryptoError::BadLocalKey)?;
+    Ok(ed25519_dalek::SigningKey::from_bytes(&secret)
+        .sign(&message)
+        .to_bytes()
+        .to_vec())
+}
+
+/// Nonce acak 16 byte untuk pesan pencabutan perangkat orang tua.
+pub fn revocation_nonce() -> [u8; 16] {
+    let mut nonce = [0u8; 16];
+    rand::rngs::OsRng.fill_bytes(&mut nonce);
+    nonce
+}
+
+/// SHA-256 dalam hex huruf kecil. Dipakai untuk fingerprint sertifikat.
+pub fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 /// Verifikasi tanda tangan Ed25519 atas `message` dengan `public_key` (32 byte).

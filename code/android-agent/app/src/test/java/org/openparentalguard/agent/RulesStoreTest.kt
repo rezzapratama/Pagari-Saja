@@ -78,6 +78,26 @@ class RulesStoreTest {
     }
 
     @Test
+    fun staleExpectedVersionIsRejected() {
+        assertTrue(RulesStore.replace("""{"keywords":["judi"],"capabilities":{"keywords":true}}""", 0uL))
+        assertEquals(1uL, RulesStore.rulesVersion)
+        assertFalse(RulesStore.replace("""{"keywords":["slot"],"capabilities":{"keywords":true}}""", 0uL))
+        assertEquals(setOf("judi"), RulesStore.keywords)
+        assertEquals(1uL, RulesStore.rulesVersion)
+        assertTrue(RulesStore.replace("""{"keywords":["slot"],"capabilities":{"keywords":true}}""", 1uL))
+        assertEquals(2uL, RulesStore.rulesVersion)
+        assertEquals(setOf("slot"), RulesStore.keywords)
+    }
+
+    @Test
+    fun clearResetsTheVersion() {
+        assertTrue(RulesStore.replace("""{"keywords":["judi"],"capabilities":{"keywords":true}}""", 0uL))
+        assertEquals(1uL, RulesStore.rulesVersion)
+        RulesStore.clear()
+        assertEquals(0uL, RulesStore.rulesVersion)
+    }
+
+    @Test
     fun clearEmptiesTheRules() {
         assertTrue(RulesStore.replace("""{"keywords":["judi"]}"""))
         RulesStore.clear()

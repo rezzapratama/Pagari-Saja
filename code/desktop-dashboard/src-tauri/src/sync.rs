@@ -292,6 +292,9 @@ pub struct DeviceStatus {
     /// Web filter state from the agent; None from older agents.
     #[serde(default)]
     pub web_status: Option<String>,
+    /// Versi kebijakan terakhir yang di-ack anak; 0 dari agen lama.
+    #[serde(default)]
+    pub rules_version: u64,
 }
 
 /// Dashboard state, kept as one encrypted record per old JSON file.
@@ -699,6 +702,8 @@ pub struct SyncState {
     pub exception_requests: Vec<ExceptionRequest>,
     /// Parent-visible policy change log, persisted.
     pub audit_log: opg_core::events::audit::AuditLog,
+    /// Kode galat terakhir dan waktunya. Tanpa isi pesan atau data pengguna.
+    pub last_error: Option<(String, u64)>,
     /// Latest per-app data usage per device, persisted.
     pub data_usage: HashMap<String, Vec<DataUsageEntry>>,
     /// Running block counts per category per device, persisted.
@@ -731,6 +736,9 @@ pub struct SyncState {
     pub always_allowed: Vec<String>,
     /// Encrypted records that replace the old JSON files.
     store: StateStore,
+    /// Per-device rules override, keyed by pairing token and persisted.
+    /// Absent means the device follows the dashboard-wide rules.
+    pub device_rules: HashMap<String, String>,
 }
 
 /// Saves a parent's change, and only then keeps it: what the phones are sent must
@@ -747,6 +755,32 @@ fn save_then_keep<T: Serialize>(
 }
 
 impl SyncState {
+    /// Aturan efektif satu perangkat, dalam bentuk payload `/rules`.
+    pub fn device_rules_json(&self, token: &str) -> Result<String, String> {
+        if token.is_empty() {
+            return Err("device token is empty".to_string());
+        }
+        try_rules_json(self, token)
+    }
+
+    /// Simpan aturan khusus satu perangkat. Bentuknya harus payload `/rules`.
+    pub fn set_device_rules(&mut self, token: String, json: String) -> Result<(), String> {
+        if token.is_empty() {
+            return Err("device token is empty".to_string());
+        }
+        let parsed: RulesResponse =
+            serde_json::from_str(&json).map_err(|e| format!("invalid rules: {e}"))?;
+        let canonical = serde_json::to_string(&parsed).map_err(|e| e.to_string())?;
+        let mut next = self.device_rules.clone();
+        next.insert(token, canonical);
+        save_then_keep(
+            &mut self.store,
+            "device-rules.json",
+            next,
+            &mut self.device_rules,
+        )
+    }
+
     pub fn set_blocked_packages(&mut self, packages: Vec<String>) -> Result<(), String> {
         save_then_keep(
             &mut self.store,
@@ -2213,6 +2247,7 @@ impl SyncState {
         self.capabilities = self.store.load_rules("capabilities.json");
         self.downtime = self.store.load_rules("downtime.json");
         self.always_allowed = self.store.load_rules("always-allowed.json");
+        self.device_rules = self.store.load("device-rules.json").0;
     }
 
     /// True when a record that feeds /rules cannot be read: /rules answers 503,
@@ -2408,12 +2443,12 @@ pub fn parse_token_from_query(url: &str) -> Option<String> {
     })
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 struct RulesResponse {
     blocked_packages: Vec<String>,
     time_limits: HashMap<String, u64>,
     blocked_domains: Vec<String>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     excepted_domains: Vec<String>,
     domain_categories: HashMap<String, String>,
     keywords: Vec<String>,
@@ -2433,25 +2468,42 @@ struct RulesResponse {
     remote_session_consent: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     remote_request: Option<opg_core::events::remote::RemoteRequest>,
+    /// Versi yang harus dipegang anak. Anak menolak bila tidak cocok.
+    policy_version: u64,
 }
 
 pub fn handle_rules(
     sync: &SharedSyncState,
     device: &str,
 ) -> tiny_http::Response<std::io::Cursor<Vec<u8>>> {
-    let guard = sync.lock().unwrap();
+    let mut guard = sync.lock().unwrap();
     if guard.rules_corrupt() {
+        guard.last_error = Some(("state_corrupt".to_string(), now_ms()));
         // Never answer with an empty rule set: the phone keeps what it already has.
         return tiny_http::Response::from_string("state_corrupt").with_status_code(503);
     }
     match try_rules_json(&guard, device) {
         Ok(body) => tiny_http::Response::from_string(body),
         // A half-written rule set is worse than none.
-        Err(_) => tiny_http::Response::from_string("state_unserializable").with_status_code(503),
+        Err(_) => {
+            guard.last_error = Some(("state_unserializable".to_string(), now_ms()));
+            tiny_http::Response::from_string("state_unserializable").with_status_code(503)
+        }
     }
 }
 
 fn try_rules_json(s: &SyncState, device: &str) -> Result<String, String> {
+    // Aturan khusus perangkat menang atas aturan dashboard. Versi tetap dari ack.
+    if let Some(json) = s.device_rules.get(device) {
+        let mut response: RulesResponse =
+            serde_json::from_str(json).map_err(|_| "device_rules_corrupt".to_string())?;
+        response.policy_version = s
+            .statuses
+            .get(device)
+            .map(|status| status.rules_version)
+            .unwrap_or(0);
+        return serde_json::to_string(&response).map_err(|_| "device_rules_unreadable".to_string());
+    }
     let blocked_domains = s.effective_domains()?;
     let excepted_domains = s.effective_exceptions()?;
     let domain_categories = s.effective_domain_categories()?;
@@ -2482,6 +2534,12 @@ fn try_rules_json(s: &SyncState, device: &str) -> Result<String, String> {
             .remote_request
             .clone()
             .filter(|request| request.device == device && s.remote_session_consent()),
+        // Anak menetapkan versi. Dashboard mengirim versi terakhir yang di-ack.
+        policy_version: s
+            .statuses
+            .get(device)
+            .map(|status| status.rules_version)
+            .unwrap_or(0),
     })
     .map_err(|e| e.to_string())
 }
@@ -2551,6 +2609,9 @@ struct StatusRequest {
     /// Web filter state; validated against opg-core before it is stored.
     #[serde(default)]
     web_status: Option<String>,
+    /// Versi kebijakan yang sudah diterapkan anak.
+    #[serde(default)]
+    rules_version: u64,
 }
 
 /// Keeps the first entry per (code, package), in order, and caps the list.
@@ -2643,6 +2704,7 @@ pub fn handle_status(
                 .find(|d| d.token == req.token)
                 .map(|d| d.device_name.clone());
             let Some(device_name) = device_name else {
+                guard.last_error = Some(("unauthorized".to_string(), now_ms()));
                 return (
                     tiny_http::Response::from_string("unauthorized").with_status_code(401),
                     vec![],
@@ -2744,6 +2806,7 @@ pub fn handle_status(
                         .as_deref()
                         .and_then(opg_core::webfilter::WebStatus::parse)
                         .map(|s| s.as_str().to_string()),
+                    rules_version: req.rules_version,
                 },
             );
             (
@@ -2751,10 +2814,13 @@ pub fn handle_status(
                 alerts,
             )
         }
-        Err(_) => (
-            tiny_http::Response::from_string("bad_request").with_status_code(400),
-            vec![],
-        ),
+        Err(_) => {
+            sync.lock().unwrap().last_error = Some(("bad_request".to_string(), now_ms()));
+            (
+                tiny_http::Response::from_string("bad_request").with_status_code(400),
+                vec![],
+            )
+        }
     }
 }
 
@@ -2796,6 +2862,7 @@ mod tests {
                 allowed_only: true,
             },
             capabilities: Capabilities::default(),
+            policy_version: 0,
             downtime: vec![],
             always_allowed: vec![],
             zones: vec![],
@@ -2812,7 +2879,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             json,
-            r#"{"blocked_packages":["com.android.chrome"],"time_limits":{},"blocked_domains":[],"domain_categories":{},"keywords":["judi online"],"call_rules":{"blocked":["+6281"],"allowed":["+6282"],"allowed_only":true},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false}"#
+            r#"{"blocked_packages":["com.android.chrome"],"time_limits":{},"blocked_domains":[],"domain_categories":{},"keywords":["judi online"],"call_rules":{"blocked":["+6281"],"allowed":["+6282"],"allowed_only":true},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false,"policy_version":0}"#
         );
     }
 
@@ -2829,6 +2896,7 @@ mod tests {
             keywords: vec![],
             call_rules: CallRules::default(),
             capabilities: Capabilities::default(),
+            policy_version: 0,
             downtime: vec![],
             always_allowed: vec![],
             zones: vec![],
@@ -2845,7 +2913,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             json,
-            r#"{"blocked_packages":[],"time_limits":{"com.instagram.android":30},"blocked_domains":[],"domain_categories":{},"keywords":[],"call_rules":{"blocked":[],"allowed":[],"allowed_only":false},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false}"#
+            r#"{"blocked_packages":[],"time_limits":{"com.instagram.android":30},"blocked_domains":[],"domain_categories":{},"keywords":[],"call_rules":{"blocked":[],"allowed":[],"allowed_only":false},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false,"policy_version":0}"#
         );
     }
 
@@ -2871,6 +2939,33 @@ mod tests {
                 .count(),
             1
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn device_rules_override_is_per_device_and_persisted() {
+        let (mut s, dir) = fresh_state("device-rules");
+        let base = s.device_rules_json("tok-a").unwrap();
+        let mut value: serde_json::Value = serde_json::from_str(&base).unwrap();
+        value["blocked_packages"] = serde_json::json!(["com.a"]);
+        s.set_device_rules("tok-a".into(), value.to_string())
+            .unwrap();
+
+        let a = s.device_rules_json("tok-a").unwrap();
+        let b = s.device_rules_json("tok-b").unwrap();
+        assert!(a.contains("com.a"));
+        assert!(!b.contains("com.a"));
+        assert!(s.set_device_rules("tok-a".into(), "{}".into()).is_err());
+
+        let reloaded = load_or_init(&dir);
+        assert!(reloaded
+            .device_rules_json("tok-a")
+            .unwrap()
+            .contains("com.a"));
+        assert!(!reloaded
+            .device_rules_json("tok-b")
+            .unwrap()
+            .contains("com.a"));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -2910,11 +3005,10 @@ mod tests {
         assert_eq!(domains.iter().filter(|d| *d == "manual.example").count(), 1);
         assert!(domains.contains(&"ads.example".to_string()));
         s.set_filter_subscription_enabled(&sub.id, false).unwrap();
-        assert!(
-            !s.effective_domains()
-                .unwrap()
-                .contains(&"ads.example".to_string())
-        );
+        assert!(!s
+            .effective_domains()
+            .unwrap()
+            .contains(&"ads.example".to_string()));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -3059,6 +3153,7 @@ mod tests {
             keywords: vec![],
             call_rules: CallRules::default(),
             capabilities: Capabilities::default(),
+            policy_version: 0,
             downtime: vec![],
             always_allowed: vec![],
             zones: vec![],
@@ -3075,7 +3170,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             json,
-            r#"{"blocked_packages":[],"time_limits":{},"blocked_domains":["example.com"],"excepted_domains":["sekolah.example"],"domain_categories":{},"keywords":[],"call_rules":{"blocked":[],"allowed":[],"allowed_only":false},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false}"#
+            r#"{"blocked_packages":[],"time_limits":{},"blocked_domains":["example.com"],"excepted_domains":["sekolah.example"],"domain_categories":{},"keywords":[],"call_rules":{"blocked":[],"allowed":[],"allowed_only":false},"capabilities":{"location":false,"comms":false,"keywords":false,"web":false,"web_history":false,"notifications":false,"data_usage":false},"downtime":[],"always_allowed":[],"zones":[],"emergency_contact":"","app_exceptions":[],"silent_mode":false,"chat_evidence_consent":false,"chat_evidence_wipe_before_ms":0,"message_content_consent":false,"remote_session_consent":false,"policy_version":0}"#
         );
     }
 
@@ -3224,16 +3319,12 @@ mod tests {
         assert!(s.start_remote_session("dev_1", "camera_front").is_err());
         s.set_remote_session_consent(true).unwrap();
         let request = s.start_remote_session("dev_1", "camera_front").unwrap();
-        assert!(
-            try_rules_json(&s, "dev_1")
-                .unwrap()
-                .contains("remote_request")
-        );
-        assert!(
-            !try_rules_json(&s, "dev_2")
-                .unwrap()
-                .contains("remote_request")
-        );
+        assert!(try_rules_json(&s, "dev_1")
+            .unwrap()
+            .contains("remote_request"));
+        assert!(!try_rules_json(&s, "dev_2")
+            .unwrap()
+            .contains("remote_request"));
         let frame = opg_core::events::remote::RemoteFrame::new(
             &request.id,
             "camera_front",
@@ -3246,11 +3337,9 @@ mod tests {
         assert!(s.take_remote_frame(&request.id).is_some());
         assert!(s.take_remote_frame(&request.id).is_none());
         s.set_remote_session_consent(false).unwrap();
-        assert!(
-            !try_rules_json(&s, "dev_1")
-                .unwrap()
-                .contains("remote_request")
-        );
+        assert!(!try_rules_json(&s, "dev_1")
+            .unwrap()
+            .contains("remote_request"));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -3293,36 +3382,29 @@ mod tests {
             "sms:1",
         )
         .unwrap();
-        assert!(
-            try_rules_json(&s, "dev_1")
-                .unwrap()
-                .contains("content_request")
-        );
-        assert!(
-            !try_rules_json(&s, "dev_2")
-                .unwrap()
-                .contains("content_request")
-        );
+        assert!(try_rules_json(&s, "dev_1")
+            .unwrap()
+            .contains("content_request"));
+        assert!(!try_rules_json(&s, "dev_2")
+            .unwrap()
+            .contains("content_request"));
         s.set_message_content_consent(false).unwrap();
-        assert!(
-            !try_rules_json(&s, "dev_1")
-                .unwrap()
-                .contains("content_request")
-        );
+        assert!(!try_rules_json(&s, "dev_1")
+            .unwrap()
+            .contains("content_request"));
         let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn content_result_needs_the_matching_request_and_is_read_once() {
         let (mut s, dir) = fresh_state("content-gate");
-        assert!(
-            s.request_content(
+        assert!(s
+            .request_content(
                 "dev_1",
                 opg_core::events::content::ContentKind::Sms,
                 "sms:1",
             )
-            .is_err()
-        );
+            .is_err());
         s.set_message_content_consent(true).unwrap();
         let request = s
             .request_content(
@@ -3863,7 +3945,7 @@ mod tests {
             ]
         );
         assert_eq!(c.contacts, vec![mom]); // an empty list (not granted) keeps them
-        // Persisted, and gone once the device is unpaired.
+                                           // Persisted, and gone once the device is unpaired.
         assert_eq!(load_or_init(&dir).comms, s.comms);
         s.forget_device_logs("t");
         assert!(load_or_init(&dir).comms.is_empty());
@@ -4053,10 +4135,9 @@ mod tests {
         let (mut s, dir) = fresh_state("limit-bounds");
         s.set_time_limits(HashMap::from([("com.x".to_string(), 1440)]))
             .unwrap();
-        assert!(
-            s.set_time_limits(HashMap::from([("com.x".to_string(), 1441)]))
-                .is_err()
-        );
+        assert!(s
+            .set_time_limits(HashMap::from([("com.x".to_string(), 1441)]))
+            .is_err());
         assert_eq!(load_or_init(&dir).time_limits["com.x"], 1440); // the refused one never saved
         let _ = fs::remove_dir_all(&dir);
     }
@@ -4065,10 +4146,9 @@ mod tests {
     fn a_change_that_cannot_be_saved_never_reaches_the_phone() {
         let (mut s, dir) = fresh_state("unsaved-changes");
         s.store.storage = None; // a store that cannot write, like a full or dead disk
-        assert!(
-            s.set_time_limits(HashMap::from([("com.x".to_string(), 30)]))
-                .is_err()
-        );
+        assert!(s
+            .set_time_limits(HashMap::from([("com.x".to_string(), 30)]))
+            .is_err());
         assert!(s.set_blocked_packages(vec!["com.y".into()]).is_err());
         assert!(s.set_capability("comms", true).is_err());
         let rules = rules_json(&s);

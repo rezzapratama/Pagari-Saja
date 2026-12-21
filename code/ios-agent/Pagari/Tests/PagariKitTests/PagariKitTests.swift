@@ -39,8 +39,7 @@ final class PairingProtocolTests: XCTestCase {
     }
 }
 
-final class RulesSummaryTests: XCTestCase {
-    func testCountsEveryListAndCapability() {
+final class RulesSummaryTests: XCTestCase {    func testCountsEveryListAndCapability() {
         let json = """
         {
           "blocked_packages": ["a", "b"],
@@ -76,5 +75,34 @@ final class RulesSummaryTests: XCTestCase {
     func testNonObjectBodyIsRejected() {
         XCTAssertNil(RulesSummary.parse(Data("[]".utf8)))
         XCTAssertNil(RulesSummary.parse(Data("bukan json".utf8)))
+    }
+}
+
+final class LanguagePreferenceTests: XCTestCase {
+    func testStoredChoiceWins() {
+        XCTAssertEqual(LanguagePreference.resolve(stored: "ms-MY", system: "en-US"), .malay)
+    }
+
+    func testSystemUsedWithoutChoice() {
+        XCTAssertEqual(LanguagePreference.resolve(stored: nil, system: "en-US"), .english)
+        XCTAssertEqual(LanguagePreference.resolve(stored: nil, system: "ms"), .malay)
+        XCTAssertEqual(LanguagePreference.resolve(stored: nil, system: "in-ID"), .indonesian)
+    }
+
+    func testUnsupportedFallsBackToIndonesian() {
+        XCTAssertEqual(LanguagePreference.resolve(stored: nil, system: "ja-JP"), .indonesian)
+    }
+
+    func testInvalidStoredValueIsIgnored() {
+        XCTAssertEqual(LanguagePreference.resolve(stored: "xx", system: "en-US"), .english)
+        XCTAssertEqual(LanguagePreference.resolve(stored: "", system: nil), .indonesian)
+    }
+
+    func testEveryHelpKeyHasThreeLanguages() {
+        for key in HelpKey.allCases {
+            for language in AppLanguage.allCases {
+                XCTAssertFalse(HelpText.text(key, language).isEmpty, "\(key) \(language)")
+            }
+        }
     }
 }

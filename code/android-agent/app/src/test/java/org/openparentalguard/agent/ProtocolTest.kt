@@ -66,9 +66,11 @@ class ProtocolTest {
 
     @Test
     fun pairingRequestEscapesDeviceName() {
-        val obj = JSONObject(PairingProtocol.requestBody("123456", """Pixel "7""""))
+        val obj = JSONObject(PairingProtocol.requestBody("123456", """Pixel "7"""", "ab".repeat(32)))
         assertEquals("123456", obj.getString("code"))
         assertEquals("""Pixel "7"""", obj.getString("device_name"))
+        assertEquals("ab".repeat(32), obj.getString("child_id"))
+        assertEquals("child", obj.getString("purpose"))
     }
 
     @Test
@@ -118,6 +120,23 @@ class ProtocolTest {
         assertTrue(obj.getBoolean("accessibility_on"))
         assertEquals(0, obj.getJSONArray("paused_packages").length())
         assertEquals(0, obj.getJSONArray("enforcement_failures").length())
+        assertEquals(0L, obj.getLong("rules_version"))
+    }
+
+    @Test
+    fun statusBodyCarriesRulesVersion() {
+        val obj = JSONObject(
+            SyncProtocol.statusBody("tok", "com.x", 1L, 0L, emptyMap(), rulesVersion = 7uL),
+        )
+        assertEquals(7L, obj.getLong("rules_version"))
+    }
+
+    @Test
+    fun expectedVersionIsParsedOrNull() {
+        assertEquals(0uL, SyncProtocol.parseExpectedVersion("""{"policy_version":0}"""))
+        assertEquals(3uL, SyncProtocol.parseExpectedVersion("""{"policy_version":3}"""))
+        assertNull(SyncProtocol.parseExpectedVersion("""{}"""))
+        assertNull(SyncProtocol.parseExpectedVersion("""{"policy_version":-1}"""))
     }
 
     @Test

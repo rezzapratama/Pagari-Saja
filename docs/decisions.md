@@ -3,10 +3,47 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-22 — Bahasa default Indonesia, pemilih bahasa per app, laporan lewat email
+
+**WHY:** Pengguna di Android, iOS, dan dashboard harus membaca UI dalam bahasa yang sama. Bahasa Indonesia adalah default. Inggris dan Melayu Malaysia opsional. Laporan bug tidak boleh menambah server pengembang, jadi laporan keluar lewat app email pengguna sendiri.
+
+**Impact:** Setiap app menyimpan pilihan bahasa di perangkat. Urutan: pilihan tersimpan, bahasa sistem, lalu Indonesia. Alamat dukungan resmi disimpan sebagai konstanta konfigurasi per app, bukan di spec atau dokumen ini. Penyusunan dan redaksi laporan ada di `opg-core`. Teks UI Android tinggal di sumber daya string. Spec: `specs/017-help-report-menu/spec.md`.
+
+## 2026-12-22 — Kanal build toko menyembunyikan donasi
+
+**WHY:** Tautan pembayaran eksternal berisiko ditolak review Play Store atau App Store. Build internal tetap membutuhkan donasi.
+
+**Impact:** Android `assembleStore` memakai build type `store` dengan `BuildConfig.SHOW_DONATION=false`. Build `debug` dan `release` tetap `true`. iOS `PAGARI_STORE_BUILD=1 ./build.sh` menetapkan define `STORE_BUILD`, sehingga berkas donasi dan baris Bantuan tidak dikompilasi. Dashboard tetap menampilkan donasi. Verifikasi: `strings` binary iOS toko kosong dari URL donasi, dan `BuildConfig.java` store bernilai `false`. Spec: `specs/019-hide-donation-store/spec.md`.
+
+## 2026-12-22 — Menu donasi: dua tautan tetap, tampil di semua build
+
+**WHY:** Donasi harus sukarela dan tidak boleh menambah SDK pembayaran atau pelacakan. App belum masuk Play Store atau App Store, jadi menu belum perlu disembunyikan.
+
+**Impact:** DANA dan PayPal dibuka di browser luar dari Android, iOS, dan dashboard. URL adalah konstanta per platform dan tidak bergantung pada masukan pengguna. App tidak menyimpan data donasi. Saat app masuk toko, menu wajib disembunyikan dari build toko kecuali aturan toko mengizinkan tautan donasi eksternal. Spec: `specs/018-donation-menu/spec.md`.
+
+## 2026-12-21 — Identitas anak dari kunci publik perangkat
+
+**WHY:** `child_id` yang diturunkan dari token pairing berubah setiap pairing ulang. Grant, audit, dan daftar perangkat ikut putus. `specs/016-pairing-qr-multiparent/data-model.md` sudah menetapkan `child_id` sebagai fingerprint kunci publik.
+
+**Impact:** Android membuat satu keypair X25519 saat pertama dipakai. Kunci disimpan di prefs `pairing` (`identity_public`, `identity_secret`). `child_id` adalah fingerprint kunci publik. Klien mengirim `child_id` di permintaan `/pair`. Dashboard menyimpan nilai itu di `paired-devices.json` dan memakainya untuk laporan pelepasan. Perangkat lama tanpa `child_id` memakai fingerprint token sebagai fallback. Format URI dan protokol biner tidak berubah. Kunci masih di SharedPreferences biasa; naikkan ke Android Keystore saat grant perlu tanda tangan perangkat.
+
 Berkas ini dipromosikan dari `memory/decisions.md` pada 2026-12-18. Catatan
 kerja sesi tetap lokal di `local/ai/memory/`.
 
 ---
+
+## 2026-12-20 — Arah desain UI berpindah ke Stripe dengan mode gelap charcoal
+
+**Why:** Pengguna meninjau dua mode pada lembar `stripe-modes.html` dan memilih arah Stripe. Mode gelap memakai charcoal netral `#171717`, bukan navy, agar nyaman untuk sesi panjang. Tiga keputusan lain: Inter dibundel, nonaktif memakai token eksplisit, dan garis kartu diperkuat.
+
+**Impact:** `DESIGN.md` ditulis ulang. Dasbor dan Android memakai token Stripe: aksen violet `#533AFD` di terang dan `#8F7DFF` di gelap, kanvas `#F6F9FC` / `#171717`. Ikon merek Taman tidak berubah. Entri Wise di bawah berstatus superseded.
+
+## 2026-12-20 — UI produk memakai bahasa desain Wise
+
+**Status:** superseded
+**Why:** Pengguna memilih `DESIGN-wise.md` dan meminta penerapan penuh. Palet Taman tidak lagi menjadi warna UI. Aset logo Taman tetap dipakai.
+**Impact:** Dasbor Tauri dan agen Android memakai token Wise: kanvas sage/putih, teks ink, satu aksen limau untuk CTA. Input memakai radius 12 px; kartu dan tombol 24 px. Mode gelap mengikuti sistem. Kontras teks normal minimal 4,5:1. Panduan di `docs/brand/pagari-saja/` tetap berlaku untuk logo. Daftar token dan aturan ada di `DESIGN.md`.
+**Status:** active
 
 ## 2026-12-20 — Proteksi `main`: required check hanya `fmt · clippy · test`, 0 approval
 **Why:** Repo dikelola satu maintainer, jadi syarat approval 1 tidak bisa dipenuhi. Check `build` memakai `paths:` filter dan membuat PR dokumen macet. Proteksi aktual juga sempat tidak mewajibkan check apa pun.

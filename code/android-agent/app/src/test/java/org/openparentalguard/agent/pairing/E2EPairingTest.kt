@@ -3,8 +3,11 @@ package org.openparentalguard.agent.pairing
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.BeforeClass
 import org.junit.Test
+import uniffi.opg_core.PairPurpose
+import uniffi.opg_core.PairUriException
 import java.io.File
 
 /**
@@ -47,8 +50,7 @@ class E2EPairingTest {
     }
 
     @Test
-    fun sealOpen_roundTrips() {
-        // Round-trip E2E lintas-FFI: bukti seal/open inti Rust jalan dari Kotlin.
+    fun sealOpen_roundTrips() {        // Round-trip E2E lintas-FFI: bukti seal/open inti Rust jalan dari Kotlin.
         val alice = E2EPairing.newKeyPair()
         val bob = E2EPairing.newKeyPair()
         val aad = "sesi-uji".toByteArray()
@@ -59,5 +61,49 @@ class E2EPairingTest {
 
         assertArrayEquals(msg, opened)
         assertEquals(32, alice.public.size)
+    }
+
+    @Test
+    fun pairUri_isParsedByRust() {
+        val uri = E2EPairing.parsePairUri(
+            "pagari://pair/1?host=192.168.1.20&port=47653&code=042317&purpose=child",
+        )
+        assertEquals("192.168.1.20", uri.host)
+        assertEquals(47653.toUShort(), uri.port)
+        assertEquals("042317", uri.code)
+        assertEquals(PairPurpose.CHILD, uri.purpose)
+    }
+
+    @Test
+    fun pairUri_rejectsLegacyText() {
+        try {
+            E2EPairing.parsePairUri("Alamat: 1.2.3.4:8787\nKode: 042317")
+            fail("format lama harus ditolak")
+        } catch (_: PairUriException) {
+            // Ditolak di Rust sebelum ada koneksi.
+        }
+    }
+
+    @Test
+    fun releaseReport_encodesInRust() {
+        val childId = uniffi.opg_core.childIdForToken("tok")
+        assertEquals(64, childId.length)
+        assertTrue(childId != "tok")
+        val auditDigest = uniffi.opg_core.digestAuditEntries(byteArrayOf())
+        assertEquals(64, auditDigest.length)
+        assertEquals(auditDigest, uniffi.opg_core.digestAuditEntries(byteArrayOf()))
+        val bytes = uniffi.opg_core.encodeReleaseReport(
+            uniffi.opg_core.ReleaseReport(
+                childId = childId,
+                releasedAtMs = 1uL,
+                policyVersion = 2uL,
+                auditDigest = auditDigest,
+                reason = uniffi.opg_core.ReleaseReason.OWNER_RELEASE,
+            ),
+        )
+        assertTrue(bytes.isNotEmpty())
+        val payload = bytes.toString(Charsets.UTF_8)
+        assertTrue(payload.contains(auditDigest))
+        assertTrue(payload.contains("\"policy_version\":2"))
     }
 }

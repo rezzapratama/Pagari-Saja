@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pagari Saja</string>
+    <string name="accessibility_service_description">Membolehkan Pagari Saja melihat app yang dibuka dan membaca teks pada skrin, untuk melaksanakan had app dan sekatan laman yang ditetapkan ibu bapa, serta memberitahu ibu bapa apabila perkataan pilihan mereka ditaip atau dipaparkan. Hanya perkataan, app dan masa sampai kepada ibu bapa, bukan teksnya.</string>
+
+    <string name="block_title">Akses terhad</string>
+    <string name="block_hint">Minta ibu bapa memberi kebenaran tambahan jika perlu.</string>
+    <string name="block_request_exception">Minta pengecualian</string>
+    <string name="block_request_exception_description">Hantar permintaan pengecualian kepada ibu bapa</string>
+    <string name="block_request_sent">Permintaan dihantar</string>
+    <string name="block_request_sent_hint">Permintaan sudah sampai kepada ibu bapa. Tunggu kelulusan.</string>
+    <string name="block_home">Kembali ke laman utama</string>
+
+    <string name="pair_host_hint">IP papan pemuka (cth. 192.168.1.10)</string>
+    <string name="pair_port_hint">Port (cth. 48219)</string>
+    <string name="pair_code_hint">Kod 6 digit</string>
+    <string name="pair_device_name_hint">Nama peranti</string>
+    <string name="pair_scan_qr">Imbas QR</string>
+    <string name="pair_submit">Pasangkan</string>
+    <string name="pair_fill_all">Isi semua ruangan</string>
+    <string name="pair_name_length">Nama mesti 1 hingga %1$d aksara</string>
+    <string name="pair_check_name">Periksa nama peranti.</string>
+    <string name="pair_waiting">Menunggu papan pemuka…</string>
+    <string name="pair_paired">Dipasangkan dengan %1$s</string>
+    <string name="pair_not_paired">Pagari Saja — belum dipasangkan.</string>
+    <string name="pair_locked">Terlalu banyak percubaan. Tunggu satu minit.</string>
+    <string name="pair_invalid_code">Kod tidak sepadan. Periksa papan pemuka.</string>
+    <string name="pair_expired">Kod tamat tempoh. Minta kod baharu.</string>
+    <string name="pair_unreachable">Papan pemuka tidak dapat dihubungi. Periksa alamat dan port.</string>
+
+    <string name="qr_camera_hint">Halakan kamera ke QR pada papan pemuka.</string>
+    <string name="qr_manual">Isi secara manual</string>
+    <string name="qr_camera_denied">Kebenaran kamera ditolak. Isi alamat dan kod secara manual.</string>
+    <string name="qr_empty">QR kosong. Cuba lagi atau isi manual.</string>
+    <string name="qr_ok">QR dibaca. Tekan Pasangkan.</string>
+    <string name="qr_parent">QR ini untuk peranti ibu bapa.</string>
+    <string name="qr_broken">QR rosak. Cuba lagi atau isi manual.</string>
+
+    <string name="perm_location">Benarkan lokasi (sepanjang masa)</string>
+    <string name="perm_comms">Kongsi log panggilan, log SMS dan kenalan (tanpa isi mesej)</string>
+    <string name="perm_calls">Benarkan peraturan panggilan ibu bapa menyekat panggilan masuk</string>
+    <string name="perm_media">Benarkan kamera untuk sesi yang diminta ibu bapa</string>
+    <string name="perm_sos">Hantar SOS kepada ibu bapa</string>
+    <string name="perm_web">Hidupkan penapis web</string>
+    <string name="perm_notifications">Hidupkan metadata pemberitahuan</string>
+    <string name="perm_media_ok">Kamera dan mikrofon dibenarkan untuk sesi yang diminta ibu bapa</string>
+    <string name="perm_comms_ok">Log panggilan, log SMS dan kenalan dikongsi</string>
+    <string name="perm_calls_unsupported">Telefon ini tidak menyokong app penyaring panggilan</string>
+    <string name="perm_calls_active">Peraturan panggilan aktif</string>
+    <string name="perm_calls_needs_10">Penyekatan panggilan memerlukan Android 10 atau lebih baharu</string>
+    <string name="perm_location_ok">Lokasi dibenarkan sepanjang masa</string>
+    <string name="sos_queued">SOS dihantar kepada ibu bapa</string>
+    <string name="sos_already">SOS sudah dihantar. Tunggu satu minit</string>
+
+    <string name="help_title">Bantuan</string>
+    <string name="help_report">Laporkan masalah</string>
+    <string name="help_copy">Salin laporan</string>
+    <string name="help_about">Tentang</string>
+    <string name="help_language">Bahasa</string>
+    <string name="help_support">E-mel sokongan</string>
+    <string name="help_version">Versi %1$s</string>
+    <string name="help_copied">Laporan disalin</string>
+    <string name="help_copy_failed">Tidak dapat menyalin laporan</string>
+    <string name="donation">Derma</string>
+    <string name="donation_hint">Sukarela. Semua ciri kekal tersedia tanpa derma.</string>
+    <string name="donation_no_browser">Tiada pelayar. Salin pautan dan buka secara manual.</string>
+    <string name="donation_copy">Salin pautan</string>
+    <string name="donation_copied">Pautan disalin</string>
+    <string name="donation_copy_failed">Tidak dapat menyalin pautan</string>
+    <string name="donation_close">Tutup</string>
+
+    <string name="report_title">Laporkan masalah</string>
+    <string name="report_kind">Jenis</string>
+    <string name="report_kind_bug">Pepijat</string>
+    <string name="report_kind_feature">Cadangan ciri</string>
+    <string name="report_kind_data">Data salah</string>
+    <string name="report_kind_other">Lain-lain</string>
+    <string name="report_observed">Apa yang berlaku</string>
+    <string name="report_expected">Apa yang dijangka</string>
+    <string name="report_steps">Langkah menghasilkan semula (pilihan)</string>
+    <string name="report_impact">Kesan</string>
+    <string name="report_impact_blocked">Tidak boleh digunakan</string>
+    <string name="report_impact_annoying">Mengganggu</string>
+    <string name="report_impact_minor">Kecil</string>
+    <string name="report_preview">Pratonton</string>
+    <string name="report_send">Hantar</string>
+    <string name="report_required">Wajib diisi</string>
+    <string name="report_preview_title">Pratonton laporan</string>
+    <string name="report_remove">Buang</string>
+    <string name="report_warning">E-mel dihantar dari akaun e-mel anda sendiri. Periksa kandungan sebelum hantar.</string>
+    <string name="report_no_email">Tiada app e-mel. Salin laporan.</string>
+    <string name="report_diagnostics">Diagnostik</string>
+    <string name="report_empty_diagnostics">Tiada data diagnostik</string>
+    <string name="report_too_long">Teks terlalu panjang. Maksimum 4000 aksara.</string>
+    <string name="report_too_many_diagnostics">Terlalu banyak data diagnostik.</string>
+
+    <string name="lang_id">Indonesia</string>
+    <string name="lang_en">Inggeris</string>
+    <string name="lang_ms">Bahasa Melayu</string>
+
+    <string name="diag_pairing_paired">Dipasangkan</string>
+    <string name="diag_pairing_pending">Menunggu</string>
+    <string name="diag_pairing_unpaired">Belum dipasangkan</string>
+    <string name="diag_none">Tiada</string>
+    <string name="diag_label_app_version">Versi app</string>
+    <string name="diag_label_platform">Platform</string>
+    <string name="diag_label_os_version">Versi sistem</string>
+    <string name="diag_label_device_model">Model peranti</string>
+    <string name="diag_label_service_status">Perkhidmatan aktif</string>
+    <string name="diag_label_permission_status">Kebenaran</string>
+    <string name="diag_label_rules_version">Versi peraturan</string>
+    <string name="diag_label_pairing_status">Status pairing</string>
+    <string name="diag_label_last_error">Ralat terakhir</string>
+    <string name="diag_label_report_time">Masa laporan</string>
+    <string name="app_limit_five_minutes">Masa app ini tinggal 5 minit.</string>
+    <string name="remote_session_title">Sesi jauh aktif</string>
+    <string name="remote_session_text">Ibu bapa membuka %1$s. Sesi tamat secara automatik.</string>
+    <string name="remote_session_channel">Sesi jauh</string>
+    <string name="camera_front">kamera hadapan</string>
+    <string name="camera_back">kamera belakang</string>
+    <string name="camera_microphone">mikrofon</string>
+    <string name="camera_screen">skrin</string>
+    <string name="sync_notice_title">Pagari Saja aktif</string>
+    <string name="sync_notice_channel">Pemberitahuan pemantauan ibu bapa</string>
+</resources>

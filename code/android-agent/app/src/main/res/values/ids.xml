@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="report_kind" type="id" />
+    <item name="report_impact" type="id" />
+    <item name="report_observed" type="id" />
+    <item name="report_expected" type="id" />
+    <item name="report_steps" type="id" />
+</resources>

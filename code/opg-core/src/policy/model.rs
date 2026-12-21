@@ -161,4 +161,6 @@ pub enum PolicyError {
     InvalidSchedule,
     #[error("pengecualian sementara tidak valid")]
     InvalidException,
+    #[error("versi kebijakan tidak cocok")]
+    VersionConflict,
 }

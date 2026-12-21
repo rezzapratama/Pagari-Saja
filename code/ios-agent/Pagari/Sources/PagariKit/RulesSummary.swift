@@ -9,6 +9,7 @@ public struct RulesSummary: Equatable {
     public let downtimeWindows: Int
     public let zones: Int
     public let capabilitiesOn: [String]
+    public let policyVersion: UInt64?
 
     public init(
         blockedPackages: Int,
@@ -17,7 +18,8 @@ public struct RulesSummary: Equatable {
         timeLimits: Int,
         downtimeWindows: Int,
         zones: Int,
-        capabilitiesOn: [String]
+        capabilitiesOn: [String],
+        policyVersion: UInt64? = nil
     ) {
         self.blockedPackages = blockedPackages
         self.blockedDomains = blockedDomains
@@ -26,6 +28,7 @@ public struct RulesSummary: Equatable {
         self.downtimeWindows = downtimeWindows
         self.zones = zones
         self.capabilitiesOn = capabilitiesOn
+        self.policyVersion = policyVersion
     }
 
     /// Null bila body bukan objek JSON. Field yang hilang dihitung nol.
@@ -52,7 +55,8 @@ public struct RulesSummary: Equatable {
             timeLimits: count("time_limits"),
             downtimeWindows: count("downtime"),
             zones: count("zones"),
-            capabilitiesOn: capabilities
+            capabilitiesOn: capabilities,
+            policyVersion: (obj["policy_version"] as? NSNumber)?.uint64Value
         )
     }
 }

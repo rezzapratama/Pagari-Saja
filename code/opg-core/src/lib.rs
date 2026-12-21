@@ -5,6 +5,7 @@
 
 uniffi::setup_scaffolding!();
 
+pub mod audit;
 mod crypto;
 pub mod detect;
 pub mod events;
@@ -12,20 +13,38 @@ mod guardian;
 pub mod location;
 pub mod media;
 mod pairing;
+pub mod pairing_qr;
 pub mod policy;
+pub mod report;
+pub mod roles;
 mod session;
 pub mod storage;
 pub mod webfilter;
 mod wire;
 
-pub use crypto::{generate_keypair, open, seal, CryptoError, KeyPair};
+pub use crypto::{
+    generate_keypair, generate_signing_keypair, open, revocation_nonce, seal, sha256_hex,
+    sign_message, verify_signature, CryptoError, KeyPair, SigningKeyPair,
+};
 pub use guardian::{
     wipe, GuardianCredential, GuardianError, RecoveryCode, MIN_CREDENTIAL_LEN, RECOVERY_CODE_GROUPS,
 };
 pub use pairing::{
-    generate_pairing_code, pair_begin, pair_exchange, pair_finish, AttemptVerdict, PairedPeer,
-    PairingAttempts, PairingAwaitingIdentity, PairingError, PairingRole, PairingStarted,
-    PairingTicket, TicketState, PAIRING_TTL_MS,
+    audit_digest, child_id_for_token, child_id_from_token, digest_audit_entries,
+    encode_release_report, generate_pairing_code, grant_hash, hello_message, pair_begin,
+    pair_exchange, pair_finish, parent_audit, parent_may_act, recover_owner, recovery_code_hash,
+    redeem_recovery_code, verify_parent_hello, AttemptVerdict, GrantActivation, HelloReplayGuard,
+    InviteEnvelope, OwnerRecovery, PairedPeer, PairingAttempts, PairingAwaitingIdentity,
+    PairingError, PairingRole, PairingStarted, PairingTicket, ParentRevocation, RecoveryResult,
+    ReleaseError, ReleaseReason, ReleaseReport, TicketState, HELLO_DOMAIN, INVITE_MAGIC,
+    MAX_INVITE_BYTES, MAX_RELEASE_BYTES, MAX_SEEN_NONCES, PAIRING_TTL_MS, RECOVER_DOMAIN,
+    RELEASE_VERSION, REVOKE_PARENT_DOMAIN,
+};
+pub use pairing_qr::{parse_pair_uri, PairPurpose, PairUri, PairUriError, PAIR_URI_MAX};
+pub use report::{
+    build_report, DiagnosticItem, DiagnosticKey, RenderedReport, ReportDraft, ReportError,
+    ReportImpact, ReportInput, ReportKind, ReportLanguage, MAX_BODY_CHARS, MAX_DIAGNOSTICS,
+    MAX_DIAGNOSTIC_VALUE_CHARS, MAX_TEXT_CHARS, REPORT_SUBJECT,
 };
 pub use session::{
     establish_session_id, grant_consent, grant_silent_mode, revoke_silent_mode, session_nonce,

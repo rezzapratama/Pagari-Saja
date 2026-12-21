@@ -3,9 +3,9 @@ use std::collections::HashMap;
 use std::fs;
 use std::io::Read;
 use std::net::UdpSocket;
-use std::path::PathBuf;
-use std::sync::Mutex;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const PAIRING_PORT: u16 = 48219;
@@ -17,11 +17,24 @@ pub struct PairedDevice {
     pub token: String,
     pub device_name: String,
     pub paired_at: u64,
+    /// Fingerprint kunci publik anak, dikirim saat pairing. Kosong untuk
+    /// perangkat lama: identitas lalu diturunkan dari token.
+    #[serde(default)]
+    pub child_id: Option<String>,
     /// Given to the phone at pairing and never sent back by it: only this dashboard can
     /// show it again, which is how the phone knows an unpairing is real (Device Owner tier).
     /// Empty for devices paired before release codes existed.
     #[serde(default)]
     pub release_code: String,
+}
+
+impl PairedDevice {
+    /// Identitas stabil anak. Fallback token menjaga perangkat lama tetap jalan.
+    pub fn identity(&self) -> String {
+        self.child_id
+            .clone()
+            .unwrap_or_else(|| opg_core::child_id_from_token(&self.token))
+    }
 }
 
 /// Brute-force lockout counters per source address, persisted so restarting the
@@ -95,12 +108,35 @@ pub struct RemoteConfig {
     pub auth_key: String,
 }
 
+/// Undangan orang tua yang sudah divalidasi dan menunggu kanal pairing.
+// Fields are read when the invite channel opens (T027-T028).
+#[allow(dead_code)]
+#[derive(Clone, Debug)]
+pub struct PendingInvite {
+    pub host: String,
+    pub port: u16,
+    pub code: String,
+}
+
+/// Undangan yang dibuat dashboard pemilik: anak dan peran untuk grant nanti.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PendingParentInvite {
+    pub child_id: String,
+    pub role: opg_core::roles::Role,
+}
+
 pub struct PairingState {
     pub code: String,
     /// Detik epoch saat `code` dibuat. Kode berlaku 10 menit (opg-core::PAIRING_TTL_MS).
     pub code_created_at: u64,
     pub devices: Vec<PairedDevice>,
     pub devices_file: PathBuf,
+    /// Undangan orang tua yang baru ditempel, menunggu kanal dibuka.
+    pub pending_invite: Option<PendingInvite>,
+    /// Undangan yang dibuat dashboard ini: anak dan peran untuk grant berikutnya.
+    pub pending_parent_invite: Option<PendingParentInvite>,
+    /// Perangkat orang tua yang sudah menerima grant.
+    pub parent_grants: crate::parent::ParentGrants,
     remote_file: PathBuf,
     /// Unpaired devices' token -> release code, kept so a phone that was away when the
     /// parent unpaired it is still released whenever it next asks.
@@ -118,7 +154,13 @@ impl PairingState {
             >= opg_core::PAIRING_TTL_MS
     }
 
-    fn rotate_code(&mut self, now: u64) {
+    /// Sisa waktu tiket dalam detik. Nol berarti kedaluwarsa.
+    pub fn seconds_left(&self, now: u64) -> u64 {
+        let ttl = opg_core::PAIRING_TTL_MS / 1000;
+        ttl.saturating_sub(now.saturating_sub(self.code_created_at))
+    }
+
+    pub(crate) fn rotate_code(&mut self, now: u64) {
         self.code = gen_code();
         self.code_created_at = now;
     }
@@ -194,6 +236,14 @@ fn gen_token() -> String {
         .collect()
 }
 
+/// `child_id` adalah fingerprint 32 byte dalam hex huruf kecil.
+fn is_child_id(id: &str) -> bool {
+    id.len() == 64
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
 /// The IP of the network interface used to reach the LAN/internet, without
 /// actually sending any packets (UDP "connect" just picks a route).
 pub fn local_lan_ip() -> String {
@@ -225,6 +275,11 @@ pub fn load_or_init_state(devices_file: PathBuf) -> PairingState {
         code: gen_code(),
         code_created_at: now_secs(),
         devices,
+        pending_invite: None,
+        pending_parent_invite: None,
+        parent_grants: crate::parent::ParentGrants::load(
+            devices_file.parent().unwrap_or_else(|| Path::new(".")),
+        ),
         remote_file: devices_file.with_file_name("remote.json"),
         devices_file,
         released,
@@ -239,6 +294,18 @@ struct PairRequest {
     code: String,
     #[serde(default = "default_device_name")]
     device_name: String,
+    /// Fingerprint kunci publik anak. Opsional agar klien lama tetap bisa pairing.
+    #[serde(default)]
+    child_id: Option<String>,
+    /// Kunci publik Ed25519 dashboard orang tua. Wajib untuk purpose=parent.
+    #[serde(default)]
+    parent_public_key: Option<String>,
+    #[serde(default = "default_purpose")]
+    purpose: String,
+}
+
+fn default_purpose() -> String {
+    "child".to_string()
 }
 
 fn default_device_name() -> String {
@@ -428,6 +495,11 @@ fn route(
             },
             None => tiny_http::Response::from_string("unauthorized").with_status_code(401),
         }
+    } else if url.starts_with("/release") && *method == tiny_http::Method::Post {
+        match read_body(body, opg_core::MAX_RELEASE_BYTES as u64) {
+            Ok(body) => handle_release(pairing, sync, url, body.as_bytes()),
+            Err(code) => tiny_http::Response::from_string("bad_request").with_status_code(code),
+        }
     } else if url == "/status" && *method == tiny_http::Method::Post {
         match read_body(body, MAX_BODY) {
             Ok(body) => {
@@ -443,6 +515,62 @@ fn route(
     (response, alerts)
 }
 
+fn query_param(url: &str, name: &str) -> Option<String> {
+    let query = url.split_once('?')?.1;
+    query.split('&').find_map(|pair| {
+        let (key, value) = pair.split_once('=')?;
+        (key == name).then(|| value.to_string())
+    })
+}
+
+/// Anak mengirim laporan terakhir. Dashboard mencatat audit global lebih dulu.
+///
+/// Kode pelepasan tetap disimpan sampai laporan diterima, sehingga anak dapat
+/// mencoba lagi tanpa kehilangan kredensialnya.
+fn handle_release(
+    pairing: &std::sync::Arc<SharedPairingState>,
+    sync: &crate::sync::SharedSyncState,
+    url: &str,
+    body: &[u8],
+) -> Reply {
+    let (Some(token), Some(code)) = (query_param(url, "token"), query_param(url, "code")) else {
+        return tiny_http::Response::from_string("unauthorized").with_status_code(401);
+    };
+    let Ok(report) = opg_core::ReleaseReport::decode(body) else {
+        return tiny_http::Response::from_string("bad_report").with_status_code(400);
+    };
+    let mut guard = pairing.lock().unwrap();
+    // An unpaired device is gone from the list, so its identity can no longer be
+    // checked here: the release code is the credential that authorizes it.
+    if guard
+        .devices
+        .iter()
+        .find(|d| d.token == token)
+        .map(PairedDevice::identity)
+        .is_some_and(|expected| report.child_id != expected)
+    {
+        return tiny_http::Response::from_string("child_mismatch").with_status_code(400);
+    }
+    if guard.released.get(&token) != Some(&code) {
+        return tiny_http::Response::from_string("unauthorized").with_status_code(401);
+    }
+    // Audit ditulis sebelum entri pelepasan dihapus. Bila simpan gagal, anak
+    // tetap mendapat galat dan mencoba lagi.
+    sync.lock().unwrap().record_audit(
+        "device.release",
+        &format!(
+            "policy v{} reason {:?}",
+            report.policy_version, report.reason
+        ),
+    );
+    guard.released.remove(&token);
+    if crate::persist::save_json(&guard.released_file, &guard.released).is_err() {
+        guard.released.insert(token, code);
+        return tiny_http::Response::from_string("release_not_saved").with_status_code(500);
+    }
+    tiny_http::Response::from_string("released")
+}
+
 fn handle_pair(
     state: &std::sync::Arc<SharedPairingState>,
     body: &str,
@@ -452,13 +580,27 @@ fn handle_pair(
     let now = now_secs();
     let mut guard = state.lock().unwrap();
 
-    // Kode kedaluwarsa tidak berlaku lagi, dan kode baru langsung ditampilkan.
-    if guard.code_expired(now) {
-        guard.rotate_code(now);
-    }
-    let reply = if guard.lockout.is_locked(source, now) {
+    // Kode kedaluwarsa tidak berlaku lagi. Jangan diputar di sini: pengguna
+    // harus melihat status kedaluwarsa dan menekan "Kode baru".
+    let reply = if guard.code_expired(now) {
+        PairResponse {
+            status: "expired",
+            token: None,
+            release_code: None,
+            remote_host: None,
+            remote_authkey: None,
+        }
+    } else if guard.lockout.is_locked(source, now) {
         PairResponse {
             status: "locked_try_later",
+            token: None,
+            release_code: None,
+            remote_host: None,
+            remote_authkey: None,
+        }
+    } else if matches!(&parsed, Ok(req) if req.purpose != "child" && req.purpose != "parent") {
+        PairResponse {
+            status: "wrong_purpose",
             token: None,
             release_code: None,
             remote_host: None,
@@ -467,12 +609,47 @@ fn handle_pair(
     } else {
         match parsed {
             Ok(req) if req.code == guard.code => {
+                if req.child_id.as_deref().is_some_and(|id| !is_child_id(id)) {
+                    return tiny_http::Response::from_string("bad_child_id").with_status_code(400);
+                }
+                // Undangan orang tua: perangkat kedua menerima grant dari undangan
+                // yang dibuat pemilik. Tanpa undangan aktif, permintaan ditolak.
+                if req.purpose == "parent" {
+                    let Some(invite) = guard.pending_parent_invite.clone() else {
+                        return tiny_http::Response::from_string("no_pending_invite")
+                            .with_status_code(409);
+                    };
+                    let Some(parent_id) = req.child_id.clone() else {
+                        return tiny_http::Response::from_string("bad_child_id")
+                            .with_status_code(400);
+                    };
+                    let Some(public) = req.parent_public_key.clone().filter(|key| is_child_id(key))
+                    else {
+                        return tiny_http::Response::from_string("bad_parent_key")
+                            .with_status_code(400);
+                    };
+                    let grant = crate::parent::ParentGrant {
+                        child_id: invite.child_id.clone(),
+                        parent_id,
+                        parent_name: req.device_name.clone(),
+                        parent_public_key: public,
+                        role: invite.role,
+                        created_at_ms: now_secs() * 1000,
+                        revoked_at_ms: None,
+                    };
+                    if guard.parent_grants.add(grant).is_err() {
+                        return tiny_http::Response::from_string("duplicate_parent")
+                            .with_status_code(409);
+                    }
+                    guard.pending_parent_invite = None;
+                }
                 let token = gen_token();
                 let release_code = gen_token();
                 guard.devices.push(PairedDevice {
                     token: token.clone(),
                     device_name: req.device_name,
                     paired_at: now_secs(),
+                    child_id: req.child_id,
                     release_code: release_code.clone(),
                 });
                 guard.lockout.clear(source);
@@ -541,7 +718,7 @@ mod tests {
     }
 
     #[test]
-    fn an_expired_code_is_rotated_and_refused() {
+    fn an_expired_code_is_refused_without_rotation() {
         let dir = pairing_dir("pairing-expiry");
         let pairing = std::sync::Arc::new(Mutex::new(load_or_init_state(
             dir.join("paired-devices.json"),
@@ -555,8 +732,124 @@ mod tests {
         let _ = handle_pair(&pairing, &request, "10.0.0.1");
         let guard = pairing.lock().unwrap();
         assert!(guard.devices.is_empty());
-        assert!(!guard.code_expired(now_secs()));
-        assert!(guard.code_created_at + 1 >= now_secs());
+        assert!(guard.code_expired(now_secs()));
+        assert_eq!(guard.code, old_code);
+        drop(guard);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn release_report_is_audited_before_the_code_is_dropped() {
+        let dir = pairing_dir("release-report");
+        let pairing = std::sync::Arc::new(Mutex::new(load_or_init_state(
+            dir.join("paired-devices.json"),
+        )));
+        let sync = crate::sync::SharedSyncState::new(crate::sync::load_or_init(&dir));
+        let token = "abc123";
+        let code = "release-1";
+        pairing.lock().unwrap().devices.push(device(token));
+        pairing
+            .lock()
+            .unwrap()
+            .released
+            .insert(token.to_string(), code.to_string());
+        let report = opg_core::ReleaseReport {
+            child_id: opg_core::child_id_from_token(token),
+            released_at_ms: 1,
+            policy_version: 3,
+            audit_digest: opg_core::audit_digest(b""),
+            reason: opg_core::ReleaseReason::OwnerRelease,
+        };
+        let body = report.encode().unwrap();
+        let url = format!("/release?token={token}&code={code}");
+        let reply = handle_release(&pairing, &sync, &url, &body);
+        assert_eq!(reply.status_code().0, 200);
+        assert!(pairing.lock().unwrap().released.is_empty());
+        assert!(sync
+            .lock()
+            .unwrap()
+            .audit_log
+            .entries()
+            .iter()
+            .any(|entry| entry.action == "device.release"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn release_report_is_accepted_after_the_device_is_unpaired() {
+        let dir = pairing_dir("release-after-unpair");
+        let pairing = std::sync::Arc::new(Mutex::new(load_or_init_state(
+            dir.join("paired-devices.json"),
+        )));
+        let sync = crate::sync::SharedSyncState::new(crate::sync::load_or_init(&dir));
+        let token = "abc123";
+        pairing.lock().unwrap().devices.push(device(token));
+        assert!(pairing.lock().unwrap().unpair(token).unwrap());
+        assert!(pairing.lock().unwrap().devices.is_empty());
+        let report = opg_core::ReleaseReport {
+            child_id: opg_core::child_id_from_token(token),
+            released_at_ms: 1,
+            policy_version: 3,
+            audit_digest: opg_core::audit_digest(b""),
+            reason: opg_core::ReleaseReason::OwnerRelease,
+        };
+        let body = report.encode().unwrap();
+        let url = format!("/release?token={token}&code=code-{token}");
+        let reply = handle_release(&pairing, &sync, &url, &body);
+        assert_eq!(reply.status_code().0, 200);
+        assert!(pairing.lock().unwrap().released.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn release_report_with_the_wrong_code_is_refused() {
+        let dir = pairing_dir("release-wrong-code");
+        let pairing = std::sync::Arc::new(Mutex::new(load_or_init_state(
+            dir.join("paired-devices.json"),
+        )));
+        let sync = crate::sync::SharedSyncState::new(crate::sync::load_or_init(&dir));
+        let token = "abc123";
+        pairing.lock().unwrap().devices.push(device(token));
+        pairing
+            .lock()
+            .unwrap()
+            .released
+            .insert(token.to_string(), "right".to_string());
+        let report = opg_core::ReleaseReport {
+            child_id: opg_core::child_id_from_token(token),
+            released_at_ms: 1,
+            policy_version: 3,
+            audit_digest: opg_core::audit_digest(b""),
+            reason: opg_core::ReleaseReason::OwnerRelease,
+        };
+        let body = report.encode().unwrap();
+        let reply = handle_release(
+            &pairing,
+            &sync,
+            &format!("/release?token={token}&code=wrong"),
+            &body,
+        );
+        assert_eq!(reply.status_code().0, 401);
+        assert!(pairing.lock().unwrap().released.contains_key(token));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_parent_invite_is_refused_on_the_child_endpoint() {
+        let dir = pairing_dir("pairing-purpose");
+        let pairing = std::sync::Arc::new(Mutex::new(load_or_init_state(
+            dir.join("paired-devices.json"),
+        )));
+        let code = {
+            let mut guard = pairing.lock().unwrap();
+            guard.code_created_at = now_secs();
+            guard.code.clone()
+        };
+        let request = format!(r#"{{"code":"{code}","purpose":"parent"}}"#);
+        let _ = handle_pair(&pairing, &request, "10.0.0.9");
+        let guard = pairing.lock().unwrap();
+        assert!(guard.devices.is_empty());
+        assert_eq!(guard.code, code);
         drop(guard);
         let _ = fs::remove_dir_all(&dir);
     }
@@ -702,6 +995,7 @@ mod tests {
             token: token.into(),
             device_name: "d".into(),
             paired_at: 0,
+            child_id: None,
             release_code: format!("code-{token}"),
         }
     }
@@ -713,6 +1007,9 @@ mod tests {
             code: "000000".into(),
             code_created_at: now_secs(),
             devices,
+            pending_invite: None,
+            pending_parent_invite: None,
+            parent_grants: crate::parent::ParentGrants::load(&dir),
             remote_file: dir.join("remote.json"),
             devices_file: dir.join("paired-devices.json"),
             released: HashMap::new(),
@@ -734,6 +1031,15 @@ mod tests {
         let mut pairing = load_or_init_state(dir.join("paired-devices.json"));
         pairing.code = "000000".into();
         let s = std::sync::Arc::new(std::sync::Mutex::new(pairing));
+        if let (Ok(child), Ok(role)) = (
+            std::env::var("OPG_TEST_PARENT_CHILD"),
+            std::env::var("OPG_TEST_PARENT_ROLE"),
+        ) {
+            s.lock().unwrap().pending_parent_invite = Some(PendingParentInvite {
+                child_id: child,
+                role: opg_core::roles::Role::parse(&role).unwrap_or(opg_core::roles::Role::Viewer),
+            });
+        }
         s.lock()
             .unwrap()
             .save_remote_config(&RemoteConfig {
@@ -753,16 +1059,14 @@ mod tests {
                 s.start_remote_session(&device, &kind).unwrap()
             };
             let watcher = sync.clone();
-            std::thread::spawn(move || {
-                loop {
-                    std::thread::sleep(std::time::Duration::from_secs(1));
-                    if let Some(frame) = watcher.lock().unwrap().take_remote_frame(&request.id) {
-                        println!(
-                            "REMOTE FRAME ok={} mime={} bytes={}",
-                            frame.ok, frame.mime, frame.bytes
-                        );
-                        break;
-                    }
+            std::thread::spawn(move || loop {
+                std::thread::sleep(std::time::Duration::from_secs(1));
+                if let Some(frame) = watcher.lock().unwrap().take_remote_frame(&request.id) {
+                    println!(
+                        "REMOTE FRAME ok={} mime={} bytes={}",
+                        frame.ok, frame.mime, frame.bytes
+                    );
+                    break;
                 }
             });
         }
@@ -789,6 +1093,91 @@ mod tests {
         let r: PairRequest = serde_json::from_str(r#"{"code":"123456"}"#).unwrap();
         assert_eq!(r.code, "123456");
         assert_eq!(r.device_name, "Android device");
+        assert_eq!(r.child_id, None);
+    }
+
+    #[test]
+    fn undangan_orang_tua_membuat_grant_dan_kosong_setelahnya() {
+        let child = "ab".repeat(32);
+        let parent = "cd".repeat(32);
+        let pairing = std::sync::Arc::new(state("pair-parent", vec![]));
+        pairing.lock().unwrap().pending_parent_invite = Some(PendingParentInvite {
+            child_id: child.clone(),
+            role: opg_core::roles::Role::Viewer,
+        });
+        let request = format!(
+            r#"{{"code":"000000","purpose":"parent","child_id":"{parent}","parent_public_key":"{}","device_name":"dashboard-2"}}"#,
+            "ee".repeat(32)
+        );
+        let reply = handle_pair(&pairing, &request, "10.0.0.9");
+        assert!(reply.status_code().0 < 300);
+        let guard = pairing.lock().unwrap();
+        assert!(guard.pending_parent_invite.is_none());
+        let grants = guard.parent_grants.list();
+        assert_eq!(grants.len(), 1);
+        assert_eq!(grants[0].child_id, child);
+        assert_eq!(grants[0].parent_id, parent);
+        assert_eq!(grants[0].role, opg_core::roles::Role::Viewer);
+        drop(guard);
+        // Undangan hanya sekali pakai: permintaan kedua tidak menambah grant.
+        let _ = handle_pair(&pairing, &request, "10.0.0.9");
+        assert_eq!(pairing.lock().unwrap().parent_grants.list().len(), 1);
+    }
+
+    #[test]
+    fn purpose_parent_tanpa_undangan_ditolak() {
+        let pairing = std::sync::Arc::new(state("pair-parent-none", vec![]));
+        let request = format!(
+            r#"{{"code":"000000","purpose":"parent","child_id":"{}","parent_public_key":"{}"}}"#,
+            "cd".repeat(32),
+            "ee".repeat(32)
+        );
+        assert_eq!(
+            handle_pair(&pairing, &request, "10.0.0.9").status_code().0,
+            409
+        );
+        assert!(pairing.lock().unwrap().parent_grants.list().is_empty());
+    }
+
+    #[test]
+    fn pairing_stores_the_child_id_and_release_uses_it() {
+        let child_id = "ab".repeat(32);
+        let pairing = std::sync::Arc::new(state("pair-child-id", vec![]));
+        let code = pairing.lock().unwrap().code.clone();
+        let request = format!(r#"{{"code":"{code}","child_id":"{child_id}"}}"#);
+        let _ = handle_pair(&pairing, &request, "10.0.0.9");
+        let token = {
+            let guard = pairing.lock().unwrap();
+            assert_eq!(guard.devices.len(), 1);
+            assert_eq!(
+                guard.devices[0].child_id.as_deref(),
+                Some(child_id.as_str())
+            );
+            guard.devices[0].token.clone()
+        };
+        let sync = crate::sync::SharedSyncState::new(crate::sync::load_or_init(&pairing_dir(
+            "pair-child-id-sync",
+        )));
+        pairing
+            .lock()
+            .unwrap()
+            .released
+            .insert(token.clone(), "code".into());
+        let report = opg_core::ReleaseReport {
+            child_id,
+            released_at_ms: 1,
+            policy_version: 3,
+            audit_digest: opg_core::audit_digest(b""),
+            reason: opg_core::ReleaseReason::OwnerRelease,
+        };
+        let body = report.encode().unwrap();
+        let reply = handle_release(
+            &pairing,
+            &sync,
+            &format!("/release?token={token}&code=code"),
+            &body,
+        );
+        assert_eq!(reply.status_code().0, 200);
     }
 
     #[test]

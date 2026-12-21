@@ -10,8 +10,13 @@ import org.json.JSONObject
  * not escape control characters and broke on any whitespace or field reorder.
  */
 object PairingProtocol {
-    fun requestBody(code: String, deviceName: String): String =
-        JSONObject().put("code", code).put("device_name", deviceName).toString()
+    fun requestBody(code: String, deviceName: String, childId: String, purpose: String = "child"): String =
+        JSONObject()
+            .put("code", code)
+            .put("device_name", deviceName)
+            .put("child_id", childId)
+            .put("purpose", purpose)
+            .toString()
 
     /**
      * The cert a new pairing must present, or null to trust the first one seen.

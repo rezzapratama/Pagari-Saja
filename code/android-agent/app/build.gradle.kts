@@ -15,11 +15,23 @@ android {
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Kanal internal menampilkan donasi. Build type store mematikannya.
+        buildConfigField("boolean", "SHOW_DONATION", "true")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+        }
+        create("store") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "SHOW_DONATION", "false")
+            matchingFallbacks += listOf("release")
         }
     }
 
@@ -37,6 +49,12 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
 
+    // Pemindai QR pairing (T015). Kamera hanya dipakai di perangkat anak.
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
+    implementation("com.google.zxing:core:3.5.3")
+
     // Runtime model gambar (M9). Hanya skor yang keluar dari classifier.
     implementation("com.google.ai.edge.litert:litert:1.4.2")
 
@@ -51,6 +69,8 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("net.java.dev.jna:jna:5.14.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")
     // Real org.json on the unit-test classpath; android.jar's is a stub that throws.
     testImplementation("org.json:json:20240303")
 

@@ -447,6 +447,22 @@ fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
+    typealias FfiType = Int64
+    typealias SwiftType = Int64
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int64 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int64, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterFloat: FfiConverterPrimitive {
     typealias FfiType = Float
     typealias SwiftType = Float
@@ -944,9 +960,25 @@ public func FfiConverterTypeNotificationQueue_lower(_ value: NotificationQueue) 
 public protocol PolicyEngineProtocol : AnyObject {
     
     /**
+     * Terapkan aturan hanya bila versi harapan cocok.
+     *
+     * Anak menetapkan versi. Orang tua mengirim versi harapan. Setelah
+     * menerima, anak menaikkan versinya satu.
+     */
+    func applyRulesJsonVersioned(json: String, expectedVersion: UInt64) throws  -> UInt64
+    
+    /**
      * Keputusan untuk satu teks domain atau URL.
      */
     func checkDomain(text: String)  -> DomainDecision
+    
+    /**
+     * Keputusan domain dengan keberadaan daftar filter diketahui.
+     *
+     * Tanpa daftar sama sekali, semua akses diblokir kecuali domain yang
+     * selalu diizinkan orang tua (FR-015, gagal tertutup).
+     */
+    func checkDomainWithList(text: String, listAvailable: Bool)  -> DomainDecision
     
     /**
      * Kosongkan aturan dan latch.
@@ -959,9 +991,24 @@ public protocol PolicyEngineProtocol : AnyObject {
     func decideApp(package: String, usedMsToday: UInt64, localMinute: UInt32, weekday: Weekday, monotonicMs: UInt64)  -> AppDecision
     
     /**
+     * Keputusan dengan waktu dinding, sehingga pengecualian sementara berlaku.
+     */
+    func decideAppAt(package: String, usedMsToday: UInt64, localMinute: UInt32, weekday: Weekday, monotonicMs: UInt64, nowMs: UInt64)  -> AppDecision
+    
+    /**
      * Kata kunci asli yang cocok dengan teks, tanpa duplikat.
      */
     func findKeywords(text: String)  -> [String]
+    
+    /**
+     * Beri pengecualian sementara untuk satu paket.
+     */
+    func grantException(package: String, nowMs: UInt64, durationMs: UInt64) throws 
+    
+    /**
+     * true jika ada pengecualian aktif.
+     */
+    func hasException(package: String, nowMs: UInt64)  -> Bool
     
     /**
      * Nomor ada di daftar blokir panggilan; dipakai juga untuk menandai SMS.
@@ -979,9 +1026,19 @@ public protocol PolicyEngineProtocol : AnyObject {
     func rules()  -> FamilyRules
     
     /**
+     * Versi kebijakan yang sedang berlaku.
+     */
+    func rulesVersion()  -> UInt64
+    
+    /**
      * Keputusan untuk satu nomor panggilan masuk.
      */
     func shouldRejectCall(number: String?)  -> CallDecision
+    
+    /**
+     * Peringatan 5 menit sebelum batas harian habis.
+     */
+    func warningDue(package: String, usedMsToday: UInt64)  -> Bool
     
 }
 
@@ -1046,12 +1103,42 @@ public convenience init() {
 
     
     /**
+     * Terapkan aturan hanya bila versi harapan cocok.
+     *
+     * Anak menetapkan versi. Orang tua mengirim versi harapan. Setelah
+     * menerima, anak menaikkan versinya satu.
+     */
+open func applyRulesJsonVersioned(json: String, expectedVersion: UInt64)throws  -> UInt64 {
+    return try  FfiConverterUInt64.lift(try rustCallWithError(FfiConverterTypePolicyError.lift) {
+    uniffi_opg_core_fn_method_policyengine_apply_rules_json_versioned(self.uniffiClonePointer(),
+        FfiConverterString.lower(json),
+        FfiConverterUInt64.lower(expectedVersion),$0
+    )
+})
+}
+    
+    /**
      * Keputusan untuk satu teks domain atau URL.
      */
 open func checkDomain(text: String) -> DomainDecision {
     return try!  FfiConverterTypeDomainDecision.lift(try! rustCall() {
     uniffi_opg_core_fn_method_policyengine_check_domain(self.uniffiClonePointer(),
         FfiConverterString.lower(text),$0
+    )
+})
+}
+    
+    /**
+     * Keputusan domain dengan keberadaan daftar filter diketahui.
+     *
+     * Tanpa daftar sama sekali, semua akses diblokir kecuali domain yang
+     * selalu diizinkan orang tua (FR-015, gagal tertutup).
+     */
+open func checkDomainWithList(text: String, listAvailable: Bool) -> DomainDecision {
+    return try!  FfiConverterTypeDomainDecision.lift(try! rustCall() {
+    uniffi_opg_core_fn_method_policyengine_check_domain_with_list(self.uniffiClonePointer(),
+        FfiConverterString.lower(text),
+        FfiConverterBool.lower(listAvailable),$0
     )
 })
 }
@@ -1081,12 +1168,52 @@ open func decideApp(package: String, usedMsToday: UInt64, localMinute: UInt32, w
 }
     
     /**
+     * Keputusan dengan waktu dinding, sehingga pengecualian sementara berlaku.
+     */
+open func decideAppAt(package: String, usedMsToday: UInt64, localMinute: UInt32, weekday: Weekday, monotonicMs: UInt64, nowMs: UInt64) -> AppDecision {
+    return try!  FfiConverterTypeAppDecision.lift(try! rustCall() {
+    uniffi_opg_core_fn_method_policyengine_decide_app_at(self.uniffiClonePointer(),
+        FfiConverterString.lower(package),
+        FfiConverterUInt64.lower(usedMsToday),
+        FfiConverterUInt32.lower(localMinute),
+        FfiConverterTypeWeekday.lower(weekday),
+        FfiConverterUInt64.lower(monotonicMs),
+        FfiConverterUInt64.lower(nowMs),$0
+    )
+})
+}
+    
+    /**
      * Kata kunci asli yang cocok dengan teks, tanpa duplikat.
      */
 open func findKeywords(text: String) -> [String] {
     return try!  FfiConverterSequenceString.lift(try! rustCall() {
     uniffi_opg_core_fn_method_policyengine_find_keywords(self.uniffiClonePointer(),
         FfiConverterString.lower(text),$0
+    )
+})
+}
+    
+    /**
+     * Beri pengecualian sementara untuk satu paket.
+     */
+open func grantException(package: String, nowMs: UInt64, durationMs: UInt64)throws  {try rustCallWithError(FfiConverterTypePolicyError.lift) {
+    uniffi_opg_core_fn_method_policyengine_grant_exception(self.uniffiClonePointer(),
+        FfiConverterString.lower(package),
+        FfiConverterUInt64.lower(nowMs),
+        FfiConverterUInt64.lower(durationMs),$0
+    )
+}
+}
+    
+    /**
+     * true jika ada pengecualian aktif.
+     */
+open func hasException(package: String, nowMs: UInt64) -> Bool {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+    uniffi_opg_core_fn_method_policyengine_has_exception(self.uniffiClonePointer(),
+        FfiConverterString.lower(package),
+        FfiConverterUInt64.lower(nowMs),$0
     )
 })
 }
@@ -1123,12 +1250,34 @@ open func rules() -> FamilyRules {
 }
     
     /**
+     * Versi kebijakan yang sedang berlaku.
+     */
+open func rulesVersion() -> UInt64 {
+    return try!  FfiConverterUInt64.lift(try! rustCall() {
+    uniffi_opg_core_fn_method_policyengine_rules_version(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
      * Keputusan untuk satu nomor panggilan masuk.
      */
 open func shouldRejectCall(number: String?) -> CallDecision {
     return try!  FfiConverterTypeCallDecision.lift(try! rustCall() {
     uniffi_opg_core_fn_method_policyengine_should_reject_call(self.uniffiClonePointer(),
         FfiConverterOptionString.lower(number),$0
+    )
+})
+}
+    
+    /**
+     * Peringatan 5 menit sebelum batas harian habis.
+     */
+open func warningDue(package: String, usedMsToday: UInt64) -> Bool {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+    uniffi_opg_core_fn_method_policyengine_warning_due(self.uniffiClonePointer(),
+        FfiConverterString.lower(package),
+        FfiConverterUInt64.lower(usedMsToday),$0
     )
 })
 }
@@ -1787,6 +1936,105 @@ public func FfiConverterTypeAppDecision_lower(_ value: AppDecision) -> RustBuffe
 
 
 /**
+ * Sinyal mentah dari platform. Isian teks kosong berarti tidak ada.
+ */
+public struct BypassSignals {
+    public var vpnActive: Bool
+    public var privateDns: Bool
+    public var proxyConfigured: Bool
+    /**
+     * Paket browser yang bisa membuka web tetapi tidak diizinkan orang tua.
+     */
+    public var alternateBrowsers: [String]
+    public var protectionDisabled: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(vpnActive: Bool, privateDns: Bool, proxyConfigured: Bool, 
+        /**
+         * Paket browser yang bisa membuka web tetapi tidak diizinkan orang tua.
+         */alternateBrowsers: [String], protectionDisabled: Bool) {
+        self.vpnActive = vpnActive
+        self.privateDns = privateDns
+        self.proxyConfigured = proxyConfigured
+        self.alternateBrowsers = alternateBrowsers
+        self.protectionDisabled = protectionDisabled
+    }
+}
+
+
+
+extension BypassSignals: Equatable, Hashable {
+    public static func ==(lhs: BypassSignals, rhs: BypassSignals) -> Bool {
+        if lhs.vpnActive != rhs.vpnActive {
+            return false
+        }
+        if lhs.privateDns != rhs.privateDns {
+            return false
+        }
+        if lhs.proxyConfigured != rhs.proxyConfigured {
+            return false
+        }
+        if lhs.alternateBrowsers != rhs.alternateBrowsers {
+            return false
+        }
+        if lhs.protectionDisabled != rhs.protectionDisabled {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(vpnActive)
+        hasher.combine(privateDns)
+        hasher.combine(proxyConfigured)
+        hasher.combine(alternateBrowsers)
+        hasher.combine(protectionDisabled)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBypassSignals: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BypassSignals {
+        return
+            try BypassSignals(
+                vpnActive: FfiConverterBool.read(from: &buf), 
+                privateDns: FfiConverterBool.read(from: &buf), 
+                proxyConfigured: FfiConverterBool.read(from: &buf), 
+                alternateBrowsers: FfiConverterSequenceString.read(from: &buf), 
+                protectionDisabled: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BypassSignals, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.vpnActive, into: &buf)
+        FfiConverterBool.write(value.privateDns, into: &buf)
+        FfiConverterBool.write(value.proxyConfigured, into: &buf)
+        FfiConverterSequenceString.write(value.alternateBrowsers, into: &buf)
+        FfiConverterBool.write(value.protectionDisabled, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBypassSignals_lift(_ buf: RustBuffer) throws -> BypassSignals {
+    return try FfiConverterTypeBypassSignals.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBypassSignals_lower(_ value: BypassSignals) -> RustBuffer {
+    return FfiConverterTypeBypassSignals.lower(value)
+}
+
+
+/**
  * Keputusan untuk satu nomor panggilan masuk.
  */
 public struct CallDecision {
@@ -1951,6 +2199,10 @@ public struct Capabilities {
      * Per-app notification counts and mute state; never the content.
      */
     public var notifications: Bool
+    /**
+     * Per-app mobile and Wi-Fi bytes, never traffic content.
+     */
+    public var dataUsage: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -1963,13 +2215,17 @@ public struct Capabilities {
          */webHistory: Bool, 
         /**
          * Per-app notification counts and mute state; never the content.
-         */notifications: Bool) {
+         */notifications: Bool, 
+        /**
+         * Per-app mobile and Wi-Fi bytes, never traffic content.
+         */dataUsage: Bool) {
         self.location = location
         self.comms = comms
         self.keywords = keywords
         self.web = web
         self.webHistory = webHistory
         self.notifications = notifications
+        self.dataUsage = dataUsage
     }
 }
 
@@ -1995,6 +2251,9 @@ extension Capabilities: Equatable, Hashable {
         if lhs.notifications != rhs.notifications {
             return false
         }
+        if lhs.dataUsage != rhs.dataUsage {
+            return false
+        }
         return true
     }
 
@@ -2005,6 +2264,7 @@ extension Capabilities: Equatable, Hashable {
         hasher.combine(web)
         hasher.combine(webHistory)
         hasher.combine(notifications)
+        hasher.combine(dataUsage)
     }
 }
 
@@ -2021,7 +2281,8 @@ public struct FfiConverterTypeCapabilities: FfiConverterRustBuffer {
                 keywords: FfiConverterBool.read(from: &buf), 
                 web: FfiConverterBool.read(from: &buf), 
                 webHistory: FfiConverterBool.read(from: &buf), 
-                notifications: FfiConverterBool.read(from: &buf)
+                notifications: FfiConverterBool.read(from: &buf), 
+                dataUsage: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -2032,6 +2293,7 @@ public struct FfiConverterTypeCapabilities: FfiConverterRustBuffer {
         FfiConverterBool.write(value.web, into: &buf)
         FfiConverterBool.write(value.webHistory, into: &buf)
         FfiConverterBool.write(value.notifications, into: &buf)
+        FfiConverterBool.write(value.dataUsage, into: &buf)
     }
 }
 
@@ -2048,6 +2310,75 @@ public func FfiConverterTypeCapabilities_lift(_ buf: RustBuffer) throws -> Capab
 #endif
 public func FfiConverterTypeCapabilities_lower(_ value: Capabilities) -> RustBuffer {
     return FfiConverterTypeCapabilities.lower(value)
+}
+
+
+/**
+ * Jumlah kejadian per kategori. Tidak ada field URL, domain, atau isi.
+ */
+public struct CategoryCount {
+    public var category: String
+    public var count: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(category: String, count: UInt32) {
+        self.category = category
+        self.count = count
+    }
+}
+
+
+
+extension CategoryCount: Equatable, Hashable {
+    public static func ==(lhs: CategoryCount, rhs: CategoryCount) -> Bool {
+        if lhs.category != rhs.category {
+            return false
+        }
+        if lhs.count != rhs.count {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(category)
+        hasher.combine(count)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCategoryCount: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CategoryCount {
+        return
+            try CategoryCount(
+                category: FfiConverterString.read(from: &buf), 
+                count: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CategoryCount, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.category, into: &buf)
+        FfiConverterUInt32.write(value.count, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCategoryCount_lift(_ buf: RustBuffer) throws -> CategoryCount {
+    return try FfiConverterTypeCategoryCount.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCategoryCount_lower(_ value: CategoryCount) -> RustBuffer {
+    return FfiConverterTypeCategoryCount.lower(value)
 }
 
 
@@ -2206,6 +2537,75 @@ public func FfiConverterTypeDetectionEvent_lower(_ value: DetectionEvent) -> Rus
 
 
 /**
+ * Satu fakta diagnostik yang diizinkan.
+ */
+public struct DiagnosticItem {
+    public var key: DiagnosticKey
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: DiagnosticKey, value: String) {
+        self.key = key
+        self.value = value
+    }
+}
+
+
+
+extension DiagnosticItem: Equatable, Hashable {
+    public static func ==(lhs: DiagnosticItem, rhs: DiagnosticItem) -> Bool {
+        if lhs.key != rhs.key {
+            return false
+        }
+        if lhs.value != rhs.value {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(key)
+        hasher.combine(value)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDiagnosticItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DiagnosticItem {
+        return
+            try DiagnosticItem(
+                key: FfiConverterTypeDiagnosticKey.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DiagnosticItem, into buf: inout [UInt8]) {
+        FfiConverterTypeDiagnosticKey.write(value.key, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDiagnosticItem_lift(_ buf: RustBuffer) throws -> DiagnosticItem {
+    return try FfiConverterTypeDiagnosticItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDiagnosticItem_lower(_ value: DiagnosticItem) -> RustBuffer {
+    return FfiConverterTypeDiagnosticItem.lower(value)
+}
+
+
+/**
  * Satu pertanyaan DNS dari paket kueri.
  */
 public struct DnsQuestion {
@@ -2289,13 +2689,21 @@ public struct DomainDecision {
     public var blocked: Bool
     public var host: String
     public var matchedDomain: String?
+    /**
+     * Label kategori domain yang cocok, bila orang tua memberinya. Aditif.
+     */
+    public var category: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(blocked: Bool, host: String, matchedDomain: String?) {
+    public init(blocked: Bool, host: String, matchedDomain: String?, 
+        /**
+         * Label kategori domain yang cocok, bila orang tua memberinya. Aditif.
+         */category: String?) {
         self.blocked = blocked
         self.host = host
         self.matchedDomain = matchedDomain
+        self.category = category
     }
 }
 
@@ -2312,6 +2720,9 @@ extension DomainDecision: Equatable, Hashable {
         if lhs.matchedDomain != rhs.matchedDomain {
             return false
         }
+        if lhs.category != rhs.category {
+            return false
+        }
         return true
     }
 
@@ -2319,6 +2730,7 @@ extension DomainDecision: Equatable, Hashable {
         hasher.combine(blocked)
         hasher.combine(host)
         hasher.combine(matchedDomain)
+        hasher.combine(category)
     }
 }
 
@@ -2332,7 +2744,8 @@ public struct FfiConverterTypeDomainDecision: FfiConverterRustBuffer {
             try DomainDecision(
                 blocked: FfiConverterBool.read(from: &buf), 
                 host: FfiConverterString.read(from: &buf), 
-                matchedDomain: FfiConverterOptionString.read(from: &buf)
+                matchedDomain: FfiConverterOptionString.read(from: &buf), 
+                category: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -2340,6 +2753,7 @@ public struct FfiConverterTypeDomainDecision: FfiConverterRustBuffer {
         FfiConverterBool.write(value.blocked, into: &buf)
         FfiConverterString.write(value.host, into: &buf)
         FfiConverterOptionString.write(value.matchedDomain, into: &buf)
+        FfiConverterOptionString.write(value.category, into: &buf)
     }
 }
 
@@ -2520,23 +2934,87 @@ public struct FamilyRules {
     public var blockedPackages: [String]
     public var timeLimits: [String: UInt32]
     public var blockedDomains: [String]
+    /**
+     * Domain dari baris `@@` yang valid. Aditif: klien lama mengabaikannya.
+     */
+    public var exceptedDomains: [String]
+    /**
+     * Domain ke label kategori untuk halaman blokir. Aditif.
+     */
+    public var domainCategories: [String: String]
     public var keywords: [String]
     public var callRules: CallRules
     public var capabilities: Capabilities
     public var downtime: [DowntimeSchedule]
     public var alwaysAllowed: [String]
+    /**
+     * Pengecualian sementara dari orang tua. Aditif: klien lama mengabaikannya.
+     */
+    public var appExceptions: [TemporaryException]
+    /**
+     * Mode senyap dengan consent wali tercatat. Indikator OS tetap tampil.
+     */
+    public var silentMode: Bool
+    /**
+     * Consent bukti tangkapan layar obrolan AI. Aditif.
+     */
+    public var chatEvidenceConsent: Bool
+    /**
+     * Hapus bukti obrolan yang lebih lama dari waktu ini. Idempoten.
+     */
+    public var chatEvidenceWipeBeforeMs: UInt64
+    /**
+     * Opsi orang tua untuk menampilkan isi satu pesan atas permintaan. Aditif.
+     */
+    public var messageContentConsent: Bool
+    /**
+     * Opsi orang tua untuk sesi kamera, mikrofon, atau layar. Aditif.
+     */
+    public var remoteSessionConsent: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(blockedPackages: [String], timeLimits: [String: UInt32], blockedDomains: [String], keywords: [String], callRules: CallRules, capabilities: Capabilities, downtime: [DowntimeSchedule], alwaysAllowed: [String]) {
+    public init(blockedPackages: [String], timeLimits: [String: UInt32], blockedDomains: [String], 
+        /**
+         * Domain dari baris `@@` yang valid. Aditif: klien lama mengabaikannya.
+         */exceptedDomains: [String], 
+        /**
+         * Domain ke label kategori untuk halaman blokir. Aditif.
+         */domainCategories: [String: String], keywords: [String], callRules: CallRules, capabilities: Capabilities, downtime: [DowntimeSchedule], alwaysAllowed: [String], 
+        /**
+         * Pengecualian sementara dari orang tua. Aditif: klien lama mengabaikannya.
+         */appExceptions: [TemporaryException], 
+        /**
+         * Mode senyap dengan consent wali tercatat. Indikator OS tetap tampil.
+         */silentMode: Bool, 
+        /**
+         * Consent bukti tangkapan layar obrolan AI. Aditif.
+         */chatEvidenceConsent: Bool, 
+        /**
+         * Hapus bukti obrolan yang lebih lama dari waktu ini. Idempoten.
+         */chatEvidenceWipeBeforeMs: UInt64, 
+        /**
+         * Opsi orang tua untuk menampilkan isi satu pesan atas permintaan. Aditif.
+         */messageContentConsent: Bool, 
+        /**
+         * Opsi orang tua untuk sesi kamera, mikrofon, atau layar. Aditif.
+         */remoteSessionConsent: Bool) {
         self.blockedPackages = blockedPackages
         self.timeLimits = timeLimits
         self.blockedDomains = blockedDomains
+        self.exceptedDomains = exceptedDomains
+        self.domainCategories = domainCategories
         self.keywords = keywords
         self.callRules = callRules
         self.capabilities = capabilities
         self.downtime = downtime
         self.alwaysAllowed = alwaysAllowed
+        self.appExceptions = appExceptions
+        self.silentMode = silentMode
+        self.chatEvidenceConsent = chatEvidenceConsent
+        self.chatEvidenceWipeBeforeMs = chatEvidenceWipeBeforeMs
+        self.messageContentConsent = messageContentConsent
+        self.remoteSessionConsent = remoteSessionConsent
     }
 }
 
@@ -2551,6 +3029,12 @@ extension FamilyRules: Equatable, Hashable {
             return false
         }
         if lhs.blockedDomains != rhs.blockedDomains {
+            return false
+        }
+        if lhs.exceptedDomains != rhs.exceptedDomains {
+            return false
+        }
+        if lhs.domainCategories != rhs.domainCategories {
             return false
         }
         if lhs.keywords != rhs.keywords {
@@ -2568,6 +3052,24 @@ extension FamilyRules: Equatable, Hashable {
         if lhs.alwaysAllowed != rhs.alwaysAllowed {
             return false
         }
+        if lhs.appExceptions != rhs.appExceptions {
+            return false
+        }
+        if lhs.silentMode != rhs.silentMode {
+            return false
+        }
+        if lhs.chatEvidenceConsent != rhs.chatEvidenceConsent {
+            return false
+        }
+        if lhs.chatEvidenceWipeBeforeMs != rhs.chatEvidenceWipeBeforeMs {
+            return false
+        }
+        if lhs.messageContentConsent != rhs.messageContentConsent {
+            return false
+        }
+        if lhs.remoteSessionConsent != rhs.remoteSessionConsent {
+            return false
+        }
         return true
     }
 
@@ -2575,11 +3077,19 @@ extension FamilyRules: Equatable, Hashable {
         hasher.combine(blockedPackages)
         hasher.combine(timeLimits)
         hasher.combine(blockedDomains)
+        hasher.combine(exceptedDomains)
+        hasher.combine(domainCategories)
         hasher.combine(keywords)
         hasher.combine(callRules)
         hasher.combine(capabilities)
         hasher.combine(downtime)
         hasher.combine(alwaysAllowed)
+        hasher.combine(appExceptions)
+        hasher.combine(silentMode)
+        hasher.combine(chatEvidenceConsent)
+        hasher.combine(chatEvidenceWipeBeforeMs)
+        hasher.combine(messageContentConsent)
+        hasher.combine(remoteSessionConsent)
     }
 }
 
@@ -2594,11 +3104,19 @@ public struct FfiConverterTypeFamilyRules: FfiConverterRustBuffer {
                 blockedPackages: FfiConverterSequenceString.read(from: &buf), 
                 timeLimits: FfiConverterDictionaryStringUInt32.read(from: &buf), 
                 blockedDomains: FfiConverterSequenceString.read(from: &buf), 
+                exceptedDomains: FfiConverterSequenceString.read(from: &buf), 
+                domainCategories: FfiConverterDictionaryStringString.read(from: &buf), 
                 keywords: FfiConverterSequenceString.read(from: &buf), 
                 callRules: FfiConverterTypeCallRules.read(from: &buf), 
                 capabilities: FfiConverterTypeCapabilities.read(from: &buf), 
                 downtime: FfiConverterSequenceTypeDowntimeSchedule.read(from: &buf), 
-                alwaysAllowed: FfiConverterSequenceString.read(from: &buf)
+                alwaysAllowed: FfiConverterSequenceString.read(from: &buf), 
+                appExceptions: FfiConverterSequenceTypeTemporaryException.read(from: &buf), 
+                silentMode: FfiConverterBool.read(from: &buf), 
+                chatEvidenceConsent: FfiConverterBool.read(from: &buf), 
+                chatEvidenceWipeBeforeMs: FfiConverterUInt64.read(from: &buf), 
+                messageContentConsent: FfiConverterBool.read(from: &buf), 
+                remoteSessionConsent: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -2606,11 +3124,19 @@ public struct FfiConverterTypeFamilyRules: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.blockedPackages, into: &buf)
         FfiConverterDictionaryStringUInt32.write(value.timeLimits, into: &buf)
         FfiConverterSequenceString.write(value.blockedDomains, into: &buf)
+        FfiConverterSequenceString.write(value.exceptedDomains, into: &buf)
+        FfiConverterDictionaryStringString.write(value.domainCategories, into: &buf)
         FfiConverterSequenceString.write(value.keywords, into: &buf)
         FfiConverterTypeCallRules.write(value.callRules, into: &buf)
         FfiConverterTypeCapabilities.write(value.capabilities, into: &buf)
         FfiConverterSequenceTypeDowntimeSchedule.write(value.downtime, into: &buf)
         FfiConverterSequenceString.write(value.alwaysAllowed, into: &buf)
+        FfiConverterSequenceTypeTemporaryException.write(value.appExceptions, into: &buf)
+        FfiConverterBool.write(value.silentMode, into: &buf)
+        FfiConverterBool.write(value.chatEvidenceConsent, into: &buf)
+        FfiConverterUInt64.write(value.chatEvidenceWipeBeforeMs, into: &buf)
+        FfiConverterBool.write(value.messageContentConsent, into: &buf)
+        FfiConverterBool.write(value.remoteSessionConsent, into: &buf)
     }
 }
 
@@ -3757,6 +4283,91 @@ public func FfiConverterTypeNotificationMeta_lower(_ value: NotificationMeta) ->
 }
 
 
+/**
+ * Isi QR yang sudah divalidasi.
+ */
+public struct PairUri {
+    public var host: String
+    public var port: UInt16
+    public var code: String
+    public var purpose: PairPurpose
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(host: String, port: UInt16, code: String, purpose: PairPurpose) {
+        self.host = host
+        self.port = port
+        self.code = code
+        self.purpose = purpose
+    }
+}
+
+
+
+extension PairUri: Equatable, Hashable {
+    public static func ==(lhs: PairUri, rhs: PairUri) -> Bool {
+        if lhs.host != rhs.host {
+            return false
+        }
+        if lhs.port != rhs.port {
+            return false
+        }
+        if lhs.code != rhs.code {
+            return false
+        }
+        if lhs.purpose != rhs.purpose {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(host)
+        hasher.combine(port)
+        hasher.combine(code)
+        hasher.combine(purpose)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePairUri: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PairUri {
+        return
+            try PairUri(
+                host: FfiConverterString.read(from: &buf), 
+                port: FfiConverterUInt16.read(from: &buf), 
+                code: FfiConverterString.read(from: &buf), 
+                purpose: FfiConverterTypePairPurpose.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PairUri, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterUInt16.write(value.port, into: &buf)
+        FfiConverterString.write(value.code, into: &buf)
+        FfiConverterTypePairPurpose.write(value.purpose, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePairUri_lift(_ buf: RustBuffer) throws -> PairUri {
+    return try FfiConverterTypePairUri.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePairUri_lower(_ value: PairUri) -> RustBuffer {
+    return FfiConverterTypePairUri.lower(value)
+}
+
+
 public struct Record {
     public var id: String
     public var kind: RecordKind
@@ -3937,6 +4548,192 @@ public func FfiConverterTypeRecordInput_lower(_ value: RecordInput) -> RustBuffe
 }
 
 
+/**
+ * Pesan terakhir anak sebelum data lokal dihapus.
+ */
+public struct ReleaseReport {
+    public var childId: String
+    public var releasedAtMs: UInt64
+    public var policyVersion: UInt64
+    public var auditDigest: String
+    public var reason: ReleaseReason
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(childId: String, releasedAtMs: UInt64, policyVersion: UInt64, auditDigest: String, reason: ReleaseReason) {
+        self.childId = childId
+        self.releasedAtMs = releasedAtMs
+        self.policyVersion = policyVersion
+        self.auditDigest = auditDigest
+        self.reason = reason
+    }
+}
+
+
+
+extension ReleaseReport: Equatable, Hashable {
+    public static func ==(lhs: ReleaseReport, rhs: ReleaseReport) -> Bool {
+        if lhs.childId != rhs.childId {
+            return false
+        }
+        if lhs.releasedAtMs != rhs.releasedAtMs {
+            return false
+        }
+        if lhs.policyVersion != rhs.policyVersion {
+            return false
+        }
+        if lhs.auditDigest != rhs.auditDigest {
+            return false
+        }
+        if lhs.reason != rhs.reason {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(childId)
+        hasher.combine(releasedAtMs)
+        hasher.combine(policyVersion)
+        hasher.combine(auditDigest)
+        hasher.combine(reason)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReleaseReport: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReleaseReport {
+        return
+            try ReleaseReport(
+                childId: FfiConverterString.read(from: &buf), 
+                releasedAtMs: FfiConverterUInt64.read(from: &buf), 
+                policyVersion: FfiConverterUInt64.read(from: &buf), 
+                auditDigest: FfiConverterString.read(from: &buf), 
+                reason: FfiConverterTypeReleaseReason.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ReleaseReport, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.childId, into: &buf)
+        FfiConverterUInt64.write(value.releasedAtMs, into: &buf)
+        FfiConverterUInt64.write(value.policyVersion, into: &buf)
+        FfiConverterString.write(value.auditDigest, into: &buf)
+        FfiConverterTypeReleaseReason.write(value.reason, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReleaseReport_lift(_ buf: RustBuffer) throws -> ReleaseReport {
+    return try FfiConverterTypeReleaseReport.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReleaseReport_lower(_ value: ReleaseReport) -> RustBuffer {
+    return FfiConverterTypeReleaseReport.lower(value)
+}
+
+
+/**
+ * Laporan siap dikirim.
+ */
+public struct RenderedReport {
+    public var subject: String
+    public var bodySummary: String
+    public var bodyFull: String
+    public var attachmentName: String
+    public var needsAttachment: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(subject: String, bodySummary: String, bodyFull: String, attachmentName: String, needsAttachment: Bool) {
+        self.subject = subject
+        self.bodySummary = bodySummary
+        self.bodyFull = bodyFull
+        self.attachmentName = attachmentName
+        self.needsAttachment = needsAttachment
+    }
+}
+
+
+
+extension RenderedReport: Equatable, Hashable {
+    public static func ==(lhs: RenderedReport, rhs: RenderedReport) -> Bool {
+        if lhs.subject != rhs.subject {
+            return false
+        }
+        if lhs.bodySummary != rhs.bodySummary {
+            return false
+        }
+        if lhs.bodyFull != rhs.bodyFull {
+            return false
+        }
+        if lhs.attachmentName != rhs.attachmentName {
+            return false
+        }
+        if lhs.needsAttachment != rhs.needsAttachment {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(subject)
+        hasher.combine(bodySummary)
+        hasher.combine(bodyFull)
+        hasher.combine(attachmentName)
+        hasher.combine(needsAttachment)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRenderedReport: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RenderedReport {
+        return
+            try RenderedReport(
+                subject: FfiConverterString.read(from: &buf), 
+                bodySummary: FfiConverterString.read(from: &buf), 
+                bodyFull: FfiConverterString.read(from: &buf), 
+                attachmentName: FfiConverterString.read(from: &buf), 
+                needsAttachment: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RenderedReport, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.subject, into: &buf)
+        FfiConverterString.write(value.bodySummary, into: &buf)
+        FfiConverterString.write(value.bodyFull, into: &buf)
+        FfiConverterString.write(value.attachmentName, into: &buf)
+        FfiConverterBool.write(value.needsAttachment, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRenderedReport_lift(_ buf: RustBuffer) throws -> RenderedReport {
+    return try FfiConverterTypeRenderedReport.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRenderedReport_lower(_ value: RenderedReport) -> RustBuffer {
+    return FfiConverterTypeRenderedReport.lower(value)
+}
+
+
 public struct Report {
     public var fromMs: UInt64
     public var toMs: UInt64
@@ -4086,6 +4883,184 @@ public func FfiConverterTypeReportCount_lower(_ value: ReportCount) -> RustBuffe
 
 
 /**
+ * Isi laporan yang diketik pengguna.
+ */
+public struct ReportDraft {
+    public var kind: ReportKind
+    public var observed: String
+    public var expected: String
+    public var steps: String
+    public var impact: ReportImpact
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: ReportKind, observed: String, expected: String, steps: String, impact: ReportImpact) {
+        self.kind = kind
+        self.observed = observed
+        self.expected = expected
+        self.steps = steps
+        self.impact = impact
+    }
+}
+
+
+
+extension ReportDraft: Equatable, Hashable {
+    public static func ==(lhs: ReportDraft, rhs: ReportDraft) -> Bool {
+        if lhs.kind != rhs.kind {
+            return false
+        }
+        if lhs.observed != rhs.observed {
+            return false
+        }
+        if lhs.expected != rhs.expected {
+            return false
+        }
+        if lhs.steps != rhs.steps {
+            return false
+        }
+        if lhs.impact != rhs.impact {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(kind)
+        hasher.combine(observed)
+        hasher.combine(expected)
+        hasher.combine(steps)
+        hasher.combine(impact)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReportDraft: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReportDraft {
+        return
+            try ReportDraft(
+                kind: FfiConverterTypeReportKind.read(from: &buf), 
+                observed: FfiConverterString.read(from: &buf), 
+                expected: FfiConverterString.read(from: &buf), 
+                steps: FfiConverterString.read(from: &buf), 
+                impact: FfiConverterTypeReportImpact.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ReportDraft, into buf: inout [UInt8]) {
+        FfiConverterTypeReportKind.write(value.kind, into: &buf)
+        FfiConverterString.write(value.observed, into: &buf)
+        FfiConverterString.write(value.expected, into: &buf)
+        FfiConverterString.write(value.steps, into: &buf)
+        FfiConverterTypeReportImpact.write(value.impact, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportDraft_lift(_ buf: RustBuffer) throws -> ReportDraft {
+    return try FfiConverterTypeReportDraft.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportDraft_lower(_ value: ReportDraft) -> RustBuffer {
+    return FfiConverterTypeReportDraft.lower(value)
+}
+
+
+/**
+ * Masukan lengkap untuk [`build_report`].
+ */
+public struct ReportInput {
+    public var draft: ReportDraft
+    public var diagnostics: [DiagnosticItem]
+    public var language: ReportLanguage
+    public var generatedAtMs: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(draft: ReportDraft, diagnostics: [DiagnosticItem], language: ReportLanguage, generatedAtMs: Int64) {
+        self.draft = draft
+        self.diagnostics = diagnostics
+        self.language = language
+        self.generatedAtMs = generatedAtMs
+    }
+}
+
+
+
+extension ReportInput: Equatable, Hashable {
+    public static func ==(lhs: ReportInput, rhs: ReportInput) -> Bool {
+        if lhs.draft != rhs.draft {
+            return false
+        }
+        if lhs.diagnostics != rhs.diagnostics {
+            return false
+        }
+        if lhs.language != rhs.language {
+            return false
+        }
+        if lhs.generatedAtMs != rhs.generatedAtMs {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(draft)
+        hasher.combine(diagnostics)
+        hasher.combine(language)
+        hasher.combine(generatedAtMs)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReportInput: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReportInput {
+        return
+            try ReportInput(
+                draft: FfiConverterTypeReportDraft.read(from: &buf), 
+                diagnostics: FfiConverterSequenceTypeDiagnosticItem.read(from: &buf), 
+                language: FfiConverterTypeReportLanguage.read(from: &buf), 
+                generatedAtMs: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ReportInput, into buf: inout [UInt8]) {
+        FfiConverterTypeReportDraft.write(value.draft, into: &buf)
+        FfiConverterSequenceTypeDiagnosticItem.write(value.diagnostics, into: &buf)
+        FfiConverterTypeReportLanguage.write(value.language, into: &buf)
+        FfiConverterInt64.write(value.generatedAtMs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportInput_lift(_ buf: RustBuffer) throws -> ReportInput {
+    return try FfiConverterTypeReportInput.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportInput_lower(_ value: ReportInput) -> RustBuffer {
+    return FfiConverterTypeReportInput.lower(value)
+}
+
+
+/**
  * Interval minimum dan jarak minimum antar sampel yang dikirim.
  */
 public struct SamplingPolicy {
@@ -4151,6 +5126,80 @@ public func FfiConverterTypeSamplingPolicy_lift(_ buf: RustBuffer) throws -> Sam
 #endif
 public func FfiConverterTypeSamplingPolicy_lower(_ value: SamplingPolicy) -> RustBuffer {
     return FfiConverterTypeSamplingPolicy.lower(value)
+}
+
+
+public struct TemporaryException {
+    public var package: String
+    public var grantedAtMs: UInt64
+    public var expiresAtMs: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(package: String, grantedAtMs: UInt64, expiresAtMs: UInt64) {
+        self.package = package
+        self.grantedAtMs = grantedAtMs
+        self.expiresAtMs = expiresAtMs
+    }
+}
+
+
+
+extension TemporaryException: Equatable, Hashable {
+    public static func ==(lhs: TemporaryException, rhs: TemporaryException) -> Bool {
+        if lhs.package != rhs.package {
+            return false
+        }
+        if lhs.grantedAtMs != rhs.grantedAtMs {
+            return false
+        }
+        if lhs.expiresAtMs != rhs.expiresAtMs {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(package)
+        hasher.combine(grantedAtMs)
+        hasher.combine(expiresAtMs)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTemporaryException: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TemporaryException {
+        return
+            try TemporaryException(
+                package: FfiConverterString.read(from: &buf), 
+                grantedAtMs: FfiConverterUInt64.read(from: &buf), 
+                expiresAtMs: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TemporaryException, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.package, into: &buf)
+        FfiConverterUInt64.write(value.grantedAtMs, into: &buf)
+        FfiConverterUInt64.write(value.expiresAtMs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTemporaryException_lift(_ buf: RustBuffer) throws -> TemporaryException {
+    return try FfiConverterTypeTemporaryException.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTemporaryException_lower(_ value: TemporaryException) -> RustBuffer {
+    return FfiConverterTypeTemporaryException.lower(value)
 }
 
 
@@ -4385,6 +5434,94 @@ extension AppAction: Equatable, Hashable {}
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
 /**
+ * Satu jenis upaya bypass yang terdeteksi.
+ */
+
+public enum BypassKind {
+    
+    case vpn
+    case privateDns
+    case proxy
+    case alternateBrowser
+    case protectionDisabled
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBypassKind: FfiConverterRustBuffer {
+    typealias SwiftType = BypassKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BypassKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .vpn
+        
+        case 2: return .privateDns
+        
+        case 3: return .proxy
+        
+        case 4: return .alternateBrowser
+        
+        case 5: return .protectionDisabled
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: BypassKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .vpn:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .privateDns:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .proxy:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .alternateBrowser:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .protectionDisabled:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBypassKind_lift(_ buf: RustBuffer) throws -> BypassKind {
+    return try FfiConverterTypeBypassKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBypassKind_lower(_ value: BypassKind) -> RustBuffer {
+    return FfiConverterTypeBypassKind.lower(value)
+}
+
+
+
+extension BypassKind: Equatable, Hashable {}
+
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
  * Alasan keputusan panggilan masuk.
  */
 
@@ -4473,6 +5610,7 @@ public enum CryptoError {
     case BadPublicKey
     case Encrypt
     case Decrypt
+    case BadSignature
 }
 
 
@@ -4494,6 +5632,7 @@ public struct FfiConverterTypeCryptoError: FfiConverterRustBuffer {
         case 3: return .BadPublicKey
         case 4: return .Encrypt
         case 5: return .Decrypt
+        case 6: return .BadSignature
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -4524,6 +5663,10 @@ public struct FfiConverterTypeCryptoError: FfiConverterRustBuffer {
         
         case .Decrypt:
             writeInt(&buf, Int32(5))
+        
+        
+        case .BadSignature:
+            writeInt(&buf, Int32(6))
         
         }
     }
@@ -4684,6 +5827,129 @@ extension DetectError: Foundation.LocalizedError {
         String(reflecting: self)
     }
 }
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
+ * Kunci diagnostik yang diizinkan. Di luar daftar ini tidak dapat dikirim.
+ */
+
+public enum DiagnosticKey {
+    
+    case appVersion
+    case platform
+    case osVersion
+    case deviceModel
+    case serviceStatus
+    case permissionStatus
+    case rulesVersion
+    case pairingStatus
+    case lastError
+    case reportTime
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDiagnosticKey: FfiConverterRustBuffer {
+    typealias SwiftType = DiagnosticKey
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DiagnosticKey {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .appVersion
+        
+        case 2: return .platform
+        
+        case 3: return .osVersion
+        
+        case 4: return .deviceModel
+        
+        case 5: return .serviceStatus
+        
+        case 6: return .permissionStatus
+        
+        case 7: return .rulesVersion
+        
+        case 8: return .pairingStatus
+        
+        case 9: return .lastError
+        
+        case 10: return .reportTime
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: DiagnosticKey, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .appVersion:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .platform:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .osVersion:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .deviceModel:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .serviceStatus:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .permissionStatus:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .rulesVersion:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .pairingStatus:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .lastError:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .reportTime:
+            writeInt(&buf, Int32(10))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDiagnosticKey_lift(_ buf: RustBuffer) throws -> DiagnosticKey {
+    return try FfiConverterTypeDiagnosticKey.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDiagnosticKey_lower(_ value: DiagnosticKey) -> RustBuffer {
+    return FfiConverterTypeDiagnosticKey.lower(value)
+}
+
+
+
+extension DiagnosticKey: Equatable, Hashable {}
+
+
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
@@ -4973,6 +6239,178 @@ extension MediaKind: Equatable, Hashable {}
 
 
 
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
+ * Tujuan tiket. Menentukan alur mana yang boleh memakai QR.
+ */
+
+public enum PairPurpose {
+    
+    /**
+     * Perangkat anak memindai QR dashboard.
+     */
+    case child
+    /**
+     * Perangkat orang tua tambahan menerima undangan.
+     */
+    case parent
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePairPurpose: FfiConverterRustBuffer {
+    typealias SwiftType = PairPurpose
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PairPurpose {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .child
+        
+        case 2: return .parent
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: PairPurpose, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .child:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .parent:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePairPurpose_lift(_ buf: RustBuffer) throws -> PairPurpose {
+    return try FfiConverterTypePairPurpose.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePairPurpose_lower(_ value: PairPurpose) -> RustBuffer {
+    return FfiConverterTypePairPurpose.lower(value)
+}
+
+
+
+extension PairPurpose: Equatable, Hashable {}
+
+
+
+
+public enum PairUriError {
+
+    
+    
+    case TooLong
+    case BadScheme
+    case BadVersion
+    case BadParam
+    case MissingParam
+    case BadHost
+    case BadPort
+    case BadCode
+    case BadPurpose
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePairUriError: FfiConverterRustBuffer {
+    typealias SwiftType = PairUriError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PairUriError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+        
+
+        
+        case 1: return .TooLong
+        case 2: return .BadScheme
+        case 3: return .BadVersion
+        case 4: return .BadParam
+        case 5: return .MissingParam
+        case 6: return .BadHost
+        case 7: return .BadPort
+        case 8: return .BadCode
+        case 9: return .BadPurpose
+
+         default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: PairUriError, into buf: inout [UInt8]) {
+        switch value {
+
+        
+
+        
+        
+        case .TooLong:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .BadScheme:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .BadVersion:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .BadParam:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .MissingParam:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .BadHost:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .BadPort:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .BadCode:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .BadPurpose:
+            writeInt(&buf, Int32(9))
+        
+        }
+    }
+}
+
+
+extension PairUriError: Equatable, Hashable {}
+
+extension PairUriError: Foundation.LocalizedError {
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+}
+
 
 /**
  * Kesalahan parse atau validasi aturan.
@@ -4985,6 +6423,8 @@ public enum PolicyError {
     case InvalidShape
     case InvalidValue
     case InvalidSchedule
+    case InvalidException
+    case VersionConflict
 }
 
 
@@ -5005,6 +6445,8 @@ public struct FfiConverterTypePolicyError: FfiConverterRustBuffer {
         case 2: return .InvalidShape
         case 3: return .InvalidValue
         case 4: return .InvalidSchedule
+        case 5: return .InvalidException
+        case 6: return .VersionConflict
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -5032,6 +6474,14 @@ public struct FfiConverterTypePolicyError: FfiConverterRustBuffer {
         case .InvalidSchedule:
             writeInt(&buf, Int32(4))
         
+        
+        case .InvalidException:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .VersionConflict:
+            writeInt(&buf, Int32(6))
+        
         }
     }
 }
@@ -5048,7 +6498,7 @@ extension PolicyError: Foundation.LocalizedError {
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
 /**
- * The six kinds of data the store keeps. Never message text or media.
+ * The kinds of data the store keeps. Never message text or media.
  */
 
 public enum RecordKind {
@@ -5059,6 +6509,31 @@ public enum RecordKind {
     case domain
     case keyword
     case enforcementFailure
+    case parentDevice
+    case parentGrant
+    case childDevice
+    case pairing
+    case protectionProfile
+    case policyRule
+    case filterList
+    case appPolicy
+    case usageRecord
+    case blockedEvent
+    case alert
+    case locationSnapshot
+    case geofence
+    case sosEvent
+    case notificationRecord
+    case communicationRecord
+    case remoteSession
+    case consentRecord
+    case recoveryCode
+    case dataUsageRecord
+    case locationHistory
+    case keywordRule
+    case keywordMatch
+    case chatEvidence
+    case callBlockRule
 }
 
 
@@ -5083,6 +6558,56 @@ public struct FfiConverterTypeRecordKind: FfiConverterRustBuffer {
         case 5: return .keyword
         
         case 6: return .enforcementFailure
+        
+        case 7: return .parentDevice
+        
+        case 8: return .parentGrant
+        
+        case 9: return .childDevice
+        
+        case 10: return .pairing
+        
+        case 11: return .protectionProfile
+        
+        case 12: return .policyRule
+        
+        case 13: return .filterList
+        
+        case 14: return .appPolicy
+        
+        case 15: return .usageRecord
+        
+        case 16: return .blockedEvent
+        
+        case 17: return .alert
+        
+        case 18: return .locationSnapshot
+        
+        case 19: return .geofence
+        
+        case 20: return .sosEvent
+        
+        case 21: return .notificationRecord
+        
+        case 22: return .communicationRecord
+        
+        case 23: return .remoteSession
+        
+        case 24: return .consentRecord
+        
+        case 25: return .recoveryCode
+        
+        case 26: return .dataUsageRecord
+        
+        case 27: return .locationHistory
+        
+        case 28: return .keywordRule
+        
+        case 29: return .keywordMatch
+        
+        case 30: return .chatEvidence
+        
+        case 31: return .callBlockRule
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -5115,6 +6640,106 @@ public struct FfiConverterTypeRecordKind: FfiConverterRustBuffer {
         case .enforcementFailure:
             writeInt(&buf, Int32(6))
         
+        
+        case .parentDevice:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .parentGrant:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .childDevice:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .pairing:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .protectionProfile:
+            writeInt(&buf, Int32(11))
+        
+        
+        case .policyRule:
+            writeInt(&buf, Int32(12))
+        
+        
+        case .filterList:
+            writeInt(&buf, Int32(13))
+        
+        
+        case .appPolicy:
+            writeInt(&buf, Int32(14))
+        
+        
+        case .usageRecord:
+            writeInt(&buf, Int32(15))
+        
+        
+        case .blockedEvent:
+            writeInt(&buf, Int32(16))
+        
+        
+        case .alert:
+            writeInt(&buf, Int32(17))
+        
+        
+        case .locationSnapshot:
+            writeInt(&buf, Int32(18))
+        
+        
+        case .geofence:
+            writeInt(&buf, Int32(19))
+        
+        
+        case .sosEvent:
+            writeInt(&buf, Int32(20))
+        
+        
+        case .notificationRecord:
+            writeInt(&buf, Int32(21))
+        
+        
+        case .communicationRecord:
+            writeInt(&buf, Int32(22))
+        
+        
+        case .remoteSession:
+            writeInt(&buf, Int32(23))
+        
+        
+        case .consentRecord:
+            writeInt(&buf, Int32(24))
+        
+        
+        case .recoveryCode:
+            writeInt(&buf, Int32(25))
+        
+        
+        case .dataUsageRecord:
+            writeInt(&buf, Int32(26))
+        
+        
+        case .locationHistory:
+            writeInt(&buf, Int32(27))
+        
+        
+        case .keywordRule:
+            writeInt(&buf, Int32(28))
+        
+        
+        case .keywordMatch:
+            writeInt(&buf, Int32(29))
+        
+        
+        case .chatEvidence:
+            writeInt(&buf, Int32(30))
+        
+        
+        case .callBlockRule:
+            writeInt(&buf, Int32(31))
+        
         }
     }
 }
@@ -5137,6 +6762,435 @@ public func FfiConverterTypeRecordKind_lower(_ value: RecordKind) -> RustBuffer 
 
 
 extension RecordKind: Equatable, Hashable {}
+
+
+
+
+/**
+ * Galat laporan pelepasan untuk platform.
+ */
+public enum ReleaseError {
+
+    
+    
+    case Invalid
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReleaseError: FfiConverterRustBuffer {
+    typealias SwiftType = ReleaseError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReleaseError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+        
+
+        
+        case 1: return .Invalid
+
+         default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ReleaseError, into buf: inout [UInt8]) {
+        switch value {
+
+        
+
+        
+        
+        case .Invalid:
+            writeInt(&buf, Int32(1))
+        
+        }
+    }
+}
+
+
+extension ReleaseError: Equatable, Hashable {}
+
+extension ReleaseError: Foundation.LocalizedError {
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+}
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
+ * Alasan perangkat anak berhenti terpasang.
+ */
+
+public enum ReleaseReason {
+    
+    case ownerRelease
+    case ownerRecover
+    case childReset
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReleaseReason: FfiConverterRustBuffer {
+    typealias SwiftType = ReleaseReason
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReleaseReason {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .ownerRelease
+        
+        case 2: return .ownerRecover
+        
+        case 3: return .childReset
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ReleaseReason, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .ownerRelease:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .ownerRecover:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .childReset:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReleaseReason_lift(_ buf: RustBuffer) throws -> ReleaseReason {
+    return try FfiConverterTypeReleaseReason.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReleaseReason_lower(_ value: ReleaseReason) -> RustBuffer {
+    return FfiConverterTypeReleaseReason.lower(value)
+}
+
+
+
+extension ReleaseReason: Equatable, Hashable {}
+
+
+
+
+/**
+ * Kesalahan laporan.
+ */
+public enum ReportError {
+
+    
+    
+    case EmptyObserved
+    case EmptyExpected
+    case TooLong
+    case TooManyDiagnostics
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReportError: FfiConverterRustBuffer {
+    typealias SwiftType = ReportError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReportError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+        
+
+        
+        case 1: return .EmptyObserved
+        case 2: return .EmptyExpected
+        case 3: return .TooLong
+        case 4: return .TooManyDiagnostics
+
+         default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ReportError, into buf: inout [UInt8]) {
+        switch value {
+
+        
+
+        
+        
+        case .EmptyObserved:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .EmptyExpected:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .TooLong:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .TooManyDiagnostics:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+extension ReportError: Equatable, Hashable {}
+
+extension ReportError: Foundation.LocalizedError {
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+}
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
+ * Dampak masalah bagi pengguna.
+ */
+
+public enum ReportImpact {
+    
+    case blocked
+    case annoying
+    case minor
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReportImpact: FfiConverterRustBuffer {
+    typealias SwiftType = ReportImpact
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReportImpact {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .blocked
+        
+        case 2: return .annoying
+        
+        case 3: return .minor
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ReportImpact, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .blocked:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .annoying:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .minor:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportImpact_lift(_ buf: RustBuffer) throws -> ReportImpact {
+    return try FfiConverterTypeReportImpact.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportImpact_lower(_ value: ReportImpact) -> RustBuffer {
+    return FfiConverterTypeReportImpact.lower(value)
+}
+
+
+
+extension ReportImpact: Equatable, Hashable {}
+
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
+ * Jenis laporan.
+ */
+
+public enum ReportKind {
+    
+    case bug
+    case feature
+    case dataError
+    case other
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReportKind: FfiConverterRustBuffer {
+    typealias SwiftType = ReportKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReportKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .bug
+        
+        case 2: return .feature
+        
+        case 3: return .dataError
+        
+        case 4: return .other
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ReportKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .bug:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .feature:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .dataError:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .other:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportKind_lift(_ buf: RustBuffer) throws -> ReportKind {
+    return try FfiConverterTypeReportKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportKind_lower(_ value: ReportKind) -> RustBuffer {
+    return FfiConverterTypeReportKind.lower(value)
+}
+
+
+
+extension ReportKind: Equatable, Hashable {}
+
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
+ * Bahasa label laporan. Mengikuti bahasa antarmuka aktif.
+ */
+
+public enum ReportLanguage {
+    
+    case id
+    case en
+    case msMy
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReportLanguage: FfiConverterRustBuffer {
+    typealias SwiftType = ReportLanguage
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReportLanguage {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .id
+        
+        case 2: return .en
+        
+        case 3: return .msMy
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ReportLanguage, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .id:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .en:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .msMy:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportLanguage_lift(_ buf: RustBuffer) throws -> ReportLanguage {
+    return try FfiConverterTypeReportLanguage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReportLanguage_lower(_ value: ReportLanguage) -> RustBuffer {
+    return FfiConverterTypeReportLanguage.lower(value)
+}
+
+
+
+extension ReportLanguage: Equatable, Hashable {}
 
 
 
@@ -5624,6 +7678,31 @@ fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCategoryCount: FfiConverterRustBuffer {
+    typealias SwiftType = [CategoryCount]
+
+    public static func write(_ value: [CategoryCount], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCategoryCount.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CategoryCount] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CategoryCount]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCategoryCount.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeDetectionEvent: FfiConverterRustBuffer {
     typealias SwiftType = [DetectionEvent]
 
@@ -5641,6 +7720,31 @@ fileprivate struct FfiConverterSequenceTypeDetectionEvent: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeDetectionEvent.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeDiagnosticItem: FfiConverterRustBuffer {
+    typealias SwiftType = [DiagnosticItem]
+
+    public static func write(_ value: [DiagnosticItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeDiagnosticItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [DiagnosticItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [DiagnosticItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeDiagnosticItem.read(from: &buf))
         }
         return seq
     }
@@ -5824,6 +7928,31 @@ fileprivate struct FfiConverterSequenceTypeReportCount: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeTemporaryException: FfiConverterRustBuffer {
+    typealias SwiftType = [TemporaryException]
+
+    public static func write(_ value: [TemporaryException], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTemporaryException.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TemporaryException] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TemporaryException]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTemporaryException.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeWebVisit: FfiConverterRustBuffer {
     typealias SwiftType = [WebVisit]
 
@@ -5866,6 +7995,31 @@ fileprivate struct FfiConverterSequenceTypeZone: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeZone.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeBypassKind: FfiConverterRustBuffer {
+    typealias SwiftType = [BypassKind]
+
+    public static func write(_ value: [BypassKind], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBypassKind.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BypassKind] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BypassKind]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBypassKind.read(from: &buf))
         }
         return seq
     }
@@ -5921,6 +8075,85 @@ fileprivate struct FfiConverterDictionaryStringUInt32: FfiConverterRustBuffer {
         return dict
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterDictionaryStringString: FfiConverterRustBuffer {
+    public static func write(_ value: [String: String], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for (key, value) in value {
+            FfiConverterString.write(key, into: &buf)
+            FfiConverterString.write(value, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String: String] {
+        let len: Int32 = try readInt(&buf)
+        var dict = [String: String]()
+        dict.reserveCapacity(Int(len))
+        for _ in 0..<len {
+            let key = try FfiConverterString.read(from: &buf)
+            let value = try FfiConverterString.read(from: &buf)
+            dict[key] = value
+        }
+        return dict
+    }
+}
+/**
+ * Agregasi alasan blokir per kategori, urut nama.
+ *
+ * Pemanggil menyerahkan kategori, bukan URL. Alasan yang tidak lolos
+ * [`category_of`] dibuang dan tidak pernah disimpan.
+ */
+public func aggregateCategories(reasons: [String]) -> [CategoryCount] {
+    return try!  FfiConverterSequenceTypeCategoryCount.lift(try! rustCall() {
+    uniffi_opg_core_fn_func_aggregate_categories(
+        FfiConverterSequenceString.lower(reasons),$0
+    )
+})
+}
+/**
+ * Susun laporan terredaksi dari masukan yang aman.
+ */
+public func buildReport(input: ReportInput)throws  -> RenderedReport {
+    return try  FfiConverterTypeRenderedReport.lift(try rustCallWithError(FfiConverterTypeReportError.lift) {
+    uniffi_opg_core_fn_func_build_report(
+        FfiConverterTypeReportInput.lower(input),$0
+    )
+})
+}
+/**
+ * Kode stabil satu jenis bypass, untuk laporan dan dashboard.
+ */
+public func bypassCode(kind: BypassKind) -> String {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_opg_core_fn_func_bypass_code(
+        FfiConverterTypeBypassKind.lower(kind),$0
+    )
+})
+}
+/**
+ * Kategori aman dari satu alasan blokir.
+ *
+ * Hanya huruf kecil, angka, `-`, dan `_` yang diterima. Teks lain (URL, path,
+ * query, isi pesan) ditolak, sehingga laporan tidak pernah membawa URL.
+ */
+public func categoryOf(reason: String) -> String? {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+    uniffi_opg_core_fn_func_category_of(
+        FfiConverterString.lower(reason),$0
+    )
+})
+}
+public func childIdForToken(token: String) -> String {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_opg_core_fn_func_child_id_for_token(
+        FfiConverterString.lower(token),$0
+    )
+})
+}
 /**
  * Versi UniFFI dari [`classify_images`]: nilai dimiliki pemanggil Kotlin/Swift.
  */
@@ -5929,6 +8162,26 @@ public func classifyImageScores(scores: ImageScores, thresholds: DetectThreshold
     uniffi_opg_core_fn_func_classify_image_scores(
         FfiConverterTypeImageScores.lower(scores),
         FfiConverterTypeDetectThresholds.lower(thresholds),$0
+    )
+})
+}
+/**
+ * Jenis bypass yang aktif, urut tetap dan tanpa duplikat.
+ *
+ * Urutan tetap membuat laporan stabil antar push, sehingga dashboard bisa
+ * membandingkan snapshot tanpa melihat perubahan palsu.
+ */
+public func detectBypass(signals: BypassSignals) -> [BypassKind] {
+    return try!  FfiConverterSequenceTypeBypassKind.lift(try! rustCall() {
+    uniffi_opg_core_fn_func_detect_bypass(
+        FfiConverterTypeBypassSignals.lower(signals),$0
+    )
+})
+}
+public func digestAuditEntries(entries: Data) -> String {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_opg_core_fn_func_digest_audit_entries(
+        FfiConverterData.lower(entries),$0
     )
 })
 }
@@ -5963,6 +8216,13 @@ public func domainBlocked(domain: String, blocked: [String]) -> Bool {
     )
 })
 }
+public func encodeReleaseReport(report: ReleaseReport)throws  -> Data {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeReleaseError.lift) {
+    uniffi_opg_core_fn_func_encode_release_report(
+        FfiConverterTypeReleaseReport.lower(report),$0
+    )
+})
+}
 public func generateKeypair() -> KeyPair {
     return try!  FfiConverterTypeKeyPair.lift(try! rustCall() {
     uniffi_opg_core_fn_func_generate_keypair($0
@@ -5975,6 +8235,17 @@ public func generateKeypair() -> KeyPair {
 public func generatePairingCode() -> String {
     return try!  FfiConverterString.lift(try! rustCall() {
     uniffi_opg_core_fn_func_generate_pairing_code($0
+    )
+})
+}
+/**
+ * True for an emergency number. The phone uses this before any fail-closed
+ * default, so 112 is never rejected even when no rules are loaded.
+ */
+public func isEmergencyNumber(number: String) -> Bool {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+    uniffi_opg_core_fn_func_is_emergency_number(
+        FfiConverterString.lower(number),$0
     )
 })
 }
@@ -6009,6 +8280,16 @@ public func `open`(recipient: KeyPair, senderPublic: Data, aad: Data, sealed: Da
         FfiConverterData.lower(senderPublic),
         FfiConverterData.lower(aad),
         FfiConverterData.lower(sealed),$0
+    )
+})
+}
+/**
+ * Urai URI QR dari Kotlin atau Swift. Logika tetap di sini, bukan di platform.
+ */
+public func parsePairUri(uri: String)throws  -> PairUri {
+    return try  FfiConverterTypePairUri.lift(try rustCallWithError(FfiConverterTypePairUriError.lift) {
+    uniffi_opg_core_fn_func_parse_pair_uri(
+        FfiConverterString.lower(uri),$0
     )
 })
 }
@@ -6089,6 +8370,18 @@ public func validateZone(zone: Zone)throws  {try rustCallWithError(FfiConverterT
     )
 }
 }
+/**
+ * Verifikasi tanda tangan Ed25519 atas `message` dengan `public_key` (32 byte).
+ * Gagal tertutup: kunci atau tanda tangan yang salah bentuk ditolak.
+ */
+public func verifySignature(publicKey: Data, message: Data, signature: Data)throws  {try rustCallWithError(FfiConverterTypeCryptoError.lift) {
+    uniffi_opg_core_fn_func_verify_signature(
+        FfiConverterData.lower(publicKey),
+        FfiConverterData.lower(message),
+        FfiConverterData.lower(signature),$0
+    )
+}
+}
 
 private enum InitializationResult {
     case ok
@@ -6105,7 +8398,28 @@ private var initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_opg_core_checksum_func_aggregate_categories() != 13595) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_build_report() != 23195) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_bypass_code() != 19801) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_category_of() != 49833) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_child_id_for_token() != 2704) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_opg_core_checksum_func_classify_image_scores() != 61401) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_detect_bypass() != 10827) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_digest_audit_entries() != 57011) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_func_dns_nxdomain() != 5791) {
@@ -6117,10 +8431,16 @@ private var initializationResult: InitializationResult = {
     if (uniffi_opg_core_checksum_func_domain_blocked() != 37420) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_opg_core_checksum_func_encode_release_report() != 34529) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_opg_core_checksum_func_generate_keypair() != 59615) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_func_generate_pairing_code() != 27246) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_is_emergency_number() != 53987) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_func_merge_detection_events() != 62911) {
@@ -6130,6 +8450,9 @@ private var initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_func_open() != 38147) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_parse_pair_uri() != 12155) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_func_parse_rules_json() != 64785) {
@@ -6151,6 +8474,9 @@ private var initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_func_validate_zone() != 51510) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_func_verify_signature() != 5495) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_method_geofenceevaluator_evaluate() != 3983) {
@@ -6183,7 +8509,13 @@ private var initializationResult: InitializationResult = {
     if (uniffi_opg_core_checksum_method_notificationqueue_to_json() != 62134) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_opg_core_checksum_method_policyengine_apply_rules_json_versioned() != 63980) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_opg_core_checksum_method_policyengine_check_domain() != 42468) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_method_policyengine_check_domain_with_list() != 27616) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_method_policyengine_clear() != 40738) {
@@ -6192,7 +8524,16 @@ private var initializationResult: InitializationResult = {
     if (uniffi_opg_core_checksum_method_policyengine_decide_app() != 56626) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_opg_core_checksum_method_policyengine_decide_app_at() != 19106) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_opg_core_checksum_method_policyengine_find_keywords() != 31462) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_method_policyengine_grant_exception() != 45201) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_method_policyengine_has_exception() != 19384) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_method_policyengine_number_blocked() != 61289) {
@@ -6204,7 +8545,13 @@ private var initializationResult: InitializationResult = {
     if (uniffi_opg_core_checksum_method_policyengine_rules() != 50735) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_opg_core_checksum_method_policyengine_rules_version() != 13397) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_opg_core_checksum_method_policyengine_should_reject_call() != 46255) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_opg_core_checksum_method_policyengine_warning_due() != 29645) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_opg_core_checksum_method_storage_append() != 4150) {
