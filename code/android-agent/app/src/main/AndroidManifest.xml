@@ -87,6 +87,11 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <activity
+            android:name=".permission.PermissionActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
         <!-- Explains a closed app; never opens the blocked app behind it. -->
         <activity
             android:name=".ui.BlockActivity"

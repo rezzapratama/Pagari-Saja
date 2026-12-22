@@ -1,0 +1,270 @@
+package org.openparentalguard.agent.permission
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import org.openparentalguard.agent.R
+import org.openparentalguard.agent.service.WebFilterService
+import org.openparentalguard.agent.ui.PagariActivity
+import org.openparentalguard.agent.ui.PagariViews
+import uniffi.opg_core.HealthOverall
+import uniffi.opg_core.PermissionStatus
+import uniffi.opg_core.capabilities as opgCapabilities
+import uniffi.opg_core.overall as opgOverall
+
+/**
+ * Satu checklist izin, dipakai saat onboarding dan dari layar utama.
+ * Hanya menampilkan status. Aturan inti dan ringkasan ada di opg-core.
+ */
+class PermissionActivity : PagariActivity() {
+    private lateinit var list: LinearLayout
+    private lateinit var banner: TextView
+    private lateinit var done: Button
+    private lateinit var catalog: PermissionCatalog
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        catalog = PermissionCatalog(AndroidPermissionStatusReader(this))
+
+        val scroll = ScrollView(this)
+        list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(24), dp(20), dp(24))
+        }
+        scroll.addView(list)
+
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(20), dp(8), dp(20), dp(20))
+        }
+        done = Button(this).apply {
+            text = getString(R.string.perm_done)
+            setOnClickListener {
+                finishOnboarding()
+                finish()
+            }
+        }
+        actions.addView(
+            done,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        actions.addView(
+            Button(this).apply {
+                text = getString(R.string.perm_skip)
+                setOnClickListener {
+                    finishOnboarding()
+                    finish()
+                }
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(actions)
+        }
+        setContentView(root)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        render()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        render()
+    }
+
+    private fun render() {
+        val states = catalog.states()
+        val overall = opgOverall(states)
+        list.removeAllViews()
+        list.addView(title(getString(R.string.perm_first_run_title)))
+        list.addView(body(getString(R.string.perm_first_run_body)))
+        banner = body(
+            inactiveCoreCapabilities(states)
+                .mapNotNull { titleRes(it)?.let(::getString) }
+                .takeIf { it.isNotEmpty() }
+                ?.let { getString(R.string.perm_limited_banner_named, it.joinToString(", ")) }
+                ?: getString(R.string.perm_limited_banner),
+        ).apply {
+            setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_negative_text))
+            visibility = if (overall == HealthOverall.COMPLETE) TextView.GONE else TextView.VISIBLE
+        }
+        list.addView(banner)
+        val byId = states.associateBy { it.capabilityId }
+        for (cap in opgCapabilities()) {
+            val title = titleRes(cap.id) ?: continue
+            val status = byId[cap.id]?.status ?: PermissionStatus.INACTIVE
+            val impact = impactRes(cap.id)
+            list.addView(
+                PagariViews.row(
+                    this,
+                    getString(title),
+                    summary = if (impact == null) {
+                        getString(statusRes(status))
+                    } else {
+                        "${getString(statusRes(status))} · ${getString(impact)}"
+                    },
+                    statusColorRes = colorRes(status),
+                    statusDescription = getString(statusRes(status)),
+                    onClick = { openScreen(cap.id) },
+                ),
+            )
+        }
+        done.isEnabled = overall == HealthOverall.COMPLETE
+    }
+
+    private fun openScreen(id: String) {
+        when (id) {
+            "app_limit" -> if (!Settings.canDrawOverlays(this)) {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName"),
+                    ),
+                )
+            } else {
+                showAccessibilityGuide()
+            }
+            "usage_access" -> startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            "notification_access" ->
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            "location" -> if (hasLocation()) {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            } else {
+                requestPermissions(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                    ),
+                    REQ_LOCATION,
+                )
+            }
+            "battery_optimization" ->
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            "website_restriction" ->
+                if (AndroidPermissionStatusReader(this).read("accessibility") == PermissionStatus.ACTIVE) {
+                    requestWebFilter()
+                } else {
+                    showAccessibilityGuide()
+                }
+            else -> showAccessibilityGuide()
+        }
+    }
+
+    private fun requestWebFilter() {
+        val consent = android.net.VpnService.prepare(this)
+        if (consent == null) {
+            WebFilterService.start(this)
+        } else {
+            startActivityForResult(consent, REQ_VPN)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_VPN && resultCode == RESULT_OK) WebFilterService.start(this)
+    }
+
+    private fun showAccessibilityGuide() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.perm_cap_accessibility)
+            .setMessage(R.string.perm_accessibility_guide)
+            .setPositiveButton(R.string.perm_open_settings) { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun hasLocation(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun title(text: String) = TextView(this).apply {
+        this.text = text
+        setTextAppearance(R.style.Pagari_Text_Title)
+        setTextColor(ContextCompat.getColor(context, R.color.pagari_text))
+        setPadding(0, 0, 0, dp(8))
+    }
+
+    private fun body(text: String) = TextView(this).apply {
+        this.text = text
+        setTextAppearance(R.style.Pagari_Text_Body)
+        setTextColor(ContextCompat.getColor(context, R.color.pagari_text_mute))
+        setPadding(0, 0, 0, dp(12))
+    }
+
+    private fun dp(value: Int) = PagariViews.dp(this, value)
+
+    private fun statusRes(status: PermissionStatus) = when (status) {
+        PermissionStatus.ACTIVE -> R.string.perm_status_active
+        PermissionStatus.INACTIVE -> R.string.perm_status_inactive
+        PermissionStatus.UNSUPPORTED -> R.string.perm_status_unsupported
+    }
+
+    private fun colorRes(status: PermissionStatus) = when (status) {
+        PermissionStatus.ACTIVE -> R.color.pagari_positive_deep
+        PermissionStatus.INACTIVE -> R.color.pagari_negative
+        PermissionStatus.UNSUPPORTED -> R.color.pagari_text_mute
+    }
+
+    private fun titleRes(id: String): Int? = when (id) {
+        "accessibility" -> R.string.perm_cap_accessibility
+        "app_limit" -> R.string.perm_cap_app_limit
+        "usage_access" -> R.string.perm_cap_usage_access
+        "notification_access" -> R.string.perm_cap_notification_access
+        "location" -> R.string.perm_cap_location
+        "social_detection" -> R.string.perm_cap_social_detection
+        "website_restriction" -> R.string.perm_cap_website_restriction
+        "battery_optimization" -> R.string.perm_cap_battery_optimization
+        else -> null
+    }
+
+    private fun impactRes(id: String): Int? = when (id) {
+        "accessibility" -> R.string.perm_impact_accessibility
+        "app_limit" -> R.string.perm_impact_app_limit
+        "usage_access" -> R.string.perm_impact_usage_access
+        "notification_access" -> R.string.perm_impact_notification_access
+        "location" -> R.string.perm_impact_location
+        "social_detection" -> R.string.perm_impact_social_detection
+        "website_restriction" -> R.string.perm_impact_website_restriction
+        "battery_optimization" -> R.string.perm_impact_battery_optimization
+        else -> null
+    }
+
+    private fun finishOnboarding() {
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SEEN, true).apply()
+    }
+
+    companion object {
+        private const val PREFS = "permission_onboarding"
+        private const val KEY_SEEN = "seen"
+        private const val REQ_LOCATION = 20
+        private const val REQ_VPN = 21
+
+        /** True bila checklist belum pernah diselesaikan atau dilewati. */
+        fun shouldShow(context: Context): Boolean =
+            !context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_SEEN, false)
+    }
+}

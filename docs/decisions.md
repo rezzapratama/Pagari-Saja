@@ -3,6 +3,22 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-22 — Dorong status izin segera, polling tetap 30 detik
+
+**WHY:** SC-003 dan SC-007 menuntut status sampai ke orang tua dalam kurang dari 10 detik. Polling 30 detik tidak bisa memenuhinya.
+
+**Impact:** `SyncClient` tidur dalam potongan 5 detik. Jika `PermissionMonitor.hasChanged` bernilai true, loop bangun lebih awal dan mendorong status penuh. Sinkronisasi berkala tetap 30 detik. Biaya tambahan hanya pembacaan status izin tiap 5 detik selama layanan foreground hidup.
+
+**Status:** active
+
+## 2026-12-22 — Varian `RecordKind` baru belum diuji antar-versi
+
+**WHY:** Pembaca lama menolak varian serde yang tidak dikenal. Saat ini `SyncBatch` belum dipakai jalur aplikasi mana pun, jadi risiko campuran versi masih teoretis.
+
+**Impact:** Sebelum sinkronisasi antar-versi dipakai, tambahkan toleransi varian tak dikenal atau naikkan versi protokol. Varian `PermissionHealth` sendiri aditif untuk penyimpanan lokal.
+
+**Status:** active
+
 ## 2026-12-22 — `.so` Android dibangun dari sumber, tidak dikomit
 
 **WHY:** Biner `libopg_core.so` di git bisa basi terhadap binding UniFFI dan memicu kegagalan runtime. Tiga biner sekitar 4 MB juga membebani riwayat.

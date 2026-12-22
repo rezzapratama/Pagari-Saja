@@ -119,6 +119,8 @@ object SyncProtocol {
         blockedAttempts: List<BlockedAttempt> = emptyList(),
         remoteFrame: RemoteFrame? = null,
         rulesVersion: ULong = 0uL,
+        permissionHealth: JSONObject? = null,
+        permissionAlert: JSONObject? = null,
     ): String {
         val weekly = JSONObject()
         for ((pkg, ms) in weeklyUsage) weekly.put(pkg, ms)
@@ -239,6 +241,8 @@ object SyncProtocol {
                     .put("bytes", remoteFrame.bytes).put("ok", remoteFrame.ok),
             )
         }
+        if (permissionHealth != null) body.put("permission_health", permissionHealth)
+        if (permissionAlert != null) body.put("permission_alert", permissionAlert)
         return body.toString()
     }
 

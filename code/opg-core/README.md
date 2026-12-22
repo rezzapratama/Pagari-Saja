@@ -4,12 +4,12 @@ Inti bersama **Pagari Saja**. Logika non-OS ditulis & diuji
 sekali di Rust, dipakai semua platform via UniFFI (Kotlin/Swift) dan sebagai crate
 langsung oleh desktop (Tauri).
 
-## Status: M0 (scaffold)
-- `crypto` — keypair X25519 per perangkat, seal/open E2E (ChaCha20-Poly1305). ✅ unit test
-- `pairing` — kode pairing 6 digit acak-kriptografis. ✅ unit test
-- UniFFI scaffolding aktif; binding Kotlin tergenerate dari library.
-
-Modul berikutnya (lihat dokumen desain): transport RP0, sync CRDT, policy, storage.
+## Isi
+- `crypto` dan `pairing` (termasuk QR) menyediakan kripto E2E dan pemasangan perangkat.
+- `policy` dan `session` mengevaluasi serta menegakkan aturan.
+- `storage`, `events`, `report`, dan `audit` menyimpan data dan laporan.
+- `webfilter`, `location`, `media`, `permission`, `guardian`, `roles`, `detect`, dan `wire` melengkapi fitur agen.
+- Binding Kotlin dan Swift tergenerate dari library lewat UniFFI.
 
 ## Uji
 ```bash
@@ -22,11 +22,15 @@ cargo build
 cargo run --bin uniffi-bindgen -- generate \
   --library target/debug/libopg_core.so --language kotlin --out-dir bindings/kotlin
 ```
-(Swift: `--language swift`.)
+(Swift: `--language swift`.) Di macOS nama library adalah
+`target/debug/libopg_core.dylib`, bukan `.so`.
 
-## Bangun `.so` Android manual
+## Bangun `.so` Android
 
-Otomasi `cargo-ndk` belum ada. Bangun per ABI dengan NDK, lalu salin hasilnya:
+Jalankan `code/android-agent/scripts/build-native.sh` dengan `ANDROID_NDK_HOME`
+diset. Skrip membangun ketiga ABI lalu menyalin hasilnya ke `jniLibs/<abi>/`.
+
+Untuk satu ABI secara manual:
 
 ```bash
 NDK="$HOME/Library/Android/sdk/android-ndk-r27c"

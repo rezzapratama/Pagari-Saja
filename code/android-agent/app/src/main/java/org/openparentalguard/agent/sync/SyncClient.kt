@@ -7,7 +7,12 @@ import android.util.Log
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import org.json.JSONArray
+import org.json.JSONObject
 import org.openparentalguard.agent.pairing.DeviceIdentity
+import org.openparentalguard.agent.permission.PermissionHealthStore
+import org.openparentalguard.agent.permission.PermissionMonitor
+import uniffi.opg_core.PermissionAlert
 import org.openparentalguard.agent.pairing.TlsPinning
 import org.openparentalguard.agent.remote.AudioClip
 import org.openparentalguard.agent.remote.CameraSnapshot
@@ -30,6 +35,8 @@ private const val KEY_REMOTE_HOST = "remote_host"
 private const val KEY_REMOTE_AUTH_KEY = "remote_authkey"
 private const val TAG = "SyncClient"
 private const val POLL_INTERVAL_MS = 30_000L
+// Short slice so a permission change can wake the loop before the full poll.
+private const val PERMISSION_CHECK_MS = 5_000L
 private const val MAX_REMOTE_BYTES = 512 * 1024
 
 /** Hostname of the embedded node; the tailnet stores it on first join. */
@@ -48,6 +55,45 @@ object SyncClient {
     @Volatile private var started = false
     private var pushes = 0 // only the sync thread touches it
     private val remote = RemoteSupervisor() // only the sync thread touches it
+
+    @Volatile private var watching = false
+
+    /**
+     * Poll status izin tiap 5 detik. Saat berubah, kirim status segera.
+     * Ini menjaga keterlambatan dashboard di bawah 10 detik tanpa
+     * memperpendek siklus sinkronisasi penuh.
+     */
+    fun watchPermissionChanges(context: Context) {
+        if (watching) return
+        watching = true
+        val app = context.applicationContext
+        Thread {
+            var last = PermissionHealthStore.latest(app) ?: ""
+            while (true) {
+                val health = PermissionMonitor.check(app)
+                if (health.snapshot != null && health.snapshot != last) {
+                    last = health.snapshot
+                    pushStatusNow(app, health)
+                }
+                Thread.sleep(5_000)
+            }
+        }.start()
+    }
+
+    /** Kirim status sekali dengan pengaturan yang tersimpan. */
+    private fun pushStatusNow(context: Context, permission: PermissionMonitor.Result) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val token = prefs.getString("token", null) ?: return
+        val host = prefs.getString("host", null) ?: return
+        val port = prefs.getString("port", null)?.toIntOrNull() ?: return
+        val pin = prefs.getString("cert_pin", null)?.takeIf { TlsPinning.pinnedSyncAllowed(it) } ?: return
+        val hasReleaseCode = prefs.getString(KEY_RELEASE_CODE, null) != null
+        try {
+            pushStatus(host, port, token, pin, context, DeviceOwnerTier.tier(context, hasReleaseCode), permission)
+        } catch (e: Exception) {
+            Log.w(TAG, "Immediate permission push failed", e)
+        }
+    }
 
     fun isPaired(context: Context): Boolean =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("token", null) != null
@@ -153,7 +199,13 @@ object SyncClient {
                 }
                 // Also with the dashboard unreachable: limits still run out and Accessibility can still go off.
                 if (!policiesApplied) applyDeviceOwnerPolicies(context)
-                Thread.sleep(POLL_INTERVAL_MS)
+                var waited = 0L
+                while (waited < POLL_INTERVAL_MS) {
+                    Thread.sleep(PERMISSION_CHECK_MS)
+                    waited += PERMISSION_CHECK_MS
+                    // Wake early so a revoked permission reaches the parent within 10 s.
+                    if (token != null && PermissionMonitor.hasChanged(context)) break
+                }
             }
         }.start()
     }
@@ -175,7 +227,33 @@ object SyncClient {
         WebFilterService.start(context)
     }
 
-    private fun pushStatus(host: String, port: Int, token: String, pin: String, context: Context, tier: String) {
+    private fun alertJson(alert: PermissionAlert): JSONObject = JSONObject()
+        .put("child_id", alert.childId)
+        .put(
+            "changes",
+            JSONArray().apply {
+                alert.changes.forEach { change ->
+                    put(
+                        JSONObject()
+                            .put("capability_id", change.capabilityId)
+                            .put("from", change.from.name.lowercase())
+                            .put("to", change.to.name.lowercase()),
+                    )
+                }
+            },
+        )
+        .put("window_start_ms", alert.windowStartMs.toLong())
+        .put("dedupe_key", alert.dedupeKey)
+
+    private fun pushStatus(
+        host: String,
+        port: Int,
+        token: String,
+        pin: String,
+        context: Context,
+        tier: String,
+        permission: PermissionMonitor.Result? = null,
+    ) {
         val accessibilityOn = AppMonitorAccessibilityService.isOn(context)
         if (accessibilityOn) EnforcementFailures.resolve("accessibility_off")
         else EnforcementFailures.report("accessibility_off")
@@ -216,6 +294,7 @@ object SyncClient {
         val remoteFrame = remoteFrame(context)
         BypassMonitor.check(context)
         TamperMonitor.check(context)
+        val health = permission ?: PermissionMonitor.check(context)
         val body = SyncProtocol.statusBody(
             token, fg, System.currentTimeMillis() / 1000, usageMs, weekly,
             Consent.location(LocationTracker.lastFix, caps),
@@ -232,6 +311,8 @@ object SyncClient {
             blockedAttempts = blockedAttempts,
             remoteFrame = remoteFrame,
             rulesVersion = RulesStore.rulesVersion,
+            permissionHealth = health.snapshot?.let { JSONObject(it) },
+            permissionAlert = health.alert?.let { alertJson(it) },
         )
         OutputStreamWriter(conn.outputStream).use { it.write(body) }
         conn.inputStream.use { it.readBytes() }

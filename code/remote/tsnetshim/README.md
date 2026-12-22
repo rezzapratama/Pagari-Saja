@@ -75,8 +75,8 @@ gomobile bind -target=android/arm,android/arm64,android/amd64 -androidapi 26 -o 
 ```
 
 Then copy `tsnetshim-all.aar` to
-`android-agent/app/libs/tsnetshim.aar`. That copy is committed, following the
-existing `jniLibs` precedent, so Android builds need no Go toolchain. AARs in
+`code/android-agent/app/libs/tsnetshim.aar`. That copy is committed, so
+Android builds need no Go toolchain. AARs in
 this directory stay ignored by git.
 
 ## Next step

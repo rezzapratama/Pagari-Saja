@@ -37,10 +37,11 @@ pub enum RecordKind {
     KeywordMatch,
     ChatEvidence,
     CallBlockRule,
+    PermissionHealth,
 }
 
 impl RecordKind {
-    pub const ALL: [RecordKind; 31] = [
+    pub const ALL: [RecordKind; 32] = [
         RecordKind::Event,
         RecordKind::Report,
         RecordKind::Location,
@@ -72,6 +73,7 @@ impl RecordKind {
         RecordKind::KeywordMatch,
         RecordKind::ChatEvidence,
         RecordKind::CallBlockRule,
+        RecordKind::PermissionHealth,
     ];
 
     /// The name stored on disk.
@@ -108,6 +110,7 @@ impl RecordKind {
             RecordKind::KeywordMatch => "keyword_match",
             RecordKind::ChatEvidence => "chat_evidence",
             RecordKind::CallBlockRule => "call_block_rule",
+            RecordKind::PermissionHealth => "permission_health",
         }
     }
 

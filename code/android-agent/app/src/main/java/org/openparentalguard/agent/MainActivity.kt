@@ -40,6 +40,7 @@ import org.openparentalguard.agent.pairing.PairingClient
 import org.openparentalguard.agent.pairing.PairingProtocol
 import org.openparentalguard.agent.pairing.PairingResult
 import org.openparentalguard.agent.pairing.QrScannerActivity
+import org.openparentalguard.agent.permission.PermissionActivity
 import uniffi.opg_core.PairPurpose
 import uniffi.opg_core.PairUriException
 import org.openparentalguard.agent.service.SyncForegroundService
@@ -307,6 +308,16 @@ class MainActivity : PagariActivity() {
                     })
                     addView(PagariViews.divider(this@MainActivity))
                     addView(permissionRow(R.string.perm_web, ::webGranted) { requestWebFilter() })
+                    addView(PagariViews.divider(this@MainActivity))
+                    addView(
+                        PagariViews.row(
+                            this@MainActivity,
+                            getString(R.string.perm_health),
+                            onClick = {
+                                startActivity(Intent(this@MainActivity, PermissionActivity::class.java))
+                            },
+                        ),
+                    )
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_actions)))
                 addView(PagariViews.card(this@MainActivity).apply {
@@ -329,6 +340,9 @@ class MainActivity : PagariActivity() {
         setContentView(root)
         content.enterContent()
         applyEdgeToEdgeInsets(root)
+        if (savedInstanceState == null && PermissionActivity.shouldShow(this)) {
+            startActivity(Intent(this, PermissionActivity::class.java))
+        }
     }
 
     override fun onDestroy() {
