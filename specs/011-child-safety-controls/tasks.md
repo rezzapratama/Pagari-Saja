@@ -245,5 +245,5 @@ Task: "T050 Uji kebocoran privasi"
 
 ## Phase 9: Convergence
 
-- [ ] T053 [US5] Implementasikan pemblokiran SMS (peran SMS bawaan) atau dokumentasikan batasannya secara eksplisit, karena hanya panggilan yang diblokir di `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/CallGuardService.kt` per FR-061 (partial)
+- [x] T053 [US5] Implementasikan pemblokiran SMS (peran SMS bawaan) atau dokumentasikan batasannya secara eksplisit, karena hanya panggilan yang diblokir di `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/CallGuardService.kt` per FR-061 (partial)
 - [x] T054 [US1] Beri tahu orang tua saat tidak ada daftar filter sama sekali sehingga web diblokir total, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt` dan status dashboard per FR-015 (partial)

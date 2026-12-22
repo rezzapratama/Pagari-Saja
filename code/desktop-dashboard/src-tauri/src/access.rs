@@ -14,9 +14,9 @@ pub fn command_action(command: &str) -> Option<Action> {
         | "reauth_dashboard" | "recovery_status" | "build_report" => Action::View,
 
         // Kredensial dan pemulihan kepemilikan.
-        "change_passphrase" | "create_recovery_code" | "recover_dashboard" => {
-            Action::ManageCredentials
-        }
+        "change_passphrase" | "create_recovery_code" => Action::ManageCredentials,
+        // Kode pemulihan adalah kredensialnya: semua peran boleh mencoba.
+        "recover_dashboard" => Action::RecoverAccess,
 
         // Pairing, perangkat, dan jalur remote.
         "get_pairing_info"
@@ -137,16 +137,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn penonton_ditolak_untuk_ubah_kebijakan_pairing_peran_kredensial_pemulihan() {
+    fn penonton_ditolak_untuk_ubah_kebijakan_pairing_peran_kredensial_kecuali_pemulihan() {
         for command in [
             "set_blocked_apps",
             "unpair_device",
             "revoke_parent_device",
             "change_passphrase",
-            "recover_dashboard",
         ] {
             assert!(!command_allowed(command, Role::Viewer), "{command}");
         }
+        // Kode pemulihan adalah kredensial: penonton boleh mencobanya.
+        assert!(command_allowed("recover_dashboard", Role::Viewer));
         assert!(command_allowed("get_blocked_apps", Role::Viewer));
     }
 
@@ -155,13 +156,10 @@ mod tests {
         for command in ["set_blocked_apps", "unpair_device", "revoke_parent_device"] {
             assert!(command_allowed(command, Role::Admin), "{command}");
         }
-        for command in [
-            "change_passphrase",
-            "create_recovery_code",
-            "recover_dashboard",
-        ] {
+        for command in ["change_passphrase", "create_recovery_code"] {
             assert!(!command_allowed(command, Role::Admin), "{command}");
         }
+        assert!(command_allowed("recover_dashboard", Role::Admin));
     }
 
     #[test]
