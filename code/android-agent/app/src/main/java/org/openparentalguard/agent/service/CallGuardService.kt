@@ -1,6 +1,8 @@
 package org.openparentalguard.agent.service
 
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.util.Log
@@ -15,30 +17,38 @@ import uniffi.opg_core.isEmergencyNumber
  * MainActivity. A rejected call still lands in the call log, as blocked.
  */
 class CallGuardService : CallScreeningService() {
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     override fun onScreenCall(details: Call.Details) {
-        // Telecom may start this process just for the call: use the last rules it saw.
-        SyncClient.loadCachedRules(this)
         val incoming = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
             details.callDirection == Call.Details.DIRECTION_INCOMING
         val number = details.handle?.schemeSpecificPart
         // Emergency numbers always pass, even when no rules are loaded.
         val emergency = number != null && isEmergencyNumber(number)
-        // No rules loaded means reject: a missing cache must not let calls through.
-        val decision = RulesStore.policy?.shouldRejectCall(number)
-        val reject = incoming && !emergency && (decision?.reject ?: true)
-        if (reject) {
-            BlockedAttemptStore.record(this, "call", number ?: "unknown", "blocked")
-            Log.d(TAG, "Rejecting a call the parent's rules don't allow")
-        }
-        respondToCall(
-            details,
-            CallResponse.Builder()
-                .setDisallowCall(reject)
-                .setRejectCall(reject)
-                .setSkipNotification(reject)
-                .setSkipCallLog(false)
-                .build(),
-        )
+        // Disk (aturan tersimpan + catatan blokir) tidak boleh menahan main thread,
+        // karena Telecom mengharapkan jawaban cepat. Jawabannya tetap dari main.
+        Thread {
+            // Telecom may start this process just for the call: use the last rules it saw.
+            SyncClient.loadCachedRules(this)
+            // No rules loaded means reject: a missing cache must not let calls through.
+            val decision = RulesStore.policy?.shouldRejectCall(number)
+            val reject = incoming && !emergency && (decision?.reject ?: true)
+            if (reject) {
+                BlockedAttemptStore.record(this, "call", number ?: "unknown", "blocked")
+                Log.d(TAG, "Rejecting a call the parent's rules don't allow")
+            }
+            mainHandler.post {
+                respondToCall(
+                    details,
+                    CallResponse.Builder()
+                        .setDisallowCall(reject)
+                        .setRejectCall(reject)
+                        .setSkipNotification(reject)
+                        .setSkipCallLog(false)
+                        .build(),
+                )
+            }
+        }.start()
     }
 
     companion object {

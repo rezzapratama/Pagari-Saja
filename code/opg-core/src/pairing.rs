@@ -613,8 +613,27 @@ pub fn recovery_code_hash(code: &str) -> [u8; 32] {
     Sha256::digest(code.as_bytes()).into()
 }
 
+/// Bukti bahwa sebuah kode sudah cocok dengan hash tersimpan.
+///
+/// Hanya dibuat oleh [`redeem_recovery_code`], sehingga fungsi mutasi seperti
+/// [`recover_owner`] tidak bisa dipanggil tanpa pemeriksaan kode lebih dulu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RecoveryProof {
+    stored_hash: [u8; 32],
+}
+
+impl RecoveryProof {
+    /// True bila bukti ini dibuat untuk hash yang sama.
+    pub fn matches(&self, stored_hash: &[u8; 32]) -> bool {
+        self.stored_hash == *stored_hash
+    }
+}
+
 /// Cocokkan kode dengan hash tersimpan secara waktu tetap.
-pub fn redeem_recovery_code(code: &str, stored_hash: &[u8; 32]) -> Result<(), PairingError> {
+pub fn redeem_recovery_code(
+    code: &str,
+    stored_hash: &[u8; 32],
+) -> Result<RecoveryProof, PairingError> {
     if code.is_empty() {
         return Err(PairingError::CodeMismatch);
     }
@@ -624,7 +643,9 @@ pub fn redeem_recovery_code(code: &str, stored_hash: &[u8; 32]) -> Result<(), Pa
         diff |= a ^ b;
     }
     if diff == 0 {
-        Ok(())
+        Ok(RecoveryProof {
+            stored_hash: *stored_hash,
+        })
     } else {
         Err(PairingError::CodeMismatch)
     }
@@ -676,14 +697,21 @@ pub struct RecoveryResult {
 
 /// Angkat pemilik baru dan cabut pemilik lama.
 ///
-/// Kode pemulihan sudah dicocokkan pemanggil lewat [`redeem_recovery_code`].
+/// [stored_code_hash] harus hash kode pemulihan milik perangkat ini, dan
+/// [proof] harus berasal dari [`redeem_recovery_code`] untuk hash itu.
 /// Setelah berhasil, hash kode harus dihapus agar tidak dapat dipakai lagi.
+#[allow(clippy::too_many_arguments)]
 pub fn recover_owner(
     grants: &mut Vec<ParentGrantRecord>,
     recovery: &OwnerRecovery,
     signature: Vec<u8>,
     expires_at_ms: u64,
+    stored_code_hash: &[u8; 32],
+    proof: &RecoveryProof,
 ) -> Result<RecoveryResult, PairingError> {
+    if !proof.matches(stored_code_hash) {
+        return Err(PairingError::CodeMismatch);
+    }
     recovery.verify(&signature)?;
     if expires_at_ms <= recovery.redeemed_at_ms {
         return Err(PairingError::BadMessage);
@@ -1349,7 +1377,7 @@ mod tests {
     #[test]
     fn kode_pemulihan_sekali_pakai() {
         let hash = recovery_code_hash("kode-rahasia");
-        assert_eq!(redeem_recovery_code("kode-rahasia", &hash), Ok(()));
+        assert!(redeem_recovery_code("kode-rahasia", &hash).is_ok());
         assert_eq!(
             redeem_recovery_code("salah", &hash),
             Err(PairingError::CodeMismatch)
@@ -1367,8 +1395,18 @@ mod tests {
         let recovery = recovery(&signing);
         let signature = signing.sign(&recovery.message()).to_bytes().to_vec();
         let mut grants = vec![owner_grant("lama")];
+        let hash = recovery_code_hash("kode-rahasia");
+        let proof = redeem_recovery_code("kode-rahasia", &hash).unwrap();
 
-        let result = recover_owner(&mut grants, &recovery, signature.clone(), 9_000).unwrap();
+        let result = recover_owner(
+            &mut grants,
+            &recovery,
+            signature.clone(),
+            9_000,
+            &hash,
+            &proof,
+        )
+        .unwrap();
         assert_eq!(result.revoked_parent_id.as_deref(), Some("lama"));
         assert_eq!(grants[0].revoked_at_ms, Some(2_000));
         let promoted = grants
@@ -1379,7 +1417,7 @@ mod tests {
         assert_eq!(promoted.activated_at_ms, Some(2_000));
 
         assert_eq!(
-            recover_owner(&mut grants, &recovery, signature, 9_000),
+            recover_owner(&mut grants, &recovery, signature, 9_000, &hash, &proof),
             Err(PairingError::AlreadyRedeemed)
         );
     }
@@ -1392,8 +1430,10 @@ mod tests {
         let recovery = recovery(&signing);
         let signature = other.sign(&recovery.message()).to_bytes().to_vec();
         let mut grants = vec![owner_grant("lama")];
+        let hash = recovery_code_hash("kode-rahasia");
+        let proof = redeem_recovery_code("kode-rahasia", &hash).unwrap();
         assert_eq!(
-            recover_owner(&mut grants, &recovery, signature, 9_000),
+            recover_owner(&mut grants, &recovery, signature, 9_000, &hash, &proof),
             Err(PairingError::BadMessage)
         );
         assert_eq!(grants[0].revoked_at_ms, None);
@@ -1406,9 +1446,34 @@ mod tests {
         let recovery = recovery(&signing);
         let signature = signing.sign(&recovery.message()).to_bytes().to_vec();
         let mut grants = vec![owner_grant("lama")];
+        let hash = recovery_code_hash("kode-rahasia");
+        let proof = redeem_recovery_code("kode-rahasia", &hash).unwrap();
         assert_eq!(
-            recover_owner(&mut grants, &recovery, signature, 2_000),
+            recover_owner(&mut grants, &recovery, signature, 2_000, &hash, &proof),
             Err(PairingError::BadMessage)
         );
+    }
+
+    #[test]
+    fn pemulihan_menolak_bukti_untuk_hash_lain() {
+        use ed25519_dalek::{Signer, SigningKey};
+        let signing = SigningKey::from_bytes(&[4u8; 32]);
+        let recovery = recovery(&signing);
+        let signature = signing.sign(&recovery.message()).to_bytes().to_vec();
+        let mut grants = vec![owner_grant("lama")];
+        let other = recovery_code_hash("kode-lain");
+        let proof = redeem_recovery_code("kode-lain", &other).unwrap();
+        assert_eq!(
+            recover_owner(
+                &mut grants,
+                &recovery,
+                signature,
+                9_000,
+                &recovery_code_hash("milik-perangkat"),
+                &proof,
+            ),
+            Err(PairingError::CodeMismatch)
+        );
+        assert_eq!(grants[0].revoked_at_ms, None);
     }
 }
