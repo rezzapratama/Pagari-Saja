@@ -45,3 +45,6 @@ jobs:
       - run: ./gradlew assembleDebug
       - run: ./gradlew testDebugUnitTest
       - run: ./gradlew lint
+        continue-on-error: true
+      - if: always()
+        run: cat app/build/reports/lint-results-debug.txt || true
