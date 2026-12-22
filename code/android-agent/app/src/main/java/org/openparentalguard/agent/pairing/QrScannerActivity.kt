@@ -60,11 +60,14 @@ class QrScannerActivity : AppCompatActivity() {
                 0,
                 1f,
             )
+            // Kamera bukan konten yang berguna untuk pembaca layar; pesan di bawah menjelaskan.
+            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         message = TextView(this).apply {
             text = getString(R.string.qr_camera_hint)
             setTextAppearance(R.style.Pagari_Text_Hint)
             setPadding(dp(24), dp(16), dp(24), dp(8))
+            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         val manual = Button(this).apply {
             text = getString(R.string.qr_manual)

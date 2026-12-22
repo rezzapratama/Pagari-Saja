@@ -48,6 +48,7 @@ class BlockActivity : PagariActivity() {
             text = getString(R.string.block_hint)
             setTextAppearance(R.style.Pagari_Text_Hint)
             gravity = Gravity.CENTER
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         val request = Button(this).apply {
             text = getString(R.string.block_request_exception)

@@ -67,6 +67,7 @@
     <string name="privacy_open_browser">Buka di browser</string>
     <string name="privacy_close">Tutup</string>
     <string name="privacy_copied">Tautan disalin.</string>
+    <string name="sheet_selected">Dipilih</string>
     <string name="privacy_url" translatable="false">https://github.com/rezzapratama/Pagari-Saja/blob/main/docs/PRIVACY.md</string>
     <string name="help_version">Versi %1$s</string>
     <string name="help_copied">Laporan disalin</string>

@@ -105,6 +105,7 @@ class PermissionActivity : PagariActivity() {
                 ?: getString(R.string.perm_limited_banner),
         ).apply {
             setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_negative_text))
+            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
             visibility = if (overall == HealthOverall.COMPLETE) TextView.GONE else TextView.VISIBLE
         }
         list.addView(banner)

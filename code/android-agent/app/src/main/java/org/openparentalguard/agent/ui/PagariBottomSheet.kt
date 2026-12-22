@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import org.openparentalguard.agent.R
 
 /** Single-choice bottom sheet in the AirDroid grammar: title, preference rows, check dot. */
@@ -31,6 +32,7 @@ fun Context.showPagariSheet(
             text = title
             setTextAppearance(R.style.Pagari_Text_Subtitle)
             setPadding(0, padV, 0, padV)
+            ViewCompat.setAccessibilityHeading(this, true)
         })
         options.forEachIndexed { index, label ->
             addView(
@@ -38,6 +40,7 @@ fun Context.showPagariSheet(
                     context,
                     label,
                     statusColorRes = if (index == checkedIndex) R.color.pagari_positive_deep else null,
+                    statusDescription = if (index == checkedIndex) context.getString(R.string.sheet_selected) else null,
                 ) {
                     onSelect(index)
                     dialog.dismiss()

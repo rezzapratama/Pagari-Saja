@@ -62,6 +62,7 @@
     <string name="privacy_open_browser">Buka dalam pelayar</string>
     <string name="privacy_close">Tutup</string>
     <string name="privacy_copied">Pautan disalin.</string>
+    <string name="sheet_selected">Dipilih</string>
     <string name="help_version">Versi %1$s</string>
     <string name="help_copied">Laporan disalin</string>
     <string name="donation">Derma</string>

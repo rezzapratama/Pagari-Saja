@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-23 — TalkBack: uji runtime ditunda
+
+**WHY:** Fitur 028 memakai TalkBack sistem, bukan fork. Walkthrough TalkBack butuh emulator atau perangkat dengan TalkBack. `adb devices` menunjukkan tidak ada perangkat terpasang di sesi ini. Uji JVM dan build sudah lulus.
+
+**Impact:** Label, fokus, live region, dan panduan sudah diterapkan. Walkthrough lima layar, skor audit Adaptivitas, dan uji jebakan fokus menunggu perangkat. Pemicu tinjau: emulator atau ponsel Android tersedia. Rincian di `docs/ACCESSIBILITY.md` dan `specs/028-talkback-aksesibilitas/`.
+
+**Status:** active
+
 ## 2026-12-23 — Presedensi sesi fokus saat tiba terlambat
 
 **WHY:** FR-009 022 menjanjikan durasi penuh saat ponsel kembali online. FR-012 melarang perubahan jam memperpanjang sesi. Keduanya bentrok bila jam anak dimajukan saat offline. Keputusan: waktu berakhir ditambatkan ke waktu terima. Jam monoton melindungi selama proses hidup.

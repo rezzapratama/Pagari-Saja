@@ -100,13 +100,18 @@ object PagariViews {
             if (statusColorRes != null) {
                 addView(View(context).apply {
                     id = R.id.status_dot
-                    contentDescription = statusDescription
                     layoutParams = LinearLayout.LayoutParams(dp(context, 8), dp(context, 8)).apply {
                         marginEnd = dp(context, 8)
                     }
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(ContextCompat.getColor(context, statusColorRes))
+                    }
+                    // A clickable row reads its own combined description instead.
+                    if (onClick != null) {
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    } else {
+                        contentDescription = statusDescription
                     }
                 })
             }
@@ -120,6 +125,8 @@ object PagariViews {
                 })
             }
             if (onClick != null) {
+                contentDescription = rowDescription(title, summary, statusDescription)
+                labels.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 setBackgroundResource(R.drawable.bg_row)
                 setOnClickListener { onClick() }
             }
