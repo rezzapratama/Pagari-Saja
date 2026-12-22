@@ -85,11 +85,14 @@ object DataUsageReader {
 
     private fun usageAccessGranted(context: Context): Boolean {
         val appOps = context.getSystemService(android.app.AppOpsManager::class.java) ?: return false
-        val mode = appOps.unsafeCheckOpNoThrow(
-            android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
-            android.os.Process.myUid(),
-            context.packageName,
-        )
+        val op = android.app.AppOpsManager.OPSTR_GET_USAGE_STATS
+        val uid = android.os.Process.myUid()
+        val mode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            appOps.unsafeCheckOpNoThrow(op, uid, context.packageName)
+        } else {
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(op, uid, context.packageName)
+        }
         return mode == android.app.AppOpsManager.MODE_ALLOWED
     }
 
