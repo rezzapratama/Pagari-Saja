@@ -29,6 +29,10 @@ struct GeofenceState {
 
 impl GeofenceState {
     fn evaluate(&mut self, zones: &[Zone], fix: &LocationFix) -> Vec<GeofenceTransition> {
+        // Lokasi mock (trusted=false) tidak boleh mengisi seed atau memicu transisi.
+        if !fix.trusted {
+            return Vec::new();
+        }
         let valid: Vec<&Zone> = zones.iter().filter(|z| z.validate().is_ok()).collect();
         // Zona yang dihapus dilupakan tanpa peristiwa, supaya zona bernama sama
         // yang dibuat ulang memulai dari seed baru.
@@ -209,6 +213,20 @@ mod tests {
         let events = state.evaluate(&[zone("Rusak", 0.0)], &fix(0.0, 1));
         assert!(events.is_empty());
         assert!(!state.inside.contains("Rusak"));
+    }
+
+    #[test]
+    fn untrusted_fix_is_ignored() {
+        let mut state = GeofenceState::default();
+        let mut mock = fix(0.0, 1);
+        mock.trusted = false;
+        assert!(state.evaluate(&[zone("Rumah", 500.0)], &mock).is_empty());
+        assert!(!state.seeded);
+        // Fix tepercaya pertama tetap men-seed seperti biasa.
+        assert!(state
+            .evaluate(&[zone("Rumah", 500.0)], &fix(0.0, 2))
+            .is_empty());
+        assert!(state.inside.contains("Rumah"));
     }
 
     #[test]
