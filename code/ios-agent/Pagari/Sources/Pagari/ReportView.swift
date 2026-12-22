@@ -37,7 +37,7 @@ struct ReportView: View {
     }
 
     var body: some View {
-        Form {
+        PagariForm {
             Section(HelpText.text(.reportTitle, language)) {
                 Picker(HelpText.text(.kind, language), selection: $kind) {
                     Text(HelpText.text(.kindBug, language)).tag(ReportKind.bug)

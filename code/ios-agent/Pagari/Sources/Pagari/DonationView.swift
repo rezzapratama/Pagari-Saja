@@ -17,7 +17,7 @@ struct DonationView: View {
     private var language: AppLanguage { languageStore.language }
 
     var body: some View {
-        Form {
+        PagariForm {
             Section(HelpText.text(.donation, language)) {
                 Text(HelpText.text(.donationHint, language))
                     .font(.footnote)

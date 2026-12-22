@@ -11,7 +11,7 @@ struct HomeView: View {
     @State private var domainResult: String?
 
     var body: some View {
-        Form {
+        PagariForm {
             if let endpoint = state.endpoint {
                 Section(HelpText.text(.homeDashboard, language)) {
                     LabeledContent(HelpText.text(.homeAddress, language), value: "\(endpoint.host):\(endpoint.port)")
@@ -35,6 +35,7 @@ struct HomeView: View {
             Section(HelpText.text(.checkDomain, language)) {
                 TextField(HelpText.text(.checkDomainPlaceholder, language), text: $domain)
                     .autocorrectionDisabled()
+                    .pagariTextInput(url: true)
                 Button(HelpText.text(.check, language)) {
                     guard let decision = state.checkDomain(domain) else {
                         domainResult = HelpText.text(.checkRulesNotLoaded, language)

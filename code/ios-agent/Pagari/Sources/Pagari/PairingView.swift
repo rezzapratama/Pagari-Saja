@@ -28,14 +28,17 @@ struct PairingView: View {
     private var portValue: Int? { Int(port) }
 
     var body: some View {
-        Form {
+        PagariForm {
             Section(HelpText.text(.pairingDashboard, language)) {
                 TextField(HelpText.text(.pairingAddressHint, language), text: $host)
                     .autocorrectionDisabled()
+                    .pagariTextInput(url: true)
                 TextField(HelpText.text(.pairingPort, language), text: $port)
+                    .pagariTextInput(numeric: true)
             }
             Section(HelpText.text(.pairingSection, language)) {
                 TextField(HelpText.text(.pairingCode, language), text: $code)
+                    .pagariTextInput(caps: true)
                 TextField(HelpText.text(.pairingDeviceName, language), text: $deviceName)
             }
             if let message = state.message {
