@@ -76,9 +76,9 @@ Empat kriteria, satu poin masing-masing.
 | Inset sistem dan IME benar | 1 | `applyEdgeToEdgeInsets`; layar beranda dan izin di emulator |
 | Lebar baca dibatasi di layar besar | 1 | `PagariViews.cappedContentWidth` (640 dp) |
 | Navigasi kembali dan orientasi benar | 1 | BACK menutup dialog; QR terkunci potret |
-| TalkBack diuji pada semua layar utama | 0 | 3 dari 5 layar diverifikasi runtime. Blokir dan QR ditinjau dari kode karena activity tidak diekspor. |
+| TalkBack diuji pada semua layar utama | 0 | 4 dari 5 alur diverifikasi runtime: pasangkan (termasuk QR dan Izin), beranda, laporan, Tentang. Blokir ditinjau dari kode karena activity tidak diekspor. |
 
-Total: 3/4. Kriteria keempat menjadi 1 setelah Blokir dan QR diuji runtime.
+Total: 3/4. Kriteria keempat menjadi 1 setelah Blokir diuji runtime.
 
 
 
