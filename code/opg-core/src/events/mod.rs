@@ -171,7 +171,23 @@ impl NotificationQueue {
 
     /// Muat state tersimpan. JSON rusak mempertahankan state lama.
     pub fn load_json(&self, json: String) {
-        if let Ok(parsed) = serde_json::from_str(&json) {
+        if let Ok(mut parsed) = serde_json::from_str::<QueueState>(&json) {
+            // State tersimpan adalah input luar: tegakkan invarian yang sama
+            // dengan record().
+            parsed.packages.retain(|package, _| valid_package(package));
+            while parsed.packages.len() > MAX_PACKAGES {
+                let oldest = parsed
+                    .packages
+                    .iter()
+                    .min_by_key(|(_, entry)| entry.time_ms)
+                    .map(|(package, _)| package.clone());
+                match oldest {
+                    Some(package) => {
+                        parsed.packages.remove(&package);
+                    }
+                    None => break,
+                }
+            }
             *self.lock() = parsed;
         }
     }
@@ -321,6 +337,34 @@ mod tests {
         let entries = queue.entries();
         assert!(!entries.iter().any(|e| e.package == "p0"));
         assert!(entries.iter().any(|e| e.package == "p5"));
+    }
+
+    #[test]
+    fn loading_a_saved_queue_drops_invalid_and_extra_packages() {
+        let queue = NotificationQueue::new();
+        let mut packages = BTreeMap::new();
+        for i in 0..(MAX_PACKAGES + 5) {
+            packages.insert(
+                format!("p{i}"),
+                CountState {
+                    count: 1,
+                    muted: false,
+                    time_ms: i as u64,
+                },
+            );
+        }
+        packages.insert(
+            "bad package".into(),
+            CountState {
+                count: 1,
+                muted: false,
+                time_ms: u64::MAX,
+            },
+        );
+        let json = serde_json::to_string(&QueueState { packages }).unwrap();
+        queue.load_json(json);
+        assert_eq!(queue.len(), MAX_PACKAGES as u32);
+        assert!(!queue.entries().iter().any(|e| e.package == "bad package"));
     }
 
     #[test]

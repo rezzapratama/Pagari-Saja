@@ -323,6 +323,9 @@ struct PairResponse {
     remote_host: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     remote_authkey: Option<String>,
+    /// Peran grant untuk dashboard orang tua kedua, agar dashboard itu tahu batasnya.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    role: Option<opg_core::roles::Role>,
 }
 
 impl PairingState {
@@ -554,20 +557,19 @@ fn handle_release(
     if guard.released.get(&token) != Some(&code) {
         return tiny_http::Response::from_string("unauthorized").with_status_code(401);
     }
-    // Audit ditulis sebelum entri pelepasan dihapus. Bila simpan gagal, anak
-    // tetap mendapat galat dan mencoba lagi.
-    sync.lock().unwrap().record_audit(
-        "device.release",
-        &format!(
-            "policy v{} reason {:?}",
-            report.policy_version, report.reason
-        ),
+    // Audit dicatat setelah guard pairing dilepas: handle_status memegang sync
+    // lalu pairing, jadi menahan pairing sambil meminta sync akan deadlock.
+    let audit = format!(
+        "policy v{} reason {:?}",
+        report.policy_version, report.reason
     );
     guard.released.remove(&token);
     if crate::persist::save_json(&guard.released_file, &guard.released).is_err() {
         guard.released.insert(token, code);
         return tiny_http::Response::from_string("release_not_saved").with_status_code(500);
     }
+    drop(guard);
+    sync.lock().unwrap().record_audit("device.release", &audit);
     tiny_http::Response::from_string("released")
 }
 
@@ -589,6 +591,7 @@ fn handle_pair(
             release_code: None,
             remote_host: None,
             remote_authkey: None,
+            role: None,
         }
     } else if guard.lockout.is_locked(source, now) {
         PairResponse {
@@ -597,6 +600,7 @@ fn handle_pair(
             release_code: None,
             remote_host: None,
             remote_authkey: None,
+            role: None,
         }
     } else if matches!(&parsed, Ok(req) if req.purpose != "child" && req.purpose != "parent") {
         PairResponse {
@@ -605,6 +609,7 @@ fn handle_pair(
             release_code: None,
             remote_host: None,
             remote_authkey: None,
+            role: None,
         }
     } else {
         match parsed {
@@ -614,6 +619,7 @@ fn handle_pair(
                 }
                 // Undangan orang tua: perangkat kedua menerima grant dari undangan
                 // yang dibuat pemilik. Tanpa undangan aktif, permintaan ditolak.
+                let mut granted_role = None;
                 if req.purpose == "parent" {
                     let Some(invite) = guard.pending_parent_invite.clone() else {
                         return tiny_http::Response::from_string("no_pending_invite")
@@ -641,6 +647,7 @@ fn handle_pair(
                         return tiny_http::Response::from_string("duplicate_parent")
                             .with_status_code(409);
                     }
+                    granted_role = Some(invite.role);
                     guard.pending_parent_invite = None;
                 }
                 let token = gen_token();
@@ -655,7 +662,12 @@ fn handle_pair(
                 guard.lockout.clear(source);
                 guard.save_lockout();
                 guard.rotate_code(now); // rotate: the used code no longer works
-                guard.save();
+                if crate::persist::save_json(&guard.devices_file, &guard.devices).is_err() {
+                    // Jangan kirim token yang tidak tersimpan: setelah restart
+                    // perangkat itu tidak dikenal dan release code hilang.
+                    return tiny_http::Response::from_string("pairing_not_saved")
+                        .with_status_code(500);
+                }
                 let remote = read_remote_config(&guard.remote_file);
                 PairResponse {
                     status: "paired",
@@ -663,6 +675,7 @@ fn handle_pair(
                     release_code: Some(release_code),
                     remote_host: Some(remote.host).filter(|h| !h.trim().is_empty()),
                     remote_authkey: Some(remote.auth_key).filter(|k| !k.trim().is_empty()),
+                    role: granted_role,
                 }
             }
             _ => {
@@ -674,6 +687,7 @@ fn handle_pair(
                     release_code: None,
                     remote_host: None,
                     remote_authkey: None,
+                    role: None,
                 }
             }
         }
@@ -1188,6 +1202,7 @@ mod tests {
             release_code: Some("f00d".into()),
             remote_host: None,
             remote_authkey: None,
+            role: None,
         })
         .unwrap();
         assert_eq!(
@@ -1200,10 +1215,11 @@ mod tests {
             release_code: None,
             remote_host: Some("100.64.0.5".into()),
             remote_authkey: Some("tskey-auth-x".into()),
+            role: Some(opg_core::roles::Role::Viewer),
         };
         assert_eq!(
             serde_json::to_string(&with_remote).unwrap(),
-            r#"{"status":"paired","token":"t","remote_host":"100.64.0.5","remote_authkey":"tskey-auth-x"}"#
+            r#"{"status":"paired","token":"t","remote_host":"100.64.0.5","remote_authkey":"tskey-auth-x","role":"viewer"}"#
         );
         let failed = PairResponse {
             status: "invalid_code",
@@ -1211,6 +1227,7 @@ mod tests {
             release_code: None,
             remote_host: None,
             remote_authkey: None,
+            role: None,
         };
         assert_eq!(
             serde_json::to_string(&failed).unwrap(),

@@ -75,8 +75,10 @@ pub fn detect_bypass(signals: BypassSignals) -> Vec<BypassKind> {
     let has_browser = signals
         .alternate_browsers
         .iter()
+        .filter(|package| !package.trim().is_empty())
         .take(MAX_ALTERNATE_BROWSERS)
-        .any(|package| !package.trim().is_empty());
+        .count()
+        > 0;
     if has_browser {
         kinds.push(BypassKind::AlternateBrowser);
     }

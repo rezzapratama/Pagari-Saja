@@ -23,13 +23,12 @@ pub fn command_action(command: &str) -> Option<Action> {
         | "new_pairing_code"
         | "accept_invite_uri"
         | "accept_invite_manual"
-        | "create_parent_invite"
         | "set_remote_config"
         | "unpair_device" => Action::ManagePairing,
         "list_paired_devices" | "list_device_status" => Action::View,
 
         // Peran perangkat orang tua lain (perintah menyusul di T044).
-        "revoke_parent_device" | "set_parent_role" => Action::ChangeRole,
+        "create_parent_invite" | "revoke_parent_device" | "set_parent_role" => Action::ChangeRole,
 
         // Mengubah kebijakan atau data anak.
         "set_device_rules"

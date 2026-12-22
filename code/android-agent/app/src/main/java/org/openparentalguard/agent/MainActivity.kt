@@ -388,6 +388,10 @@ class MainActivity : PagariActivity() {
 
     /** Identitas orang tua harus terlihat sebelum kepercayaan disimpan. */
     private fun askParentConsent(host: String, port: String, result: PairingResult, onChoice: (Boolean) -> Unit) {
+        if (isFinishing || isDestroyed) {
+            onChoice(false)
+            return
+        }
         val identity = PairingProtocol.parentIdentityLabel(host, port, result.certPin)
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.pair_consent_title))

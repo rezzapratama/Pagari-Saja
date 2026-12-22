@@ -22,8 +22,12 @@ object TamperMonitor {
     fun check(context: Context) {
         set(ACCESSIBILITY_OFF, !accessibilityEnabled(context))
         set(ADMIN_OFF, !adminActive(context))
-        // Belum dipasangkan berarti filter memang boleh mati.
-        set(WEB_FILTER_OFF, SyncClient.isPaired(context) && !WebFilterService.isRunning)
+        // Belum dipasangkan berarti filter memang boleh mati. Opsi web yang mati
+        // juga menghentikan service dengan sengaja, jadi bukan kegagalan.
+        set(
+            WEB_FILTER_OFF,
+            SyncClient.isPaired(context) && RulesStore.capabilities.web && !WebFilterService.isRunning,
+        )
     }
 
     private fun set(code: String, failing: Boolean) {

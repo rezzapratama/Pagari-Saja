@@ -31,9 +31,25 @@ object PermissionHealthStore {
     fun latest(context: Context): String? {
         val storage = RulesStore.sharedStorage(context) ?: return null
         return try {
-            storage.query(RecordKind.PERMISSION_HEALTH, 0u, ULong.MAX_VALUE, QUERY_LIMIT, 0u)
-                .maxByOrNull { it.occurredAtMs }
-                ?.payloadJson
+            var best: String? = null
+            var bestAt: ULong? = null
+            var offset = 0u
+            while (true) {
+                val page = storage.query(
+                    RecordKind.PERMISSION_HEALTH, 0u, ULong.MAX_VALUE, QUERY_LIMIT, offset,
+                )
+                if (page.isEmpty()) break
+                for (record in page) {
+                    val at = bestAt
+                    if (at == null || record.occurredAtMs > at) {
+                        bestAt = record.occurredAtMs
+                        best = record.payloadJson
+                    }
+                }
+                if (page.size < QUERY_LIMIT.toInt()) break
+                offset += QUERY_LIMIT
+            }
+            best
         } catch (e: Exception) {
             Log.w(TAG, "Cannot read permission health", e)
             null
@@ -42,14 +58,21 @@ object PermissionHealthStore {
 
     fun deleteAll(context: Context): Int {
         val storage = RulesStore.sharedStorage(context) ?: return 0
-        val records = try {
-            storage.query(RecordKind.PERMISSION_HEALTH, 0u, ULong.MAX_VALUE, QUERY_LIMIT, 0u)
-        } catch (e: Exception) {
-            return 0
-        }
         var removed = 0
-        for (record in records) {
-            if (storage.delete(record.id)) removed++
+        try {
+            // Halaman pertama terus dipakai: record yang sudah dihapus tidak muncul lagi.
+            while (true) {
+                val page = storage.query(
+                    RecordKind.PERMISSION_HEALTH, 0u, ULong.MAX_VALUE, QUERY_LIMIT, 0u,
+                )
+                if (page.isEmpty()) break
+                for (record in page) {
+                    if (storage.delete(record.id)) removed++
+                }
+                if (page.size < QUERY_LIMIT.toInt()) break
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot delete permission health", e)
         }
         return removed
     }

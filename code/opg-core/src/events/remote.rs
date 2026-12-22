@@ -124,6 +124,21 @@ impl RemoteFrame {
         if self.bytes == 0 || self.bytes > MAX_REMOTE_FRAME_BYTES as u64 {
             return Err(EventsError::InvalidRemote);
         }
+        // Base64 berpadding: panjang dan padding harus persis hasil encoding `bytes`.
+        let expected = self.bytes.div_ceil(3) * 4;
+        let pad = ((3 - self.bytes % 3) % 3) as usize;
+        let data = self.data.as_bytes();
+        let valid_chars = data
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='));
+        let valid_padding = if pad == 0 {
+            !data.contains(&b'=')
+        } else {
+            data.ends_with(&vec![b'='; pad]) && !data[..data.len() - pad].contains(&b'=')
+        };
+        if data.len() as u64 != expected || !valid_chars || !valid_padding {
+            return Err(EventsError::InvalidRemote);
+        }
         Ok(())
     }
 
@@ -183,6 +198,16 @@ mod tests {
         let huge = "A".repeat(MAX_REMOTE_BASE64_LEN + 1);
         assert_eq!(
             RemoteFrame::new("req_1", "camera_front", "image/jpeg", &huge, 24),
+            Err(EventsError::InvalidRemote)
+        );
+    }
+
+    #[test]
+    fn frame_size_must_match_its_base64() {
+        let data = "A".repeat(32); // 32 karakter base64 = 24 byte
+        assert!(RemoteFrame::new("req_1", "camera_front", "image/jpeg", &data, 24).is_ok());
+        assert_eq!(
+            RemoteFrame::new("req_1", "camera_front", "image/jpeg", &data, 23),
             Err(EventsError::InvalidRemote)
         );
     }

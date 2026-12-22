@@ -2118,12 +2118,19 @@ impl SyncState {
 
     /// Deletes every stored record. Export first: this cannot be undone.
     pub fn delete_all_records(&mut self) -> Result<u64, String> {
-        let storage = self
-            .store
-            .storage
-            .as_ref()
-            .ok_or("The state store is not open.")?;
-        storage.delete_all().map_err(|e| e.to_string())
+        let removed = {
+            let storage = self
+                .store
+                .storage
+                .as_ref()
+                .ok_or("The state store is not open.")?;
+            storage.delete_all().map_err(|e| e.to_string())?
+        };
+        // In-memory state must match the emptied storage, or the next save
+        // updates ids that no longer exist.
+        self.store.reload()?;
+        self.load_into();
+        Ok(removed)
     }
 
     /// Prunes records older than their retention window now.
@@ -2169,12 +2176,29 @@ impl SyncState {
             .storage
             .as_ref()
             .ok_or("The state store is not open.")?;
-        let records = storage
-            .query(opg_core::RecordKind::Location, 0, u64::MAX, 1000, 0)
-            .map_err(|e| e.to_string())?;
+        // Kumpulkan dulu semua id: menghapus sambil memakai offset menggeser halaman.
+        let mut ids = Vec::new();
+        let mut offset = 0;
+        loop {
+            let page = storage
+                .query(opg_core::RecordKind::Location, 0, u64::MAX, 1000, offset)
+                .map_err(|e| e.to_string())?;
+            if page.is_empty() {
+                break;
+            }
+            ids.extend(
+                page.iter()
+                    .filter(|r| r.device_id == token)
+                    .map(|r| r.id.clone()),
+            );
+            if page.len() < 1000 {
+                break;
+            }
+            offset += 1000;
+        }
         let mut removed = 0;
-        for record in records.into_iter().filter(|r| r.device_id == token) {
-            if storage.delete(record.id).map_err(|e| e.to_string())? {
+        for id in ids {
+            if storage.delete(id).map_err(|e| e.to_string())? {
                 removed += 1;
             }
         }

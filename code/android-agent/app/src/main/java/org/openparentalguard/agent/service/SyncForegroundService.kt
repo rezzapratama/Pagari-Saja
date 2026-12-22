@@ -26,13 +26,23 @@ class SyncForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        try {
+        val started = try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(this), foregroundTypes(this))
+            true
         } catch (e: IllegalStateException) {
-            // A refused start (ForegroundServiceStartNotAllowedException, API 31+) must not
-            // crash this process: it also hosts the accessibility service that enforces every
-            // rule, and that service keeps the process alive for the sync below anyway.
-            Log.w(TAG, "Foreground start refused; syncing without it", e)
+            // ForegroundServiceStartNotAllowedException (API 31+) or a bad type.
+            Log.w(TAG, "Foreground start refused", e)
+            false
+        } catch (e: SecurityException) {
+            // Missing permission for a foreground type (location/camera/mic).
+            Log.w(TAG, "Foreground start denied", e)
+            false
+        }
+        if (!started) {
+            // The system still enforces the 5 s startForeground deadline, so stop
+            // instead of crashing the process that also hosts enforcement.
+            stopSelf()
+            return START_NOT_STICKY
         }
         SyncClient.start(applicationContext)
         SyncClient.watchPermissionChanges(applicationContext)

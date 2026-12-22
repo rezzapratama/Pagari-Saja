@@ -42,10 +42,18 @@ object PermissionMonitor {
             null
         }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val previous = JSONObject(prefs.getString(KEY_STATES, "{}") ?: "{}")
+        val previous = try {
+            JSONObject(prefs.getString(KEY_STATES, "{}") ?: "{}")
+        } catch (e: Exception) {
+            JSONObject()
+        }
         val changes = states.mapNotNull { state ->
             if (!previous.has(state.capabilityId)) return@mapNotNull null
-            val old = PermissionStatus.valueOf(previous.getString(state.capabilityId))
+            val old = try {
+                PermissionStatus.valueOf(previous.getString(state.capabilityId))
+            } catch (e: Exception) {
+                return@mapNotNull null
+            }
             if (old == state.status) {
                 null
             } else {
