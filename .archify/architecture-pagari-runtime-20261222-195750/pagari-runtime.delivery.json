@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3a35a408-94a4-4b50-93e1-a326114b2d9e",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/mac/open-parental-guard/.archify/architecture-pagari-runtime-20261222-195750/candidate.json",
+  "output": "/Users/mac/open-parental-guard/.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html",
+  "specification": {
+    "sha256": "727c1a9ba5393c9c506a454a7fe2c3fbdff5a4cc9a3e760874bdb1043080896a",
+    "bytes": 15205
+  },
+  "artifact": {
+    "sha256": "1196977890f37878fb1c0f793a9b9c87eb4907c582e65143fbfdd37b57e8ab22",
+    "bytes": 1256110
+  }
+}
