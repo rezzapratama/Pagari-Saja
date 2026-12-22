@@ -1,0 +1,579 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/rezzapratama/Pagari-Saja",
+      "revision": "ee823089c9dd70e523fbae2c039a7845bf9b3229"
+    },
+    "locale": "id",
+    "output": ".archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html",
+    "quality_profile": "showcase",
+    "title": "Arsitektur runtime Pagari Saja"
+  },
+  "components": [
+    {
+      "id": "parent-ui",
+      "type": "frontend",
+      "label": "Dashboard orang tua",
+      "sublabel": "UI Tauri (TypeScript)",
+      "sources": [
+        {
+          "path": "code/desktop-dashboard/src/main.ts",
+          "line": 318,
+          "end_line": 322
+        },
+        {
+          "path": "code/desktop-dashboard/src/main.ts",
+          "line": 463,
+          "end_line": 473
+        },
+        {
+          "path": "code/desktop-dashboard/src/main.ts",
+          "line": 1269,
+          "end_line": 1354
+        }
+      ]
+    },
+    {
+      "id": "dashboard-host",
+      "type": "backend",
+      "label": "Dashboard orang tua",
+      "sublabel": "Tauri + server HTTPS",
+      "sources": [
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/lib.rs",
+          "line": 1215,
+          "end_line": 1237
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/pairing.rs",
+          "line": 387,
+          "end_line": 397
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/main.rs",
+          "line": 1,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "parent-store",
+      "type": "database",
+      "label": "State dashboard",
+      "sublabel": "JSON, sertifikat, kunci",
+      "sources": [
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/persist.rs",
+          "line": 15
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/parent.rs",
+          "line": 10,
+          "end_line": 12
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/cert.rs",
+          "line": 13,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "child-android",
+      "type": "frontend",
+      "label": "Agen Android",
+      "sublabel": "Kotlin + UniFFI",
+      "icon": "mobile",
+      "sources": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt",
+          "line": 140,
+          "end_line": 155
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt",
+          "line": 133,
+          "end_line": 143
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt",
+          "line": 430,
+          "end_line": 437
+        }
+      ]
+    },
+    {
+      "id": "android-shims",
+      "type": "backend",
+      "label": "Layanan Android",
+      "sublabel": "Accessibility, VPN, panggilan",
+      "sources": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
+          "line": 52
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/CallGuardService.kt",
+          "line": 19,
+          "end_line": 35
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/GuardAdminReceiver.kt",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "child-ios",
+      "type": "frontend",
+      "label": "Agen iOS",
+      "sublabel": "Swift + PolicyCore",
+      "icon": "mobile",
+      "sources": [
+        {
+          "path": "code/ios-agent/Pagari/Sources/Pagari/DashboardClient.swift",
+          "line": 1,
+          "end_line": 30
+        },
+        {
+          "path": "code/ios-agent/Pagari/Sources/Pagari/DashboardClient.swift",
+          "line": 91,
+          "end_line": 120
+        },
+        {
+          "path": "code/ios-agent/Pagari/Sources/Pagari/DashboardClient.swift",
+          "line": 58,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "core-policy",
+      "type": "security",
+      "label": "Mesin kebijakan",
+      "sublabel": "opg-core: blokir, izin, batas waktu",
+      "sources": [
+        {
+          "path": "code/opg-core/src/policy/matcher.rs",
+          "line": 40,
+          "end_line": 47
+        },
+        {
+          "path": "code/opg-core/src/policy/decision.rs",
+          "line": 9,
+          "end_line": 17
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "id": "core-detect",
+      "type": "backend",
+      "label": "Deteksi & filter web",
+      "sublabel": "opg-core: gambar, DNS, domain",
+      "sources": [
+        {
+          "path": "code/opg-core/src/detect/mod.rs",
+          "line": 192,
+          "end_line": 205
+        },
+        {
+          "path": "code/opg-core/src/webfilter/mod.rs",
+          "line": 1,
+          "end_line": 20
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/detect/ImageDetection.kt",
+          "line": 16,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "local-store",
+      "type": "database",
+      "label": "Penyimpanan lokal",
+      "sublabel": "SQLite terenkripsi per perangkat",
+      "sources": [
+        {
+          "path": "code/opg-core/src/storage/mod.rs",
+          "line": 25,
+          "end_line": 31
+        },
+        {
+          "path": "code/opg-core/src/storage/schema.rs",
+          "line": 11,
+          "end_line": 15
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt",
+          "line": 133,
+          "end_line": 143
+        }
+      ]
+    },
+    {
+      "id": "lan-net",
+      "type": "backend",
+      "label": "Transport LAN",
+      "sublabel": "opg-net: TCP + mDNS",
+      "sources": [
+        {
+          "path": "code/opg-net/src/tcp.rs",
+          "line": 15,
+          "end_line": 16
+        },
+        {
+          "path": "code/opg-net/src/mdns.rs",
+          "line": 9
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/e2e.rs",
+          "line": 14,
+          "end_line": 18
+        }
+      ]
+    },
+    {
+      "id": "tailscale",
+      "type": "external",
+      "label": "Tailscale",
+      "sublabel": "Jalur jarak jauh opsional",
+      "sources": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RemoteNode.kt",
+          "line": 26,
+          "end_line": 32
+        },
+        {
+          "path": "code/remote/tsnetshim/internal/tsnetpatch/tsnet.go",
+          "line": 424,
+          "end_line": 430
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "opg-cli",
+      "sublabel": "Diagnosa & kunci",
+      "icon": "terminal",
+      "sources": [
+        {
+          "path": "code/opg-cli/src/main.rs",
+          "line": 32,
+          "end_line": 38
+        },
+        {
+          "path": "code/opg-cli/src/main.rs",
+          "line": 72,
+          "end_line": 84
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Dashboard orang tua",
+      "wraps": [
+        "parent-ui",
+        "dashboard-host",
+        "parent-store"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Aplikasi anak",
+      "wraps": [
+        "child-android",
+        "child-ios",
+        "android-shims"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Pihak ketiga",
+      "wraps": [
+        "tailscale"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ui-invoke",
+      "from": "parent-ui",
+      "to": "dashboard-host",
+      "label": "invoke perintah Tauri",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "code/desktop-dashboard/src/main.ts",
+          "line": 463,
+          "end_line": 473
+        },
+        {
+          "path": "code/desktop-dashboard/src/main.ts",
+          "line": 318,
+          "end_line": 322
+        }
+      ]
+    },
+    {
+      "id": "android-sync",
+      "from": "child-android",
+      "to": "dashboard-host",
+      "label": "HTTPS /pair, /rules, /status",
+      "variant": "emphasis",
+      "detail": "Pin sertifikat wajib; tanpa pin tersimpan koneksi tidak dijalankan.",
+      "citations": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt",
+          "line": 140,
+          "end_line": 155
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/pairing.rs",
+          "line": 510,
+          "end_line": 515
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt",
+          "line": 430,
+          "end_line": 437
+        }
+      ]
+    },
+    {
+      "id": "ios-sync",
+      "from": "child-ios",
+      "to": "dashboard-host",
+      "label": "HTTPS /pair, /rules, /status",
+      "citations": [
+        {
+          "path": "code/ios-agent/Pagari/Sources/Pagari/DashboardClient.swift",
+          "line": 75,
+          "end_line": 87
+        },
+        {
+          "path": "code/ios-agent/Pagari/Sources/Pagari/DashboardClient.swift",
+          "line": 91,
+          "end_line": 120
+        }
+      ]
+    },
+    {
+      "id": "host-persist",
+      "from": "dashboard-host",
+      "to": "parent-store",
+      "label": "simpan state & kunci",
+      "citations": [
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/lib.rs",
+          "line": 1218,
+          "end_line": 1229
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/parent.rs",
+          "line": 10,
+          "end_line": 12
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/cert.rs",
+          "line": 13,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "host-policy",
+      "from": "dashboard-host",
+      "to": "core-policy",
+      "label": "validasi aturan",
+      "citations": [
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/sync.rs",
+          "line": 1494
+        },
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/sync.rs",
+          "line": 2969
+        }
+      ]
+    },
+    {
+      "id": "shim-policy",
+      "from": "android-shims",
+      "to": "core-policy",
+      "label": "evaluasi app, URL, panggilan",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
+          "line": 209,
+          "end_line": 210
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/CallGuardService.kt",
+          "line": 34,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "shim-detect",
+      "from": "android-shims",
+      "to": "core-detect",
+      "label": "parsing DNS & klasifikasi gambar",
+      "citations": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
+          "line": 202
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
+          "line": 214
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/detect/ImageDetection.kt",
+          "line": 16,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "android-store",
+      "from": "child-android",
+      "to": "local-store",
+      "label": "buka & tulis Storage",
+      "citations": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt",
+          "line": 133,
+          "end_line": 143
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/ChatEvidenceStore.kt",
+          "line": 31,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "ios-policy",
+      "from": "child-ios",
+      "to": "core-policy",
+      "label": "PolicyEngine (UniFFI)",
+      "citations": [
+        {
+          "path": "code/ios-agent/Pagari/Sources/PolicyCore/PolicyBridge.swift",
+          "line": 5,
+          "end_line": 6
+        },
+        {
+          "path": "code/ios-agent/Pagari/Sources/PolicyCore/PolicyBridge.swift",
+          "line": 20,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "tailnet",
+      "from": "child-android",
+      "to": "tailscale",
+      "label": "fallback di luar LAN",
+      "variant": "dashed",
+      "detail": "Node dinyalakan setelah LAN gagal berulang atau ada pekerjaan mendesak.",
+      "citations": [
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt",
+          "line": 145,
+          "end_line": 155
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RemoteNode.kt",
+          "line": 26,
+          "end_line": 32
+        },
+        {
+          "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt",
+          "line": 180,
+          "end_line": 196
+        }
+      ]
+    },
+    {
+      "id": "lan-selftest",
+      "from": "dashboard-host",
+      "to": "lan-net",
+      "label": "self-test pairing & mDNS",
+      "variant": "dashed",
+      "detail": "Jalur inti ini belum dipakai alur aplikasi; hanya diuji dari command dashboard.",
+      "citations": [
+        {
+          "path": "code/desktop-dashboard/src-tauri/src/e2e.rs",
+          "line": 14,
+          "end_line": 18
+        },
+        {
+          "path": "code/opg-net/src/tcp.rs",
+          "line": 15,
+          "end_line": 16
+        }
+      ]
+    },
+    {
+      "id": "cli-policy",
+      "from": "cli",
+      "to": "core-policy",
+      "label": "policy-check & apply",
+      "citations": [
+        {
+          "path": "code/opg-cli/src/main.rs",
+          "line": 2,
+          "end_line": 3
+        },
+        {
+          "path": "code/opg-cli/src/main.rs",
+          "line": 56,
+          "end_line": 65
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Alur aplikasi saat ini",
+      "items": [
+        "Pairing dan sync berjalan lewat HTTPS di LAN.",
+        "Sertifikat dashboard di-pin setelah pairing pertama.",
+        "Token perangkat mengotorisasi permintaan."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Inti Rust bersama",
+      "items": [
+        "opg-core dipakai untuk kebijakan, deteksi, filter web, dan penyimpanan.",
+        "SPAKE2, sesi E2E, dan opg-net baru dipakai self-test dashboard."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Fallback jarak jauh",
+      "items": [
+        "Agen Android menyalakan node Tailscale bila LAN gagal.",
+        "Tanpa controlURL sendiri, koordinasi memakai server Tailscale pihak ketiga."
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  }
+}
