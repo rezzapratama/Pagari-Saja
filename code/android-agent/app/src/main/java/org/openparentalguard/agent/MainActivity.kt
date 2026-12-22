@@ -18,10 +18,12 @@ import android.os.Bundle
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.graphics.drawable.GradientDrawable
+import android.text.InputType
 import android.view.Gravity
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
@@ -98,9 +100,21 @@ class MainActivity : PagariActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTICE)
         }
 
-        hostInput = EditText(this).apply { hint = getString(R.string.pair_host_hint) }
-        portInput = EditText(this).apply { hint = getString(R.string.pair_port_hint) }
-        codeInput = EditText(this).apply { hint = getString(R.string.pair_code_hint) }
+        hostInput = EditText(this).apply {
+            hint = getString(R.string.pair_host_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            imeOptions = EditorInfo.IME_ACTION_NEXT
+        }
+        portInput = EditText(this).apply {
+            hint = getString(R.string.pair_port_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            imeOptions = EditorInfo.IME_ACTION_NEXT
+        }
+        codeInput = EditText(this).apply {
+            hint = getString(R.string.pair_code_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            imeOptions = EditorInfo.IME_ACTION_DONE
+        }
         val nameInput = EditText(this).apply {
             hint = getString(R.string.pair_device_name_hint)
             setText(Build.MODEL)
