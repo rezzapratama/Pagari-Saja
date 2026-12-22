@@ -122,6 +122,9 @@
     <string name="camera_screen">skrin</string>
     <string name="sync_notice_title">Pagari Saja aktif</string>
     <string name="sync_notice_channel">Pemberitahuan pemantauan ibu bapa</string>
+    <string name="web_filter_notice_title">Penapis web aktif</string>
+    <string name="web_filter_notice_text">Trafik DNS anak ditapis mengikut peraturan ibu bapa.</string>
+    <string name="web_filter_channel">Penapis web</string>
     <string name="focus_channel">Mod fokus</string>
     <string name="focus_notice_title">Mod fokus aktif</string>
     <string name="focus_notice_text">Baki %1$s</string>
