@@ -44,6 +44,7 @@ public enum HelpKey: String, CaseIterable, Sendable {
     case donationCopy
     case donationCopied
     case donationClose
+    case keyboardDone
     case homeDashboard
     case homeAddress
     case homeRules
@@ -154,6 +155,7 @@ public enum HelpText {
             .donationCopy: "Salin tautan",
             .donationCopied: "Tautan disalin",
             .donationClose: "Tutup",
+            .keyboardDone: "Selesai",
         ],
         .english: [
             .helpTitle: "Help",
@@ -227,6 +229,7 @@ public enum HelpText {
             .donationCopy: "Copy link",
             .donationCopied: "Link copied",
             .donationClose: "Close",
+            .keyboardDone: "Done",
         ],
         .malay: [
             .helpTitle: "Bantuan",
@@ -300,6 +303,7 @@ public enum HelpText {
             .donationCopy: "Salin pautan",
             .donationCopied: "Pautan disalin",
             .donationClose: "Tutup",
+            .keyboardDone: "Selesai",
         ],
     ]
 }
