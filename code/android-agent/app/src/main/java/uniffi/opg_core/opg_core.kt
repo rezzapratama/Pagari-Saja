@@ -4716,7 +4716,11 @@ data class FamilyRules (
     /**
      * Opsi orang tua untuk sesi kamera, mikrofon, atau layar. Aditif.
      */
-    var `remoteSessionConsent`: kotlin.Boolean
+    var `remoteSessionConsent`: kotlin.Boolean, 
+    /**
+     * Sesi Focus Mode sementara. Aditif: klien lama mengabaikannya.
+     */
+    var `focus`: FocusSession?
 ) {
     
     companion object
@@ -4744,6 +4748,7 @@ public object FfiConverterTypeFamilyRules: FfiConverterRustBuffer<FamilyRules> {
             FfiConverterULong.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalTypeFocusSession.read(buf),
         )
     }
 
@@ -4763,7 +4768,8 @@ public object FfiConverterTypeFamilyRules: FfiConverterRustBuffer<FamilyRules> {
             FfiConverterBoolean.allocationSize(value.`chatEvidenceConsent`) +
             FfiConverterULong.allocationSize(value.`chatEvidenceWipeBeforeMs`) +
             FfiConverterBoolean.allocationSize(value.`messageContentConsent`) +
-            FfiConverterBoolean.allocationSize(value.`remoteSessionConsent`)
+            FfiConverterBoolean.allocationSize(value.`remoteSessionConsent`) +
+            FfiConverterOptionalTypeFocusSession.allocationSize(value.`focus`)
     )
 
     override fun write(value: FamilyRules, buf: ByteBuffer) {
@@ -4783,6 +4789,54 @@ public object FfiConverterTypeFamilyRules: FfiConverterRustBuffer<FamilyRules> {
             FfiConverterULong.write(value.`chatEvidenceWipeBeforeMs`, buf)
             FfiConverterBoolean.write(value.`messageContentConsent`, buf)
             FfiConverterBoolean.write(value.`remoteSessionConsent`, buf)
+            FfiConverterOptionalTypeFocusSession.write(value.`focus`, buf)
+    }
+}
+
+
+
+/**
+ * Sesi Focus Mode sementara dari orang tua.
+ *
+ * Waktu disimpan absolut supaya bertahan setelah restart. `duration_ms`
+ * dipakai bersama jam monoton di ponsel, sehingga mengubah jam tidak
+ * memperpanjang sesi.
+ */
+data class FocusSession (
+    var `startedAtMs`: kotlin.ULong, 
+    var `endsAtMs`: kotlin.ULong, 
+    var `durationMs`: kotlin.ULong, 
+    var `blockedPackages`: List<kotlin.String>
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFocusSession: FfiConverterRustBuffer<FocusSession> {
+    override fun read(buf: ByteBuffer): FocusSession {
+        return FocusSession(
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FocusSession) = (
+            FfiConverterULong.allocationSize(value.`startedAtMs`) +
+            FfiConverterULong.allocationSize(value.`endsAtMs`) +
+            FfiConverterULong.allocationSize(value.`durationMs`) +
+            FfiConverterSequenceString.allocationSize(value.`blockedPackages`)
+    )
+
+    override fun write(value: FocusSession, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`startedAtMs`, buf)
+            FfiConverterULong.write(value.`endsAtMs`, buf)
+            FfiConverterULong.write(value.`durationMs`, buf)
+            FfiConverterSequenceString.write(value.`blockedPackages`, buf)
     }
 }
 
@@ -6347,7 +6401,8 @@ enum class DecisionReason {
     ALLOWED,
     BLOCKED_PACKAGE,
     TIME_LIMIT_EXCEEDED,
-    DOWNTIME;
+    DOWNTIME,
+    FOCUS;
     companion object
 }
 
@@ -7998,6 +8053,38 @@ public object FfiConverterOptionalTypeDnsQuestion: FfiConverterRustBuffer<DnsQue
         } else {
             buf.put(1)
             FfiConverterTypeDnsQuestion.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeFocusSession: FfiConverterRustBuffer<FocusSession?> {
+    override fun read(buf: ByteBuffer): FocusSession? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeFocusSession.read(buf)
+    }
+
+    override fun allocationSize(value: FocusSession?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeFocusSession.allocationSize(value)
+        }
+    }
+
+    override fun write(value: FocusSession?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeFocusSession.write(value, buf)
         }
     }
 }

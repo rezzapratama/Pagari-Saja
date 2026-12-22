@@ -22,8 +22,8 @@
 - [x] T002 [P] Tambah `FocusSession` (started_at_ms, ends_at_ms, duration_ms, blocked_packages) dan field aditif `focus: Option<FocusSession>` di `code/opg-core/src/policy/model.rs`; pastikan JSON lama tetap terbaca lewat uji serde.
 - [x] T003 [P] Buat `code/opg-core/src/policy/focus.rs`: validasi sesi (durasi 5..120 menit, waktu berakhir, nama paket) dan `remaining_ms(ends_at_ms, duration_ms, started_elapsed_ms, now_ms, elapsed_now_ms)` yang memakai nilai terkecil; tambah uji termasuk jam mundur dan jam maju.
 - [x] T004 Tambah `DecisionReason::Focus` dan evaluasi sesi di `code/opg-core/src/policy/decision.rs` antara batas waktu dan downtime, dengan pengecualian `always_allowed`, telepon darurat, Pengaturan, dan aksesibilitas; tambah uji urutan dan pengecualian.
-- [ ] T005 [P] Tambah `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/FocusStore.kt` (simpan sesi, `started_elapsed_ms`, `reminder_sent`, `last_status`, hitung sisa waktu) dan uji JVM di `app/src/test/.../sync/FocusStoreTest.kt`.
-- [ ] T006 [P] Baca field `focus` dari JSON aturan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt` dan tambah uji parse.
+- [x] T005 [P] Tambah `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/FocusStore.kt` (simpan sesi, `started_elapsed_ms`, `reminder_sent`, `last_status`, hitung sisa waktu) dan uji JVM di `app/src/test/.../sync/FocusStoreTest.kt`.
+- [x] T006 [P] Baca field `focus` dari JSON aturan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt` dan tambah uji parse.
 
 ## Phase 3: User Story 1 - Orang tua memulai sesi (P1)
 
