@@ -58,6 +58,10 @@
     <string name="help_about">Tentang</string>
     <string name="help_language">Bahasa</string>
     <string name="help_support">E-mel sokongan</string>
+    <string name="help_privacy">Dasar privasi</string>
+    <string name="privacy_open_browser">Buka dalam pelayar</string>
+    <string name="privacy_close">Tutup</string>
+    <string name="privacy_copied">Pautan disalin.</string>
     <string name="help_version">Versi %1$s</string>
     <string name="help_copied">Laporan disalin</string>
     <string name="donation">Derma</string>

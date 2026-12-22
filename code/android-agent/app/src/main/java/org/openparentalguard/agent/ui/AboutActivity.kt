@@ -1,7 +1,10 @@
 package org.openparentalguard.agent.ui
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -82,6 +85,11 @@ class AboutActivity : PagariActivity() {
                 getString(R.string.help_support),
                 getString(R.string.support_email),
             ) { emailSupport() })
+            addView(PagariViews.divider(this@AboutActivity))
+            addView(PagariViews.row(
+                this@AboutActivity,
+                getString(R.string.help_privacy),
+            ) { showPrivacy() })
         })
 
         column.addView(PagariViews.section(this, getString(R.string.section_app)))
@@ -139,6 +147,36 @@ class AboutActivity : PagariActivity() {
             navigateFade()
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, getString(R.string.report_no_email), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Kebijakan selalu terbaca dari salinan lokal, juga tanpa jaringan. */
+    private fun showPrivacy() {
+        val pad = resources.getDimensionPixelSize(R.dimen.space_lg)
+        val text = resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() }
+        val view = ScrollView(this).apply {
+            addView(TextView(this@AboutActivity).apply {
+                setText(text)
+                setPadding(pad, pad, pad, pad)
+            })
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.help_privacy)
+            .setView(view)
+            .setPositiveButton(R.string.privacy_open_browser) { _, _ -> openPrivacy() }
+            .setNegativeButton(R.string.privacy_close, null)
+            .show()
+    }
+
+    private fun openPrivacy() {
+        val url = getString(R.string.privacy_url)
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            navigateFade()
+        } catch (_: ActivityNotFoundException) {
+            getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText("privacy", url))
+            Toast.makeText(this, getString(R.string.privacy_copied), Toast.LENGTH_LONG).show()
         }
     }
 }

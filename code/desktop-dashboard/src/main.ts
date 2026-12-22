@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { open as openFile, save as saveFile } from "@tauri-apps/plugin-dialog";
-import { SUPPORT_EMAIL } from "./config.ts";
+import { PRIVACY_URL, SUPPORT_EMAIL } from "./config.ts";
 import { applyTextLanguage, watchTextLanguage } from "./dom-i18n.ts";
 import { isFormValid, mailtoUrl, reportBlob, type ReportReply } from "./help-report.ts";
 import { formatDateTime, formatTime, loadLanguage, saveLanguage, t, type LanguageCode } from "./i18n.ts";
@@ -2848,6 +2848,14 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   });
   document.querySelector("#remote-save")?.addEventListener("click", saveRemoteConfig);
+  document.querySelector("#privacy-link")?.addEventListener("click", async () => {
+    try {
+      await openUrl(PRIVACY_URL);
+    } catch {
+      await navigator.clipboard.writeText(PRIVACY_URL);
+      await notify("Tautan disalin.");
+    }
+  });
   document.querySelector("#domain-history-clear")?.addEventListener("click", clearDomainHistory);
   document.querySelector("#backup-export")?.addEventListener("click", () => runBackup(false));
   document.querySelector("#backup-import")?.addEventListener("click", () => runBackup(true));
