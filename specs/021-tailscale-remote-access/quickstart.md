@@ -14,6 +14,9 @@
 cd code/android-agent
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew testDebugUnitTest
 
+# APK debug (gerbang Android wajib konstitusi VI)
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug
+
 # Dashboard Rust
 cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml
 
@@ -21,7 +24,7 @@ cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml
 cd code/desktop-dashboard && npm test
 ```
 
-Hasil yang diharapkan: semua lulus, termasuk uji supervisor untuk hysteresis, urgent, idle, offline, dan backoff.
+Hasil yang diharapkan: semua lulus, termasuk uji supervisor untuk hysteresis, urgent, idle, offline, dan backoff. Hasil 2026-12-22: `testDebugUnitTest` lulus (`RemotePathTest` 5, `RemoteSupervisorTest` 14) dan `assembleDebug` BUILD SUCCESSFUL.
 
 ## 2. Siapkan dashboard
 

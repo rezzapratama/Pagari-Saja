@@ -197,13 +197,13 @@ object SyncClient {
                     RemoteSupervisor.Action.NONE -> {}
                 }
                 // LAN was just tried, so retry over the tailnet in the same tick.
-                if (lanOk == false && remote.isUp && remoteHost != null && remoteHostValid(remoteHost) &&
-                    token != null && port != null && pinned != null) {
+                val retry = remoteRetryTarget(lanOk, remote.isUp, remoteHost, token, port, pinned)
+                if (retry != null) {
                     try {
-                        if (pullRules(remoteHost, port, token, pinned, context)) {
+                        if (pullRules(retry.host, retry.port, retry.token, retry.pin, context)) {
                             applyDeviceOwnerPolicies(context)
                             policiesApplied = true
-                            pushStatus(remoteHost, port, token, pinned, context, DeviceOwnerTier.tier(context, hasReleaseCode))
+                            pushStatus(retry.host, retry.port, retry.token, retry.pin, context, DeviceOwnerTier.tier(context, hasReleaseCode))
                         }
                         remote.remoteTrafficOk()
                     } catch (e: Exception) {

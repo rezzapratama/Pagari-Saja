@@ -83,3 +83,9 @@ MVP = US1 (konfigurasi aman). US2 sudah hampir lengkap; tinggal uji tepi. US3 se
 
 - [x] T015 [US1] Validasi host jarak jauh sebelum dipakai: tambah helper murni `remoteHostValid` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RemoteHost.kt`, pakai di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`, dan uji JVM di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteHostTest.kt` (partial, data-model: aturan host)
 - [x] T016 [US3] Ganti langkah verifikasi `nc` dari ponsel dengan langkah yang dapat dijalankan pengguna di `docs/tailscale-acl.md` (partial, AC verifikasi)
+
+## Phase 8: Convergence
+
+- [x] T017 CRITICAL Jalankan `./gradlew assembleDebug` di `code/android-agent` dan catat hasilnya, karena gerbang Android wajib konstitusi VI belum tercakup T013 (missing).
+- [x] T018 Ekstrak predikat murni kelayakan retry jarak jauh dari `SyncClient` ke `RemotePath.kt` (LAN gagal, node menyala, host valid, token/port/pin ada), pakai kembali di `SyncClient`, dan tambah uji JVM `RemotePathTest` untuk semua kombinasi tepi (partial, FR-008).
+- [x] T019 Tambah pemeriksaan otomatis anti-kebocoran auth key: skrip `code/scripts/check-authkey-logging.sh` yang memindai panggilan `Log.*` di `code/android-agent` untuk `authKey`/`remote_authkey`, pasang sebagai langkah `.github/workflows/security.yml`, dan buktikan skrip menangkap kasus positif serta lolos kasus negatif (partial, SC-004).
