@@ -164,3 +164,8 @@ Repositori multi-bagian: `opg-core/`, `android-agent/`, `desktop-dashboard/`.
 - [P] hanya untuk berkas berbeda tanpa dependensi.
 - Jangan mengomit `.claude/`, `.enola/`, `.specify/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `graphify-out/`, `memory/`, `opg-cli/`, atau `research/`.
 - Regenerasi binding dan `.so` masuk ke PR yang sama dengan perubahan Rust.
+
+## Phase 7: Convergence
+
+- [ ] T046 [P] Perbaiki migrasi agar idempoten setelah kegagalan parsial: pakai `INSERT OR IGNORE`/upsert dan naikkan penghitung hanya setelah rename berhasil, di `code/opg-core/src/storage/migrate.rs` per FR-029 dan FR-030 (contradicts)
+- [ ] T047 [P] Sertakan nama berkas basis data pada nama cadangan migrasi agar dua basis data di satu direktori tidak memakai cadangan yang sama, di `code/opg-core/src/storage/schema.rs` per FR-030 (partial)
