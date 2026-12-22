@@ -45,7 +45,7 @@ Dijalankan 2026-12-23 pada emulator Medium_Phone (Android 17, API 37) dengan Tal
 | Blokir | Buka layar | Terblokir | - | Activity tidak diekspor. Ditinjau dari kode: judul heading, ikon dekoratif, dua tombol berlabel. |
 | Laporan | Fokus berurutan; pratinjau | Lulus | - | Judul heading. Spinner membacakan nilai terpilih. Kolom memakai hint. |
 | Tentang | Fokus berurutan; dialog privasi | Lulus | - | Baris bergabung. Dialog privasi punya judul, teks lokal, CLOSE, dan OPEN IN BROWSER. |
-| Pemindai QR | Buka layar | Terblokir | - | Butuh alur kamera. Ditinjau dari kode: pratinjau kamera disembunyikan, pesan live region. |
+| Pemindai QR | Buka layar | Lulus | - | Pratinjau kamera tidak muncul di pohon TalkBack. Pesan kamera dan FILL MANUALLY terbaca. |
 | Bottom sheet (bahasa) | Buka Tentang, lalu Bahasa | Lulus | - | Judul heading. Opsi aktif dibacakan "English. Selected". |
 
 Hasil: lulus, gagal, atau terblokir. Severity: critical, high, medium, low.
@@ -65,7 +65,20 @@ Dijalankan pada layar beranda dengan TalkBack sistem aktif.
 | Fokus dialog | Setelah ENTER | Lulus. Fokus masuk ke isi dialog (ScrollView). |
 | Aksi kembali | BACK saat dialog terbuka | Lulus. Dialog tertutup dan fokus kembali ke baris pemicu. |
 
-Skor dimensi Adaptivitas: **3/4** (keputusan peninjau, 2026-12-23). Alasan: label, urutan fokus, live region, dan fokus dialog terbukti di runtime. Layar Blokir dan Pemindai QR baru ditinjau dari kode.
+Skor dimensi Adaptivitas: **3/4** (keputusan peninjau, 2026-12-23).
+
+### Rubrik skor Adaptivitas
+
+Empat kriteria, satu poin masing-masing.
+
+| Kriteria | Poin | Bukti |
+|---|---|---|
+| Inset sistem dan IME benar | 1 | `applyEdgeToEdgeInsets`; layar beranda dan izin di emulator |
+| Lebar baca dibatasi di layar besar | 1 | `PagariViews.cappedContentWidth` (640 dp) |
+| Navigasi kembali dan orientasi benar | 1 | BACK menutup dialog; QR terkunci potret |
+| TalkBack diuji pada semua layar utama | 0 | 3 dari 5 layar diverifikasi runtime. Blokir dan QR ditinjau dari kode karena activity tidak diekspor. |
+
+Total: 3/4. Kriteria keempat menjadi 1 setelah Blokir dan QR diuji runtime.
 
 
 

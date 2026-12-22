@@ -72,16 +72,17 @@ Peninjau menjalankan walkthrough TalkBack pada lima layar. Hasil dicatat. Temuan
 - Dialog muncul di atas layar: fokus pindah ke dialog, lalu kembali ke pemicu saat ditutup.
 - Bahasa aplikasi berbeda dari bahasa perangkat: label mengikuti bahasa aplikasi.
 - Tombol khusus perangkat anak (mis. hentikan fokus) tidak boleh dapat diaktifkan lewat TalkBack di ponsel anak.
+- Layar blokir tidak diekspor: walkthrough runtime memakai tinjauan kode. Pemicu blokir nyata diuji terpisah.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Aplikasi MUST bekerja dengan TalkBack bawaan sistem. Proyek MUST NOT membundel, mem-fork, atau memodifikasi TalkBack.
+- **FR-001**: Aplikasi MUST bekerja dengan TalkBack bawaan sistem. Varian Google atau AOSP yang terpasang diterima. Proyek MUST NOT membundel, mem-fork, atau memodifikasi TalkBack.
 - **FR-002**: Setiap elemen interaktif MUST punya label aksesibilitas yang bermakna dan menyebut perannya.
 - **FR-003**: Urutan fokus MUST mengikuti urutan visual pada setiap layar.
 - **FR-004**: Gambar dekoratif MUST ditandai tidak penting bagi TalkBack.
-- **FR-005**: Status dinamis yang penting MUST diumumkan lewat kanal aksesibilitas, tanpa pengumuman berulang yang mengganggu.
+- **FR-005**: Status dinamis yang penting MUST diumumkan lewat kanal aksesibilitas, tanpa pengumuman berulang yang mengganggu. Aturan: pengumuman hanya saat nilai berubah.
 - **FR-006**: Dialog dan bottom sheet MUST memindahkan fokus ke isinya saat terbuka, dan MUST mengembalikan fokus ke pemicu saat ditutup.
 - **FR-007**: MUST NOT ada jebakan fokus. Aksi kembali MUST berfungsi dengan TalkBack.
 - **FR-008**: Kontrol yang menghentikan atau memperpendek pengawasan MUST tetap tidak tersedia di ponsel anak, termasuk lewat TalkBack.
