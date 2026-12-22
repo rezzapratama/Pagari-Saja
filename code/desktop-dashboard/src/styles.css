@@ -109,6 +109,15 @@ button {
   transition: border-color 0.25s;
 }
 
+/* Checkboxes and radios are not buttons: the shared control sizing distorts them. */
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 button {
   cursor: pointer;
 }
@@ -451,6 +460,12 @@ button.status-card {
   border: 2px dashed var(--color-positive-deep);
 }
 
+#location-map {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 #location-map [tabindex]:focus {
   outline: 3px solid var(--color-text);
   outline-offset: 2px;
@@ -549,7 +564,7 @@ button.status-card {
 }
 
 .group > summary {
-  font-size: 1.3rem;
+  font-size: 1.5rem;
 }
 
 .group h2 {
@@ -785,6 +800,66 @@ dialog {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Lock surface: AirDroid's pairing modal grammar - one focused card, one primary action. */
+.lock-card {
+  width: min(28rem, 100%);
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 50px rgb(13 37 61 / 12%);
+  animation: pagari-content-enter 300ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+
+#lock-form p,
+#lock-screen details p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+/* An empty alert still carries margins; keep the card free of dead space. */
+#lock-error:empty {
+  display: none;
+}
+
+#lock-passphrase,
+#lock-confirm {
+  flex: 1 1 14rem;
+}
+
+#lock-submit {
+  flex: 1 1 100%;
+}
+
+#lock-screen details {
+  text-align: left;
+}
+
+@keyframes pagari-content-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-card {
+    animation: none;
   }
 }
 

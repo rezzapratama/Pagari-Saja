@@ -54,6 +54,7 @@
         android:label="Pagari Saja"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:enableOnBackInvokedCallback="true"
         android:usesCleartextTraffic="false"
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
@@ -72,6 +73,11 @@
 
         <activity
             android:name=".ui.ReportActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.AboutActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 

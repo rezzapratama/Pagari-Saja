@@ -24,18 +24,26 @@ struct PairingView: View {
     @State private var port = "48219"
     @State private var code = ""
     @State private var deviceName = Defaults.deviceName
+    @FocusState private var field: Field?
+
+    private enum Field { case port, code }
 
     private var portValue: Int? { Int(port) }
 
     var body: some View {
-        Form {
+        PagariForm {
             Section(HelpText.text(.pairingDashboard, language)) {
                 TextField(HelpText.text(.pairingAddressHint, language), text: $host)
                     .autocorrectionDisabled()
+                    .pagariTextInput(url: true)
                 TextField(HelpText.text(.pairingPort, language), text: $port)
+                    .pagariTextInput(numeric: true)
+                    .focused($field, equals: .port)
             }
             Section(HelpText.text(.pairingSection, language)) {
                 TextField(HelpText.text(.pairingCode, language), text: $code)
+                    .pagariTextInput(caps: true)
+                    .focused($field, equals: .code)
                 TextField(HelpText.text(.pairingDeviceName, language), text: $deviceName)
             }
             if let message = state.message {
@@ -55,6 +63,14 @@ struct PairingView: View {
             } footer: {
                 Text(HelpText.text(.pairingNote, language))
             }
+        }
+        .toolbar {
+            #if os(iOS)
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(HelpText.text(.keyboardDone, language)) { field = nil }
+            }
+            #endif
         }
     }
 }

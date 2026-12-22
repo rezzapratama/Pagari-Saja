@@ -17,13 +17,22 @@ struct DonationView: View {
     private var language: AppLanguage { languageStore.language }
 
     var body: some View {
-        Form {
+        PagariForm {
             Section(HelpText.text(.donation, language)) {
                 Text(HelpText.text(.donationHint, language))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 ForEach(DonationLink.allCases) { link in
-                    Button(link.label) { open(link.url) }
+                    Button {
+                        open(link.url)
+                    } label: {
+                        HStack {
+                            Text(link.label)
+                            Spacer()
+                            Image(systemName: "arrow.up.right.square")
+                                .accessibilityHidden(true)
+                        }
+                    }
                 }
                 if let status {
                     Text(status)

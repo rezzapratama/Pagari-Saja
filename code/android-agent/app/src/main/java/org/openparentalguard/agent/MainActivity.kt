@@ -18,10 +18,12 @@ import android.os.Bundle
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.graphics.drawable.GradientDrawable
+import android.text.InputType
 import android.view.Gravity
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
@@ -43,9 +45,15 @@ import uniffi.opg_core.PairUriException
 import org.openparentalguard.agent.service.SyncForegroundService
 import org.openparentalguard.agent.service.WebFilterService
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
+import org.openparentalguard.agent.ui.AboutActivity
 import org.openparentalguard.agent.ui.DonationLinks
 import org.openparentalguard.agent.ui.LanguageStore
+import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
+import org.openparentalguard.agent.ui.enterContent
+import org.openparentalguard.agent.ui.animationsEnabled
+import org.openparentalguard.agent.ui.navigateFade
+import org.openparentalguard.agent.ui.showPagariSheet
 import org.openparentalguard.agent.ui.ReportActivity
 import org.openparentalguard.agent.sync.RemoteKeyStore
 import org.openparentalguard.agent.sync.SosSender
@@ -70,7 +78,7 @@ private val COMMS_PERMISSIONS = arrayOf(
  * Pairing/status screen: scan the dashboard QR, or enter its LAN address
  * and pairing code by hand. Validation of the URI stays in Rust.
  */
-class MainActivity : Activity() {
+class MainActivity : PagariActivity() {
     private lateinit var statusView: TextView
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
@@ -92,9 +100,21 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTICE)
         }
 
-        hostInput = EditText(this).apply { hint = getString(R.string.pair_host_hint) }
-        portInput = EditText(this).apply { hint = getString(R.string.pair_port_hint) }
-        codeInput = EditText(this).apply { hint = getString(R.string.pair_code_hint) }
+        hostInput = EditText(this).apply {
+            hint = getString(R.string.pair_host_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            imeOptions = EditorInfo.IME_ACTION_NEXT
+        }
+        portInput = EditText(this).apply {
+            hint = getString(R.string.pair_port_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            imeOptions = EditorInfo.IME_ACTION_NEXT
+        }
+        codeInput = EditText(this).apply {
+            hint = getString(R.string.pair_code_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            imeOptions = EditorInfo.IME_ACTION_DONE
+        }
         val nameInput = EditText(this).apply {
             hint = getString(R.string.pair_device_name_hint)
             setText(Build.MODEL)
@@ -107,6 +127,7 @@ class MainActivity : Activity() {
             text = getString(R.string.pair_scan_qr)
             setOnClickListener {
                 startActivityForResult(Intent(this@MainActivity, QrScannerActivity::class.java), REQ_SCAN)
+                navigateFade()
             }
         }
         val pairButton = Button(this).apply {
@@ -171,17 +192,22 @@ class MainActivity : Activity() {
             contentDescription = null // Decorative: the status text follows it.
         }
         // AirDroid's home illustration loops for about six seconds; mirror that cadence.
-        heroAnimator = ObjectAnimator.ofPropertyValuesHolder(
-            headerIcon,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.04f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.04f),
-            PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 1f),
-        ).apply {
-            duration = 6000L
-            repeatCount = ObjectAnimator.INFINITE
-            repeatMode = ObjectAnimator.REVERSE
-            interpolator = AccelerateDecelerateInterpolator()
-            start()
+        // Skip it when the system asks for reduced motion.
+        heroAnimator = if (animationsEnabled()) {
+            ObjectAnimator.ofPropertyValuesHolder(
+                headerIcon,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.04f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.04f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 1f),
+            ).apply {
+                duration = 6000L
+                repeatCount = ObjectAnimator.INFINITE
+                repeatMode = ObjectAnimator.REVERSE
+                interpolator = AccelerateDecelerateInterpolator()
+                start()
+            }
+        } else {
+            null
         }
         val iconSize = resources.getDimensionPixelSize(R.dimen.space_2xl)
         listOf(hostInput, portInput, codeInput, nameInput).forEach { input ->
@@ -215,6 +241,8 @@ class MainActivity : Activity() {
                 text = "\u22EE"
                 textSize = 24f
                 gravity = Gravity.CENTER
+                minWidth = resources.getDimensionPixelSize(R.dimen.touch_target)
+                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
                 setPadding(gap, 0, gap, 0)
                 contentDescription = getString(R.string.more_options)
                 setOnClickListener { showOverflowMenu(it) }
@@ -293,9 +321,13 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(toolbar)
-            addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(
+                PagariViews.cappedContentHost(this@MainActivity, content),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
+            )
         }
         setContentView(root)
+        content.enterContent()
         applyEdgeToEdgeInsets(root)
     }
 
@@ -366,9 +398,15 @@ class MainActivity : Activity() {
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> showLanguageDialog()
-                2 -> startActivity(Intent(this, ReportActivity::class.java))
+                2 -> {
+                    startActivity(Intent(this, ReportActivity::class.java))
+                    navigateFade()
+                }
                 3 -> showDonationDialog()
-                4 -> showAboutDialog()
+                4 -> {
+                    startActivity(Intent(this, AboutActivity::class.java))
+                    navigateFade()
+                }
                 else -> return@setOnMenuItemClickListener false
             }
             true
@@ -378,33 +416,19 @@ class MainActivity : Activity() {
 
     private fun showLanguageDialog() {
         val codes = LanguageStore.SUPPORTED
-        val labels = arrayOf(
+        val labels = listOf(
             getString(R.string.lang_id),
             getString(R.string.lang_en),
             getString(R.string.lang_ms),
         )
         val checked = codes.indexOf(LanguageStore.current(this)).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle(R.string.help_language)
-            .setSingleChoiceItems(labels, checked) { dialog, which ->
-                val code = codes[which]
-                if (code != LanguageStore.current(this)) LanguageStore.set(this, code)
-                dialog.dismiss()
+        showPagariSheet(getString(R.string.help_language), labels, checked) { which ->
+            val code = codes[which]
+            if (code != LanguageStore.current(this)) {
+                LanguageStore.set(this, code)
+                recreate()
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun showAboutDialog() {
-        val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
-        AlertDialog.Builder(this)
-            .setTitle(R.string.help_about)
-            .setMessage(
-                getString(R.string.help_version, version) + "\n" +
-                    getString(R.string.help_support) + ": " + getString(R.string.support_email),
-            )
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        }
     }
 
     private fun showPairGuideDialog() {
@@ -419,10 +443,14 @@ class MainActivity : Activity() {
     }
 
     private fun permissionRow(titleRes: Int, granted: () -> Boolean?, action: () -> Unit): LinearLayout {
+        val state = granted()
         val row = PagariViews.row(
             this,
             getString(titleRes),
-            statusColorRes = statusColor(granted()),
+            statusColorRes = statusColor(state),
+            statusDescription = getString(
+                if (state == true) R.string.permission_active else R.string.permission_inactive,
+            ),
             onClick = action,
         )
         row.findViewById<View>(R.id.status_dot)?.let { permissionStatus += it to granted }

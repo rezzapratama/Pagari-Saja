@@ -133,4 +133,11 @@
     <string name="pair_guide_title">Where is the pairing code?</string>
     <string name="pair_guide_body">1. Open the Pagari Saja dashboard on the parent device.\n2. Show the pairing QR.\n3. Scan the QR, or enter host, port, and code manually.</string>
     <string name="pair_guide_scan">Scan QR</string>
+    <string name="back">Back</string>
+    <string name="report_detail">Details</string>
+    <string name="section_help">Help</string>
+    <string name="section_app">App</string>
+    <string name="about_license">License</string>
+    <string name="permission_active">Active</string>
+    <string name="permission_inactive">Not active</string>
 </resources>

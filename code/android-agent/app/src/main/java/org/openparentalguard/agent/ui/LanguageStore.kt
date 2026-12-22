@@ -1,6 +1,8 @@
 package org.openparentalguard.agent.ui
 
 import android.content.Context
+import android.content.res.Configuration
+import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 
@@ -53,5 +55,13 @@ object LanguageStore {
     /** Dipanggil saat start. Tidak mengubah apa pun bila belum ada pilihan. */
     fun restore(context: Context) {
         stored(context)?.let { apply(resolve(it, null)) }
+    }
+
+    /** Bungkus context aktivitas dengan locale pilihan pengguna. */
+    fun wrap(base: Context): Context {
+        val locales = LocaleList.forLanguageTags(current(base))
+        val config = Configuration(base.resources.configuration)
+        config.setLocales(locales)
+        return base.createConfigurationContext(config)
     }
 }

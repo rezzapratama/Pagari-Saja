@@ -14,6 +14,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import java.util.Locale
 import org.openparentalguard.agent.R
@@ -23,7 +24,7 @@ import org.openparentalguard.agent.sync.ExceptionRequests
  * Halaman blokir: menjelaskan kategori yang diblokir dan menyediakan tombol
  * permintaan pengecualian yang dikirim ke orang tua lewat sync.
  */
-class BlockActivity : Activity() {
+class BlockActivity : PagariActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val reason = intent.getStringExtra(EXTRA_REASON).orEmpty()
@@ -86,7 +87,10 @@ class BlockActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(ContextCompat.getColor(this@BlockActivity, R.color.pagari_page))
-            setPadding(dp(24), dp(24), dp(24), dp(24))
+            // Cap the reading column on tablets; phones keep the plain 24 dp inset.
+            val screenPx = (resources.configuration.screenWidthDp * resources.displayMetrics.density).toInt()
+            val side = dp(24) + maxOf(0, (screenPx - PagariViews.cappedContentWidth(this@BlockActivity)) / 2)
+            setPadding(side, dp(24), side, dp(24))
             addView(icon, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
                 bottomMargin = dp(16)
                 gravity = Gravity.CENTER_HORIZONTAL
@@ -94,13 +98,11 @@ class BlockActivity : Activity() {
             addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(message, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
             addView(hint, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
-            addView(request, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+            addView(request, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 topMargin = dp(24)
-                gravity = Gravity.CENTER_HORIZONTAL
             })
-            addView(home, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+            addView(home, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 topMargin = dp(16)
-                gravity = Gravity.CENTER_HORIZONTAL
             })
         }
         val scroll = ScrollView(this).apply {
@@ -109,19 +111,20 @@ class BlockActivity : Activity() {
         }
         setContentView(scroll)
         applyEdgeToEdgeInsets(scroll)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Jangan biarkan tombol kembali membuka aplikasi yang diblokir di belakang.
+                startActivity(
+                    Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_HOME)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                finish()
+            }
+        })
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    override fun onBackPressed() {
-        // Jangan biarkan tombol kembali membuka aplikasi yang diblokir di belakang.
-        startActivity(
-            Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        finish()
-    }
 
     companion object {
         const val EXTRA_REASON = "reason"

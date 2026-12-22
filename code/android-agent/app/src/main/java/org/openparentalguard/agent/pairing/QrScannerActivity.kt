@@ -10,6 +10,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import org.openparentalguard.agent.R
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -60,19 +63,38 @@ class QrScannerActivity : AppCompatActivity() {
         }
         message = TextView(this).apply {
             text = getString(R.string.qr_camera_hint)
-            textSize = 16f
-            setPadding(32, 24, 32, 8)
+            setTextAppearance(R.style.Pagari_Text_Hint)
+            setPadding(dp(24), dp(16), dp(24), dp(8))
         }
         val manual = Button(this).apply {
             text = getString(R.string.qr_manual)
+            minHeight = dp(48)
+            setBackgroundResource(R.drawable.bg_button_secondary)
+            setTextColor(ContextCompat.getColor(this@QrScannerActivity, R.color.pagari_ink))
             setOnClickListener { finish() }
+        }
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(message)
+            addView(manual, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { setMargins(dp(24), 0, dp(24), dp(16)) })
         }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(previewView)
-            addView(message)
-            addView(manual)
+            addView(bottom)
         })
+        // Preview stays edge to edge; only the controls clear the system bars and keyboard.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        ViewCompat.setOnApplyWindowInsetsListener(bottom) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime(),
+            )
+            view.setPadding(0, 0, 0, bars.bottom)
+            insets
+        }
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
@@ -96,6 +118,8 @@ class QrScannerActivity : AppCompatActivity() {
             message.text = getString(R.string.qr_camera_denied)
         }
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun startCamera() {
         val future = ProcessCameraProvider.getInstance(this)
