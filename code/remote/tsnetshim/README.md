@@ -12,7 +12,8 @@ tolerates that failure; upstream tsnet does not. `internal/tsnetpatch` is
 `tsnet` from `tailscale.com v1.106.6`, BSD-3-Clause, copied unchanged except:
 
 1. `netmon.New(...)` becomes `netmon.NewStatic()` so a blocked netlink read
-   does not abort startup. Java-side network changes are not wired in yet.
+   does not abort startup. The agent passes real connectivity with
+   `SetNetworkUp` before every start (see below).
 2. `resolveAuthKey` keeps only the explicit auth key path. It drops the OAuth
    and workload-identity branches, which need an internal Tailscale package
    that cannot be imported from outside `tailscale.com`.
