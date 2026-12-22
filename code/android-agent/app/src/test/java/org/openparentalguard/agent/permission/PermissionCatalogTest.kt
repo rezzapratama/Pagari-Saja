@@ -3,11 +3,17 @@ package org.openparentalguard.agent.permission
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import org.openparentalguard.agent.NativePolicy
 import uniffi.opg_core.HealthOverall
 import uniffi.opg_core.PermissionStatus
 
 class PermissionCatalogTest {
+    // Muat libopg_core host. Bila tidak dibangun, uji dilewati (Assume).
+    @Before
+    fun loadNative() = NativePolicy.load()
+
     private class FakeReader(private val map: Map<String, PermissionStatus>) : PermissionStatusReader {
         override fun read(capabilityId: String): PermissionStatus =
             map[capabilityId] ?: PermissionStatus.INACTIVE
