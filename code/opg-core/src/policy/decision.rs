@@ -50,12 +50,30 @@ impl State {
     ) -> AppDecision {
         self.prune_exceptions(now_ms);
         let base = self.decide_app(package, used_ms_today, local_minute, weekday, monotonic_ms);
+        // Sesi fokus adalah perintah orang tua yang lebih baru daripada pengecualian.
+        if base.reason != DecisionReason::BlockedPackage {
+            if let Some(focus) = self.focus_decision(package, now_ms) {
+                return focus;
+            }
+        }
         if base.reason != DecisionReason::BlockedPackage
             && self.has_active_exception(package, now_ms)
         {
             return decision(AppAction::Allow, DecisionReason::Allowed);
         }
         base
+    }
+
+    /// Sesi focus yang masih berlaku menutup paket, kecuali paket keselamatan.
+    fn focus_decision(&self, package: &str, now_ms: u64) -> Option<AppDecision> {
+        let focus = self.rules.focus.as_ref()?;
+        if !focus.is_active(now_ms) || !focus.blocks(package) {
+            return None;
+        }
+        if crate::policy::focus::focus_exempt(package, &self.rules.always_allowed) {
+            return None;
+        }
+        Some(decision(AppAction::Close, DecisionReason::Focus))
     }
 
     /// Urutan: blokir paket, batas waktu, downtime, selalu-diizinkan.
@@ -422,6 +440,96 @@ mod tests {
         assert!(
             per_call < std::time::Duration::from_millis(5),
             "SC-002 gagal: rata-rata {per_call:?} per keputusan"
+        );
+    }
+
+    const FOCUS_START: u64 = 1_000_000;
+    const FOCUS_DURATION: u64 = 600_000;
+
+    fn focus_engine(extra: &str, packages: &str) -> std::sync::Arc<PolicyEngine> {
+        engine(&format!(
+            r#"{{"focus":{{"started_at_ms":{FOCUS_START},"ends_at_ms":{},"duration_ms":{FOCUS_DURATION},"blocked_packages":{packages}}}{extra}}}"#,
+            FOCUS_START + FOCUS_DURATION
+        ))
+    }
+
+    #[test]
+    fn focus_closes_only_listed_packages() {
+        let e = focus_engine("", r#"["com.game"]"#);
+        assert_eq!(
+            app_at(&e, "com.game", 0, 600, Weekday::Mon, 0, FOCUS_START).reason,
+            DecisionReason::Focus
+        );
+        assert_eq!(
+            app_at(&e, "com.other", 0, 600, Weekday::Mon, 0, FOCUS_START).reason,
+            DecisionReason::Allowed
+        );
+    }
+
+    #[test]
+    fn empty_list_blocks_everything_except_essentials() {
+        let e = focus_engine(r#","always_allowed":["com.school"]"#, "[]");
+        assert_eq!(
+            app_at(&e, "com.game", 0, 600, Weekday::Mon, 0, FOCUS_START).reason,
+            DecisionReason::Focus
+        );
+        assert_eq!(
+            app_at(&e, "com.school", 0, 600, Weekday::Mon, 0, FOCUS_START).reason,
+            DecisionReason::Allowed
+        );
+        assert_eq!(
+            app_at(
+                &e,
+                "com.android.settings",
+                0,
+                600,
+                Weekday::Mon,
+                0,
+                FOCUS_START
+            )
+            .reason,
+            DecisionReason::Allowed
+        );
+    }
+
+    #[test]
+    fn focus_ends_at_its_end_time() {
+        let e = focus_engine("", r#"["com.game"]"#);
+        assert_eq!(
+            app_at(
+                &e,
+                "com.game",
+                0,
+                600,
+                Weekday::Mon,
+                0,
+                FOCUS_START + FOCUS_DURATION
+            )
+            .reason,
+            DecisionReason::Allowed
+        );
+    }
+
+    #[test]
+    fn blocked_package_keeps_its_reason() {
+        let e = engine(&format!(
+            r#"{{"blocked_packages":["com.game"],"focus":{{"started_at_ms":{FOCUS_START},"ends_at_ms":{},"duration_ms":{FOCUS_DURATION},"blocked_packages":[]}}}}"#,
+            FOCUS_START + FOCUS_DURATION
+        ));
+        assert_eq!(
+            app_at(&e, "com.game", 0, 600, Weekday::Mon, 0, FOCUS_START).reason,
+            DecisionReason::BlockedPackage
+        );
+    }
+
+    #[test]
+    fn focus_beats_a_granted_exception() {
+        let e = focus_engine("", r#"["com.game"]"#);
+        e.grant_exception("com.game".into(), FOCUS_START, 60_000)
+            .expect("pengecualian sah");
+        assert_eq!(
+            app_at(&e, "com.game", 0, 600, Weekday::Mon, 0, FOCUS_START).reason,
+            DecisionReason::Focus
         );
     }
 }

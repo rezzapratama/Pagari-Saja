@@ -2,6 +2,7 @@
 
 pub mod decision;
 pub mod exception;
+pub mod focus;
 pub mod matcher;
 pub mod model;
 pub mod parse;

@@ -35,6 +35,21 @@ pub struct FamilyRules {
     pub message_content_consent: bool,
     /// Opsi orang tua untuk sesi kamera, mikrofon, atau layar. Aditif.
     pub remote_session_consent: bool,
+    /// Sesi Focus Mode sementara. Aditif: klien lama mengabaikannya.
+    pub focus: Option<FocusSession>,
+}
+
+/// Sesi Focus Mode sementara dari orang tua.
+///
+/// Waktu disimpan absolut supaya bertahan setelah restart. `duration_ms`
+/// dipakai bersama jam monoton di ponsel, sehingga mengubah jam tidak
+/// memperpanjang sesi.
+#[derive(uniffi::Record, Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct FocusSession {
+    pub started_at_ms: u64,
+    pub ends_at_ms: u64,
+    pub duration_ms: u64,
+    pub blocked_packages: Vec<String>,
 }
 
 /// Aturan panggilan masuk.
@@ -105,6 +120,7 @@ pub enum DecisionReason {
     BlockedPackage,
     TimeLimitExceeded,
     Downtime,
+    Focus,
 }
 
 /// Keputusan untuk satu paket aplikasi.

@@ -3,8 +3,8 @@
 use crate::policy::model::{DowntimeSchedule, FamilyRules, PolicyError};
 use serde_json::{Map, Value};
 
-/// Sepuluh kunci yang dikenal payload `/rules`, dalam urutan wire.
-pub const RULES_KEYS: [&str; 10] = [
+/// Kunci yang dikenal payload `/rules`, dalam urutan wire.
+pub const RULES_KEYS: [&str; 11] = [
     "blocked_packages",
     "time_limits",
     "blocked_domains",
@@ -15,6 +15,7 @@ pub const RULES_KEYS: [&str; 10] = [
     "always_allowed",
     "app_exceptions",
     "excepted_domains",
+    "focus",
 ];
 
 /// Periksa rentang menit dan jendela tidak kosong untuk setiap jadwal.
@@ -46,6 +47,9 @@ pub fn parse_rules_json(json: &str) -> Result<FamilyRules, PolicyError> {
     let rules: FamilyRules =
         serde_json::from_value(Value::Object(object)).map_err(|_| PolicyError::InvalidShape)?;
     validate_downtime(&rules.downtime)?;
+    if let Some(focus) = &rules.focus {
+        focus.validate()?;
+    }
     for exception in &rules.app_exceptions {
         exception.validate()?;
     }
@@ -118,6 +122,14 @@ fn validate_object(object: &Map<String, Value>) -> Result<(), PolicyError> {
             let exception: super::exception::TemporaryException =
                 serde_json::from_value(entry.clone()).map_err(|_| PolicyError::InvalidException)?;
             exception.validate()?;
+        }
+    }
+
+    if let Some(value) = object.get("focus") {
+        if !value.is_null() {
+            let focus: super::model::FocusSession =
+                serde_json::from_value(value.clone()).map_err(|_| PolicyError::InvalidValue)?;
+            focus.validate()?;
         }
     }
 

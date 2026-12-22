@@ -41,6 +41,9 @@ object RulesStore {
     /** Opsi orang tua untuk sesi kamera, mikrofon, atau layar. */
     val remoteSessionConsent: Boolean get() = engine?.rules()?.remoteSessionConsent ?: false
 
+    /** Sesi Focus Mode dari aturan terakhir, atau null bila tidak ada. */
+    val focus: uniffi.opg_core.FocusSession? get() = engine?.rules()?.focus
+
     /** Permintaan sesi remote yang belum dijawab, dari aturan terakhir. */
     @Volatile
     var remoteRequest: RemoteRequest? = null

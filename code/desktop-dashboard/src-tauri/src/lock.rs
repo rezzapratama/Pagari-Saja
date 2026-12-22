@@ -25,6 +25,8 @@ pub const SENSITIVE_COMMANDS: &[&str] = &[
     "set_blocked_apps",
     "set_blocked_domains",
     "set_device_rules",
+    "start_focus_session",
+    "stop_focus_session",
     "create_recovery_code",
 ];
 

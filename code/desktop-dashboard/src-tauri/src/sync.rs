@@ -1,5 +1,5 @@
 use crate::pairing::SharedPairingState;
-use opg_core::policy::model::{DowntimeSchedule, EnforcementFailure};
+use opg_core::policy::model::{DowntimeSchedule, EnforcementFailure, FocusSession};
 use opg_core::webfilter::catalog::{AppCatalog, AppCatalogEntry, AppSelection};
 use opg_core::webfilter::filterlist::{self, FilterSubscription, ImportReport};
 use serde::{Deserialize, Serialize};
@@ -785,6 +785,84 @@ impl SyncState {
             next,
             &mut self.device_rules,
         )
+    }
+
+    /// Sesi fokus tersimpan untuk satu perangkat, atau None.
+    pub fn focus_session(&self, token: &str) -> Option<FocusSession> {
+        self.device_rules
+            .get(token)
+            .and_then(|json| serde_json::from_str::<RulesResponse>(json).ok())
+            .and_then(|rules| rules.focus)
+    }
+
+    /// Status sesi fokus pada waktu ini. None bila perangkat tidak punya sesi.
+    pub fn focus_status(&self, token: &str, now: u64) -> Option<FocusStatus> {
+        let session = self.focus_session(token)?;
+        let active = session.is_active(now);
+        Some(FocusStatus {
+            active,
+            started_at_ms: session.started_at_ms,
+            ends_at_ms: session.ends_at_ms,
+            remaining_ms: session.remaining_ms(now, 0, 0),
+            blocked_packages: session.blocked_packages.clone(),
+            status: if active { "running" } else { "finished" }.to_string(),
+        })
+    }
+
+    /// Aturan efektif satu perangkat sebagai `RulesResponse`.
+    fn device_rules_response(&self, token: &str) -> Result<RulesResponse, String> {
+        let json = try_rules_json(self, token)?;
+        serde_json::from_str(&json).map_err(|_| "device_rules_corrupt".to_string())
+    }
+
+    /// Mulai sesi fokus untuk satu perangkat. Sesi lama diganti.
+    pub fn start_focus(
+        &mut self,
+        token: &str,
+        minutes: u32,
+        packages: Vec<String>,
+    ) -> Result<(), String> {
+        if token.is_empty() {
+            return Err("device token is empty".to_string());
+        }
+        if !(5..=120).contains(&minutes) {
+            return Err("Focus duration must be 5 to 120 minutes.".to_string());
+        }
+        if packages.is_empty() {
+            return Err("Pick at least one app.".to_string());
+        }
+        let start = now_ms();
+        let duration_ms = u64::from(minutes) * 60_000;
+        let session = FocusSession {
+            started_at_ms: start,
+            ends_at_ms: start + duration_ms,
+            duration_ms,
+            blocked_packages: packages,
+        };
+        session
+            .validate()
+            .map_err(|_| "Invalid focus session.".to_string())?;
+        let mut rules = self.device_rules_response(token)?;
+        let replaced = rules.focus.replace(session).is_some();
+        let json = serde_json::to_string(&rules).map_err(|e| e.to_string())?;
+        self.set_device_rules(token.to_string(), json)?;
+        self.record_audit("focus.start", if replaced { "replaced" } else { "started" });
+        Ok(())
+    }
+
+    /// Hentikan sesi fokus satu perangkat. Tidak ada sesi berarti tidak ada perubahan.
+    pub fn stop_focus(&mut self, token: &str) -> Result<(), String> {
+        if token.is_empty() {
+            return Err("device token is empty".to_string());
+        }
+        let mut rules = self.device_rules_response(token)?;
+        if rules.focus.take().is_none() {
+            return Ok(());
+        }
+        let json = serde_json::to_string(&rules).map_err(|e| e.to_string())?;
+        self.set_device_rules(token.to_string(), json)?;
+        self.record_audit("focus.stop", "");
+        Ok(())
     }
 
     pub fn set_blocked_packages(&mut self, packages: Vec<String>) -> Result<(), String> {
@@ -2498,8 +2576,22 @@ struct RulesResponse {
     remote_session_consent: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     remote_request: Option<opg_core::events::remote::RemoteRequest>,
+    /// Sesi Focus Mode sementara. Aditif: klien lama mengabaikannya.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    focus: Option<FocusSession>,
     /// Versi yang harus dipegang anak. Anak menolak bila tidak cocok.
     policy_version: u64,
+}
+
+/// Status sesi fokus untuk dashboard.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct FocusStatus {
+    pub active: bool,
+    pub started_at_ms: u64,
+    pub ends_at_ms: u64,
+    pub remaining_ms: u64,
+    pub blocked_packages: Vec<String>,
+    pub status: String,
 }
 
 pub fn handle_rules(
@@ -2564,6 +2656,7 @@ fn try_rules_json(s: &SyncState, device: &str) -> Result<String, String> {
             .remote_request
             .clone()
             .filter(|request| request.device == device && s.remote_session_consent()),
+        focus: None,
         // Anak menetapkan versi. Dashboard mengirim versi terakhir yang di-ack.
         policy_version: s
             .statuses
@@ -2912,6 +3005,7 @@ mod tests {
             message_content_consent: false,
             remote_session_consent: false,
             remote_request: None,
+            focus: None,
             content_request: None,
         })
         .unwrap();
@@ -2946,6 +3040,7 @@ mod tests {
             message_content_consent: false,
             remote_session_consent: false,
             remote_request: None,
+            focus: None,
             content_request: None,
         })
         .unwrap();
@@ -3203,6 +3298,7 @@ mod tests {
             message_content_consent: false,
             remote_session_consent: false,
             remote_request: None,
+            focus: None,
             content_request: None,
         })
         .unwrap();
@@ -4363,6 +4459,46 @@ mod tests {
         s.clear_app_exceptions().unwrap();
         assert!(s.app_exceptions.is_empty());
         assert!(load_or_init(&dir).app_exceptions.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn focus_session_starts_replaces_and_stops() {
+        let (mut s, dir) = fresh_state("focus");
+        assert!(s.start_focus("tok", 4, vec!["com.a".into()]).is_err());
+        assert!(s.start_focus("tok", 10, vec![]).is_err());
+        s.start_focus("tok", 10, vec!["com.a".into()]).unwrap();
+        let first = s.focus_session("tok").expect("sesi tersimpan");
+        assert_eq!(first.blocked_packages, vec!["com.a"]);
+        let status = s.focus_status("tok", first.started_at_ms + 60_000).unwrap();
+        assert!(status.active);
+        assert_eq!(status.remaining_ms, first.duration_ms - 60_000);
+
+        s.start_focus("tok", 20, vec!["com.b".into()]).unwrap();
+        assert_eq!(
+            s.focus_session("tok").unwrap().blocked_packages,
+            vec!["com.b"]
+        );
+        let ended = s.focus_session("tok").unwrap().ends_at_ms;
+        assert!(!s.focus_status("tok", ended).unwrap().active);
+
+        s.stop_focus("tok").unwrap();
+        assert!(s.focus_session("tok").is_none());
+        s.stop_focus("tok").unwrap(); // idempoten
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn focus_reaches_the_device_rules_payload() {
+        let (s, dir) = fresh_state("focus-wire");
+        let sync = SharedSyncState::new(s);
+        sync.lock()
+            .unwrap()
+            .start_focus("tok", 10, vec!["com.a".into()])
+            .unwrap();
+        let body = try_rules_json(&sync.lock().unwrap(), "tok").unwrap();
+        assert!(body.contains("\"focus\""));
+        assert!(body.contains("com.a"));
         let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -15,15 +15,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Jalankan baseline dan catat hasilnya: `cargo test` di `code/opg-core`, `cargo test` di `code/desktop-dashboard/src-tauri`, `./gradlew testDebugUnitTest` di `code/android-agent`, dan `npm test` di `code/desktop-dashboard`.
+- [x] T001 Jalankan baseline dan catat hasilnya: `cargo test` di `code/opg-core`, `cargo test` di `code/desktop-dashboard/src-tauri`, `./gradlew testDebugUnitTest` di `code/android-agent`, dan `npm test` di `code/desktop-dashboard`.
 
 ## Phase 2: Foundational
 
-- [ ] T002 [P] Tambah `FocusSession` (started_at_ms, ends_at_ms, duration_ms, blocked_packages) dan field aditif `focus: Option<FocusSession>` di `code/opg-core/src/policy/model.rs`; pastikan JSON lama tetap terbaca lewat uji serde.
-- [ ] T003 [P] Buat `code/opg-core/src/policy/focus.rs`: validasi sesi (durasi 5..120 menit, waktu berakhir, nama paket) dan `remaining_ms(ends_at_ms, duration_ms, started_elapsed_ms, now_ms, elapsed_now_ms)` yang memakai nilai terkecil; tambah uji termasuk jam mundur dan jam maju.
-- [ ] T004 Tambah `DecisionReason::Focus` dan evaluasi sesi di `code/opg-core/src/policy/decision.rs` antara batas waktu dan downtime, dengan pengecualian `always_allowed`, telepon darurat, Pengaturan, dan aksesibilitas; tambah uji urutan dan pengecualian.
-- [ ] T005 [P] Tambah `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/FocusStore.kt` (simpan sesi, `started_elapsed_ms`, `reminder_sent`, `last_status`, hitung sisa waktu) dan uji JVM di `app/src/test/.../sync/FocusStoreTest.kt`.
-- [ ] T006 [P] Baca field `focus` dari JSON aturan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt` dan tambah uji parse.
+- [x] T002 [P] Tambah `FocusSession` (started_at_ms, ends_at_ms, duration_ms, blocked_packages) dan field aditif `focus: Option<FocusSession>` di `code/opg-core/src/policy/model.rs`; pastikan JSON lama tetap terbaca lewat uji serde.
+- [x] T003 [P] Buat `code/opg-core/src/policy/focus.rs`: validasi sesi (durasi 5..120 menit, waktu berakhir, nama paket) dan `remaining_ms(ends_at_ms, duration_ms, started_elapsed_ms, now_ms, elapsed_now_ms)` yang memakai nilai terkecil; tambah uji termasuk jam mundur dan jam maju.
+- [x] T004 Tambah `DecisionReason::Focus` dan evaluasi sesi di `code/opg-core/src/policy/decision.rs` antara batas waktu dan downtime, dengan pengecualian `always_allowed`, telepon darurat, Pengaturan, dan aksesibilitas; tambah uji urutan dan pengecualian.
+- [x] T005 [P] Tambah `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/FocusStore.kt` (simpan sesi, `started_elapsed_ms`, `reminder_sent`, `last_status`, hitung sisa waktu) dan uji JVM di `app/src/test/.../sync/FocusStoreTest.kt`.
+- [x] T006 [P] Baca field `focus` dari JSON aturan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt` dan tambah uji parse.
 
 ## Phase 3: User Story 1 - Orang tua memulai sesi (P1)
 
@@ -31,12 +31,12 @@
 
 **Independent Test**: Mulai sesi 10 menit dari dashboard, lalu baca aturan perangkat dan status di UI.
 
-- [ ] T007 [P] [US1] Tambah `FocusStatus` dan penyimpanan sesi ke aturan perangkat di `code/desktop-dashboard/src-tauri/src/sync.rs`.
-- [ ] T008 [US1] Tambah perintah `get_focus_session`, `start_focus_session`, dan `stop_focus_session` di `code/desktop-dashboard/src-tauri/src/lib.rs` dengan validasi durasi dan penggantian sesi lama.
-- [ ] T009 [P] [US1] Daftarkan ketiga perintah di `code/desktop-dashboard/src-tauri/src/access.rs` dan masukkan start/stop ke `SENSITIVE_COMMANDS` di `lock.rs`.
-- [ ] T010 [P] [US1] Tambah uji Rust: mulai menulis sesi, sesi baru menggantikan lama, hentikan menghapus sesi, durasi tidak sah ditolak, dan riwayat sesi tercatat tanpa data aplikasi lain (di `lib.rs`/`sync.rs` modul tests).
-- [ ] T011 [P] [US1] Tambah form durasi, daftar aplikasi, tombol mulai/hentikan, dan status sisa waktu di `code/desktop-dashboard/index.html` serta `src/main.ts`.
-- [ ] T012 [P] [US1] Tambah uji UI dashboard di `code/desktop-dashboard/src/focus.test.ts` untuk validasi durasi dan tampilan status.
+- [x] T007 [P] [US1] Tambah `FocusStatus` dan penyimpanan sesi ke aturan perangkat di `code/desktop-dashboard/src-tauri/src/sync.rs`.
+- [x] T008 [US1] Tambah perintah `get_focus_session`, `start_focus_session`, dan `stop_focus_session` di `code/desktop-dashboard/src-tauri/src/lib.rs` dengan validasi durasi dan penggantian sesi lama.
+- [x] T009 [P] [US1] Daftarkan ketiga perintah di `code/desktop-dashboard/src-tauri/src/access.rs` dan masukkan start/stop ke `SENSITIVE_COMMANDS` di `lock.rs`.
+- [x] T010 [P] [US1] Tambah uji Rust: mulai menulis sesi, sesi baru menggantikan lama, hentikan menghapus sesi, durasi tidak sah ditolak, dan riwayat sesi tercatat tanpa data aplikasi lain (di `lib.rs`/`sync.rs` modul tests).
+- [x] T011 [P] [US1] Tambah form durasi, daftar aplikasi, tombol mulai/hentikan, dan status sisa waktu di `code/desktop-dashboard/index.html` serta `src/main.ts`.
+- [x] T012 [P] [US1] Tambah uji UI dashboard di `code/desktop-dashboard/src/focus.test.ts` untuk validasi durasi dan tampilan status.
 
 ## Phase 4: User Story 2 - Anak melihat sisa waktu dan pengingat (P2)
 
@@ -44,10 +44,10 @@
 
 **Independent Test**: Mulai sesi 10 menit dan periksa notifikasi pengingat muncul sekali.
 
-- [ ] T013 [US2] Simpan sesi yang diterima ke `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` setelah tarik aturan berhasil. Bila ponsel offline saat sesi dimulai, tandai `waiting` dan berlaku penuh saat tersambung.
-- [ ] T014 [P] [US2] Tambah notifikasi tetap sisa waktu dan pengingat lima menit di layanan latar yang ada (`code/android-agent/.../service/`), dengan tanda `reminder_sent` agar tidak berulang.
-- [ ] T015 [P] [US2] Tambah teks layar aplikasi diblokir (sisa waktu dan jam selesai) di `code/android-agent/app/src/main/res/values/strings.xml`, tanpa kontrol berhenti di ponsel anak.
-- [ ] T016 [P] [US2] Tambah uji JVM: pengingat hanya sekali, sisa waktu ≤ 5 menit memicu, sesi selesai menghapus notifikasi (di `FocusStoreTest.kt`).
+- [x] T013 [US2] Simpan sesi yang diterima ke `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` setelah tarik aturan berhasil. Bila ponsel offline saat sesi dimulai, tandai `waiting` dan berlaku penuh saat tersambung.
+- [x] T014 [P] [US2] Tambah notifikasi tetap sisa waktu dan pengingat lima menit di layanan latar yang ada (`code/android-agent/.../service/`), dengan tanda `reminder_sent` agar tidak berulang.
+- [x] T015 [P] [US2] Tambah teks layar aplikasi diblokir (sisa waktu dan jam selesai) di `code/android-agent/app/src/main/res/values/strings.xml`, tanpa kontrol berhenti di ponsel anak.
+- [x] T016 [P] [US2] Tambah uji JVM: pengingat hanya sekali, sisa waktu ≤ 5 menit memicu, sesi selesai menghapus notifikasi (di `FocusStoreTest.kt`).
 - [ ] T017 [US2] (butuh perangkat) Uji perangkat: blokir nyata, notifikasi sisa waktu, dan satu pengingat.
 
 ## Phase 5: User Story 3 - Sesi bertahan saat offline atau restart (P3)
@@ -56,18 +56,18 @@
 
 **Independent Test**: Mulai sesi, matikan jaringan, restart, majukan jam, lalu periksa hasilnya.
 
-- [ ] T018 [US3] Pakai sisa waktu terkecil di jalur penegakan Android dan hapus sesi bila waktu habis (di `SyncClient.kt`/`FocusStore.kt`).
-- [ ] T019 [P] [US3] Tambah paket sesi ke penangguhan di `code/android-agent/.../sync/DeviceOwnerTier.kt` dan uji fungsi murninya.
-- [ ] T020 [P] [US3] Pulihkan sesi setelah restart dari preferensi, tanpa jaringan (di `FocusStore.kt` dan boot flow yang ada).
-- [ ] T021 [P] [US3] Bersihkan sesi dan preferensi saat unpair di `code/android-agent/.../sync/SyncClient.kt` dan saat "lupakan" di dashboard.
+- [x] T018 [US3] Pakai sisa waktu terkecil di jalur penegakan Android dan hapus sesi bila waktu habis (di `SyncClient.kt`/`FocusStore.kt`).
+- [x] T019 [P] [US3] Tambah paket sesi ke penangguhan di `code/android-agent/.../sync/DeviceOwnerTier.kt` dan uji fungsi murninya.
+- [x] T020 [P] [US3] Pulihkan sesi setelah restart dari preferensi, tanpa jaringan (di `FocusStore.kt` dan boot flow yang ada).
+- [x] T021 [P] [US3] Bersihkan sesi dan preferensi saat unpair di `code/android-agent/.../sync/SyncClient.kt` dan saat "lupakan" di dashboard.
 - [ ] T022 [US3] (butuh perangkat) Uji perangkat: offline, restart, jam dimajukan, coba hentikan dari ponsel anak.
 
 ## Phase 6: Polish
 
-- [ ] T023 [P] Tambah terjemahan Inggris dan Melayu untuk semua teks baru di `values-en/strings.xml` dan `values-ms-rMY/strings.xml`.
-- [ ] T024 Jalankan ulang semua suite: `cargo test`/`clippy` inti dan dashboard, `testDebugUnitTest` dan `assembleDebug`, `npm test`.
-- [ ] T025 Bangkitkan ulang binding Kotlin dengan `cargo run --bin uniffi-bindgen -- generate --library target/debug/libopg_core.so --language kotlin --out-dir bindings/kotlin` dan pastikan agen Android tetap build.
-- [ ] T026 Jalankan `/speckit-analyze` lalu `/speckit-converge` untuk 022 dan catat sisa temuan.
+- [x] T023 [P] Tambah terjemahan Inggris dan Melayu untuk semua teks baru di `values-en/strings.xml` dan `values-ms-rMY/strings.xml`.
+- [x] T024 Jalankan ulang semua suite: `cargo test`/`clippy` inti dan dashboard, `testDebugUnitTest` dan `assembleDebug`, `npm test`.
+- [x] T025 Bangkitkan ulang binding Kotlin dengan `cargo run --bin uniffi-bindgen -- generate --library target/debug/libopg_core.so --language kotlin --out-dir bindings/kotlin` dan pastikan agen Android tetap build.
+- [x] T026 Jalankan `/speckit-analyze` lalu `/speckit-converge` untuk 022 dan catat sisa temuan.
 
 ## Dependencies
 
@@ -95,3 +95,7 @@ T007 || T009 || T011
 MVP = US1: orang tua dapat memulai dan menghentikan sesi, dan sesi tersimpan. US2 memberi nilai nyata di ponsel. US3 menutup celah keamanan dan ketahanan, lalu uji perangkat.
 
 Uji perangkat tidak dapat dijalankan tanpa ponsel Android dan tailnet atau LAN yang sesuai.
+
+## Phase 9: Convergence
+
+- [x] T027 [US2] Saat ponsel pertama kali menerima sesi yang datang terlambat (offline saat mulai), tambatkan ulang waktu berakhir ke waktu terima ditambah durasi lewat helper murni di `code/opg-core/src/policy/focus.rs` (+ uji), pakai di `SyncClient.syncFocus`, dan selaraskan status `waiting` di `data-model.md` (partial, FR-009).
