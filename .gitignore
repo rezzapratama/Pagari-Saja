@@ -92,6 +92,7 @@ service-account*.json
 .graphifyrc
 
 # Aset brand lokal (tidak masuk repo)
+# Dua logo yang dipakai README di-track manual dengan: git add -f
 assets/brand/pagari-saja/
 # Perpustakaan native Android dibangun scripts/build-native.sh
 code/android-agent/app/src/main/jniLibs/**/*.so
