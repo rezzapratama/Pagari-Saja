@@ -84,4 +84,4 @@ MVP = US1. Lanjut US2, lalu US3. Setiap story diakhiri ujinya sendiri.
 
 ## Phase 7: Convergence
 
-- [ ] T025 [P] Hilangkan race pada toggle katalog: klik cepat sebelum `invoke` selesai menimpa pilihan sebelumnya (checkbox aplikasi, toggle kategori, dan pilih semua), di `code/desktop-dashboard/src/main.ts` per FR-008 (partial)
+- [x] T025 [P] Hilangkan race pada toggle katalog: klik cepat sebelum `invoke` selesai menimpa pilihan sebelumnya (checkbox aplikasi, toggle kategori, dan pilih semua), di `code/desktop-dashboard/src/main.ts` per FR-008 (partial)

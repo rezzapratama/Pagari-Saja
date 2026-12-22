@@ -1756,6 +1756,19 @@ async function saveAppSelection(selection: AppSelection) {
   await refreshAppCatalog();
 }
 
+// Satu antrean tulis: klik cepat tidak saling menimpa, dan setiap perubahan
+// dimulai dari state backend terbaru, bukan snapshot saat render.
+let appSelectionQueue: Promise<void> = Promise.resolve();
+
+function updateAppSelection(mutate: (current: AppSelection) => AppSelection): void {
+  appSelectionQueue = appSelectionQueue
+    .then(async () => {
+      const current = await invoke<AppSelection>("get_app_selection");
+      await saveAppSelection(mutate(current));
+    })
+    .catch((e: unknown) => setAppStatus(fail("Menyimpan pilihan aplikasi", e)));
+}
+
 async function refreshAppCatalog() {
   const [apps, custom, selection] = await Promise.all([
     invoke<AppCatalogEntry[]>("list_apps"),
@@ -1775,10 +1788,12 @@ async function refreshAppCatalog() {
         box.type = "checkbox";
         box.checked = selection.blocked_categories.includes(category);
         box.addEventListener("change", () => {
-          const categories = new Set(selection.blocked_categories);
-          if (box.checked) categories.add(category);
-          else categories.delete(category);
-          void saveAppSelection({ ...selection, blocked_categories: [...categories] });
+          updateAppSelection((current) => {
+            const categories = new Set(current.blocked_categories);
+            if (box.checked) categories.add(category);
+            else categories.delete(category);
+            return { ...current, blocked_categories: [...categories] };
+          });
         });
         label.append(box, ` ${CATEGORY_LABELS[category] ?? category}`);
         return label;
@@ -1815,10 +1830,12 @@ async function refreshAppCatalog() {
       box.type = "checkbox";
       box.checked = blocked.has(app.id);
       box.addEventListener("change", () => {
-        const ids = new Set(blocked);
-        if (box.checked) ids.add(app.id);
-        else ids.delete(app.id);
-        void saveAppSelection({ ...selection, blocked_apps: [...ids] });
+        updateAppSelection((current) => {
+          const ids = new Set(current.blocked_apps);
+          if (box.checked) ids.add(app.id);
+          else ids.delete(app.id);
+          return { ...current, blocked_apps: [...ids] };
+        });
       });
       label.append(box, ` ${app.name} (${app.category})`);
       li.append(label, " ", document.createTextNode(app.domains.join(", ")));
@@ -1852,8 +1869,10 @@ async function refreshAppCatalog() {
         all.indeterminate = state.indeterminate;
         all.setAttribute("aria-label", `Pilih semua ${heading.textContent}`);
         all.addEventListener("change", () => {
-          const ids = toggleAll(blocked, entries, all.checked);
-          void saveAppSelection({ ...selection, blocked_apps: [...ids] });
+          updateAppSelection((current) => ({
+            ...current,
+            blocked_apps: [...toggleAll(new Set(current.blocked_apps), entries, all.checked)],
+          }));
         });
         const bulk = document.createElement("label");
         bulk.append(all, " Pilih semua");
