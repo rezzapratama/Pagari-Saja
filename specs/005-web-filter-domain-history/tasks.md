@@ -79,3 +79,8 @@
 ## Implementation Strategy
 
 MVP = US1. Lalu US2, lalu US3. Tiap story diakhiri ujinya sendiri sebelum lanjut.
+
+## Phase 7: Convergence
+
+- [ ] T024 [P] Tampilkan notifikasi layanan depan selama filter web (VPN) aktif, atau buktikan `SyncForegroundService` selalu berjalan bersamanya, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt` per FR-002 (partial)
+- [ ] T025 [P] Tandai waktu record domain yang mustahil (masa depan atau sebelum epoch) di tampilan riwayat domain `code/desktop-dashboard/src/main.ts` per edge case waktu mustahil (missing)
