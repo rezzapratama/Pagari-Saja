@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-22 — Gerbang keamanan CI sebagai peringatan, bukan required check
+
+**WHY:** Secret-scan (gitleaks) dan supply-chain (cargo-deny) belum pernah ada di `main`; PR #4 lama ditutup tanpa merge. Maintainer ingin gerbangnya berjalan dan memberi peringatan dulu, tanpa memblokir merge. Advisory `RUSTSEC-2026-0620` sudah ditunda dengan alasan yang tercatat.
+
+**Impact:** `.github/workflows/security.yml` selalu jalan di PR dan push ke `main`, tetapi tidak didaftarkan sebagai required check; status merah tidak menghalangi merge. Kebijakan ada di `deny.toml` (baseline ignore untuk RUSTSEC-2026-0620) dan `.gitleaks.toml`. Tidak ada shim `build` dan tidak ada SBOM. Daftarkan sebagai required bila gerbang sudah stabil.
+
+**Status:** active
+
 ## 2026-12-22 — Tailscale tetap opsional dan hanya disematkan di ponsel
 
 **WHY:** Node Tailscale berjalan di dalam proses agen Android lewat `code/remote/tsnetshim`, tanpa aplikasi Tailscale terpisah dan tanpa mengambil slot `VpnService`. Dashboard cukup memakai klien Tailscale resmi di komputer. Cakupan ini diputuskan pemilik produk saat spesifikasi 021.
