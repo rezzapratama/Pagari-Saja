@@ -67,7 +67,7 @@
 - [x] T023 [P] Tambah terjemahan Inggris dan Melayu untuk semua teks baru di `values-en/strings.xml` dan `values-ms-rMY/strings.xml`.
 - [x] T024 Jalankan ulang semua suite: `cargo test`/`clippy` inti dan dashboard, `testDebugUnitTest` dan `assembleDebug`, `npm test`.
 - [x] T025 Bangkitkan ulang binding Kotlin dengan `cargo run --bin uniffi-bindgen -- generate --library target/debug/libopg_core.so --language kotlin --out-dir bindings/kotlin` dan pastikan agen Android tetap build.
-- [ ] T026 Jalankan `/speckit-analyze` lalu `/speckit-converge` untuk 022 dan catat sisa temuan.
+- [x] T026 Jalankan `/speckit-analyze` lalu `/speckit-converge` untuk 022 dan catat sisa temuan.
 
 ## Dependencies
 
@@ -95,3 +95,7 @@ T007 || T009 || T011
 MVP = US1: orang tua dapat memulai dan menghentikan sesi, dan sesi tersimpan. US2 memberi nilai nyata di ponsel. US3 menutup celah keamanan dan ketahanan, lalu uji perangkat.
 
 Uji perangkat tidak dapat dijalankan tanpa ponsel Android dan tailnet atau LAN yang sesuai.
+
+## Phase 9: Convergence
+
+- [x] T027 [US2] Saat ponsel pertama kali menerima sesi yang datang terlambat (offline saat mulai), tambatkan ulang waktu berakhir ke waktu terima ditambah durasi lewat helper murni di `code/opg-core/src/policy/focus.rs` (+ uji), pakai di `SyncClient.syncFocus`, dan selaraskan status `waiting` di `data-model.md` (partial, FR-009).

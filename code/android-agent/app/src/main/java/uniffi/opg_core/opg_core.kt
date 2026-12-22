@@ -902,6 +902,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -1076,6 +1078,8 @@ internal interface UniffiLib : Library {
     fun uniffi_opg_core_fn_func_domain_blocked(`domain`: RustBuffer.ByValue,`blocked`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     fun uniffi_opg_core_fn_func_encode_release_report(`report`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_focus_anchor_on_receipt(`session`: RustBuffer.ByValue,`receivedAtMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_focus_effective_now(`session`: RustBuffer.ByValue,`wallNowMs`: Long,`startedElapsedMs`: Long,`elapsedNowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -1262,6 +1266,8 @@ internal interface UniffiLib : Library {
     fun uniffi_opg_core_checksum_func_domain_blocked(
     ): Short
     fun uniffi_opg_core_checksum_func_encode_release_report(
+    ): Short
+    fun uniffi_opg_core_checksum_func_focus_anchor_on_receipt(
     ): Short
     fun uniffi_opg_core_checksum_func_focus_effective_now(
     ): Short
@@ -1473,6 +1479,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_encode_release_report() != 34529.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_focus_anchor_on_receipt() != 2632.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_focus_effective_now() != 36738.toShort()) {
@@ -8971,6 +8980,18 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCallWithError(ReleaseException) { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_encode_release_report(
         FfiConverterTypeReleaseReport.lower(`report`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Lihat [`FocusSession::anchored_on_receipt`].
+         */ fun `focusAnchorOnReceipt`(`session`: FocusSession, `receivedAtMs`: kotlin.ULong): FocusSession {
+            return FfiConverterTypeFocusSession.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_focus_anchor_on_receipt(
+        FfiConverterTypeFocusSession.lower(`session`),FfiConverterULong.lower(`receivedAtMs`),_status)
 }
     )
     }

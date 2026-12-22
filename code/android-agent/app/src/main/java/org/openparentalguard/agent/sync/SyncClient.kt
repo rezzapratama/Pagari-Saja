@@ -24,6 +24,7 @@ import org.openparentalguard.agent.service.SyncForegroundService
 import org.openparentalguard.agent.service.WebFilterService
 import uniffi.opg_core.ReleaseReason
 import uniffi.opg_core.ReleaseReport
+import uniffi.opg_core.focusAnchorOnReceipt
 import uniffi.opg_core.digestAuditEntries
 import uniffi.opg_core.encodeReleaseReport
 
@@ -237,9 +238,14 @@ object SyncClient {
         val session = RulesStore.focus
         if (session == null) {
             if (FocusStore.load(prefs) != null) FocusStore.clear(prefs)
-        } else if (FocusStore.load(prefs) != session) {
-            FocusStore.save(prefs, session, SystemClock.elapsedRealtime())
+            return
         }
+        val stored = FocusStore.load(prefs)
+        if (stored == session) return
+        val now = System.currentTimeMillis().toULong()
+        // Sesi pertama yang tiba terlambat (ponsel offline saat mulai) dihitung dari waktu tiba.
+        val effective = if (stored == null) focusAnchorOnReceipt(session, now) else session
+        FocusStore.save(prefs, effective, SystemClock.elapsedRealtime())
     }
 
     /**

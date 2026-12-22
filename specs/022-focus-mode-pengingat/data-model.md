@@ -28,7 +28,7 @@ tidak ada  --start-->  berjalan  --durasi habis-->  selesai
 ```
 
 - `menunggu`: sesi diterima dashboard tetapi belum sampai ke ponsel. Waktu berakhir belum berjalan.
-- `berjalan`: ponsel menerima sesi. Waktu berakhir mulai dihitung dari penerimaan.
+- `berjalan`: ponsel menerima sesi. Bila tiba lebih dari satu menit setelah waktu mulai (offline), waktu berakhir ditambatkan ke waktu tiba ditambah durasi, sehingga anak mendapat durasi penuh. Selain itu waktu berakhir dashboard dipakai.
 - `selesai`, `dihentikan`, `diganti`: status akhir, dicatat di riwayat.
 
 Bila ponsel offline lebih lama dari durasi, sesi dianggap selesai saat tersambung dan tidak diterapkan.

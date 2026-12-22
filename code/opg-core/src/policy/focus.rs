@@ -123,6 +123,31 @@ pub fn focus_effective_now(
     wall_now_ms.max(session.started_at_ms.saturating_add(spent))
 }
 
+/// Toleransi sebelum sesi dianggap datang terlambat.
+const RECEIPT_TOLERANCE_MS: u64 = 60_000;
+
+impl FocusSession {
+    /// Sesi yang tiba terlambat (ponsel offline saat mulai) dihitung dari waktu tiba,
+    /// sehingga anak mendapat durasi penuh.
+    pub fn anchored_on_receipt(&self, received_at_ms: u64) -> FocusSession {
+        if received_at_ms <= self.started_at_ms.saturating_add(RECEIPT_TOLERANCE_MS) {
+            return self.clone();
+        }
+        FocusSession {
+            started_at_ms: received_at_ms,
+            ends_at_ms: received_at_ms.saturating_add(self.duration_ms),
+            duration_ms: self.duration_ms,
+            blocked_packages: self.blocked_packages.clone(),
+        }
+    }
+}
+
+/// Lihat [`FocusSession::anchored_on_receipt`].
+#[uniffi::export]
+pub fn focus_anchor_on_receipt(session: &FocusSession, received_at_ms: u64) -> FocusSession {
+    session.anchored_on_receipt(received_at_ms)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -228,5 +253,17 @@ mod tests {
             ),
             start_wall + 5 * 60_000
         );
+    }
+
+    #[test]
+    fn a_late_session_is_anchored_to_receipt() {
+        let s = session(10 * 60_000);
+        // Tepat waktu: tidak berubah.
+        assert_eq!(s.anchored_on_receipt(s.started_at_ms + 5_000), s);
+        // Terlambat lebih dari satu menit: durasi penuh dari waktu tiba.
+        let late = s.anchored_on_receipt(s.started_at_ms + 5 * 60_000);
+        assert_eq!(late.started_at_ms, s.started_at_ms + 5 * 60_000);
+        assert_eq!(late.ends_at_ms, late.started_at_ms + s.duration_ms);
+        assert_eq!(late.blocked_packages, s.blocked_packages);
     }
 }
