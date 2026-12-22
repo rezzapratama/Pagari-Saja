@@ -107,11 +107,11 @@ impl WebStatus {
 /// Kesalahan data filter web.
 #[derive(Debug, thiserror::Error, uniffi::Error, PartialEq, Eq)]
 pub enum WebFilterError {
-    #[error("invalid domain")]
+    #[error("domain tidak valid")]
     InvalidDomain,
-    #[error("invalid visit")]
+    #[error("kunjungan tidak valid")]
     InvalidVisit,
-    #[error("invalid dns packet")]
+    #[error("paket DNS tidak valid")]
     InvalidDns,
 }
 

@@ -16,22 +16,24 @@ Pagari Saja adalah kontrol orang tua gratis dan open source. Produk ini memantau
 
 ## Positioning
 
-Satu-satunya kontrol orang tua yang tidak bergantung pada server developer. Perangkat terhubung langsung lewat LAN atau P2P terenkripsi, data tetap local-first, dan kunci E2E tidak pernah keluar dari perangkat. Aplikasi berbasis cloud tidak dapat mengklaim ini dengan jujur.
+Satu-satunya kontrol orang tua yang tidak bergantung pada server developer. Perangkat anak terhubung langsung ke dashboard orang tua lewat LAN, dengan HTTPS dan sertifikat yang di-pin. Di luar LAN tersedia jalur Tailscale opsional. Data tetap local-first dan kunci tidak pernah keluar dari perangkat. Aplikasi berbasis cloud tidak dapat mengklaim ini dengan jujur.
 
 ## Operating Context
 
-- Orang tua memasangkan perangkat anak lewat kode 6 digit (SPAKE2).
+- Orang tua memasangkan perangkat anak lewat kode 6 digit. Di alur aplikasi saat ini, kode dikirim lewat HTTPS dan sertifikat dashboard di-pin pada pairing pertama (trust-on-first-use). Handshake SPAKE2 sudah ada di `opg-core` tetapi belum dipakai alur aplikasi.
 - Orang tua menetapkan kebijakan, memantau lokasi/geofence/SOS, filter web, dan ringkasan notifikasi.
 - Anak membawa perangkat terpantau; agen Android memakai Accessibility, UsageStats, VPN, dan DeviceOwner.
 - Dashboard orang tua berjalan di desktop (Tauri). CLI dipakai untuk diagnosa.
-- Transport saat ini LAN-only; jalur WAN dan Tailscale opsional menyusul.
+- Transport: LAN lebih dulu. Bila LAN gagal, agen Android dapat mencoba lewat tailnet Tailscale (opsional).
 
 ## Capabilities and Constraints
 
-- Inti Rust bersama: `opg-core` (kripto E2E, pairing, policy, storage) dan `opg-net` (transport LAN/RP0, framing).
+- Inti Rust bersama: `opg-core` (kripto, pairing SPAKE2, sesi E2E, policy, storage, framing) dan `opg-net` (transport TCP dan discovery mDNS untuk LAN/RP0).
 - Android memakai UniFFI dengan shim native tipis; desktop dan CLI menaut crate Rust langsung.
+- Sync aplikasi saat ini berjalan lewat HTTPS (server `tiny_http` di dashboard) dengan sertifikat di-pin dan token perangkat. Sesi E2E `opg-core` dan transport `opg-net` baru dipakai di self-test. Memindahkan pairing dan transport ke inti Rust masih pekerjaan terbuka.
+- Jalur Tailscale memakai shim Go di `code/remote/tsnetshim/`. Tanpa `controlURL` sendiri, jalur ini memakai server koordinasi Tailscale (pihak ketiga, bukan server developer).
 - Agen iOS awal ada: pairing, tarik aturan, evaluasi lokal. Penegakan menunggu entitlement Family Controls.
-- Keterbatasan: iOS paling terbatas karena aturan Apple; Android 12+ memaksa indikator privasi kamera/mik; transport WAN belum ada.
+- Keterbatasan: iOS paling terbatas karena aturan Apple; Android 12+ memaksa indikator privasi kamera/mik; jalur WAN hanya lewat Tailscale opsional.
 - Status pra-rilis. Inti Rust stabil dan teruji. Aplikasi penuh masih eksperimental.
 - Istilah baku: Pagari Saja, RP0 (tanpa server), local-first, E2E, pairing, opg-core, opg-net.
 
@@ -45,9 +47,9 @@ Satu-satunya kontrol orang tua yang tidak bergantung pada server developer. Pera
 ## Evidence on Hand
 
 - `README.md` menjelaskan tujuan, arsitektur, status, dan keterbatasan.
-- `docs/`: `decisions.md`, `platform-notes.md`, `device-owner.md`, `filter-import.md`, panduan merek, dan tinjauan arsitektur.
+- `docs/`: `decisions.md`, `platform-notes.md`, `device-owner.md`, `filter-import.md`, `tailscale-acl.md`, panduan merek, dan tinjauan arsitektur.
 - `specs/`: kontrak fitur per modul (contoh: `011-child-safety-controls`, `004-location-geofence-sos`, `002-m2-policy-engine`).
-- Kode inti di `code/opg-core/`, `code/opg-net/`, `code/opg-cli/`, `code/android-agent/`, `code/ios-agent/`, `code/desktop-dashboard/`.
+- Kode inti di `code/opg-core/`, `code/opg-net/`, `code/opg-cli/`, `code/android-agent/`, `code/ios-agent/`, `code/desktop-dashboard/`. Shim Tailscale di `code/remote/`; skrip pendukung di `code/scripts/`.
 - Belum ada testimoni, studi kasus, harga, atau benchmark publik. Jangan mengarang.
 
 ## Product Principles
