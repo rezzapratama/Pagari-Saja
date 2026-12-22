@@ -1,4 +1,4 @@
-# Feature Specification: PIN Admin
+# Feature Specification: PIN Admin Dashboard
 
 **Feature Branch**: `023-admin-pin`
 
@@ -8,99 +8,107 @@
 
 **Input**: User description: "Q4 admin PIN"
 
+**Catatan penyelarasan**: Dashboard sudah memiliki frasa sandi (`lock.rs`): hash Argon2, layar kunci saat mulai, reauth 120 detik, jeda berlipat setelah lima kesalahan, dan kode pemulihan sekali pakai. Spec ini mendefinisikan perilaku itu sebagai kontrak. "PIN" berarti frasa sandi yang boleh berupa angka.
+
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Orang tua memasang PIN (Priority: P1)
+### User Story 1 - Orang tua memasang PIN pertama kali (Priority: P1)
 
-Orang tua menetapkan PIN pada dashboard. Setelah itu, tindakan sensitif meminta PIN sebelum dijalankan.
+Saat dashboard dibuka pertama kali, orang tua membuat PIN minimal enam karakter. Dashboard menyimpannya sebagai hash, lalu membuka sesi.
 
 **Why this priority**: Tanpa PIN tersimpan, tidak ada tindakan yang dapat dilindungi.
 
-**Independent Test**: Pasang PIN, lalu coba lepas pasangan. Aplikasi harus meminta PIN lebih dulu.
+**Independent Test**: Buka dashboard baru, buat PIN, tutup dan buka lagi. Dashboard harus meminta PIN.
 
 **Acceptance Scenarios**:
 
-1. **Given** belum ada PIN, **When** orang tua memasang PIN enam digit, **Then** dashboard menyimpan PIN dan menampilkan status "PIN aktif".
-2. **Given** PIN aktif, **When** orang tua memasukkan PIN yang salah tiga kali, **Then** permintaan ditolak dan dicatat.
-3. **Given** PIN aktif, **When** orang tua memasukkan PIN yang benar, **Then** tindakan yang diminta dijalankan.
+1. **Given** belum ada PIN, **When** orang tua memasukkan PIN enam karakter dua kali dengan nilai sama, **Then** PIN tersimpan dan dashboard terbuka.
+2. **Given** belum ada PIN, **When** PIN kurang dari enam karakter, **Then** dashboard menolak dengan pesan jelas.
+3. **Given** PIN sudah ada, **When** dashboard dibuka lagi, **Then** layar kunci tampil sebelum data apa pun.
 
 ---
 
-### User Story 2 - Tindakan sensitif terlindungi (Priority: P1)
+### User Story 2 - Tindakan sensitif meminta PIN lagi (Priority: P1)
 
-PIN diminta untuk tindakan yang dapat melemahkan kontrol: melepas pasangan, menghapus data, mengubah konfigurasi jarak jauh, dan mengganti atau menghapus PIN.
+Setelah dashboard terbuka, tindakan yang dapat melemahkan kontrol atau menghapus data meminta PIN lagi. Konfirmasi berlaku 120 detik.
 
-**Why this priority**: Perlindungan hanya berarti bila tercakup di tindakan yang berbahaya.
+**Why this priority**: Layar yang terbuka tidak boleh cukup untuk melepas pasangan atau menghapus data.
 
-**Independent Test**: Coba setiap tindakan terlindungi tanpa PIN, lalu dengan PIN benar.
+**Independent Test**: Lepas pasangan tanpa konfirmasi, lalu dengan PIN benar.
 
 **Acceptance Scenarios**:
 
-1. **Given** PIN aktif, **When** orang tua menekan "Lepas pasangan", **Then** dialog PIN muncul dan tindakan dibatalkan bila PIN salah.
-2. **Given** PIN aktif, **When** orang tua mengubah host jarak jauh, **Then** PIN diminta dan konfigurasi hanya berubah dengan PIN benar.
-3. **Given** PIN aktif, **When** orang tua menghapus PIN, **Then** PIN lama diminta lebih dulu.
+1. **Given** dashboard terbuka, **When** orang tua menekan "Lepas pasangan", **Then** PIN diminta dan tindakan dibatalkan bila PIN salah.
+2. **Given** PIN baru dikonfirmasi, **When** orang tua menjalankan tindakan sensitif lain dalam 120 detik, **Then** PIN tidak diminta lagi.
+3. **Given** konfirmasi berumur lebih dari 120 detik, **When** tindakan sensitif dijalankan, **Then** PIN diminta lagi.
 
 ---
 
 ### User Story 3 - PIN dapat diganti dan dipulihkan (Priority: P2)
 
-Orang tua dapat mengganti PIN. Bila PIN lupa, pasangan ulang dari ponsel anak memulihkan akses.
+Orang tua mengganti PIN dengan PIN lama. Bila PIN lupa, kode pemulihan sekali pakai mereset PIN.
 
 **Why this priority**: PIN yang tidak dapat dipulihkan akan mengunci orang tua sendiri.
 
-**Independent Test**: Ubah PIN, lalu lupa PIN dan lakukan pemulihan lewat pasangan ulang.
+**Independent Test**: Buat kode pemulihan, lupakan PIN, pulihkan, lalu buat PIN baru.
 
 **Acceptance Scenarios**:
 
-1. **Given** PIN aktif, **When** orang tua mengganti PIN dengan PIN lama yang benar, **Then** PIN baru berlaku segera.
-2. **Given** PIN lupa, **When** orang tua memasangkan ulang ponsel anak, **Then** PIN direset dan orang tua membuat PIN baru.
+1. **Given** dashboard terbuka, **When** orang tua mengganti PIN dengan PIN lama yang benar, **Then** PIN baru berlaku saat itu.
+2. **Given** PIN lupa, **When** orang tua memakai kode pemulihan yang benar, **Then** dashboard membuka dan PIN dapat dibuat ulang.
+3. **Given** kode pemulihan sudah dipakai, **When** kode yang sama dicoba lagi, **Then** ditolak.
 
 ---
 
 ### Edge Cases
 
-- PIN salah berulang: jeda bertahap 30 detik, 60 detik, lalu 300 detik setelah lima kegagalan.
-- Dashboard restart: PIN dan penghitung kegagalan tetap berlaku.
-- PIN sangat sederhana (000000, 123456): diperingatkan, tetapi tetap boleh dengan konfirmasi.
-- Ponsel anak tidak terpengaruh: PIN hanya melindungi dashboard.
-- Dua dashboard: PIN berlaku per dashboard, bukan per keluarga.
-- Data dashboard dicadangkan dan dipulihkan: PIN ikut dipulihkan dalam bentuk tersandi.
+- Lima PIN salah: jeda 30 detik. Setiap kesalahan berikutnya melipatgandakan jeda sampai maksimum satu jam.
+- Dashboard ditutup saat jeda: jeda tetap berlaku setelah dibuka lagi.
+- Berkas PIN rusak atau tidak terbaca: dashboard menolak membuat PIN baru atau membuka kunci. Pesan menyebut cara memulihkan.
+- PIN sederhana (000000, 123456): diizinkan, tetapi dapat diperingatkan.
+- Penyimpanan gagal saat membuat atau mengganti PIN: PIN lama tetap berlaku, tidak ada PIN setengah tersimpan.
+- Dashboard dipindah perangkat: PIN tidak ikut. Kode pemulihan atau berkas data yang memindahkannya.
+- Ponsel anak tidak terpengaruh: PIN hanya melindungi dashboard orang tua.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Dashboard MUST menerima PIN enam digit dari orang tua dan MUST menyimpannya dalam bentuk tersandi, bukan teks asli.
-- **FR-002**: PIN MUST diminta sebelum tindakan terlindungi: lepas pasangan, hapus data, ubah konfigurasi jarak jauh, ganti PIN, hapus PIN, dan matikan perlindungan.
-- **FR-003**: Dashboard MUST menolak PIN salah dan MUST NOT menjalankan tindakan yang diminta.
-- **FR-004**: Dashboard MUST membatasi percobaan PIN dengan jeda 30 detik, 60 detik, dan 300 detik setelah lima kegagalan.
-- **FR-005**: PIN MUST NOT muncul di log, pesan galat, atau berkas biasa.
-- **FR-006**: Orang tua MUST dapat mengganti PIN hanya dengan PIN lama yang benar.
-- **FR-007**: Pasangan ulang dari ponsel anak MUST menjadi satu-satunya cara reset PIN saat PIN lupa.
-- **FR-008**: Dashboard MUST menampilkan status PIN aktif atau tidak aktif.
-- **FR-009**: PIN MUST tetap berlaku setelah dashboard restart.
-- **FR-010**: Sistem MUST mencatat percobaan PIN gagal di riwayat aktivitas tanpa mencatat nilai PIN.
+- **FR-001**: Dashboard MUST mulai terkunci pada setiap proses baru, dan MUST NOT menampilkan data sebelum dibuka.
+- **FR-002**: PIN MUST minimal enam karakter. Angka saja diperbolehkan sebagai PIN, dan teks bebas juga diperbolehkan.
+- **FR-003**: Dashboard MUST menyimpan hanya hash PIN (Argon2), dan MUST NOT menyimpan, menampilkan, atau mencatat PIN asli.
+- **FR-004**: Setelah lima PIN salah, dashboard MUST memberi jeda 30 detik, lalu melipatgandakan jeda setiap kesalahan berikutnya sampai maksimum satu jam.
+- **FR-005**: Selama terkunci, dashboard MUST hanya mengizinkan perintah layar kunci: status kunci, buat PIN, buka kunci, status pemulihan, dan pulihkan.
+- **FR-006**: Tindakan sensitif MUST meminta PIN setelah dibuka, dan konfirmasi MUST berlaku paling lama 120 detik.
+- **FR-007**: Daftar tindakan sensitif MUST mencakup: lepas pasangan, ubah aturan perangkat, blokir aplikasi, blokir domain, ubah jam blokir, ubah konfigurasi jarak jauh, mulai atau hentikan mode fokus, buat kode pemulihan, hapus semua data, dan impor state.
+- **FR-008**: Ganti PIN MUST meminta PIN lama yang benar.
+- **FR-009**: Kode pemulihan MUST dibuat sekali tampil, disimpan sebagai hash, dan MUST hanya dapat dipakai sekali untuk mereset PIN.
+- **FR-010**: Berkas PIN yang rusak MUST NOT diperlakukan sebagai instalasi baru.
+- **FR-011**: Penyimpanan PIN MUST atomik: kegagalan menyimpan tidak boleh menghapus PIN lama.
+- **FR-012**: Dashboard MUST menampilkan status: PIN terpasang atau tidak, terkunci atau terbuka, dan sisa jeda.
 
 ### Key Entities
 
-- **PIN admin**: nilai tersandi, waktu dibuat, waktu diubah.
-- **Status percobaan**: jumlah gagal, waktu jeda berikutnya.
-- **Catatan aktivitas**: waktu, tindakan, hasil (berhasil atau ditolak).
+- **PIN**: rahasia pengguna minimal enam karakter.
+- **Hash PIN**: hasil Argon2 yang disimpan.
+- **Status kunci**: terpasang, terbuka, sisa jeda.
+- **Kode pemulihan**: rahasia sekali pakai, disimpan sebagai hash.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: Orang tua dapat memasang PIN dalam waktu kurang dari satu menit.
-- **SC-002**: 100 persen tindakan terlindungi meminta PIN.
-- **SC-003**: 0 nilai PIN muncul di log atau berkas teks biasa pada pemeriksaan otomatis.
-- **SC-004**: Setelah lima kegagalan, percobaan berikutnya tertunda minimal 30 detik.
-- **SC-005**: Pemulihan lewat pasangan ulang berhasil pada 100 persen percobaan.
+- **SC-002**: 100 persen proses dashboard baru mulai terkunci.
+- **SC-003**: 0 kemunculan PIN asli di berkas tersimpan atau log pada pemeriksaan otomatis.
+- **SC-004**: Setelah lima PIN salah, percobaan berikutnya tertunda minimal 30 detik.
+- **SC-005**: Kode pemulihan mereset PIN tepat satu kali pada 100 persen percobaan.
+- **SC-006**: 100 persen perintah sensitif di FR-007 meminta konfirmasi PIN bila konfirmasi terakhir lebih dari 120 detik.
 
 ## Assumptions
 
-- PIN hanya melindungi dashboard orang tua, bukan ponsel anak.
-- PIN disimpan per dashboard, bukan per akun pusat.
-- Pinjaman sertifikat TLS tetap terpisah dari PIN admin.
-- Dashboard tetap satu pengguna; PIN mencegah orang lain yang memegang perangkat.
-- Dibutuhkan enam digit angka; huruf dan biometrik di luar cakupan v1.
+- PIN melindungi dashboard orang tua di komputer, bukan ponsel anak dan bukan isi folder data dari pengguna yang memegang disk.
+- PIN tersimpan per dashboard, bukan per akun pusat.
+- Pemulihan utama adalah kode pemulihan, bukan pasangan ulang. Pasangan ulang tidak mereset PIN dashboard.
+- Pinjaman sertifikat TLS tetap terpisah dari PIN.
+- Frasa sandi bebas teks tetap didukung; PIN angka hanyalah salah satu bentuknya.
