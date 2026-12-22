@@ -33,5 +33,5 @@ cd code/desktop-dashboard && npm test
 
 ## 5. Batas
 
-1. Cari "live view" atau "video kamera" di UI dan dokumentasi. Tidak boleh ada janji fitur.
+1. Cari "live view" atau "video kamera" di UI dan dokumentasi. Kecualikan `docs/arsitektur.html`, yang memakai "live view" untuk penampil diagram. Tidak boleh ada janji fitur.
 2. Cari mode blokir web baru. Tidak boleh ada janji.

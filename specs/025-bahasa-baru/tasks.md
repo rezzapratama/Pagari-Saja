@@ -45,3 +45,7 @@
 ## Implementation Strategy
 
 MVP = US1 + US2: semua kunci lengkap dan ada pemeriksaan otomatis. US3 memastikan pemeriksaan benar-benar menangkap kekurangan.
+
+## Phase 7: Bukti Susulan (027)
+
+- [x] T010 [P] [US3] Tunjuk uji format tanggal: `formatDateTime` di `i18n.ts` memakai `Intl.DateTimeFormat(language)`, diuji di `i18n.test.ts` baris 50–51 (FR-007). Uji tata letak teks panjang ditunda (lihat `docs/decisions.md`).

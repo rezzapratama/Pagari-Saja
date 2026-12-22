@@ -4,7 +4,7 @@
 
 **Prerequisites**: plan.md, spec.md, research.md
 
-**Tests**: Tidak ada logika baru. Uji yang ada dijalankan sebagai bukti.
+**Tests**: Tidak ada logika baru. Uji yang ada dijalankan sebagai bukti. Bukti verifikasi dicatat di deskripsi task.
 
 ## Phase 1: Setup
 
@@ -37,3 +37,9 @@
 ## Implementation Strategy
 
 MVP = T002: keputusan tercatat. Sisanya verifikasi singkat.
+
+## Phase 7: Bukti Susulan (027)
+
+- [x] T007 [P] [US1] Periksa janji fitur ditunda di UI dan dokumentasi (FR-010, SC-006). Pola: kamera live, rekam layar, mode blokir baru. Hasil: 0 janji. `docs/arsitektur.html` memakai "live view" untuk penampil diagram, bukan kamera.
+- [x] T008 [P] [US2] Pastikan tidak ada dependensi atau pengiriman pihak ketiga baru untuk kemampuan yang dipertahankan (FR-011). Bukti: PR 027 hanya mengubah dokumen; gerbang `cargo-deny` dan `gitleaks` tetap wajib.
+- [x] T009 [P] [US3] Tunjuk uji domain IP literal: `rejects_ip_literals_and_junk` dan `tells_ip_literals_apart_from_domains` di `code/opg-core/src/webfilter/domain.rs` (Edge Cases).

@@ -1,10 +1,10 @@
-# Feature Specification: Bahasa Baru
+# Feature Specification: Kelengkapan dan Paritas Bahasa
 
 **Feature Branch**: `025-bahasa-baru`
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Q8 bahasa baru"
 
@@ -93,7 +93,7 @@ Saat teks Indonesia berubah, penerjemah dapat menemukan kunci yang belum diterje
 - **SC-001**: Pengguna dapat mengganti bahasa dalam waktu kurang dari 5 detik.
 - **SC-002**: Pilihan bahasa bertahan pada 100 persen pembukaan ulang aplikasi.
 - **SC-003**: 0 kunci mentah atau teks kosong tampil karena terjemahan hilang.
-- **SC-004**: Menambah satu bahasa membutuhkan perubahan pada paling banyak satu daftar bahasa dan satu berkas terjemahan.
+- **SC-004**: Menambah satu bahasa membutuhkan perubahan pada paling banyak satu daftar bahasa dan satu berkas terjemahan per platform (Android dan dashboard).
 - **SC-005**: Pemeriksaan kelengkapan menyelesaikan seluruh kunci dalam waktu kurang dari 10 detik.
 
 ## Assumptions

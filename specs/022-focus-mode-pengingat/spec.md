@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Q3 Focus Mode dan pengingat 5 menit"
 
@@ -84,6 +84,8 @@ Sesi tetap berjalan dengan waktu berakhir yang tersimpan. Ponsel tidak perlu ser
 - **FR-011**: Sesi baru MUST menggantikan sesi lama, dan orang tua MUST menerima pemberitahuan penggantian.
 - **FR-012**: Perubahan jam atau zona waktu di ponsel anak MUST NOT memperpanjang sesi.
 
+**Presedensi**: Bila sesi tiba setelah waktu mulai (offline), FR-009 menang. Waktu berakhir ditambatkan ke waktu terima ditambah durasi. Perlindungan FR-012 berlaku selama waktu berakhir asli diketahui dan jam monoton tersedia.
+
 ### Key Entities
 
 - **Sesi fokus**: perangkat anak, waktu mulai, waktu berakhir, aplikasi yang diblokir, status.
@@ -103,7 +105,7 @@ Sesi tetap berjalan dengan waktu berakhir yang tersimpan. Ponsel tidak perlu ser
 ## Assumptions
 
 - Orang tua dan anak berada dalam satu pasangan yang sah.
-- Aplikasi yang diblokir dipilih orang tua; bawaan adalah aplikasi kategori hiburan dan sosial.
+- Aplikasi yang diblokir dipilih orang tua; bawaan adalah aplikasi kategori hiburan dan sosial. Dashboard memperluas kategori menjadi daftar paket sebelum sesi dikirim.
 - Notifikasi pengingat memakai saluran notifikasi aplikasi yang sudah ada.
 - Durasi maksimum 120 menit untuk v1.
 - Focus Mode tidak menggantikan batas waktu harian; keduanya dapat berlaku bersamaan.

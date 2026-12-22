@@ -66,7 +66,7 @@
 
 - [x] T023 [P] Tambah terjemahan Inggris dan Melayu untuk semua teks baru di `values-en/strings.xml` dan `values-ms-rMY/strings.xml`.
 - [x] T024 Jalankan ulang semua suite: `cargo test`/`clippy` inti dan dashboard, `testDebugUnitTest` dan `assembleDebug`, `npm test`.
-- [x] T025 Bangkitkan ulang binding Kotlin dengan `cargo run --bin uniffi-bindgen -- generate --library target/debug/libopg_core.so --language kotlin --out-dir bindings/kotlin` dan pastikan agen Android tetap build.
+- [x] T025 Pastikan binding yang dipakai build adalah `code/android-agent/app/src/main/java/uniffi/opg_core/opg_core.kt`. Salinan di `code/opg-core/bindings/kotlin/` tidak dipakai build dan tidak diselaraskan. (Semula: bangkitkan ulang binding. Diganti oleh 027 T004.)
 - [x] T026 Jalankan `/speckit-analyze` lalu `/speckit-converge` untuk 022 dan catat sisa temuan.
 
 ## Dependencies

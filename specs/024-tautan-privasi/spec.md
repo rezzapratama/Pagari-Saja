@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Q7 tautan privasi"
 
@@ -21,7 +21,7 @@ Orang tua menemukan tautan kebijakan privasi di dashboard, di aplikasi Android, 
 **Acceptance Scenarios**:
 
 1. **Given** dashboard terbuka, **When** orang tua menekan tautan privasi, **Then** halaman kebijakan privasi terbuka di browser.
-2. **Given** aplikasi Android terbuka di layar Tentang, **When** orang tua menekan tautan privasi, **Then** halaman yang sama terbuka.
+2. **Given** aplikasi Android terbuka di layar Tentang, **When** orang tua menekan tautan privasi, **Then** dialog kebijakan lokal terbuka dengan tombol browser.
 3. **Given** README dibuka, **When** pembaca menekan tautan privasi, **Then** halaman yang sama terbuka.
 
 ---
@@ -59,7 +59,7 @@ Bila kebijakan dibundel di aplikasi, tautan membuka teks lokal saat offline.
 ### Edge Cases
 
 - Tidak ada browser di perangkat: tampilkan pilihan salin tautan, seperti menu donasi.
-- Halaman utama tidak dapat dijangkau: buka salinan lokal.
+- Halaman utama tidak dapat dijangkau: buka salinan lokal (khusus Android; dashboard menawarkan salin tautan).
 - Bahasa perangkat bukan Indonesia: kebijakan tetap tersedia dalam bahasa yang didukung; minimal Indonesia dan Inggris.
 - Kebijakan berubah: versi dan tanggal diperbarui, dan aplikasi menampilkan versi lokal yang sama.
 
@@ -100,3 +100,4 @@ Bila kebijakan dibundel di aplikasi, tautan membuka teks lokal saat offline.
 - Tidak ada data yang dikumpulkan oleh halaman kebijakan itu sendiri.
 - Kebijakan bukan nasihat hukum; peninjauan hukum di luar cakupan.
 - Bahasa pertama Indonesia, lalu Inggris; bahasa lain mengikuti fitur bahasa.
+- Satu alamat resmi adalah `docs/PRIVACY.md`. URL yang dipakai: `https://github.com/rezzapratama/Pagari-Saja/blob/main/docs/PRIVACY.md`.
