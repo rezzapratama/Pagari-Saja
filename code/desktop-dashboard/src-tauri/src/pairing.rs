@@ -464,7 +464,24 @@ fn handle_request(
         return;
     }
     let (url, method) = (request.url().to_string(), request.method().clone());
-    let (response, alerts) = route(&method, &url, request.as_reader(), pairing, sync, &source);
+    // Token juga boleh lewat header agar tidak tercatat di URL/log/proxy.
+    let auth_token = request
+        .headers()
+        .iter()
+        .find(|h| h.field.equiv("Authorization"))
+        .and_then(|h| h.value.as_str().strip_prefix("Bearer "))
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(str::to_string);
+    let (response, alerts) = route(
+        &method,
+        &url,
+        request.as_reader(),
+        pairing,
+        sync,
+        &source,
+        auth_token.as_deref(),
+    );
     let _ = request.respond(response);
     // After responding, so showing an alert never delays the device's sync.
     alerts.iter().for_each(|a| alert(a));
@@ -480,6 +497,7 @@ fn route(
     pairing: &std::sync::Arc<SharedPairingState>,
     sync: &crate::sync::SharedSyncState,
     source: &str,
+    auth_token: Option<&str>,
 ) -> (Reply, Vec<String>) {
     let mut alerts = Vec::new();
     let response = if url == "/ping" {
@@ -490,7 +508,10 @@ fn route(
             Err(code) => tiny_http::Response::from_string("bad_request").with_status_code(code),
         }
     } else if url.starts_with("/rules") && *method == tiny_http::Method::Get {
-        match crate::sync::parse_token_from_query(url) {
+        let token = auth_token
+            .map(str::to_string)
+            .or_else(|| crate::sync::parse_token_from_query(url));
+        match token {
             Some(t) if token_is_valid(pairing, &t) => crate::sync::handle_rules(sync, &t),
             Some(t) => match pairing.lock().unwrap().release_reply(&t) {
                 Some(body) => tiny_http::Response::from_string(body).with_status_code(410),
@@ -725,9 +746,42 @@ mod tests {
                 &pairing,
                 &sync,
                 "127.0.0.1",
+                None,
             );
             assert_eq!(reply.status_code().0, 413, "{url}");
         }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn rules_accept_the_token_from_the_authorization_header() {
+        let dir = pairing_dir("route-auth-header");
+        let pairing = std::sync::Arc::new(Mutex::new(load_or_init_state(
+            dir.join("paired-devices.json"),
+        )));
+        pairing.lock().unwrap().devices.push(device("tok"));
+        let sync = crate::sync::SharedSyncState::new(crate::sync::load_or_init(&dir));
+        let mut empty = &b""[..];
+        let (reply, _) = route(
+            &tiny_http::Method::Get,
+            "/rules",
+            &mut empty,
+            &pairing,
+            &sync,
+            "127.0.0.1",
+            Some("tok"),
+        );
+        assert_eq!(reply.status_code().0, 200);
+        let (unauthorized, _) = route(
+            &tiny_http::Method::Get,
+            "/rules",
+            &mut empty,
+            &pairing,
+            &sync,
+            "127.0.0.1",
+            None,
+        );
+        assert_eq!(unauthorized.status_code().0, 401);
         let _ = fs::remove_dir_all(&dir);
     }
 

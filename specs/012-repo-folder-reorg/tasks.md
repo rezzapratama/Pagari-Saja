@@ -185,4 +185,4 @@ Task: "T007 [US2] Gerbang iOS"
 
 ## Phase 8: Convergence
 
-- [ ] T014 [P] Pindahkan dua SVG lockup (`pagari-saja-lockup-kombinasi.svg`, `pagari-saja-lockup-kombinasi-reversed.svg`) dari `docs/brand/pagari-saja/` ke `assets/brand/pagari-saja/` dan perbarui referensinya, per SC-002 (contradicts)
+- [x] T014 [P] Pindahkan dua SVG lockup (`pagari-saja-lockup-kombinasi.svg`, `pagari-saja-lockup-kombinasi-reversed.svg`) dari `docs/brand/pagari-saja/` ke `assets/brand/pagari-saja/` dan perbarui referensinya, per SC-002 (contradicts)
