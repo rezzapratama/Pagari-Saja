@@ -46,6 +46,7 @@ import uniffi.opg_core.PairUriException
 import org.openparentalguard.agent.service.SyncForegroundService
 import org.openparentalguard.agent.service.WebFilterService
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
+import org.openparentalguard.agent.ui.AnnouncementGate
 import org.openparentalguard.agent.ui.AboutActivity
 import org.openparentalguard.agent.ui.DonationLinks
 import org.openparentalguard.agent.ui.LanguageStore
@@ -85,6 +86,7 @@ class MainActivity : PagariActivity() {
     private lateinit var portInput: EditText
     private lateinit var codeInput: EditText
     private val permissionStatus = mutableListOf<Pair<View, () -> Boolean?>>()
+    private val statusGate = AnnouncementGate()
     private var heroAnimator: ObjectAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -280,8 +282,9 @@ class MainActivity : PagariActivity() {
                     addView(codeInput)
                     addView(nameInput)
                     addView(PagariViews.row(this@MainActivity, getString(R.string.pair_advanced)) {
-                        lanFields.visibility =
-                            if (lanFields.visibility == View.GONE) View.VISIBLE else View.GONE
+                        val show = lanFields.visibility == View.GONE
+                        lanFields.visibility = if (show) View.VISIBLE else View.GONE
+                        if (show) hostInput.requestFocus()
                     })
                     addView(lanFields)
                     addView(scanButton, matchWidth().apply { topMargin = gap })
@@ -365,7 +368,11 @@ class MainActivity : PagariActivity() {
 
     /** Satu keadaan pairing: simbol, kata, dan warna. Bukan warna saja. */
     private fun renderPairState(symbol: String, text: String, colorRes: Int) {
-        statusView.text = if (symbol.isEmpty()) text else "$symbol $text"
+        val next = if (symbol.isEmpty()) text else "$symbol $text"
+        statusView.accessibilityLiveRegion =
+            if (statusGate.take(next) != null) View.ACCESSIBILITY_LIVE_REGION_POLITE
+            else View.ACCESSIBILITY_LIVE_REGION_NONE
+        statusView.text = next
         statusView.setTextColor(ContextCompat.getColor(this, colorRes))
         statusView.alpha = 0.4f
         statusView.animate().alpha(1f).setDuration(640L).start()

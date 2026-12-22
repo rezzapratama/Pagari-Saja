@@ -68,6 +68,7 @@
     <string name="privacy_open_browser">Open in browser</string>
     <string name="privacy_close">Close</string>
     <string name="privacy_copied">Link copied.</string>
+    <string name="sheet_selected">Selected</string>
     <string name="help_version">Version %1$s</string>
     <string name="help_copied">Report copied</string>
     <string name="donation">Donate</string>

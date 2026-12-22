@@ -85,6 +85,7 @@ class ReportActivity : PagariActivity() {
             addView(TextView(this@ReportActivity).apply {
                 text = getString(R.string.report_title)
                 setTextAppearance(R.style.Pagari_Text_Title)
+                androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
             })
         }
 
@@ -131,6 +132,7 @@ class ReportActivity : PagariActivity() {
 
         previewText = TextView(this).apply {
             setPadding(0, gap, 0, gap)
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             visibility = View.GONE
         }
         column.addView(previewText)
