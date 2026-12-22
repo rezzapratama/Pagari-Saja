@@ -6,6 +6,7 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -15,6 +16,28 @@ import org.openparentalguard.agent.R
 object PagariViews {
     fun dp(context: Context, value: Int): Int =
         (value * context.resources.displayMetrics.density).toInt()
+
+    /**
+     * Reading width for content. Fills phones, caps at [maxDp] on tablets so text lines
+     * stay readable instead of stretching edge to edge.
+     */
+    fun cappedContentWidth(context: Context, maxDp: Int = 640): Int {
+        val screenDp = context.resources.configuration.screenWidthDp
+        return (minOf(screenDp, maxDp) * context.resources.displayMetrics.density).toInt()
+    }
+
+    /** Centers [content] in a column capped at [maxDp]. Phones stay full width. */
+    fun cappedContentHost(context: Context, content: View, maxDp: Int = 640): FrameLayout =
+        FrameLayout(context).apply {
+            addView(
+                content,
+                FrameLayout.LayoutParams(
+                    cappedContentWidth(context, maxDp),
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    Gravity.CENTER_HORIZONTAL,
+                ),
+            )
+        }
 
     fun section(context: Context, title: String): TextView =
         TextView(context).apply {
@@ -43,6 +66,7 @@ object PagariViews {
         title: String,
         summary: String? = null,
         statusColorRes: Int? = null,
+        statusDescription: String? = null,
         onClick: (() -> Unit)? = null,
     ): LinearLayout =
         LinearLayout(context).apply {
@@ -76,6 +100,7 @@ object PagariViews {
             if (statusColorRes != null) {
                 addView(View(context).apply {
                     id = R.id.status_dot
+                    contentDescription = statusDescription
                     layoutParams = LinearLayout.LayoutParams(dp(context, 8), dp(context, 8)).apply {
                         marginEnd = dp(context, 8)
                     }
@@ -91,6 +116,7 @@ object PagariViews {
                     textSize = 22f
                     setTextColor(ContextCompat.getColor(context, R.color.pagari_text_mute))
                     setPadding(dp(context, 8), 0, 0, 0)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 })
             }
             if (onClick != null) {

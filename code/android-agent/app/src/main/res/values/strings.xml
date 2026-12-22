@@ -124,12 +124,19 @@
     <string name="sync_notice_title">Pagari Saja aktif</string>
     <string name="sync_notice_channel">Pemberitahuan pemantauan orang tua</string>
     <string name="more_options">Opsi lainnya</string>
+    <string name="back">Kembali</string>
+    <string name="report_detail">Detail</string>
     <string name="section_pairing">Pairing</string>
     <string name="section_permissions">Izin</string>
     <string name="section_special_access">Akses khusus</string>
     <string name="section_actions">Tindakan</string>
+    <string name="section_help">Bantuan</string>
+    <string name="section_app">Aplikasi</string>
+    <string name="about_license">Lisensi</string>
     <string name="pair_advanced">Koneksi LAN lanjutan</string>
     <string name="pair_guide_title">Di mana kode ikat?</string>
     <string name="pair_guide_body">1. Buka dasbor Pagari Saja di perangkat orang tua.\n2. Tampilkan QR pairing.\n3. Pindai QR, atau masukkan host, port, dan kode secara manual.</string>
     <string name="pair_guide_scan">Pindai QR</string>
+    <string name="permission_active">Aktif</string>
+    <string name="permission_inactive">Belum aktif</string>
 </resources>

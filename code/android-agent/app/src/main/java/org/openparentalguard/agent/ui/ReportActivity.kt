@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
@@ -16,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import org.openparentalguard.agent.R
 import org.openparentalguard.agent.report.Diagnostics
@@ -31,7 +33,7 @@ import uniffi.opg_core.buildReport
 import java.io.File
 
 /** Formulir laporan, pratinjau yang dapat diedit, kirim email, dan salin. */
-class ReportActivity : Activity() {
+class ReportActivity : PagariActivity() {
     private lateinit var observedInput: EditText
     private lateinit var expectedInput: EditText
     private lateinit var stepsInput: EditText
@@ -62,87 +64,146 @@ class ReportActivity : Activity() {
         super.onCreate(savedInstanceState)
         diagnostics += Diagnostics.collect(this)
 
-        val content = ScrollView(this).apply { isFillViewport = true }
+        val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
+        val padV = resources.getDimensionPixelSize(R.dimen.space_md)
+        val gap = resources.getDimensionPixelSize(R.dimen.space_sm)
+
+        val toolbar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(padH, padV, padH, padV)
+            addView(TextView(this@ReportActivity).apply {
+                text = "\u2039"
+                textSize = 28f
+                gravity = android.view.Gravity.CENTER
+                minWidth = resources.getDimensionPixelSize(R.dimen.touch_target)
+                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+                setPadding(0, 0, gap, 0)
+                contentDescription = getString(R.string.back)
+                setOnClickListener { finish() }
+            })
+            addView(TextView(this@ReportActivity).apply {
+                text = getString(R.string.report_title)
+                setTextAppearance(R.style.Pagari_Text_Title)
+            })
+        }
+
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 48, 48, 48)
+            setPadding(padH, 0, padH, padH)
         }
-        content.addView(column)
 
-        column.addView(title(getString(R.string.report_title)))
-
-        column.addView(label(getString(R.string.report_kind)))
+        column.addView(PagariViews.section(this, getString(R.string.report_kind)))
         kindSpinner = spinner(kinds.map { getString(it.second) }).apply { id = R.id.report_kind }
-        column.addView(kindSpinner)
+        column.addView(PagariViews.card(this).apply {
+            setPadding(padH, padV, padH, padV)
+            addView(kindSpinner, matchWidth())
+        })
 
         observedInput = field(getString(R.string.report_observed)).apply { id = R.id.report_observed }
-        column.addView(observedInput)
         expectedInput = field(getString(R.string.report_expected)).apply { id = R.id.report_expected }
-        column.addView(expectedInput)
         stepsInput = field(getString(R.string.report_steps)).apply { id = R.id.report_steps }
-        column.addView(stepsInput)
+        column.addView(PagariViews.section(this, getString(R.string.report_detail)))
+        column.addView(PagariViews.card(this).apply {
+            setPadding(padH, padV, padH, padV)
+            addView(observedInput, matchWidth().apply { bottomMargin = gap })
+            addView(expectedInput, matchWidth().apply { bottomMargin = gap })
+            addView(stepsInput, matchWidth())
+        })
 
-        column.addView(label(getString(R.string.report_impact)))
+        column.addView(PagariViews.section(this, getString(R.string.report_impact)))
         impactSpinner = spinner(impacts.map { getString(it.second) }).apply { id = R.id.report_impact }
-        column.addView(impactSpinner)
+        column.addView(PagariViews.card(this).apply {
+            setPadding(padH, padV, padH, padV)
+            addView(impactSpinner, matchWidth())
+        })
 
         column.addView(
             Button(this).apply {
                 text = getString(R.string.report_preview)
+                setBackgroundResource(R.drawable.bg_button_primary)
+                setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_on_primary))
+                minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
                 setOnClickListener { preview() }
             },
+            matchWidth().apply { topMargin = gap },
         )
 
         previewText = TextView(this).apply {
-            setPadding(0, 24, 0, 24)
+            setPadding(0, gap, 0, gap)
             visibility = View.GONE
         }
         column.addView(previewText)
 
-        column.addView(label(getString(R.string.report_diagnostics)))
+        column.addView(PagariViews.section(this, getString(R.string.report_diagnostics)))
         diagnosticsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(diagnosticsBox)
+        column.addView(PagariViews.card(this).apply {
+            setPadding(padH, padV, padH, padV)
+            addView(diagnosticsBox, matchWidth())
+        })
 
         column.addView(
             TextView(this).apply {
                 text = getString(R.string.report_warning)
-                setPadding(0, 24, 0, 24)
+                setPadding(0, gap, 0, gap)
             },
         )
 
         sendButton = Button(this).apply {
             text = getString(R.string.report_send)
             isEnabled = false
+            alpha = 0.4f
+            setBackgroundResource(R.drawable.bg_button_primary)
+            setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_on_primary))
+            minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
             setOnClickListener { send() }
         }
-        column.addView(sendButton)
+        column.addView(sendButton, matchWidth().apply { topMargin = gap })
 
         copyButton = Button(this).apply {
             text = getString(R.string.help_copy)
             isEnabled = false
+            alpha = 0.4f
+            setBackgroundResource(R.drawable.bg_button_secondary)
+            setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_ink))
+            minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
             setOnClickListener { copy() }
         }
-        column.addView(copyButton)
+        column.addView(copyButton, matchWidth().apply { topMargin = gap })
 
         renderDiagnosticChoices()
-        setContentView(content)
+
+        val content = ScrollView(this).apply {
+            isFillViewport = true
+            addView(column)
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(toolbar)
+            addView(
+                PagariViews.cappedContentHost(this@ReportActivity, content),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
+            )
+        }
+        setContentView(root)
+        content.enterContent()
+        applyEdgeToEdgeInsets(root)
     }
 
-    private fun title(text: String) = TextView(this).apply {
-        this.text = text
-        textSize = 22f
-        setPadding(0, 0, 0, 24)
-    }
-
-    private fun label(text: String) = TextView(this).apply {
-        this.text = text
-        setPadding(0, 16, 0, 8)
-    }
+    private fun matchWidth() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT,
+    )
 
     private fun field(hintText: String) = EditText(this).apply {
         hint = hintText
         minLines = 2
         gravity = android.view.Gravity.TOP
+        setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_text))
+        setHintTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_text_secondary))
+        setBackgroundResource(R.drawable.bg_input)
+        val inset = resources.getDimensionPixelSize(R.dimen.space_md)
+        setPadding(inset, inset, inset, inset)
     }
 
     private fun spinner(labels: List<String>) = Spinner(this).apply {
@@ -195,11 +256,15 @@ class ReportActivity : Activity() {
             previewText.text = result.bodySummary
             previewText.visibility = View.VISIBLE
             sendButton.isEnabled = true
+            sendButton.alpha = 1f
             copyButton.isEnabled = true
+            copyButton.alpha = 1f
         } catch (error: ReportException) {
             rendered = null
             sendButton.isEnabled = false
+            sendButton.alpha = 0.4f
             copyButton.isEnabled = false
+            copyButton.alpha = 0.4f
             previewText.text = errorText(error)
             previewText.visibility = View.VISIBLE
         }
