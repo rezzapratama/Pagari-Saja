@@ -120,6 +120,8 @@ Baca **[CONTRIBUTING.md](CONTRIBUTING.md)** dan **[CODE_OF_CONDUCT.md](CODE_OF_C
 
 Menemukan celah? **Jangan buka issue publik.** Ikuti alur pelaporan privat di **[SECURITY.md](SECURITY.md)**.
 
+Kebijakan privasi ada di **[docs/PRIVACY.md](docs/PRIVACY.md)**.
+
 ## Lisensi
 
 [Mozilla Public License 2.0](LICENSE) — copyleft tingkat-file, menjaga inti tetap terbuka dan tetap kompatibel dengan distribusi App Store.
