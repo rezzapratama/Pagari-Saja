@@ -33,8 +33,18 @@ object NotificationMetaStore {
 
     fun pending(context: Context): List<NotificationMeta> = synchronized(this) { queue(context).entries() }
 
-    /** Called after the dashboard took the summary. */
-    fun delivered(context: Context) {
+    /** Called after the dashboard took the summary: only those entries go. */
+    fun delivered(context: Context, sent: List<NotificationMeta>) {
+        val app = context.applicationContext
+        synchronized(this) {
+            val q = queue(app)
+            q.acknowledge(sent)
+            save(app, q)
+        }
+    }
+
+    /** Capability off: nothing waits for delivery. */
+    fun clear(context: Context) {
         val app = context.applicationContext
         synchronized(this) {
             val q = queue(app)
@@ -42,9 +52,6 @@ object NotificationMetaStore {
             save(app, q)
         }
     }
-
-    /** Capability off: nothing waits for delivery. */
-    fun clear(context: Context) = delivered(context)
 
     private fun save(context: Context, q: NotificationQueue) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, q.toJson()).apply()
