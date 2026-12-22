@@ -451,7 +451,11 @@ class MainActivity : Activity() {
     private fun commsGranted(): Boolean? = COMMS_PERMISSIONS.all(::granted)
 
     private fun callsGranted(): Boolean? =
-        getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+        } else {
+            null
+        }
 
     private fun mediaGranted(): Boolean? =
         granted(Manifest.permission.CAMERA) && granted(Manifest.permission.RECORD_AUDIO)

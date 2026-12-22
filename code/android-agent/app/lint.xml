@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Kode hasil uniffi menjaga Cleaner dengan Class.forName; lint tidak melihat penjaga itu. -->
+    <issue id="NewApi">
+        <ignore path="src/main/java/uniffi/opg_core/opg_core.kt" />
+    </issue>
+</lint>
