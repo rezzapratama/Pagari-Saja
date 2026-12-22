@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Kelanjutan Q1: tunda live view atau pertahankan snapshot kamera. Q2: kata kunci saja, klasifikasi gambar, atau tunda. Q5: kategori, daftar URL, atau tunda."
 
@@ -84,7 +84,7 @@ Orang tua memblokir domain per kategori dan menambah atau mengecualikan URL tert
 - **FR-002**: Setiap sesi potret MUST menampilkan indikator sistem kepada anak, dan MUST berakhir setelah satu potret atau galat.
 - **FR-003**: Sistem MUST NOT mengambil potret tanpa izin sesi yang aktif.
 - **FR-004**: Sistem MUST mendeteksi kata kunci yang dipilih orang tua pada teks yang terlihat, dan MUST menyimpan hanya peringatan, bukan isi lengkap.
-- **FR-005**: Sistem MUST mengklasifikasi gambar di perangkat dan MUST mencatat temuan di atas ambang tanpa menyimpan isi gambar.
+- **FR-005**: Sistem MUST mengklasifikasi gambar di perangkat dan MUST mencatat temuan di atas ambang tanpa menyimpan isi gambar. Ambang merujuk `DetectThresholds::flag` di `code/opg-core/src/detect/mod.rs`.
 - **FR-006**: Bila model klasifikasi tidak tersedia, deteksi kata kunci MUST tetap berjalan.
 - **FR-007**: Sistem MUST memblokir domain berdasarkan kategori yang dipilih orang tua, daftar URL, dan langganan filter.
 - **FR-008**: Pengecualian domain dari orang tua MUST menang atas semua sumber blokir.

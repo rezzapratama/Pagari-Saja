@@ -3,6 +3,28 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-23 — Presedensi sesi fokus saat tiba terlambat
+
+**WHY:** FR-009 022 menjanjikan durasi penuh saat ponsel kembali online. FR-012 melarang perubahan jam memperpanjang sesi. Keduanya bentrok bila jam anak dimajukan saat offline. Keputusan: waktu berakhir ditambatkan ke waktu terima. Jam monoton melindungi selama proses hidup.
+
+**Impact:** `focusAnchorOnReceipt` tetap dipakai. Uji perangkat 022 T022 harus memeriksa jam dimajukan saat offline. Bila hasilnya memperpanjang sesi, batasi ke `min(ends_at asli, waktu_terima + durasi)`.
+
+**Status:** active
+
+## 2026-12-23 — Temuan analisis 022–026: daftar tunda
+
+**WHY:** Analisis menyeluruh menemukan 2 HIGH, 15 MEDIUM, dan 14 LOW. HIGH ditutup di 027. Item yang butuh perangkat, keputusan produk, atau uji baru dicatat agar tidak hilang.
+
+**Impact:** Item ditunda sampai pemicu:
+- 022: pemberitahuan penggantian sesi ke orang tua. Pemicu: uji perangkat atau keluhan pengguna.
+- 022: jendela 30 detik pengingat. Pemicu: uji perangkat T017.
+- 023: uji UI status kunci dan sisa jeda. Pemicu: perubahan `lock.rs`.
+- 025: tata letak teks panjang. Pemicu: bahasa dengan teks jauh lebih panjang.
+- 024: verifikasi tanpa pelacak, buka di bawah 5 detik, dan kecocokan isi kebijakan. Pemicu: kebijakan pindah dari GitHub Markdown.
+- 025: penanda task kosmetik dan verifikasi lokasi pemilih UI. Pemicu: sentuhan berikutnya pada tasks 025.
+
+**Status:** active
+
 ## 2026-12-23 — Cakupan fitur lanjutan: snapshot kamera, deteksi lokal, blokir web
 
 **WHY:** Tiga kemampuan sudah ada dan teruji. Mempertahankan yang terbukti dan menunda perluasan menghindari fitur setengah jadi, beban baterai, dan janji privasi yang tidak dapat dipenuhi. Rincian di `specs/026-batas-fitur-lanjutan/`.

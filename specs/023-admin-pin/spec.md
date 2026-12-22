@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Q4 admin PIN"
 
@@ -75,12 +75,14 @@ Orang tua mengganti PIN dengan PIN lama. Bila PIN lupa, kode pemulihan sekali pa
 ### Functional Requirements
 
 - **FR-001**: Dashboard MUST mulai terkunci pada setiap proses baru, dan MUST NOT menampilkan data sebelum dibuka.
-- **FR-002**: PIN MUST minimal enam karakter. Angka saja diperbolehkan sebagai PIN, dan teks bebas juga diperbolehkan.
+- **FR-002**: PIN MUST minimal enam karakter. Angka saja diperbolehkan sebagai PIN, dan teks bebas juga diperbolehkan. Satuan: `chars().count()` (nilai skalar Unicode).
 - **FR-003**: Dashboard MUST menyimpan hanya hash PIN (Argon2), dan MUST NOT menyimpan, menampilkan, atau mencatat PIN asli.
 - **FR-004**: Setelah lima PIN salah, dashboard MUST memberi jeda 30 detik, lalu melipatgandakan jeda setiap kesalahan berikutnya sampai maksimum satu jam.
 - **FR-005**: Selama terkunci, dashboard MUST hanya mengizinkan perintah layar kunci: status kunci, buat PIN, buka kunci, status pemulihan, dan pulihkan.
 - **FR-006**: Tindakan sensitif MUST meminta PIN setelah dibuka, dan konfirmasi MUST berlaku paling lama 120 detik.
 - **FR-007**: Daftar tindakan sensitif MUST mencakup: lepas pasangan, ubah aturan perangkat, blokir aplikasi, blokir domain, ubah jam blokir, ubah konfigurasi jarak jauh, mulai atau hentikan mode fokus, buat kode pemulihan, hapus semua data, dan impor state.
+
+**Sumber kebenaran**: `SENSITIVE_COMMANDS` di `code/desktop-dashboard/src-tauri/src/lock.rs`. Perintah tambahan di luar daftar di atas (mis. `write_records`, `prune_records`, `dismiss_sos`) masuk karena mengubah state atau memicu aksi berbahaya. Bila daftar berubah, FR ini mengikuti `lock.rs`.
 - **FR-008**: Ganti PIN MUST meminta PIN lama yang benar.
 - **FR-009**: Kode pemulihan MUST dibuat sekali tampil, disimpan sebagai hash, dan MUST hanya dapat dipakai sekali untuk mereset PIN.
 - **FR-010**: Berkas PIN yang rusak MUST NOT diperlakukan sebagai instalasi baru.

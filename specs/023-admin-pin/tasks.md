@@ -74,3 +74,10 @@ T008 (ganti) || T009 (pemulihan)
 ## Implementation Strategy
 
 MVP = US1 + US2, karena keamanan tindakan sensitif adalah tujuan utama. US3 sudah hampir lengkap dan tinggal uji tambahan. Sebagian besar kode ada; pekerjaan adalah melengkapi daftar dan uji.
+
+## Phase 7: Bukti Susulan (027)
+
+- [x] T012 [P] [US2] Tunjuk uji jeda berlipat: `wrong_passphrases_lead_to_growing_waits`, `the_wait_is_capped_at_an_hour`, `a_restart_does_not_end_the_wait` di `lock.rs` (FR-004, SC-004).
+- [x] T013 [P] [US2] Tunjuk uji allowlist: `only_the_lock_screen_commands_pass_while_locked` (FR-005).
+- [x] T014 [P] [US3] Tunjuk uji berkas rusak dan hash: `a_corrupt_lock_file_never_becomes_a_first_run`, `the_file_holds_a_hash_not_the_passphrase` (FR-010, SC-003).
+- [x] T015 [P] [US3] Tunjuk perintah `lock_status` di `lock.rs` untuk FR-012. Uji UI status ditunda (lihat `docs/decisions.md`).

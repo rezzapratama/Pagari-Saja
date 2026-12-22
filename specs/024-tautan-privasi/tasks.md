@@ -46,3 +46,8 @@
 ## Implementation Strategy
 
 MVP = US1 + US2: tautan di tiga tempat dengan dokumen lengkap. US3 menutup syarat offline. Perubahan kecil; satu PR.
+
+## Phase 7: Bukti Susulan (027)
+
+- [x] T011 [P] [US1] Tunjuk satu alamat kebijakan: `docs/PRIVACY.md` dipakai README, `PRIVACY_URL` di `config.ts`, dan `privacy_url` Android (SC-001).
+- [x] T012 [P] [US3] Tunjuk fallback salin tautan di `AboutActivity.openPrivacy` saat `ActivityNotFoundException` (FR-008).

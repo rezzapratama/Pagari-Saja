@@ -22,3 +22,5 @@ Satu istilah untuk satu konsep. Istilah teknis tanpa padanan baku tetap Inggris.
 | Pemulihan | Memakai kode pemulihan sekali pakai untuk mengangkat pemilik baru. | Reset, recovery |
 | Versi kebijakan | Angka naik satu setiap perubahan diterapkan anak. Anak menetapkannya. | Nomor aturan |
 | Ack | Laporan anak tentang versi kebijakan yang sudah diterapkan. | Konfirmasi versi |
+| Focus Mode | Jendela blokir sementara yang dimulai orang tua. Sinonim resmi: mode fokus. | Mode ujian, kunci sementara |
+| PIN | Frasa sandi dashboard orang tua, minimal enam karakter, boleh angka. Sinonim resmi: frasa sandi. | Kode pairing, password |
