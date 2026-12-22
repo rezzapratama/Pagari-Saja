@@ -15,7 +15,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Jalankan baseline dan catat hasilnya: `cargo test` di `code/opg-core`, `cargo test` di `code/desktop-dashboard/src-tauri`, `./gradlew testDebugUnitTest` di `code/android-agent`, dan `npm test` di `code/desktop-dashboard`.
+- [x] T001 Jalankan baseline dan catat hasilnya: `cargo test` di `code/opg-core`, `cargo test` di `code/desktop-dashboard/src-tauri`, `./gradlew testDebugUnitTest` di `code/android-agent`, dan `npm test` di `code/desktop-dashboard`.
 
 ## Phase 2: Foundational
 
