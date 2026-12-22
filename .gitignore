@@ -93,3 +93,6 @@ service-account*.json
 
 # Aset brand lokal (tidak masuk repo)
 assets/brand/pagari-saja/
+
+# Perpustakaan native Android dibangun scripts/build-native.sh
+code/android-agent/app/src/main/jniLibs/**/*.so

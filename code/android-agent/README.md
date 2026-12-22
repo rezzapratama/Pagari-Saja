@@ -42,8 +42,9 @@ Android. ABI yang tersedia: `arm64-v8a`, `armeabi-v7a`, `x86_64`.
 - Binding Kotlin dibuat dengan UniFFI.
 - Uji instrumented membuktikan `.so` per-ABI termuat dan FFI berjalan:
   `./gradlew connectedDebugAndroidTest` (butuh emulator atau perangkat).
-- `.so` dikomit sementara karena otomasi `cargo-ndk` belum ada. Bangun ulang
-  setelah perubahan FFI di `opg-core`.
+- `.so` tidak disimpan di git. Jalankan `scripts/build-native.sh` dengan
+  `ANDROID_NDK_HOME` diset sebelum build Gradle. CI Android menjalankan skrip
+  yang sama setelah perubahan `opg-core`.
 
 ## Not yet implemented
 
