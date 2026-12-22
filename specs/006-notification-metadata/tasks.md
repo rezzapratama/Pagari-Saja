@@ -31,3 +31,7 @@
 
 - [X] T017 Uji di emulator: notifikasi terhitung tanpa isi, SMS terblokir ditandai, kapabilitas mati menghentikan pengumpulan.
 - [X] T018 Update graphify, tulis handoff, buka PR, tunggu CI, merge.
+
+## Fase 5 - Convergence
+
+- [ ] T019 [P] Selaraskan kontrak 006 dengan field `id` pada `SmsMeta` dan kolom `_ID` pada proyeksi SMS yang dipakai fitur 011 untuk permintaan isi pesan, atau buang keduanya bila tidak diperlukan, di `code/opg-core/src/events/mod.rs` dan `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/CommsReader.kt` per FR-002/FR-004 (partial)
