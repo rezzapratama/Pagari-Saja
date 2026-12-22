@@ -1,5 +1,6 @@
 package org.openparentalguard.agent.pairing
 
+import android.annotation.SuppressLint
 import java.net.HttpURLConnection
 import java.security.MessageDigest
 import java.security.cert.CertificateException
@@ -33,6 +34,8 @@ object TlsPinning {
      */
     fun pinnedSyncAllowed(pin: String?): Boolean = !pin.isNullOrEmpty()
 
+    // Deliberate: the pin above replaces the system trust store, which cannot know the self-signed LAN cert.
+    @SuppressLint("CustomX509TrustManager")
     private class Pinning(val expected: String?, val captured: StringBuilder?) : X509TrustManager {
         override fun checkServerTrusted(chain: Array<X509Certificate>?, authType: String?) {
             val leaf = chain?.firstOrNull() ?: throw CertificateException("empty certificate chain")
@@ -41,6 +44,8 @@ object TlsPinning {
             if (!accept(pin, expected)) throw CertificateException("certificate pin mismatch")
         }
 
+        // The agent never presents a client certificate; only server trust matters here.
+        @SuppressLint("TrustAllX509TrustManager")
         override fun checkClientTrusted(chain: Array<X509Certificate>?, authType: String?) {}
         override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
     }

@@ -18,7 +18,9 @@
     <string name="pair_scan_qr">Imbas QR</string>
     <string name="pair_submit">Pasangkan</string>
     <string name="pair_fill_all">Isi semua ruangan</string>
-    <string name="pair_name_length">Nama mesti 1 hingga %1$d aksara</string>
+    <plurals name="pair_name_length">
+        <item quantity="other">Nama mesti 1 hingga %1$d aksara</item>
+    </plurals>
     <string name="pair_check_name">Periksa nama peranti.</string>
     <string name="pair_waiting">Menunggu papan pemuka…</string>
     <string name="pair_paired">Dipasangkan dengan %1$s</string>
@@ -51,8 +53,6 @@
     <string name="perm_location_ok">Lokasi dibenarkan sepanjang masa</string>
     <string name="sos_queued">SOS dihantar kepada ibu bapa</string>
     <string name="sos_already">SOS sudah dihantar. Tunggu satu minit</string>
-
-    <string name="help_title">Bantuan</string>
     <string name="help_report">Laporkan masalah</string>
     <string name="help_copy">Salin laporan</string>
     <string name="help_about">Tentang</string>
@@ -60,7 +60,6 @@
     <string name="help_support">E-mel sokongan</string>
     <string name="help_version">Versi %1$s</string>
     <string name="help_copied">Laporan disalin</string>
-    <string name="help_copy_failed">Tidak dapat menyalin laporan</string>
     <string name="donation">Derma</string>
     <string name="donation_hint">Sukarela. Semua ciri kekal tersedia tanpa derma.</string>
     <string name="donation_no_browser">Tiada pelayar. Salin pautan dan buka secara manual.</string>
@@ -85,8 +84,6 @@
     <string name="report_preview">Pratonton</string>
     <string name="report_send">Hantar</string>
     <string name="report_required">Wajib diisi</string>
-    <string name="report_preview_title">Pratonton laporan</string>
-    <string name="report_remove">Buang</string>
     <string name="report_warning">E-mel dihantar dari akaun e-mel anda sendiri. Periksa kandungan sebelum hantar.</string>
     <string name="report_no_email">Tiada app e-mel. Salin laporan.</string>
     <string name="report_diagnostics">Diagnostik</string>
@@ -101,7 +98,6 @@
     <string name="diag_pairing_paired">Dipasangkan</string>
     <string name="diag_pairing_pending">Menunggu</string>
     <string name="diag_pairing_unpaired">Belum dipasangkan</string>
-    <string name="diag_none">Tiada</string>
     <string name="diag_label_app_version">Versi app</string>
     <string name="diag_label_platform">Platform</string>
     <string name="diag_label_os_version">Versi sistem</string>
