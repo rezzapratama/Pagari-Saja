@@ -128,6 +128,9 @@
     <string name="camera_screen">screen</string>
     <string name="sync_notice_title">Pagari Saja is active</string>
     <string name="sync_notice_channel">Parental monitoring notice</string>
+    <string name="web_filter_notice_title">Web filter on</string>
+    <string name="web_filter_notice_text">The child\'s DNS traffic is filtered by the parent\'s rules.</string>
+    <string name="web_filter_channel">Web filter</string>
     <string name="focus_channel">Focus mode</string>
     <string name="focus_notice_title">Focus mode on</string>
     <string name="focus_notice_text">%1$s left</string>

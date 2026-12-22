@@ -11,6 +11,7 @@ on:
     paths:
       - "code/android-agent/**"
       - "code/opg-core/**"
+      - "code/scripts/check-strings-parity.sh"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -24,6 +25,8 @@ jobs:
         working-directory: code/android-agent
     steps:
       - uses: actions/checkout@v4
+      - name: Paritas kunci terjemahan
+        run: ../scripts/check-strings-parity.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
