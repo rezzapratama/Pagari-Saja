@@ -100,12 +100,30 @@ impl Lockout {
 
 /// Parent-configured remote path, read from `remote.json` beside the pairing
 /// state. The dashboard's tailnet address plus a single-use auth key.
-#[derive(Serialize, Deserialize, Default)]
+#[derive(Clone, Serialize, Deserialize, Default)]
 pub struct RemoteConfig {
     #[serde(default)]
     pub host: String,
     #[serde(default)]
     pub auth_key: String,
+}
+
+impl RemoteConfig {
+    /// Aturan form: host kosong menghapus konfigurasi, kunci kosong
+    /// mempertahankan kunci tersimpan (kunci hanya ditulis, tidak dibaca UI).
+    pub fn merged(current: Self, host: &str, auth_key: &str) -> Option<Self> {
+        let host = host.trim();
+        if host.is_empty() {
+            return None;
+        }
+        let mut config = current;
+        config.host = host.to_string();
+        let key = auth_key.trim();
+        if !key.is_empty() {
+            config.auth_key = key.to_string();
+        }
+        Some(config)
+    }
 }
 
 /// Undangan orang tua yang sudah divalidasi dan menunggu kanal pairing.
@@ -163,10 +181,6 @@ impl PairingState {
     pub(crate) fn rotate_code(&mut self, now: u64) {
         self.code = gen_code();
         self.code_created_at = now;
-    }
-
-    fn save(&self) {
-        let _ = crate::persist::save_json(&self.devices_file, &self.devices);
     }
 
     /// rel4: persist the lockout so quitting the dashboard doesn't clear a brute-force block.
@@ -1460,5 +1474,23 @@ mod tests {
         let reloaded = load_or_init_state(f);
         assert!(reloaded.lockout.sources.is_empty());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn remote_config_merge_rules() {
+        let base = RemoteConfig {
+            host: "100.64.0.5".into(),
+            auth_key: "tskey-auth-x".into(),
+        };
+        // Kunci kosong mempertahankan kunci lama; host dipangkas.
+        let kept = RemoteConfig::merged(base.clone(), " 100.64.0.6 ", "").unwrap();
+        assert_eq!(kept.host, "100.64.0.6");
+        assert_eq!(kept.auth_key, "tskey-auth-x");
+        // Host kosong menghapus seluruh konfigurasi.
+        assert!(RemoteConfig::merged(base.clone(), "   ", "tskey-auth-y").is_none());
+        // Host dan kunci baru menimpa.
+        let replaced = RemoteConfig::merged(base, "100.64.0.7", "tskey-auth-y").unwrap();
+        assert_eq!(replaced.host, "100.64.0.7");
+        assert_eq!(replaced.auth_key, "tskey-auth-y");
     }
 }

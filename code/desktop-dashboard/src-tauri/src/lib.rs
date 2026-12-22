@@ -245,17 +245,10 @@ fn set_remote_config(
     state: tauri::State<Arc<SharedPairingState>>,
 ) -> Result<(), String> {
     let guard = state.lock().unwrap();
-    let host = host.trim();
-    if host.is_empty() {
-        return guard.clear_remote_config();
+    match pairing::RemoteConfig::merged(guard.remote_config(), &host, &auth_key) {
+        None => guard.clear_remote_config(),
+        Some(config) => guard.save_remote_config(&config),
     }
-    let mut config = guard.remote_config();
-    config.host = host.to_string();
-    let key = auth_key.trim();
-    if !key.is_empty() {
-        config.auth_key = key.to_string();
-    }
-    guard.save_remote_config(&config)
 }
 
 #[tauri::command]
@@ -1465,5 +1458,25 @@ mod tests {
             call(&webview, "list_paired_devices", json!({})),
             Ok(json!([]))
         );
+    }
+
+    #[test]
+    fn pairing_info_reports_the_remote_key_without_exposing_it() {
+        let dir = std::env::temp_dir().join(format!("opg-pairing-info-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let guard = pairing::load_or_init_state(dir.join("paired-devices.json"));
+        guard
+            .save_remote_config(&pairing::RemoteConfig {
+                host: "100.64.0.5".into(),
+                auth_key: "tskey-auth-secret".into(),
+            })
+            .unwrap();
+        let info = pairing_info(&guard);
+        assert_eq!(info.remote_host, "100.64.0.5");
+        assert!(info.remote_has_key);
+        let json = serde_json::to_string(&info).unwrap();
+        assert!(!json.contains("tskey-auth-secret"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

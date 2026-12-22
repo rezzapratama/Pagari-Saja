@@ -21,7 +21,9 @@ Anda.
 - Dashboard: jalankan `tailscale up --advertise-tags=tag:pagari-dashboard`
   di komputer dashboard, atau set tag mesin di admin console.
 - Ponsel: buat auth key Tailscale dengan tag `tag:pagari-phone`. Key inilah
-  yang dimasukkan ke `remote.json` atau form pairing dashboard.
+  yang dimasukkan ke `remote.json` atau form pairing dashboard. Ponsel tidak
+  perlu aplikasi Tailscale terpisah: node sudah disematkan di aplikasi Pagari
+  (`code/remote/tsnetshim`), dan node itu tidak memakai slot VPN sistem.
 
 Tag membuat aturan berlaku per peran, bukan per alamat IP yang bisa berubah.
 
@@ -51,7 +53,9 @@ Jika Anda memakai Headscale, masukkan JSON yang sama ke policy ACL-nya.
 
 1. `tailscale status` di dashboard harus menampilkan tag
    `tag:pagari-dashboard`.
-2. Dari ponsel: `nc -vz <ip-dashboard> 48219` harus tersambung.
+2. Dari ponsel: pasangkan atau jalankan sinkronisasi di aplikasi Pagari.
+   Dashboard harus menerima status perangkat. Ini membuktikan port 48219
+   terjangkau lewat tailnet tanpa perlu shell di ponsel.
 3. Dari perangkat tailnet lain yang bukan ponsel berpasangan:
    `nc -vz <ip-dashboard> 48219` harus gagal atau timeout.
 4. Pairing dan sync dari ponsel harus tetap berhasil.

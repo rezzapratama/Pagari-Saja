@@ -49,16 +49,18 @@ Revisit iOS once: (a) a $99/year Apple Developer account is acquired, and
 
 ## Windows / macOS / Linux (parent dashboard) — supported in MVP
 
-Dashboard-only, not a monitored agent. One codebase (Electron or Tauri)
+Dashboard-only, not a monitored agent. One codebase (Tauri)
 covering all three, since the dashboard just needs to render data and talk to
-the Android agent over the LAN — no OS-level monitoring APIs required on the
+the Android agent over the LAN or an optional tailnet — no OS-level monitoring APIs required on the
 parent's own machine.
 
 ## Sync strategy
 
-- **MVP:** LAN-only. Agent and dashboard discover each other on the same
-  Wi-Fi (e.g. mDNS/Bonjour or a simple broadcast + pairing code). No server
-  to deploy, no account to create.
-- **Later:** optional Tailscale-based remote mode, so a parent can check the
-  dashboard from outside the house. Opt-in, not required for the LAN-only
-  path to keep working.
+- **Now:** LAN first. Agent and dashboard reach each other over HTTPS on the
+  pairing port with a pinned dashboard certificate and a per-device token. No
+  server to deploy, no account to create.
+- **Remote (optional):** the Android agent embeds its own Tailscale node
+  (`code/remote/tsnetshim`), so no separate Tailscale app is needed on the
+  phone. The dashboard computer uses the official Tailscale client. The path
+  is off by default, starts only after repeated LAN failures or urgent work,
+  and never replaces the LAN path. See `docs/tailscale-acl.md`.

@@ -51,6 +51,20 @@ class RemoteSupervisorTest {
         assertEquals(RemoteSupervisor.Action.START, sup.tick(true, true, true, false))
     }
 
+    @Test fun `backoff caps at five minutes`() {
+        repeat(3) {
+            assertEquals(RemoteSupervisor.Action.START, sup.tick(true, true, true, false))
+            sup.onStartResult(false)
+            now += 300_000
+        }
+        assertEquals(RemoteSupervisor.Action.START, sup.tick(true, true, true, false))
+        sup.onStartResult(false)
+        now += 299_999
+        assertEquals(RemoteSupervisor.Action.NONE, sup.tick(true, true, true, false))
+        now += 1
+        assertEquals(RemoteSupervisor.Action.START, sup.tick(true, true, true, false))
+    }
+
     @Test fun `success resets the backoff`() {
         sup.tick(true, true, true, false)
         sup.onStartResult(false)

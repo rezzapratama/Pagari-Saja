@@ -151,7 +151,7 @@ object SyncClient {
                 }
                 val remoteKey = RemoteKeyStore.load(context)
                 // Stored node state works after onboarding discards the single-use key.
-                val remoteEnabled = !remoteHost.isNullOrBlank() &&
+                val remoteEnabled = remoteHost != null && remoteHostValid(remoteHost) &&
                     (remoteKey != null || RemoteNode.hasState(context))
                 if (token != null && pinned == null) {
                     Log.w(TAG, "Paired before sec1 (no pinned cert) — re-pair to enable encrypted sync")
@@ -197,7 +197,7 @@ object SyncClient {
                     RemoteSupervisor.Action.NONE -> {}
                 }
                 // LAN was just tried, so retry over the tailnet in the same tick.
-                if (lanOk == false && remote.isUp && remoteHost != null &&
+                if (lanOk == false && remote.isUp && remoteHost != null && remoteHostValid(remoteHost) &&
                     token != null && port != null && pinned != null) {
                     try {
                         if (pullRules(remoteHost, port, token, pinned, context)) {
