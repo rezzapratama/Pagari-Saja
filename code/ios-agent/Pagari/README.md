@@ -16,7 +16,7 @@ dari Apple.
 ## Siapkan inti
 
 ```bash
-cd ios-agent
+cd code/ios-agent
 ./scripts/build-core.sh      # bangun macOS + iOS, generate binding Swift
 ```
 
@@ -31,8 +31,8 @@ Arsip statis masuk ke `../opg-core/target/...`. Pilih yang cocok sebelum build:
 ## Bangun dan uji
 
 ```bash
-cd ios-agent/Pagari
-./build.sh test              # 12 uji Swift di macOS (PagariKit + PolicyCore)
+cd code/ios-agent/Pagari
+./build.sh test              # 17 uji Swift di macOS (PagariKit + PolicyCore)
 ./build.sh simulator         # build aplikasi simulator
 ./build.sh device            # build aplikasi perangkat
 ```

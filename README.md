@@ -90,7 +90,10 @@ cargo fmt   --manifest-path code/opg-core/Cargo.toml --all -- --check
 
 ### Android (eksperimental)
 
-Butuh Android Studio + NDK. `.so` dibangun lewat Gradle + `cargo-ndk` dari `opg-core`. Belum terverifikasi end-to-end di repo ini.
+Butuh Android Studio + NDK. Bangun `.so` dengan
+`code/android-agent/scripts/build-native.sh`, lalu Gradle memakainya dari
+`jniLibs`. Build debug dan unit test sudah lulus; uji instrumented butuh
+emulator atau perangkat.
 
 ### Desktop / Tauri (eksperimental)
 

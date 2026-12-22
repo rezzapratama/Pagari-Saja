@@ -1,7 +1,7 @@
 # desktop-dashboard
 
-Tauri (Rust + TypeScript) parent dashboard app for Windows and macOS. One
-codebase for both platforms. Not a monitored/child agent — pairs with
+Tauri (Rust + TypeScript) parent dashboard app for Windows, macOS and Linux.
+One codebase for all three platforms. Not a monitored/child agent — pairs with
 `android-agent/` over the local network (MVP: LAN only) to show device
 status and push rules.
 
@@ -48,8 +48,10 @@ end the wait.
 **Forgot it?** Quit the dashboard, delete `dashboard-lock.json` from its data
 folder, and start it again to create a new one. Paired devices and rules are
 kept. The data folder is
-`~/Library/Application Support/com.mac.desktop-dashboard/` on macOS and
-`%APPDATA%\com.mac.desktop-dashboard\` on Windows.
+`~/Library/Application Support/com.mac.desktop-dashboard/` on macOS,
+`%APPDATA%\com.mac.desktop-dashboard\` on Windows, and
+`~/.local/share/com.mac.desktop-dashboard/` on Linux (or under
+`$XDG_DATA_HOME` when set).
 
 That also shows the limit: the passphrase guards the dashboard window, not
 its data folder. Anyone who can use your computer account can delete that
@@ -64,10 +66,6 @@ is off the phone does not collect it, and the dashboard drops it if an older
 agent still sends it. The child's phone always shows a notification listing
 what you can see; it updates within a sync (about 30 seconds) of a change.
 Turning a feature off keeps what was already collected.
-
-## Not yet implemented
-
-- Any sync mode beyond LAN (Tailscale is planned as a later, optional mode).
 
 See [../../SECURITY.md](../../SECURITY.md) for the LAN trust model and known limits.
 

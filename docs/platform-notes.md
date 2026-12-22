@@ -47,11 +47,11 @@ screenshotting, no background location without MDM supervision.
 Revisit iOS once: (a) a $99/year Apple Developer account is acquired, and
 (b) scope is narrowed to what Family Controls actually allows.
 
-## Windows / macOS (parent dashboard) — supported in MVP
+## Windows / macOS / Linux (parent dashboard) — supported in MVP
 
 Dashboard-only, not a monitored agent. One codebase (Electron or Tauri)
-covering both, since the dashboard just needs to render data and talk to the
-Android agent over the LAN — no OS-level monitoring APIs required on the
+covering all three, since the dashboard just needs to render data and talk to
+the Android agent over the LAN — no OS-level monitoring APIs required on the
 parent's own machine.
 
 ## Sync strategy
