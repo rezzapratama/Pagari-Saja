@@ -70,9 +70,11 @@ pub fn open(path: &Path) -> Result<Connection, StorageError> {
 /// Salt KDF milik basis data ini, hanya bila dibuat oleh versi yang memakainya.
 pub fn kdf_salt(conn: &Connection) -> Option<Vec<u8>> {
     let version: Vec<u8> = conn
-        .query_row("SELECT value FROM meta WHERE key='kdf_version'", [], |row| {
-            row.get(0)
-        })
+        .query_row(
+            "SELECT value FROM meta WHERE key='kdf_version'",
+            [],
+            |row| row.get(0),
+        )
         .ok()?;
     if version != KDF_VERSION.to_be_bytes().to_vec() {
         return None;
