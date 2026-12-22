@@ -6,7 +6,7 @@
 
 ## Summary
 
-Tambahkan model kesehatan izin bersama di `opg-core`. Shim Android hanya membaca status izin sistem operasi. Satu layar `PermissionActivity` dipakai saat onboarding dan dari bagian Izin di layar utama. Ringkasan kesehatan dikirim ke orang tua sebagai record sinkronisasi baru. Dashboard menampilkan panel status. Tidak ada dependensi baru, server baru, atau model penyimpanan baru.
+Tambahkan model kesehatan izin bersama di `opg-core`. Shim Android hanya membaca status izin sistem operasi. Satu layar `PermissionActivity` dipakai saat onboarding dan dari bagian Izin di layar utama. Ringkasan kesehatan dikirim ke orang tua sebagai record sinkronisasi baru. Status didorong segera saat izin berubah, jadi target 10 detik tetap terpenuhi walau polling tetap 30 detik. Dashboard menampilkan panel status. Tidak ada dependensi baru, server baru, atau model penyimpanan baru.
 
 ## Technical Context
 
@@ -77,10 +77,13 @@ code/opg-core/src/
 
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
 ├── permission/
-│   ├── PermissionActivity.kt        # satu layar, dua titik masuk
+│   ├── PermissionActivity.kt        # satu layar, dua titik masuk, banner
 │   ├── PermissionCatalog.kt         # peta kemampuan ke status OS
+│   ├── PermissionHealthStore.kt     # simpan snapshot ke storage
+│   ├── PermissionMonitor.kt         # deteksi perubahan dan peringatan
 │   └── PermissionStatusReader.kt    # pembacaan status sistem
-├── MainActivity.kt                  # bagian Izin dan banner mode terbatas
+├── MainActivity.kt                  # bagian Izin
+├── service/SyncForegroundService.kt # dorong status segera saat izin berubah
 └── sync/SyncClient.kt               # kirim record kesehatan
 
 code/desktop-dashboard/

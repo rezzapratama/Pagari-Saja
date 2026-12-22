@@ -25,6 +25,7 @@ object PermissionMonitor {
 
     data class Result(val snapshot: String?, val alert: PermissionAlert?)
 
+    @Synchronized
     fun check(context: Context, nowMs: Long = System.currentTimeMillis()): Result {
         val states = PermissionCatalog(AndroidPermissionStatusReader(context)).states()
         val childId = Settings.Secure.getString(
@@ -86,6 +87,19 @@ object PermissionMonitor {
             }
             .apply()
         return Result(json, fresh)
+    }
+
+    /** True bila status berbeda dari catatan, tanpa menyimpan apa pun. */
+    fun hasChanged(context: Context): Boolean {
+        val states = PermissionCatalog(AndroidPermissionStatusReader(context)).states()
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val previous = try {
+            val json = JSONObject(prefs.getString(KEY_STATES, "{}") ?: "{}")
+            json.keys().asSequence().associateWith { PermissionStatus.valueOf(json.getString(it)) }
+        } catch (e: Exception) {
+            return true
+        }
+        return statesChanged(previous, states)
     }
 
     private fun readChanges(json: String): List<PermissionChange> = try {

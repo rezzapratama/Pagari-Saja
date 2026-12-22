@@ -69,9 +69,9 @@ Hasil yang diharapkan:
 2. Pastikan semua baris tampil dengan alasan dan dampak.
 3. Berikan satu izin. Kembali. Pastikan hanya baris itu berubah.
 4. Tekan lewati. Pastikan filter web dan kemampuan lain yang berizin tetap berjalan.
-5. Cabut izin aksesibilitas. Tunggu maksimal 60 detik.
+5. Cabut izin aksesibilitas. Pastikan status dashboard berubah dalam kurang dari 10 detik. Peringatan boleh datang menyusul, maksimal satu per 60 detik.
 6. Buka dashboard. Pastikan status berubah menjadi sebagian dan aksesibilitas ada di atas.
-7. Berikan lagi semua izin inti. Pastikan status kembali lengkap dalam 2 menit.
+7. Berikan lagi semua izin inti. Pastikan status kembali lengkap dalam kurang dari 10 detik.
 8. Minta satu pengguna awam menjelaskan fungsi setiap baris. Catat istilah yang membingungkan.
 
 ## 5. Batas yang diperiksa

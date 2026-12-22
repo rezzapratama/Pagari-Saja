@@ -16,6 +16,7 @@ import uniffi.opg_core.HealthSnapshot
 import uniffi.opg_core.PermissionState
 import uniffi.opg_core.PermissionStatus
 import uniffi.opg_core.capabilities as opgCapabilities
+import uniffi.opg_core.isCore as opgIsCore
 import uniffi.opg_core.overall as opgOverall
 
 /**
@@ -42,6 +43,17 @@ class PermissionCatalog(
         return HealthSnapshot(1u, childId, opgOverall(states), states, appVersion, now())
     }
 }
+
+/** Kemampuan inti yang belum aktif. "Tidak didukung" tidak dihitung mati. */
+fun inactiveCoreCapabilities(states: List<PermissionState>): List<String> =
+    opgCapabilities().map { it.id }.filter { opgIsCore(it) }.filter { id ->
+        val status = states.firstOrNull { it.capabilityId == id }?.status
+        status != PermissionStatus.ACTIVE && status != PermissionStatus.UNSUPPORTED
+    }
+
+/** True bila status berbeda dari catatan sebelumnya. */
+fun statesChanged(previous: Map<String, PermissionStatus>, states: List<PermissionState>): Boolean =
+    states.size != previous.size || states.any { previous[it.capabilityId] != it.status }
 
 /** Pembaca status nyata dari Android. */
 class AndroidPermissionStatusReader(private val context: Context) : PermissionStatusReader {

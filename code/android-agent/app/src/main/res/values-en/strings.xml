@@ -144,6 +144,7 @@
     <string name="perm_first_run_title">Complete protection permissions</string>
     <string name="perm_first_run_body">Each permission has one purpose. You can skip and complete it later.</string>
     <string name="perm_limited_banner">Limited mode. Some protections are not running.</string>
+    <string name="perm_limited_banner_named">Limited mode. Not active: %1$s.</string>
     <string name="perm_done">Done</string>
     <string name="perm_skip">Skip</string>
     <string name="perm_status_active">Active</string>

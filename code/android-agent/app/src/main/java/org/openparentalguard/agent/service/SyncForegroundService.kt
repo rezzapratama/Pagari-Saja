@@ -35,6 +35,7 @@ class SyncForegroundService : Service() {
             Log.w(TAG, "Foreground start refused; syncing without it", e)
         }
         SyncClient.start(applicationContext)
+        SyncClient.watchPermissionChanges(applicationContext)
         return START_STICKY
     }
 

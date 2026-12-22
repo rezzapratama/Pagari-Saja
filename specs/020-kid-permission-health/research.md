@@ -68,3 +68,9 @@
 - **Decision**: Tidak meniru penyembunyian ikon, penyembunyian notifikasi, push cloud, dan live view WebRTC pada fitur ini.
 - **Rationale**: Bertentangan dengan transparansi, arsitektur local-first, atau di luar cakupan spec.
 - **Alternatives considered**: Semua diadopsi sekaligus (ditolak: melanggar kebijakan dan memperbesar risiko).
+
+## D-012: Dorong status segera
+
+- **Decision**: Layanan memeriksa status izin tiap 5 detik. Jika snapshot atau peringatan berubah, layanan langsung mendorong status. Sinkronisasi penuh tetap tiap 30 detik.
+- **Rationale**: SC-003 dan SC-007 menuntut kurang dari 10 detik. Interval 10 detik tidak menyisakan margin jaringan.
+- **Alternatives considered**: Interval 10 detik (ditolak: batas tanpa margin). Broadcast sistem (ditolak: tidak semua perubahan izin diumumkan). Hanya polling 30 detik (ditolak: gagal SC).

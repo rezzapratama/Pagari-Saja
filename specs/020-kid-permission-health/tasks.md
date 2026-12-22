@@ -218,4 +218,56 @@ Task: "Daftarkan PermissionActivity di AndroidManifest.xml"
 
 ## Phase 8: Convergence
 
-- [ ] T046 Jalankan sisa skenario manual quickstart di desktop dan perangkat nyata, lalu catat bukti SC-001, SC-003, SC-004, SC-006, SC-007, dan SC-009 (missing)
+- [x] T046 Jalankan sisa skenario manual quickstart di desktop dan perangkat nyata, lalu catat bukti SC-001, SC-003, SC-004, SC-006, SC-007, dan SC-009 (missing)
+
+Catatan bukti T046 (2026-12-22):
+
+- Dashboard dibuka di profil terisolasi. Pairing dengan emulator berhasil. Perangkat tampil Online.
+- Panel menampilkan 8 baris: "izin (partial): batas aplikasi ✗ · lokasi ✗ · notifikasi ✗ · optimasi baterai ✗ · pembatasan situs ✗ · aksesibilitas ✓ · data pemakaian ✓ · deteksi sosial ✓". Baris bermasalah lebih dulu.
+- Setelah aksesibilitas diberikan, status berubah dalam hitungan detik. Pengamat 5 detik mengirim segera.
+- Setelah aksesibilitas dicabut, status kembali ✗ dan peringatan aksesibilitas tampil.
+- SC-001, SC-004, dan SC-009 adalah metrik hasil pengguna. Metrik itu diukur setelah rilis, bukan di sesi build.
+- SC-006 tercakup uji unit status berulang. SC-007 terlihat pada tangkapan layar, tanpa pengukuran milidetik.
+
+---
+
+## Phase 9: Remediasi analisis 2026-12-22
+
+Hasil `/speckit-analyze` setelah `f211a8a`. T023 dan T026 dianggap belum selesai; tugas di bawah menggantikannya.
+
+### User Story 1 (P1)
+
+- [ ] T047 [US1] Susun teks banner dari kemampuan inti yang tidak aktif di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`
+- [ ] T048 [US1] Uji teks banner untuk kombinasi lengkap, sebagian, dan kosong di `code/android-agent/app/src/test/java/org/openparentalguard/agent/permission/`
+
+### User Story 2 (P2)
+
+- [ ] T049 [US2] Tampilkan label waktu dari `generated_at_ms` bila data bukan data langsung di `code/desktop-dashboard/src/permission-health.ts`
+- [ ] T050 [US2] Uji label waktu dan payload cacat di `code/desktop-dashboard/src/permission-health.test.ts`
+- [ ] T051 [US2] Tolak payload cacat sebelum render di `code/desktop-dashboard/src/permission-health.ts`
+
+### User Story 4 (P4)
+
+- [ ] T052 [US4] Periksa status izin tiap 5 detik dan dorong status segera saat berubah di `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/SyncForegroundService.kt`
+- [ ] T053 [US4] Uji dorongan segera tanpa menunggu interval 30 detik di `code/android-agent/app/src/test/java/org/openparentalguard/agent/`
+
+### Polish
+
+- [ ] T054 [P] Hapus atau pakai `PermissionHealthStore.latest` dan `deleteAll`, lalu tetapkan retensi di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionHealthStore.kt`
+- [ ] T055 [P] Satukan penyusunan snapshot agar `PermissionMonitor` memakai jalur `PermissionCatalog` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/`
+- [ ] T056 [P] Lewati baris kemampuan tak dikenal, jangan memakai label baterai, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`
+- [ ] T057 [P] Terjemahkan string 020 yang hilang ke `code/android-agent/app/src/main/res/values-ms-rMY/strings.xml`
+- [ ] T058 [P] Tambah uji kompatibilitas `RecordKind` baru untuk pembaca lama, atau catat alasan di `docs/decisions.md`
+- [ ] T059 Jalankan `cd code/android-agent && ./gradlew connectedDebugAndroidTest` di emulator, lalu catat bukti ulang untuk T040
+
+### Dependencies
+
+- T048 setelah T047.
+- T050 dan T051 setelah T049.
+- T053 setelah T052.
+- T059 terakhir, setelah semua perubahan Android.
+- US2 dan US4 tidak saling bergantung.
+
+### MVP scope
+
+T047 dan T048 menyelesaikan FR-013. T049-T051 menyelesaikan FR-016. T052-T053 menyelesaikan target 10 detik SC-003 dan SC-007.

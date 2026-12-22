@@ -1,6 +1,8 @@
 package org.openparentalguard.agent.permission
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import uniffi.opg_core.HealthOverall
 import uniffi.opg_core.PermissionStatus
@@ -59,5 +61,28 @@ class PermissionCatalogTest {
     fun snapshot_is_none_without_active_capability() {
         val snap = catalog(emptyMap()).snapshot("child-1", "1.0")
         assertEquals(HealthOverall.NONE, snap.overall)
+    }
+
+    @Test
+    fun inactive_core_lists_only_revoked_core_capabilities() {
+        val states = catalog(
+            mapOf(
+                "accessibility" to PermissionStatus.ACTIVE,
+                "app_limit" to PermissionStatus.INACTIVE,
+                "usage_access" to PermissionStatus.UNSUPPORTED,
+                "notification_access" to PermissionStatus.INACTIVE,
+                "location" to PermissionStatus.INACTIVE,
+            ),
+        ).states()
+        assertEquals(listOf("app_limit", "notification_access"), inactiveCoreCapabilities(states))
+    }
+
+    @Test
+    fun changed_states_compares_status_and_count() {
+        val states = catalog(mapOf("accessibility" to PermissionStatus.ACTIVE)).states()
+        val previous = states.associate { it.capabilityId to it.status }
+        assertFalse(statesChanged(previous, states))
+        assertTrue(statesChanged(previous - "accessibility", states))
+        assertTrue(statesChanged(previous + ("accessibility" to PermissionStatus.INACTIVE), states))
     }
 }

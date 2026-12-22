@@ -17,6 +17,9 @@
 - Q: Apa yang terjadi pada perlindungan yang sudah bisa berjalan saat mode terbatas? → A: Kemampuan yang tersedia tetap jalan. Hanya kemampuan dengan izin hilang yang dimatikan.
 - Q: Apakah optimasi baterai masuk checklist? → A: Ya, sebagai baris opsional dengan tombol ke pengaturan baterai. Tidak menghalangi tombol selesai.
 - Q: Seberapa rinci status izin di dashboard orang tua? → A: Ringkasan tiga status, lalu semua baris kemampuan dengan baris bermasalah di atas.
+- Q: Bagaimana banner mode terbatas menyebut masalahnya? → A: Banner menyebut kemampuan inti yang tidak aktif. Tidak ada state mode baru.
+- Q: US3 menyebut penyaring panggilan, padahal katalog v1 hanya 8 kemampuan? → A: Hapus contoh itu. Skenario memakai pembaca status palsu yang melaporkan "tidak didukung".
+- Q: Bagaimana target 10 detik dipenuhi dengan polling 30 detik? → A: Kirim status segera setelah status izin berubah. Polling 30 detik tetap sebagai cadangan.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -65,7 +68,7 @@ Anak melihat baris bermasalah dengan penjelasan pendek. Anak tidak perlu memaham
 **Acceptance Scenarios**:
 
 1. **Given** izin notifikasi belum aktif, **When** anak membaca baris itu, **Then** teks menyebut bahwa orang tua tidak menerima metadata notifikasi.
-2. **Given** perangkat tidak mendukung penyaring panggilan, **When** anak melihat baris itu, **Then** status bertulis "tidak didukung" dan bukan "gagal".
+2. **Given** pembaca status melaporkan sebuah kemampuan tidak didukung, **When** anak melihat baris itu, **Then** status bertulis "tidak didukung" dan bukan "gagal".
 3. **Given** izin diberikan lalu dicabut lagi, **When** daftar dibuka, **Then** baris kembali berstatus tidak aktif.
 
 ---
@@ -90,7 +93,7 @@ Saat izin inti dicabut, wali menerima peringatan. Peringatan menggabungkan beber
 - Izin dicabut saat aplikasi berjalan atau saat layanan dihentikan sistem.
 - Produsen perangkat menghentikan layanan latar belakang.
 - Optimasi baterai aktif dan layanan tidak dapat dimulai ulang.
-- Versi sistem operasi tidak memiliki kemampuan tertentu, seperti penyaring panggilan.
+- Versi sistem operasi tidak memiliki kemampuan tertentu.
 - Anak menekan selesai saat izin inti masih kurang.
 - Anak menolak izin lokasi sepanjang waktu dan hanya memberi saat aplikasi dipakai.
 - Dua profil anak pada satu perangkat, atau satu akun di dua perangkat.
@@ -123,7 +126,7 @@ Saat izin inti dicabut, wali menerima peringatan. Peringatan menggabungkan beber
 **Mode terbatas dan kesehatan**
 
 - **FR-013**: Aplikasi anak MUST menampilkan banner selama mode terbatas aktif. Banner MUST menyebut kemampuan yang mati.
-- **FR-014**: Aplikasi MUST mengirim ringkasan kesehatan izin ke perangkat orang tua: lengkap, sebagian, atau tidak ada.
+- **FR-014**: Aplikasi MUST mengirim ringkasan kesehatan izin ke perangkat orang tua: lengkap, sebagian, atau tidak ada. Pengiriman MUST terjadi segera setelah status izin berubah, bukan hanya pada jadwal polling.
 - **FR-015**: Ringkasan MUST memuat kemampuan yang mati, penyebab singkat, dan waktu perubahan terakhir.
 - **FR-016**: Dashboard orang tua MUST menampilkan ringkasan itu dan MUST memberi label waktu jika data bukan data langsung. Dashboard MUST menampilkan semua baris kemampuan, dengan baris bermasalah di urutan pertama.
 - **FR-017**: Wali MUST menerima peringatan saat izin inti dicabut. Peringatan MUST digabung menjadi maksimal satu pesan per 60 detik.

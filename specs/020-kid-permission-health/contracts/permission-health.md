@@ -8,6 +8,7 @@ Kontrak ini aditif. Tidak mengubah bentuk record lama.
 - Payload: JSON `HealthSnapshot`, lihat bagian 2.
 - Batas: `RecordInput::MAX_PAYLOAD_BYTES` (64 KB).
 - Arah: perangkat anak ke perangkat orang tua lewat `SyncBatch` versi 1.
+- Waktu kirim: segera setelah status izin berubah. Polling 30 detik hanya cadangan.
 
 ## 2. HealthSnapshot v1
 

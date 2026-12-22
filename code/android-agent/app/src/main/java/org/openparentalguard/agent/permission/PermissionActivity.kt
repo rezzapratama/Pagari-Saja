@@ -97,19 +97,31 @@ class PermissionActivity : PagariActivity() {
         list.removeAllViews()
         list.addView(title(getString(R.string.perm_first_run_title)))
         list.addView(body(getString(R.string.perm_first_run_body)))
-        banner = body(getString(R.string.perm_limited_banner)).apply {
+        banner = body(
+            inactiveCoreCapabilities(states)
+                .mapNotNull { titleRes(it)?.let(::getString) }
+                .takeIf { it.isNotEmpty() }
+                ?.let { getString(R.string.perm_limited_banner_named, it.joinToString(", ")) }
+                ?: getString(R.string.perm_limited_banner),
+        ).apply {
             setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_negative_text))
             visibility = if (overall == HealthOverall.COMPLETE) TextView.GONE else TextView.VISIBLE
         }
         list.addView(banner)
         val byId = states.associateBy { it.capabilityId }
         for (cap in opgCapabilities()) {
+            val title = titleRes(cap.id) ?: continue
             val status = byId[cap.id]?.status ?: PermissionStatus.INACTIVE
+            val impact = impactRes(cap.id)
             list.addView(
                 PagariViews.row(
                     this,
-                    getString(titleRes(cap.id)),
-                    summary = "${getString(statusRes(status))} · ${getString(impactRes(cap.id))}",
+                    getString(title),
+                    summary = if (impact == null) {
+                        getString(statusRes(status))
+                    } else {
+                        "${getString(statusRes(status))} · ${getString(impact)}"
+                    },
                     statusColorRes = colorRes(status),
                     statusDescription = getString(statusRes(status)),
                     onClick = { openScreen(cap.id) },
@@ -216,7 +228,7 @@ class PermissionActivity : PagariActivity() {
         PermissionStatus.UNSUPPORTED -> R.color.pagari_text_mute
     }
 
-    private fun titleRes(id: String) = when (id) {
+    private fun titleRes(id: String): Int? = when (id) {
         "accessibility" -> R.string.perm_cap_accessibility
         "app_limit" -> R.string.perm_cap_app_limit
         "usage_access" -> R.string.perm_cap_usage_access
@@ -224,10 +236,11 @@ class PermissionActivity : PagariActivity() {
         "location" -> R.string.perm_cap_location
         "social_detection" -> R.string.perm_cap_social_detection
         "website_restriction" -> R.string.perm_cap_website_restriction
-        else -> R.string.perm_cap_battery_optimization
+        "battery_optimization" -> R.string.perm_cap_battery_optimization
+        else -> null
     }
 
-    private fun impactRes(id: String) = when (id) {
+    private fun impactRes(id: String): Int? = when (id) {
         "accessibility" -> R.string.perm_impact_accessibility
         "app_limit" -> R.string.perm_impact_app_limit
         "usage_access" -> R.string.perm_impact_usage_access
@@ -235,7 +248,8 @@ class PermissionActivity : PagariActivity() {
         "location" -> R.string.perm_impact_location
         "social_detection" -> R.string.perm_impact_social_detection
         "website_restriction" -> R.string.perm_impact_website_restriction
-        else -> R.string.perm_impact_battery_optimization
+        "battery_optimization" -> R.string.perm_impact_battery_optimization
+        else -> null
     }
 
     private fun finishOnboarding() {
