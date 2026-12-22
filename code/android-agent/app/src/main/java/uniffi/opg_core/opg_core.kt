@@ -896,6 +896,10 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -1071,6 +1075,10 @@ internal interface UniffiLib : Library {
     ): Byte
     fun uniffi_opg_core_fn_func_encode_release_report(`report`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_focus_remaining_ms(`session`: RustBuffer.ByValue,`nowMs`: Long,`startedElapsedMs`: Long,`elapsedNowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    fun uniffi_opg_core_fn_func_focus_reminder_due(`session`: RustBuffer.ByValue,`nowMs`: Long,`startedElapsedMs`: Long,`elapsedNowMs`: Long,`reminderSent`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     fun uniffi_opg_core_fn_func_generate_keypair(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_generate_pairing_code(uniffi_out_err: UniffiRustCallStatus, 
@@ -1250,6 +1258,10 @@ internal interface UniffiLib : Library {
     fun uniffi_opg_core_checksum_func_domain_blocked(
     ): Short
     fun uniffi_opg_core_checksum_func_encode_release_report(
+    ): Short
+    fun uniffi_opg_core_checksum_func_focus_remaining_ms(
+    ): Short
+    fun uniffi_opg_core_checksum_func_focus_reminder_due(
     ): Short
     fun uniffi_opg_core_checksum_func_generate_keypair(
     ): Short
@@ -1455,6 +1467,12 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_encode_release_report() != 34529.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_focus_remaining_ms() != 60519.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_focus_reminder_due() != 24973.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_generate_keypair() != 59615.toShort()) {
@@ -8944,6 +8962,30 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCallWithError(ReleaseException) { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_encode_release_report(
         FfiConverterTypeReleaseReport.lower(`report`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Sisa waktu sesi untuk platform. Lihat [`FocusSession::remaining_ms`].
+         */ fun `focusRemainingMs`(`session`: FocusSession, `nowMs`: kotlin.ULong, `startedElapsedMs`: kotlin.ULong, `elapsedNowMs`: kotlin.ULong): kotlin.ULong {
+            return FfiConverterULong.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_focus_remaining_ms(
+        FfiConverterTypeFocusSession.lower(`session`),FfiConverterULong.lower(`nowMs`),FfiConverterULong.lower(`startedElapsedMs`),FfiConverterULong.lower(`elapsedNowMs`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Apakah pengingat lima menit perlu dikirim. Lihat [`FocusSession::reminder_due`].
+         */ fun `focusReminderDue`(`session`: FocusSession, `nowMs`: kotlin.ULong, `startedElapsedMs`: kotlin.ULong, `elapsedNowMs`: kotlin.ULong, `reminderSent`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_focus_reminder_due(
+        FfiConverterTypeFocusSession.lower(`session`),FfiConverterULong.lower(`nowMs`),FfiConverterULong.lower(`startedElapsedMs`),FfiConverterULong.lower(`elapsedNowMs`),FfiConverterBoolean.lower(`reminderSent`),_status)
 }
     )
     }

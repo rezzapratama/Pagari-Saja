@@ -85,6 +85,29 @@ pub fn focus_exempt(package: &str, always_allowed: &[String]) -> bool {
         || always_allowed.iter().any(|allowed| allowed == package)
 }
 
+/// Sisa waktu sesi untuk platform. Lihat [`FocusSession::remaining_ms`].
+#[uniffi::export]
+pub fn focus_remaining_ms(
+    session: &FocusSession,
+    now_ms: u64,
+    started_elapsed_ms: u64,
+    elapsed_now_ms: u64,
+) -> u64 {
+    session.remaining_ms(now_ms, started_elapsed_ms, elapsed_now_ms)
+}
+
+/// Apakah pengingat lima menit perlu dikirim. Lihat [`FocusSession::reminder_due`].
+#[uniffi::export]
+pub fn focus_reminder_due(
+    session: &FocusSession,
+    now_ms: u64,
+    started_elapsed_ms: u64,
+    elapsed_now_ms: u64,
+    reminder_sent: bool,
+) -> bool {
+    session.reminder_due(now_ms, started_elapsed_ms, elapsed_now_ms, reminder_sent)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

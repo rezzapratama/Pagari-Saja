@@ -118,6 +118,11 @@
     <string name="camera_screen">skrin</string>
     <string name="sync_notice_title">Pagari Saja aktif</string>
     <string name="sync_notice_channel">Pemberitahuan pemantauan ibu bapa</string>
+    <string name="focus_channel">Mod fokus</string>
+    <string name="focus_notice_title">Mod fokus aktif</string>
+    <string name="focus_notice_text">Baki %1$s</string>
+    <string name="focus_reminder_title">5 minit lagi</string>
+    <string name="focus_reminder_text">Mod fokus tamat dalam 5 minit.</string>
     <string name="more_options">Pilihan lain</string>
     <string name="section_pairing">Pemasangan</string>
     <string name="section_permissions">Kebenaran</string>

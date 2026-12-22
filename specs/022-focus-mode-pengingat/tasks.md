@@ -44,10 +44,10 @@
 
 **Independent Test**: Mulai sesi 10 menit dan periksa notifikasi pengingat muncul sekali.
 
-- [ ] T013 [US2] Simpan sesi yang diterima ke `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` setelah tarik aturan berhasil. Bila ponsel offline saat sesi dimulai, tandai `waiting` dan berlaku penuh saat tersambung.
-- [ ] T014 [P] [US2] Tambah notifikasi tetap sisa waktu dan pengingat lima menit di layanan latar yang ada (`code/android-agent/.../service/`), dengan tanda `reminder_sent` agar tidak berulang.
-- [ ] T015 [P] [US2] Tambah teks layar aplikasi diblokir (sisa waktu dan jam selesai) di `code/android-agent/app/src/main/res/values/strings.xml`, tanpa kontrol berhenti di ponsel anak.
-- [ ] T016 [P] [US2] Tambah uji JVM: pengingat hanya sekali, sisa waktu ≤ 5 menit memicu, sesi selesai menghapus notifikasi (di `FocusStoreTest.kt`).
+- [x] T013 [US2] Simpan sesi yang diterima ke `FocusStore` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` setelah tarik aturan berhasil. Bila ponsel offline saat sesi dimulai, tandai `waiting` dan berlaku penuh saat tersambung.
+- [x] T014 [P] [US2] Tambah notifikasi tetap sisa waktu dan pengingat lima menit di layanan latar yang ada (`code/android-agent/.../service/`), dengan tanda `reminder_sent` agar tidak berulang.
+- [x] T015 [P] [US2] Tambah teks layar aplikasi diblokir (sisa waktu dan jam selesai) di `code/android-agent/app/src/main/res/values/strings.xml`, tanpa kontrol berhenti di ponsel anak.
+- [x] T016 [P] [US2] Tambah uji JVM: pengingat hanya sekali, sisa waktu ≤ 5 menit memicu, sesi selesai menghapus notifikasi (di `FocusStoreTest.kt`).
 - [ ] T017 [US2] (butuh perangkat) Uji perangkat: blokir nyata, notifikasi sisa waktu, dan satu pengingat.
 
 ## Phase 5: User Story 3 - Sesi bertahan saat offline atau restart (P3)
@@ -59,7 +59,7 @@
 - [ ] T018 [US3] Pakai sisa waktu terkecil di jalur penegakan Android dan hapus sesi bila waktu habis (di `SyncClient.kt`/`FocusStore.kt`).
 - [ ] T019 [P] [US3] Tambah paket sesi ke penangguhan di `code/android-agent/.../sync/DeviceOwnerTier.kt` dan uji fungsi murninya.
 - [ ] T020 [P] [US3] Pulihkan sesi setelah restart dari preferensi, tanpa jaringan (di `FocusStore.kt` dan boot flow yang ada).
-- [ ] T021 [P] [US3] Bersihkan sesi dan preferensi saat unpair di `code/android-agent/.../sync/SyncClient.kt` dan saat "lupakan" di dashboard.
+- [x] T021 [P] [US3] Bersihkan sesi dan preferensi saat unpair di `code/android-agent/.../sync/SyncClient.kt` dan saat "lupakan" di dashboard.
 - [ ] T022 [US3] (butuh perangkat) Uji perangkat: offline, restart, jam dimajukan, coba hentikan dari ponsel anak.
 
 ## Phase 6: Polish

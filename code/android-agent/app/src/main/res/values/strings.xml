@@ -123,6 +123,11 @@
     <string name="camera_screen">layar</string>
     <string name="sync_notice_title">Pagari Saja aktif</string>
     <string name="sync_notice_channel">Pemberitahuan pemantauan orang tua</string>
+    <string name="focus_channel">Mode fokus</string>
+    <string name="focus_notice_title">Mode fokus aktif</string>
+    <string name="focus_notice_text">Sisa %1$s</string>
+    <string name="focus_reminder_title">5 menit lagi</string>
+    <string name="focus_reminder_text">Mode fokus berakhir dalam 5 menit.</string>
     <string name="web_filter_notice_title">Filter web aktif</string>
     <string name="web_filter_notice_text">Lalu lintas DNS anak difilter sesuai aturan orang tua.</string>
     <string name="web_filter_channel">Filter web</string>

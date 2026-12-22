@@ -2,6 +2,7 @@ package org.openparentalguard.agent.sync
 
 import android.content.Context
 import android.net.VpnService
+import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
 import java.io.OutputStreamWriter
@@ -165,6 +166,7 @@ object SyncClient {
                             applyDeviceOwnerPolicies(context)
                             policiesApplied = true
                             pushStatus(host, port, token, pinned, context, DeviceOwnerTier.tier(context, hasReleaseCode))
+                            syncFocus(context)
                         }
                         true
                     } catch (e: Exception) {
@@ -204,6 +206,7 @@ object SyncClient {
                             applyDeviceOwnerPolicies(context)
                             policiesApplied = true
                             pushStatus(retry.host, retry.port, retry.token, retry.pin, context, DeviceOwnerTier.tier(context, hasReleaseCode))
+                            syncFocus(context)
                         }
                         remote.remoteTrafficOk()
                     } catch (e: Exception) {
@@ -213,6 +216,7 @@ object SyncClient {
                 }
                 // Also with the dashboard unreachable: limits still run out and Accessibility can still go off.
                 if (!policiesApplied) applyDeviceOwnerPolicies(context)
+                FocusNotice.update(context)
                 var waited = 0L
                 while (waited < POLL_INTERVAL_MS) {
                     Thread.sleep(PERMISSION_CHECK_MS)
@@ -222,6 +226,20 @@ object SyncClient {
                 }
             }
         }.start()
+    }
+
+    /**
+     * Menyalin sesi fokus dari aturan terakhir ke penyimpanan lokal.
+     * Sesi yang dihapus orang tua juga dihapus di sini.
+     */
+    private fun syncFocus(context: Context) {
+        val prefs = FocusStore.android(context)
+        val session = RulesStore.focus
+        if (session == null) {
+            if (FocusStore.load(prefs) != null) FocusStore.clear(prefs)
+        } else if (FocusStore.load(prefs) != session) {
+            FocusStore.save(prefs, session, SystemClock.elapsedRealtime())
+        }
     }
 
     /**
@@ -492,6 +510,7 @@ object SyncClient {
         DeviceOwnerTier.release(context)
         RemoteNode.clear(context)
         RemoteKeyStore.clear(context)
+        FocusStore.clear(FocusStore.android(context))
         remote.reset()
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
         RulesStore.wipe(context)
