@@ -7,7 +7,7 @@ something that looks wrong — it may be intentional.**
 
 **WHY:** Fitur 028 memakai TalkBack sistem, bukan fork. Emulator API 37 tersedia. Walkthrough dijalankan pada layar yang dapat dibuka. Blokir dan Pemindai QR tidak diekspor, jadi tidak dapat dibuka dari shell.
 
-**Impact:** Label, fokus, live region, dan panduan diterapkan. Tiga layar utama dan bottom sheet lulus. Uji jebakan fokus dan skor audit Adaptivitas tetap menunggu sesi TalkBack interaktif atau keputusan peninjau. Rincian di `docs/ACCESSIBILITY.md`.
+**Impact:** Label, fokus, live region, dan panduan diterapkan. Empat alur utama dan bottom sheet lulus. Blokir terblokir. Uji jebakan fokus dan skor audit Adaptivitas tetap menunggu sesi TalkBack interaktif atau keputusan peninjau. Rincian di `docs/ACCESSIBILITY.md`.
 
 **Status:** active
 
