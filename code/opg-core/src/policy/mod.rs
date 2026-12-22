@@ -186,7 +186,17 @@ impl PolicyEngine {
                     category: None,
                 }
             }
-            None => decision,
+            None if crate::webfilter::domain::is_ip_literal(&text) => {
+                // Edge case 005: koneksi ke IP literal tanpa nama domain dibiarkan.
+                decision
+            }
+            // FR-011: tanpa daftar filter, host yang tidak bisa dinormalisasi pun diblokir.
+            None => DomainDecision {
+                blocked: true,
+                host: text,
+                matched_domain: None,
+                category: None,
+            },
         }
     }
 
@@ -315,6 +325,18 @@ mod tests {
         assert!(
             !engine
                 .check_domain_with_list("sekolah.example".into(), false)
+                .blocked
+        );
+        // IP literal tanpa nama domain dibiarkan (edge case 005).
+        assert!(
+            !engine
+                .check_domain_with_list("192.168.1.1".into(), false)
+                .blocked
+        );
+        // Teks tak ternormalisasi yang bukan IP tetap diblokir (FR-011).
+        assert!(
+            engine
+                .check_domain_with_list("exa mple.com".into(), false)
                 .blocked
         );
         // Dengan daftar tersedia, domain lain tidak diblokir.
