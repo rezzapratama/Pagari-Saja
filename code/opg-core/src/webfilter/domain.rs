@@ -3,22 +3,25 @@
 use crate::policy::matcher::check_domain;
 use crate::webfilter::model::MAX_DOMAIN;
 
-/// Nama domain bersih: tanpa skema, path, spasi, port, titik akhir; huruf kecil.
-///
-/// Mengembalikan `None` untuk alamat IP literal, nama kosong, atau karakter yang
-/// bukan bagian nama host. Riwayat dan filter sama-sama melewati fungsi ini.
-pub fn normalize_domain(raw: &str) -> Option<String> {
+/// Bagian host dari teks mentah: tanpa skema, path, userinfo, dan port numerik.
+fn host_part(raw: &str) -> &str {
     let text = raw.trim();
     let text = text.split_once("://").map(|(_, rest)| rest).unwrap_or(text);
     let text = text.split(['/', '?', '#']).next().unwrap_or("");
     let text = text.rsplit_once('@').map(|(_, host)| host).unwrap_or(text);
     // Drop a numeric port, but never treat an IPv6 literal as host:port.
-    let text = text
-        .rsplit_once(':')
+    text.rsplit_once(':')
         .filter(|(_, port)| !port.is_empty() && port.chars().all(|c| c.is_ascii_digit()))
         .map(|(host, _)| host)
-        .unwrap_or(text);
-    let host = text.trim_end_matches('.').to_ascii_lowercase();
+        .unwrap_or(text)
+}
+
+/// Nama domain bersih: tanpa skema, path, spasi, port, titik akhir; huruf kecil.
+///
+/// Mengembalikan `None` untuk alamat IP literal, nama kosong, atau karakter yang
+/// bukan bagian nama host. Riwayat dan filter sama-sama melewati fungsi ini.
+pub fn normalize_domain(raw: &str) -> Option<String> {
+    let host = host_part(raw).trim_end_matches('.').to_ascii_lowercase();
     if host.is_empty() || host.chars().count() > MAX_DOMAIN {
         return None;
     }
@@ -33,6 +36,24 @@ pub fn normalize_domain(raw: &str) -> Option<String> {
         return None;
     }
     Some(host)
+}
+
+/// True bila teks menunjuk alamat IP literal, bukan nama domain.
+pub fn is_ip_literal(raw: &str) -> bool {
+    let text = raw.trim();
+    let text = text.split_once("://").map(|(_, rest)| rest).unwrap_or(text);
+    let text = text.split(['/', '?', '#']).next().unwrap_or("");
+    let text = text.rsplit_once('@').map(|(_, host)| host).unwrap_or(text);
+    let text = text.trim_matches(['[', ']']);
+    // Cek utuh dulu: "fe80::1" bisa disalahartikan sebagai host:port.
+    if text.parse::<std::net::IpAddr>().is_ok() {
+        return true;
+    }
+    // Lalu tanpa port numerik atau bracket, mis. "[::1]:8080" atau "1.2.3.4:80".
+    host_part(raw)
+        .trim_matches(['[', ']'])
+        .parse::<std::net::IpAddr>()
+        .is_ok()
 }
 
 /// True bila domain ada di daftar blokir, termasuk sebagai subdomain.
@@ -99,6 +120,15 @@ mod tests {
             Some("contoh.com".into())
         );
         assert_eq!(normalize_domain(&"a".repeat(MAX_DOMAIN + 1)), None);
+    }
+
+    #[test]
+    fn tells_ip_literals_apart_from_domains() {
+        assert!(is_ip_literal("192.168.1.1"));
+        assert!(is_ip_literal("https://[::1]:8080/x"));
+        assert!(is_ip_literal("fe80::1"));
+        assert!(!is_ip_literal("contoh.com"));
+        assert!(!is_ip_literal("exa mple.com"));
     }
 
     #[test]

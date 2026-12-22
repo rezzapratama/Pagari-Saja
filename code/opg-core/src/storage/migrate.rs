@@ -67,7 +67,9 @@ pub fn run(storage: &Storage, dir: &Path, now_ms: u64) -> Result<MigrationReport
     for (_, record) in &pending {
         let (nonce, payload) = storage.seal(record)?;
         tx.execute(
-            "INSERT INTO records (id, kind, device_id, occurred_at_ms, nonce, payload)
+            // Idempoten: record yang sudah ada dari run sebelumnya dilewati,
+            // bukan menggagalkan seluruh migrasi.
+            "INSERT OR IGNORE INTO records (id, kind, device_id, occurred_at_ms, nonce, payload)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             rusqlite::params![
                 record.id,
@@ -95,7 +97,9 @@ pub fn run(storage: &Storage, dir: &Path, now_ms: u64) -> Result<MigrationReport
         let path = dir.join(&name);
         let renamed = dir.join(format!("{name}.migrated"));
         if let Err(e) = std::fs::rename(&path, &renamed) {
+            // Jangan klaim sudah pindah: run berikutnya mencoba rename lagi.
             eprintln!("could not rename {name}: {e}");
+            continue;
         }
         report.files.push(name);
         report.migrated += 1;
@@ -206,10 +210,11 @@ mod tests {
     }
 
     #[test]
-    fn a_failure_midway_keeps_every_source() {
+    fn a_retry_after_a_partial_run_is_not_stuck() {
         let dir = TempDir::new("migrate-failure");
         std::fs::write(dir.dir().join("rules.json"), r#"["a"]"#).unwrap();
         let storage = open(&dir);
+        // Simulasikan record yang sudah tertulis sebelum run sebelumnya berhenti.
         storage
             .append(RecordInput {
                 id: "legacy-v1:rules.json".into(),
@@ -219,14 +224,19 @@ mod tests {
                 payload_json: "{}".into(),
             })
             .unwrap();
-        assert!(storage
+        let report = storage
             .migrate_legacy_json(dir.dir().to_string_lossy().into_owned())
-            .is_err());
-        assert!(dir.dir().join("rules.json").exists());
-        assert!(!dir.dir().join("rules.json.migrated").exists());
-        // The marker was rolled back: the next run retries.
-        let retry = storage.migrate_legacy_json(dir.dir().to_string_lossy().into_owned());
-        assert!(retry.is_err());
+            .unwrap();
+        assert_eq!((report.migrated, report.skipped), (1, 0));
+        assert!(dir.dir().join("rules.json.migrated").exists());
+        // Tidak ada record ganda.
+        assert_eq!(
+            storage
+                .query(RecordKind::Event, 0, u64::MAX, 1000, 0)
+                .unwrap()
+                .len(),
+            1
+        );
     }
 
     #[test]
