@@ -17,6 +17,16 @@ pub const KDF_VERSION: u32 = 2;
 /// Cadangan sebelum migrasi skema. Nama tetap agar uji dan panduan cepat cocok.
 pub const MIGRATION_BACKUP: &str = "migration_backup_v1";
 
+/// Cadangan khusus basis data ini: dua basis data di satu direktori tidak
+/// boleh memakai cadangan yang sama.
+pub fn migration_backup_path(path: &Path) -> std::path::PathBuf {
+    let name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("state.db");
+    path.with_file_name(format!("{name}.{MIGRATION_BACKUP}"))
+}
+
 const RECORDS_DDL: &str = "
 CREATE TABLE IF NOT EXISTS records (
     id TEXT PRIMARY KEY NOT NULL,
@@ -91,10 +101,10 @@ pub fn kdf_salt(conn: &Connection) -> Option<Vec<u8>> {
 /// Idempoten: versi 2 tidak masuk lagi. Bila proses berhenti di tengah,
 /// transaksi dibatalkan dan cadangan yang sudah ada dipakai ulang.
 fn migrate_v1_to_v2(conn: &mut Connection, path: &Path) -> Result<(), StorageError> {
-    let backup = path.with_file_name(MIGRATION_BACKUP);
+    let backup = migration_backup_path(path);
     if !backup.exists() {
         // VACUUM INTO menyalin isi WAL juga. Rename membuat cadangan final atomik.
-        let tmp = path.with_file_name(format!("{MIGRATION_BACKUP}.tmp"));
+        let tmp = backup.with_extension("tmp");
         let _ = std::fs::remove_file(&tmp);
         let tmp_text = tmp.to_str().ok_or(StorageError::InvalidPath)?;
         conn.execute("VACUUM INTO ?1", [tmp_text])
@@ -172,8 +182,16 @@ mod tests {
     fn cleanup(path: &Path) {
         let _ = std::fs::remove_file(path);
         let _ = std::fs::remove_file(path.with_file_name(MIGRATION_BACKUP));
+        let _ = std::fs::remove_file(migration_backup_path(path));
         let _ = std::fs::remove_file(path.with_extension("db-wal"));
         let _ = std::fs::remove_file(path.with_extension("db-shm"));
+    }
+
+    #[test]
+    fn dua_basis_data_memakai_cadangan_berbeda() {
+        let a = temp_path("backup-a");
+        let b = temp_path("backup-b");
+        assert_ne!(migration_backup_path(&a), migration_backup_path(&b));
     }
 
     #[test]
@@ -196,7 +214,7 @@ mod tests {
         assert_eq!(kept, 1);
         drop(conn);
 
-        let backup = path.with_file_name(MIGRATION_BACKUP);
+        let backup = migration_backup_path(&path);
         assert!(backup.exists());
         let backup_conn = Connection::open(&backup).unwrap();
         let old: u32 = backup_conn

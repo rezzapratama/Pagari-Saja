@@ -1006,7 +1006,7 @@ async function refreshLocationMap() {
     dot.setAttribute("cy", String(y(sample.lat)));
     dot.setAttribute("r", "2");
     dot.style.fill = sample.trusted ? "var(--color-text-mute)" : "var(--color-warning-deep)";
-    const label = `${formatDateTime(sample.time_ms, uiLanguage)} · ${sample.lat.toFixed(5)}, ${sample.lon.toFixed(5)} (±${Math.round(sample.accuracy_m)} m)${sample.trusted ? "" : " · tidak tepercaya"}`;
+    const label = `${formatDateTime(sample.time_ms, uiLanguage)}${impossibleTime(sample.time_ms)} · ${sample.lat.toFixed(5)}, ${sample.lon.toFixed(5)} (±${Math.round(sample.accuracy_m)} m)${sample.trusted ? "" : " · tidak tepercaya"}`;
     const title = document.createElementNS(ns, "title");
     title.textContent = label;
     dot.appendChild(title);
@@ -2269,7 +2269,7 @@ async function refreshGeofenceEvents() {
   listEl.append(
     ...recent.map((e) => {
       const li = document.createElement("li");
-      const when = formatDateTime(e.timestamp * MS_PER_SECOND, uiLanguage);
+      const when = formatDateTime(e.timestamp * MS_PER_SECOND, uiLanguage) + impossibleTime(e.timestamp * MS_PER_SECOND);
       const who = names.get(e.token) ?? "perangkat tidak terpasang";
       li.textContent = `${when} — ${who} ${e.entered ? "masuk" : "keluar"} ${e.zone}`;
       return li;
@@ -2340,7 +2340,7 @@ async function refreshSos() {
   listEl.replaceChildren(
     ...alerts.map((alert) => {
       const li = document.createElement("li");
-      const when = formatDateTime(alert.time * MS_PER_SECOND, uiLanguage);
+      const when = formatDateTime(alert.time * MS_PER_SECOND, uiLanguage) + impossibleTime(alert.time * MS_PER_SECOND);
       const where =
         alert.lat !== null && alert.lon !== null
           ? ` at ${alert.lat.toFixed(COORD_DECIMALS)}, ${alert.lon.toFixed(COORD_DECIMALS)}`
