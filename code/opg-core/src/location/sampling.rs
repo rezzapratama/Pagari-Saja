@@ -23,6 +23,10 @@ impl Default for SamplingPolicy {
 impl SamplingPolicy {
     /// Terima sampel bila cukup waktu ATAU cukup jarak sejak sampel terakhir.
     pub fn accepts(&self, last: Option<&LocationFix>, next: &LocationFix) -> bool {
+        // Sampel tidak tepercaya tidak boleh menjadi dasar sampel berikutnya.
+        if !next.trusted {
+            return false;
+        }
         let Some(last) = last else {
             return true;
         };
@@ -83,6 +87,14 @@ mod tests {
     fn clock_going_back_does_not_count_as_elapsed() {
         let last = fix(100_000, -6.2, 106.8);
         let next = fix(50_000, -6.2, 106.8);
+        assert!(!SamplingPolicy::default().accepts(Some(&last), &next));
+    }
+
+    #[test]
+    fn untrusted_sample_is_rejected() {
+        let last = fix(0, -6.2, 106.8);
+        let mut next = fix(60_000, -6.2, 106.8);
+        next.trusted = false;
         assert!(!SamplingPolicy::default().accepts(Some(&last), &next));
     }
 }
