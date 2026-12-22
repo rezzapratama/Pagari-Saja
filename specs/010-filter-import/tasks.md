@@ -88,4 +88,4 @@ MVP = US1. Lalu US2, lalu US3. Setiap story diakhiri ujinya sendiri. Jangan mena
 
 ## Phase 7: Convergence
 
-- [ ] T028 [P] Tolak berkas kosong atau hanya komentar dengan pesan jelas, bukan menerima langganan tanpa domain, di `code/opg-core/src/webfilter/filterlist.rs` per edge case berkas kosong (missing)
+- [x] T028 [P] Tolak berkas kosong atau hanya komentar dengan pesan jelas, bukan menerima langganan tanpa domain, di `code/opg-core/src/webfilter/filterlist.rs` per edge case berkas kosong (missing)
