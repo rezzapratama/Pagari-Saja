@@ -285,10 +285,7 @@ fn set_device_rules(
     guard.set_device_rules(token.clone(), json)?;
     guard.record_audit(
         "device.rules",
-        &format!(
-            "device rules: {}",
-            token.chars().take(8).collect::<String>()
-        ),
+        &format!("device rules: {}", token.chars().take(8).collect::<String>()),
     );
     Ok(())
 }
@@ -1386,9 +1383,9 @@ fn commands<R: tauri::Runtime>(invoke: tauri::ipc::Invoke<R>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::{Value, json};
+    use serde_json::{json, Value};
     use tauri::test::{
-        INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, mock_context, noop_assets,
+        get_ipc_response, mock_builder, mock_context, noop_assets, MockRuntime, INVOKE_KEY,
     };
 
     fn call(
@@ -1433,14 +1430,12 @@ mod tests {
         assert_eq!(call(&webview, "list_paired_devices", json!({})), locked);
         assert_eq!(call(&webview, "get_pairing_info", json!({})), locked);
         assert!(call(&webview, "lock_status", json!({})).is_ok());
-        assert!(
-            call(
-                &webview,
-                "create_passphrase",
-                json!({ "passphrase": "correct horse" })
-            )
-            .is_ok()
-        );
+        assert!(call(
+            &webview,
+            "create_passphrase",
+            json!({ "passphrase": "correct horse" })
+        )
+        .is_ok());
         assert_eq!(
             call(&webview, "list_paired_devices", json!({})),
             Ok(json!([]))
@@ -1448,23 +1443,19 @@ mod tests {
 
         assert!(call(&webview, "lock_dashboard", json!({})).is_ok());
         assert_eq!(call(&webview, "list_paired_devices", json!({})), locked);
-        assert!(
-            call(
-                &webview,
-                "unlock_dashboard",
-                json!({ "passphrase": "wrong one" })
-            )
-            .is_err()
-        );
+        assert!(call(
+            &webview,
+            "unlock_dashboard",
+            json!({ "passphrase": "wrong one" })
+        )
+        .is_err());
         assert_eq!(call(&webview, "list_paired_devices", json!({})), locked);
-        assert!(
-            call(
-                &webview,
-                "unlock_dashboard",
-                json!({ "passphrase": "correct horse" })
-            )
-            .is_ok()
-        );
+        assert!(call(
+            &webview,
+            "unlock_dashboard",
+            json!({ "passphrase": "correct horse" })
+        )
+        .is_ok());
         assert_eq!(
             call(&webview, "list_paired_devices", json!({})),
             Ok(json!([]))

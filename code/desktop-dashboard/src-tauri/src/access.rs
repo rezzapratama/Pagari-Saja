@@ -4,7 +4,7 @@
 //! tombol saja bisa dibatalkan dari developer tools webview.
 //! Perintah yang belum diklasifikasi hanya boleh dijalankan pemilik.
 
-use opg_core::roles::{Action, Role, allowed};
+use opg_core::roles::{allowed, Action, Role};
 
 /// Aksi untuk satu perintah. `None` = belum diklasifikasi.
 pub fn command_action(command: &str) -> Option<Action> {

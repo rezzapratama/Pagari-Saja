@@ -277,11 +277,9 @@ mod tests {
             .revoke_signed(&owner, "ibu", &"ab".repeat(32), 77)
             .unwrap();
         assert_eq!(revoked.revoked_at_ms, Some(77));
-        assert!(
-            store
-                .revoke_signed(&owner, "ibu", &"ab".repeat(32), 78)
-                .is_err()
-        );
+        assert!(store
+            .revoke_signed(&owner, "ibu", &"ab".repeat(32), 78)
+            .is_err());
     }
 
     #[test]
