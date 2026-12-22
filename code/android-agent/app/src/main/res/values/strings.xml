@@ -123,6 +123,9 @@
     <string name="camera_screen">layar</string>
     <string name="sync_notice_title">Pagari Saja aktif</string>
     <string name="sync_notice_channel">Pemberitahuan pemantauan orang tua</string>
+    <string name="web_filter_notice_title">Filter web aktif</string>
+    <string name="web_filter_notice_text">Lalu lintas DNS anak difilter sesuai aturan orang tua.</string>
+    <string name="web_filter_channel">Filter web</string>
     <string name="more_options">Opsi lainnya</string>
     <string name="back">Kembali</string>
     <string name="report_detail">Detail</string>

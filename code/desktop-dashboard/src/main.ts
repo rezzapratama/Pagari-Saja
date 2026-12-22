@@ -2427,6 +2427,12 @@ async function refreshNotifications() {
   );
 }
 
+/** Waktu record bisa mustahil bila jam perangkat salah: tandai, jangan diamkan. */
+function impossibleTime(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0 || ms > Date.now()) return " ⚠ waktu tidak valid";
+  return "";
+}
+
 async function refreshDomainHistory() {
   const [entries, devices, apps] = await Promise.all([
     invoke<DomainEntry[]>("list_domain_history"),
@@ -2440,7 +2446,7 @@ async function refreshDomainHistory() {
   listEl.replaceChildren(
     ...entries.slice(0, 100).map((entry) => {
       const li = document.createElement("li");
-      const when = formatDateTime(entry.time, uiLanguage);
+      const when = formatDateTime(entry.time, uiLanguage) + impossibleTime(entry.time);
       const app = appForDomain(entry.domain, appByDomain);
       const appLabel = app ? ` [${app.name}]` : "";
       li.textContent = `${when} — ${names.get(entry.token) ?? "perangkat tidak terpasang"} — ${entry.domain}${appLabel} ×${entry.count} `;
