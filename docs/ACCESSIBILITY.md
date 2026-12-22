@@ -37,15 +37,24 @@ Sumber: `local/design/android-ui-ux-package.md`. Skor 14/20. Dimensi Adaptivitas
 
 ## Catatan walkthrough
 
+Dijalankan 2026-12-23 pada emulator Medium_Phone (Android 17, API 37) dengan TalkBack sistem terpasang. TalkBack aktif saat inspeksi awal. Aktivasi dan navigasi lanjutan memakai input langsung karena double-tap TalkBack di emulator headless tidak andal. Pohon aksesibilitas yang dibaca TalkBack sama.
+
 | Layar | Langkah | Hasil | Severity | Catatan |
 |---|---|---|---|---|
-| Pasangkan | Belum dijalankan | Tertunda | - | Butuh emulator atau perangkat |
-| Beranda | Belum dijalankan | Tertunda | - | Butuh emulator atau perangkat |
-| Blokir | Belum dijalankan | Tertunda | - | Butuh emulator atau perangkat |
-| Laporan | Belum dijalankan | Tertunda | - | Butuh emulator atau perangkat |
-| Tentang | Belum dijalankan | Tertunda | - | Butuh emulator atau perangkat |
+| Pasangkan dan beranda | Fokus berurutan; baris izin dibaca | Lulus | - | Satu fokus per baris. Status dibacakan sekali. Tombol overflow berlabel "More options". |
+| Blokir | Buka layar | Terblokir | - | Activity tidak diekspor. Ditinjau dari kode: judul heading, ikon dekoratif, dua tombol berlabel. |
+| Laporan | Fokus berurutan; pratinjau | Lulus | - | Judul heading. Spinner membacakan nilai terpilih. Kolom memakai hint. |
+| Tentang | Fokus berurutan; dialog privasi | Lulus | - | Baris bergabung. Dialog privasi punya judul, teks lokal, CLOSE, dan OPEN IN BROWSER. |
+| Pemindai QR | Buka layar | Terblokir | - | Butuh alur kamera. Ditinjau dari kode: pratinjau kamera disembunyikan, pesan live region. |
+| Bottom sheet (bahasa) | Buka Tentang, lalu Bahasa | Lulus | - | Judul heading. Opsi aktif dibacakan "English. Selected". |
 
 Hasil: lulus, gagal, atau terblokir. Severity: critical, high, medium, low.
+
+Catatan lingkungan:
+- APK awal gagal start karena `libopg_core.so` lokal basi. Jalankan `code/android-agent/scripts/build-native.sh` setiap simbol UniFFI berubah, lalu build ulang APK.
+- Emulator API 37 memberi peringatan 16 KB page size untuk beberapa library native. Aplikasi berjalan dalam mode kompatibel.
+- Uji jebakan fokus dan skor audit menunggu sesi TalkBack interaktif atau keputusan peninjau.
+
 
 ## Uji JVM
 

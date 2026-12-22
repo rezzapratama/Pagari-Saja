@@ -118,11 +118,7 @@ class PermissionActivity : PagariActivity() {
                 PagariViews.row(
                     this,
                     getString(title),
-                    summary = if (impact == null) {
-                        getString(statusRes(status))
-                    } else {
-                        "${getString(statusRes(status))} · ${getString(impact)}"
-                    },
+                    summary = impact?.let { getString(it) },
                     statusColorRes = colorRes(status),
                     statusDescription = getString(statusRes(status)),
                     onClick = { openScreen(cap.id) },

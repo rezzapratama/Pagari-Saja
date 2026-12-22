@@ -3,11 +3,11 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
-## 2026-12-23 — TalkBack: uji runtime ditunda
+## 2026-12-23 — TalkBack: uji runtime sebagian selesai
 
-**WHY:** Fitur 028 memakai TalkBack sistem, bukan fork. Walkthrough TalkBack butuh emulator atau perangkat dengan TalkBack. `adb devices` menunjukkan tidak ada perangkat terpasang di sesi ini. Uji JVM dan build sudah lulus.
+**WHY:** Fitur 028 memakai TalkBack sistem, bukan fork. Emulator API 37 tersedia. Walkthrough dijalankan pada layar yang dapat dibuka. Blokir dan Pemindai QR tidak diekspor, jadi tidak dapat dibuka dari shell.
 
-**Impact:** Label, fokus, live region, dan panduan sudah diterapkan. Walkthrough lima layar, skor audit Adaptivitas, dan uji jebakan fokus menunggu perangkat. Pemicu tinjau: emulator atau ponsel Android tersedia. Rincian di `docs/ACCESSIBILITY.md` dan `specs/028-talkback-aksesibilitas/`.
+**Impact:** Label, fokus, live region, dan panduan diterapkan. Tiga layar utama dan bottom sheet lulus. Uji jebakan fokus dan skor audit Adaptivitas tetap menunggu sesi TalkBack interaktif atau keputusan peninjau. Rincian di `docs/ACCESSIBILITY.md`.
 
 **Status:** active
 
