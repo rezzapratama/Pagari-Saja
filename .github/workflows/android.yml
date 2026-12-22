@@ -2,6 +2,7 @@ name: Android
 
 on:
   push:
+    branches: [main]
     paths:
       - "code/android-agent/**"
       - "code/opg-core/**"
@@ -43,7 +44,4 @@ jobs:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
       - run: ./gradlew assembleDebug
       - run: ./gradlew testDebugUnitTest
-      # Known local flake with this project's installed SDK/lint-tooling
-      # version; non-blocking until verified clean on a real CI run.
       - run: ./gradlew lint
-        continue-on-error: true
