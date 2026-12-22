@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-22 — Tunda RUSTSEC-2026-0620 (curve25519-dalek 4.1.3)
+
+**WHY:** `cargo audit` di dashboard melaporkan RUSTSEC-2026-0620 (Scalar Multiplication Arithmetic Bug in AVX-512 Backend). Patch hanya ada di curve25519-dalek >= 5.1.0. Versi 4.1.3 ditarik oleh ed25519-dalek 2.2.0, spake2 0.4.0, dan x25519-dalek 2.0.1, yang belum mendukung 5.x.
+
+**Impact:** Tidak ada upgrade yang kompatibel. Build memakai Rust stable (`dtolnay/rust-toolchain@stable` di CI), sedangkan backend AVX-512 curve25519-dalek membutuhkan target feature nightly. Fitur crate yang aktif (`alloc`, `digest`, `zeroize`, `precomputed-tables`) tidak memilih backend SIMD. Jangan paksa curve25519-dalek 5.x lewat patch; tinjau ulang saat rantai dependensi mendukung. Bukti: `cargo tree -i curve25519-dalek` dan `cargo tree -e features -i curve25519-dalek`.
+
+**Status:** active
+
 ## 2026-12-22 — Dorong status izin segera, polling tetap 30 detik
 
 **WHY:** SC-003 dan SC-007 menuntut status sampai ke orang tua dalam kurang dari 10 detik. Polling 30 detik tidak bisa memenuhinya.

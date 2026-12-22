@@ -147,4 +147,4 @@ Semua tugas memakai format `- [ ] TNNN [P?] [US?] Deskripsi dengan path`.
 
 ## Phase 7: Convergence
 
-- [ ] T025 Tindak lanjuti RUSTSEC-2026-0620 (curve25519-dalek 4.1.3 lewat ed25519-dalek/spake2/x25519-dalek): naikkan ke >=5.1.0 saat dependensi pendukung siap, atau catat mitigasinya, di `code/opg-core/Cargo.toml` per audit SC-001 (partial)
+- [x] T025 Tindak lanjuti RUSTSEC-2026-0620 (curve25519-dalek 4.1.3 lewat ed25519-dalek/spake2/x25519-dalek): naikkan ke >=5.1.0 saat dependensi pendukung siap, atau catat mitigasinya, di `code/opg-core/Cargo.toml` per audit SC-001 (partial)
