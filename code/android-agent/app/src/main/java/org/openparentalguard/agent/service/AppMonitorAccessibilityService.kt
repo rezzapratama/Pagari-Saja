@@ -57,6 +57,11 @@ class AppMonitorAccessibilityService : AccessibilityService() {
     // Enforcement reads a day of usage events; off the main thread, so screen events never wait on it.
     private val enforcer = HandlerThread("enforce").apply { start() }
     private val enforcerHandler = Handler(enforcer.looper)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    // Callback takeScreenshot berjalan di sini, bukan di main thread.
+    private val screenshotExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { task ->
+        Thread(task, "opg-screenshot").apply { isDaemon = true }
+    }
     // Enforcer thread only: kapan peringatan terakhir tampil per aplikasi.
     private val warnedAt = HashMap<String, Long>()
     private var screenReceiverOn = false // main thread only
@@ -65,8 +70,14 @@ class AppMonitorAccessibilityService : AccessibilityService() {
     // or a block arriving by sync while the app is open.
     private val recheck = object : Runnable {
         override fun run() {
-            countUsage().firstOrNull { enforce(it) }
-            enforcerHandler.postDelayed(this, RECHECK_MS)
+            // windows dan rootInActiveWindow hanya aman di main thread.
+            mainHandler.post {
+                val apps = countUsage()
+                enforcerHandler.post {
+                    apps.firstOrNull { enforce(it) }
+                    enforcerHandler.postDelayed(this, RECHECK_MS)
+                }
+            }
         }
     }
 
@@ -123,6 +134,7 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         handler.removeCallbacks(scanScreen)
         handler.removeCallbacks(windowsSettled)
         enforcer.quitSafely()
+        screenshotExecutor.shutdown()
         super.onDestroy()
     }
 
@@ -238,7 +250,7 @@ class AppMonitorAccessibilityService : AccessibilityService() {
      */
     private fun captureEvidence(app: String, keyword: String) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+        takeScreenshot(Display.DEFAULT_DISPLAY, screenshotExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(result: ScreenshotResult) {
                 val buffer = result.hardwareBuffer
                 val bitmap = try {
@@ -324,11 +336,13 @@ class AppMonitorAccessibilityService : AccessibilityService() {
      */
     fun captureScreenJpeg(): ByteArray? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        // Menunggu latch di main thread akan membekukan UI.
+        if (Looper.myLooper() == Looper.getMainLooper()) return null
         val latch = CountDownLatch(1)
         var result: ByteArray? = null
         takeScreenshot(
             android.view.Display.DEFAULT_DISPLAY,
-            mainExecutor,
+            screenshotExecutor,
             object : TakeScreenshotCallback {
                 override fun onSuccess(screenshot: ScreenshotResult) {
                     try {
