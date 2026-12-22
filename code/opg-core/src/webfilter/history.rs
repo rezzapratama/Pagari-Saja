@@ -52,6 +52,28 @@ impl QueueState {
             })
             .collect()
     }
+
+    /// Buang kunjungan yang sudah diterima dashboard. Domain yang masih punya
+    /// sisa tetap ada dengan waktu terakhirnya.
+    fn acknowledge(&mut self, delivered: Vec<WebVisit>) {
+        let mut sent: BTreeMap<String, u32> = BTreeMap::new();
+        for visit in delivered {
+            let entry = sent.entry(visit.domain).or_insert(0);
+            *entry = entry.saturating_add(visit.count);
+        }
+        for (domain, count) in sent {
+            if let Some(visit) = self.visits.get_mut(&domain) {
+                visit.count = visit.count.saturating_sub(count);
+            }
+            if self
+                .visits
+                .get(&domain)
+                .is_some_and(|visit| visit.count == 0)
+            {
+                self.visits.remove(&domain);
+            }
+        }
+    }
 }
 
 /// Antrean agregat yang dipegang agen Android; state JSON kecil di prefs.
@@ -89,6 +111,12 @@ impl VisitQueue {
         self.lock().visits()
     }
 
+    /// Tandai kunjungan yang sudah diterima dashboard. Kunjungan yang datang
+    /// setelah pengiriman tetap di antrean.
+    pub fn acknowledge(&self, delivered: Vec<WebVisit>) {
+        self.lock().acknowledge(delivered);
+    }
+
     pub fn len(&self) -> u32 {
         self.lock().visits.len() as u32
     }
@@ -123,6 +151,21 @@ mod tests {
         assert_eq!(visits.len(), 1);
         assert_eq!(visits[0].count, 2);
         assert_eq!(visits[0].time_ms, 20);
+    }
+
+    #[test]
+    fn acknowledging_keeps_visits_recorded_after_the_send() {
+        let queue = VisitQueue::new();
+        queue.record("a.com".into(), 10);
+        let sent = queue.visits();
+        queue.record("a.com".into(), 20); // datang setelah pengiriman
+        queue.record("b.com".into(), 30);
+        queue.acknowledge(sent);
+        let visits = queue.visits();
+        let a = visits.iter().find(|v| v.domain == "a.com").unwrap();
+        assert_eq!(a.count, 1);
+        assert_eq!(a.time_ms, 20);
+        assert!(visits.iter().any(|v| v.domain == "b.com"));
     }
 
     #[test]

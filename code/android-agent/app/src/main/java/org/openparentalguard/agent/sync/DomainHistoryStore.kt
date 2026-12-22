@@ -41,11 +41,11 @@ object DomainHistoryStore {
     /** Visits not yet accepted by the dashboard. */
     fun pending(context: Context): List<WebVisit> = synchronized(this) { queue(context).visits() }
 
-    /** Drops everything after the dashboard answered 200. */
+    /** Drops only the visits the dashboard answered 200 for. */
     @Synchronized
-    fun delivered(context: Context) {
+    fun delivered(context: Context, sent: List<WebVisit>) {
         val visits = queue(context)
-        visits.clear()
+        visits.acknowledge(sent)
         save(context, visits)
     }
 
