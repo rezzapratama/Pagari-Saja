@@ -89,4 +89,4 @@ MVP = US1 (P1). Lalu US2, lalu US3. Tiap story diakhiri dengan ujinya sendiri se
 ## Phase 7: Convergence
 
 - [x] T028 [P] Pakai `fix.trusted`: jangan biarkan sampel mock-location memicu transisi geofence, atau tandai peristiwanya sebagai dicurigai, di `code/opg-core/src/location/geofence.rs` dan `sampling.rs` per edge case lokasi palsu (partial)
-- [ ] T029 [P] Tandai waktu lokasi yang mustahil (jauh di masa depan) di tampilan lokasi dashboard `code/desktop-dashboard/src/main.ts` per edge case waktu perangkat salah (missing)
+- [x] T029 [P] Tandai waktu lokasi yang mustahil (jauh di masa depan) di tampilan lokasi dashboard `code/desktop-dashboard/src/main.ts` per edge case waktu perangkat salah (missing)
