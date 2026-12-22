@@ -237,28 +237,28 @@ Hasil `/speckit-analyze` setelah `f211a8a`. T023 dan T026 dianggap belum selesai
 
 ### User Story 1 (P1)
 
-- [ ] T047 [US1] Susun teks banner dari kemampuan inti yang tidak aktif di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`
-- [ ] T048 [US1] Uji teks banner untuk kombinasi lengkap, sebagian, dan kosong di `code/android-agent/app/src/test/java/org/openparentalguard/agent/permission/`
+- [x] T047 [US1] Susun teks banner dari kemampuan inti yang tidak aktif di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`
+- [x] T048 [US1] Uji teks banner untuk kombinasi lengkap, sebagian, dan kosong di `code/android-agent/app/src/test/java/org/openparentalguard/agent/permission/`
 
 ### User Story 2 (P2)
 
-- [ ] T049 [US2] Tampilkan label waktu dari `generated_at_ms` bila data bukan data langsung di `code/desktop-dashboard/src/permission-health.ts`
-- [ ] T050 [US2] Uji label waktu dan payload cacat di `code/desktop-dashboard/src/permission-health.test.ts`
-- [ ] T051 [US2] Tolak payload cacat sebelum render di `code/desktop-dashboard/src/permission-health.ts`
+- [x] T049 [US2] Tampilkan label waktu dari `generated_at_ms` bila data bukan data langsung di `code/desktop-dashboard/src/permission-health.ts`
+- [x] T050 [US2] Uji label waktu dan payload cacat di `code/desktop-dashboard/src/permission-health.test.ts`
+- [x] T051 [US2] Tolak payload cacat sebelum render di `code/desktop-dashboard/src/permission-health.ts`
 
 ### User Story 4 (P4)
 
-- [ ] T052 [US4] Periksa status izin tiap 5 detik dan dorong status segera saat berubah di `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/SyncForegroundService.kt`
-- [ ] T053 [US4] Uji dorongan segera tanpa menunggu interval 30 detik di `code/android-agent/app/src/test/java/org/openparentalguard/agent/`
+- [x] T052 [US4] Periksa status izin tiap 5 detik dan dorong status segera saat berubah di `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/SyncForegroundService.kt`
+- [x] T053 [US4] Uji dorongan segera tanpa menunggu interval 30 detik di `code/android-agent/app/src/test/java/org/openparentalguard/agent/`
 
 ### Polish
 
-- [ ] T054 [P] Hapus atau pakai `PermissionHealthStore.latest` dan `deleteAll`, lalu tetapkan retensi di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionHealthStore.kt`
-- [ ] T055 [P] Satukan penyusunan snapshot agar `PermissionMonitor` memakai jalur `PermissionCatalog` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/`
-- [ ] T056 [P] Lewati baris kemampuan tak dikenal, jangan memakai label baterai, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`
+- [x] T054 [P] Hapus atau pakai `PermissionHealthStore.latest` dan `deleteAll`, lalu tetapkan retensi di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionHealthStore.kt`
+- [x] T055 [P] Satukan penyusunan snapshot agar `PermissionMonitor` memakai jalur `PermissionCatalog` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/`
+- [x] T056 [P] Lewati baris kemampuan tak dikenal, jangan memakai label baterai, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`
 - [ ] T057 [P] Terjemahkan string 020 yang hilang ke `code/android-agent/app/src/main/res/values-ms-rMY/strings.xml`
-- [ ] T058 [P] Tambah uji kompatibilitas `RecordKind` baru untuk pembaca lama, atau catat alasan di `docs/decisions.md`
-- [ ] T059 Jalankan `cd code/android-agent && ./gradlew connectedDebugAndroidTest` di emulator, lalu catat bukti ulang untuk T040
+- [x] T058 [P] Tambah uji kompatibilitas `RecordKind` baru untuk pembaca lama, atau catat alasan di `docs/decisions.md`
+- [x] T059 Jalankan `cd code/android-agent && ./gradlew connectedDebugAndroidTest` di emulator, lalu catat bukti ulang untuk T040
 
 ### Dependencies
 

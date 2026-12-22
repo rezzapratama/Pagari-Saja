@@ -40,9 +40,20 @@ class PermissionCatalog(
 
     fun snapshot(childId: String, appVersion: String): HealthSnapshot {
         val states = states()
-        return HealthSnapshot(1u, childId, opgOverall(states), states, appVersion, now())
+        return snapshotOf(states, childId, appVersion, now())
     }
 }
+
+private const val SCHEMA_VERSION = 1u
+
+/** Snapshot dari status yang sudah dibaca. */
+fun snapshotOf(
+    states: List<PermissionState>,
+    childId: String,
+    appVersion: String,
+    nowMs: ULong,
+): HealthSnapshot =
+    HealthSnapshot(SCHEMA_VERSION, childId, opgOverall(states), states, appVersion, nowMs)
 
 /** Kemampuan inti yang belum aktif. "Tidak didukung" tidak dihitung mati. */
 fun inactiveCoreCapabilities(states: List<PermissionState>): List<String> =

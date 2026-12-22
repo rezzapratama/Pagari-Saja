@@ -3,12 +3,10 @@ package org.openparentalguard.agent.permission
 import android.content.Context
 import android.provider.Settings
 import org.json.JSONObject
-import uniffi.opg_core.HealthSnapshot
 import uniffi.opg_core.PermissionAlert
 import uniffi.opg_core.PermissionChange
 import uniffi.opg_core.PermissionStatus
 import uniffi.opg_core.buildAlert
-import uniffi.opg_core.overall
 import uniffi.opg_core.snapshotJson
 
 /**
@@ -37,14 +35,7 @@ object PermissionMonitor {
         } catch (e: Exception) {
             "?"
         }
-        val snapshot = HealthSnapshot(
-            1u,
-            childId,
-            overall(states),
-            states,
-            appVersion,
-            nowMs.toULong(),
-        )
+        val snapshot = snapshotOf(states, childId, appVersion, nowMs.toULong())
         val json = try {
             snapshotJson(snapshot)
         } catch (e: Exception) {

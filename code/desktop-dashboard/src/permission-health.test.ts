@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alertLine, healthLine, sortRows, type PermissionHealth } from "./permission-health.ts";
+import { ageLabel, alertLine, healthLine, sortRows, type PermissionAlert, type PermissionHealth, type PermissionState } from "./permission-health.ts";
 
 function health(overall: PermissionHealth["overall"]): PermissionHealth {
   return {
@@ -49,4 +49,26 @@ test("alertLine names revoked capabilities and stays empty otherwise", () => {
     dedupe_key: "sha256:x",
   });
   assert.match(line, /aksesibilitas/);
+});
+
+test("ageLabel is empty for fresh data and names older data", () => {
+  const now = 1_800_000_000_000;
+  assert.equal(ageLabel(now - 5_000, now), "");
+  assert.equal(ageLabel(now - 30_000, now), "30 detik lalu");
+  assert.equal(ageLabel(now - 5 * 60_000, now), "5 menit lalu");
+  assert.equal(ageLabel(now - 3 * 3_600_000, now), "3 jam lalu");
+  assert.equal(ageLabel(now - 2 * 86_400_000, now), "2 hari lalu");
+  assert.equal(ageLabel(Number.NaN, now), "");
+});
+
+test("healthLine adds the age label for old data", () => {
+  const old = { ...health("partial"), generated_at_ms: Date.now() - 120_000 };
+  assert.match(healthLine(old), /menit lalu/);
+});
+
+test("malformed payloads render nothing instead of throwing", () => {
+  assert.equal(healthLine(null), "");
+  assert.equal(healthLine({} as unknown as PermissionHealth), "");
+  assert.equal(alertLine({ changes: null } as unknown as PermissionAlert), "");
+  assert.deepEqual(sortRows(null as unknown as PermissionState[]), []);
 });
