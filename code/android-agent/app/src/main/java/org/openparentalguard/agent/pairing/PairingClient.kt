@@ -2,6 +2,7 @@ package org.openparentalguard.agent.pairing
 
 import android.os.Handler
 import android.os.Looper
+import org.openparentalguard.agent.report.LastErrorStore
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -25,24 +26,26 @@ data class PairingResult(
  * No JSON library: the request/response shape is two fixed fields.
  */
 object PairingClient {
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
     /** [requiredPin]: the cert the dashboard must present (PairingProtocol.pinForPairing), null on first pairing. */
-    fun pair(host: String, port: String, code: String, deviceName: String, requiredPin: String?, callback: (PairingResult) -> Unit) {
+    fun pair(host: String, port: String, code: String, deviceName: String, childId: String, requiredPin: String?, callback: (PairingResult) -> Unit) {
         Thread {
             val result = try {
-                doPair(host, port.toInt(), code, deviceName, requiredPin)
+                doPair(host, port.toInt(), code, deviceName, childId, requiredPin)
             } catch (e: javax.net.ssl.SSLHandshakeException) {
+                LastErrorStore.record(e.javaClass.simpleName)
                 if (requiredPin == null) PairingResult(false, null, e.message ?: "secure connection failed")
                 else PairingResult(false, null, "this phone is paired with another dashboard. Unpair it there first")
             } catch (e: Exception) {
+                LastErrorStore.record(e.javaClass.simpleName)
                 PairingResult(false, null, e.message ?: "connection failed")
             }
             mainHandler.post { callback(result) }
         }.start()
     }
 
-    private fun doPair(host: String, port: Int, code: String, deviceName: String, requiredPin: String?): PairingResult {
+    internal fun doPair(host: String, port: Int, code: String, deviceName: String, childId: String, requiredPin: String?): PairingResult {
         val url = URL("https://$host:$port/pair")
         val conn = url.openConnection() as HttpURLConnection
         val captured = StringBuilder()
@@ -53,7 +56,7 @@ object PairingClient {
         conn.readTimeout = 5000
         conn.setRequestProperty("Content-Type", "application/json")
 
-        OutputStreamWriter(conn.outputStream).use { it.write(PairingProtocol.requestBody(code, deviceName)) }
+        OutputStreamWriter(conn.outputStream).use { it.write(PairingProtocol.requestBody(code, deviceName, childId)) }
 
         val responseCode = conn.responseCode
         val stream = if (responseCode in 200..299) conn.inputStream else conn.errorStream

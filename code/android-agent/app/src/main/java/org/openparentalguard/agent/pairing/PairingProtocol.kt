@@ -10,8 +10,13 @@ import org.json.JSONObject
  * not escape control characters and broke on any whitespace or field reorder.
  */
 object PairingProtocol {
-    fun requestBody(code: String, deviceName: String): String =
-        JSONObject().put("code", code).put("device_name", deviceName).toString()
+    fun requestBody(code: String, deviceName: String, childId: String, purpose: String = "child"): String =
+        JSONObject()
+            .put("code", code)
+            .put("device_name", deviceName)
+            .put("child_id", childId)
+            .put("purpose", purpose)
+            .toString()
 
     /**
      * The cert a new pairing must present, or null to trust the first one seen.
@@ -22,6 +27,15 @@ object PairingProtocol {
      * mode should be re-provisioned, as nothing tells the two dashboards apart.
      */
     fun pinForPairing(token: String?, certPin: String?): String? = if (token != null) certPin else null
+
+    /**
+     * Identitas orang tua yang ditampilkan sebelum kepercayaan disimpan: alamat
+     * yang dihubungi dan potongan sidik jari sertifikat yang dipin.
+     */
+    fun parentIdentityLabel(host: String, port: String, certPin: String?): String {
+        val pin = certPin?.take(12)?.ifEmpty { null } ?: "-"
+        return "$host:$port · sertifikat $pin"
+    }
 
     fun parseResponse(json: String): PairingResult = try {
         val obj = JSONObject(json)

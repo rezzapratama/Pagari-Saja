@@ -1,9 +1,11 @@
 package org.openparentalguard.agent.pairing
 
 import uniffi.opg_core.KeyPair
+import uniffi.opg_core.PairUri
 import uniffi.opg_core.generateKeypair
 import uniffi.opg_core.generatePairingCode
 import uniffi.opg_core.open as opgOpen
+import uniffi.opg_core.parsePairUri as opgParsePairUri
 import uniffi.opg_core.seal as opgSeal
 
 /**
@@ -43,4 +45,7 @@ object E2EPairing {
      */
     fun open(recipient: KeyPair, senderPublic: ByteArray, aad: ByteArray, sealed: ByteArray): ByteArray =
         opgOpen(recipient, senderPublic, aad, sealed)
+
+    /** Urai URI QR. Validasi skema, versi, tujuan, dan rentang tetap di Rust. */
+    fun parsePairUri(uri: String): PairUri = opgParsePairUri(uri)
 }

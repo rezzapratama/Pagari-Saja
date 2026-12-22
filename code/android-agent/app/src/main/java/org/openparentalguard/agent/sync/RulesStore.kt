@@ -84,14 +84,19 @@ object RulesStore {
         private set
 
     /**
-     * Replaces every rule atomically. Returns false on an invalid payload;
-     * the last good rules stay. Callers write the cache only after true.
+     * Replaces every rule atomically. Returns false on an invalid payload or a
+     * stale expected version; the last good rules stay. Callers write the cache
+     * only after true.
      */
     @Synchronized
-    fun replace(json: String): Boolean {
+    fun replace(json: String, expectedVersion: ULong? = null): Boolean {
         val target = engine ?: PolicyEngine().also { engine = it }
         return try {
-            target.replaceRulesJson(json)
+            if (expectedVersion == null) {
+                target.replaceRulesJson(json)
+            } else {
+                target.applyRulesJsonVersioned(json, expectedVersion)
+            }
             zones = SyncProtocol.parseZones(json)
             emergencyContact = SyncProtocol.parseEmergencyContact(json)
             val request = SyncProtocol.parseContentRequest(json)
@@ -104,10 +109,13 @@ object RulesStore {
         }
     }
 
+    /** Versi kebijakan terakhir yang diterapkan. Dikirim sebagai ack. */
+    val rulesVersion: ULong get() = engine?.rulesVersion() ?: 0uL
+
     /** Empties the rules after the parent unpaired this phone. */
     @Synchronized
     fun clear() {
-        engine?.clear()
+        engine = null
         zones = emptyList()
         emergencyContact = ""
         contentRequest = null
@@ -190,6 +198,7 @@ object RulesStore {
     /** Drops the database and its wrapped key (unpair). */
     fun wipe(context: Context) {
         storage = null
+        engine = null
         StorageKey.clear(context)
     }
 

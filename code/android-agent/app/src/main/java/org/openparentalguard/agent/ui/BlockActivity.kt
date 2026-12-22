@@ -3,7 +3,6 @@ package org.openparentalguard.agent.ui
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -11,8 +10,11 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import java.util.Locale
 import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.ExceptionRequests
@@ -30,8 +32,7 @@ class BlockActivity : Activity() {
 
         val title = TextView(this).apply {
             text = getString(R.string.block_title)
-            textSize = 24f
-            setTextColor(Color.BLACK)
+            setTextAppearance(R.style.Pagari_Text_Title)
             gravity = Gravity.CENTER
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
@@ -39,20 +40,20 @@ class BlockActivity : Activity() {
         }
         val message = TextView(this).apply {
             text = messageFor(reason, english)
-            textSize = 20f
-            setTextColor(Color.BLACK)
+            setTextAppearance(R.style.Pagari_Text_Subtitle)
             gravity = Gravity.CENTER
         }
         val hint = TextView(this).apply {
             text = getString(R.string.block_hint)
-            textSize = 16f
-            setTextColor(Color.DKGRAY)
+            setTextAppearance(R.style.Pagari_Text_Hint)
             gravity = Gravity.CENTER
         }
         val request = Button(this).apply {
             text = getString(R.string.block_request_exception)
             contentDescription = getString(R.string.block_request_exception_description)
             minHeight = dp(48)
+            setBackgroundResource(R.drawable.bg_button_primary)
+            setTextColor(ContextCompat.getColor(this@BlockActivity, R.color.pagari_on_primary))
             if (packageName.isEmpty()) visibility = View.GONE
             setOnClickListener {
                 ExceptionRequests.add(this@BlockActivity, packageName, reason)
@@ -75,11 +76,21 @@ class BlockActivity : Activity() {
                 finish()
             }
         }
+        home.setBackgroundResource(R.drawable.bg_button_secondary)
+        home.setTextColor(ContextCompat.getColor(this, R.color.pagari_ink))
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_pagari_symbol)
+            contentDescription = null // Decorative: the title explains the screen.
+        }
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(ContextCompat.getColor(this@BlockActivity, R.color.pagari_page))
             setPadding(dp(24), dp(24), dp(24), dp(24))
+            addView(icon, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                bottomMargin = dp(16)
+                gravity = Gravity.CENTER_HORIZONTAL
+            })
             addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(message, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
             addView(hint, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
@@ -92,7 +103,12 @@ class BlockActivity : Activity() {
                 gravity = Gravity.CENTER_HORIZONTAL
             })
         }
-        setContentView(layout)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(layout)
+        }
+        setContentView(scroll)
+        applyEdgeToEdgeInsets(scroll)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

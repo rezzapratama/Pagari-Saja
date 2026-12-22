@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar / notification small icon. Android tints it, so it is a white
+     silhouette on transparent. The flower centre is clipped out (non-zero winding:
+     clockwise canvas + counter-clockwise hole) so the bloom keeps a readable core. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+
+    <group
+        android:pivotX="128"
+        android:pivotY="123"
+        android:scaleX="0.9"
+        android:scaleY="0.9"
+        android:translateY="5">
+
+        <group
+            android:pivotX="98"
+            android:pivotY="152"
+            android:rotation="-35">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M68,152 a30,13 0 1,0 60,0 a30,13 0 1,0 -60,0" />
+        </group>
+        <group
+            android:pivotX="158"
+            android:pivotY="136"
+            android:rotation="35">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M128,136 a30,13 0 1,0 60,0 a30,13 0 1,0 -60,0" />
+        </group>
+
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M128,100 H128 A14,14 0 0 1 142,114 V194 A14,14 0 0 1 128,208 H128 A14,14 0 0 1 114,194 V114 A14,14 0 0 1 128,100 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M44,184 H212 A12,12 0 0 1 224,196 V196 A12,12 0 0 1 212,208 H44 A12,12 0 0 1 32,196 V196 A12,12 0 0 1 44,184 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M62,128 H62 A18,18 0 0 1 80,146 V190 A18,18 0 0 1 62,208 H62 A18,18 0 0 1 44,190 V146 A18,18 0 0 1 62,128 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M194,128 H194 A18,18 0 0 1 212,146 V190 A18,18 0 0 1 194,208 H194 A18,18 0 0 1 176,190 V146 A18,18 0 0 1 194,128 Z" />
+
+        <group>
+            <clip-path android:pathData="M0,0 H256 V256 H0 Z M112,86 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M103,107 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M84.8,96.5 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M84.8,75.5 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M103,65 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M121.2,75.5 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M121.2,96.5 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M106,86 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0" />
+        </group>
+    </group>
+</vector>

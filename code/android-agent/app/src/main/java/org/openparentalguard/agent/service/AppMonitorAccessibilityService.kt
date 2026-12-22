@@ -26,6 +26,7 @@ import java.io.ByteArrayOutputStream
 import java.time.LocalDateTime
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.BlockedCategories
 import org.openparentalguard.agent.sync.ChatEvidenceStore
 import org.openparentalguard.agent.sync.EnforcementFailures
@@ -204,7 +205,7 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         if (last != null && now - last < WARN_INTERVAL_MS) return
         warnedAt[pkg] = now
         handler.post {
-            Toast.makeText(this, "Waktu aplikasi ini tinggal 5 menit.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.app_limit_five_minutes), Toast.LENGTH_LONG).show()
         }
     }
 

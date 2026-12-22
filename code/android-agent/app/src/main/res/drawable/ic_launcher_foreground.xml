@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive foreground: transparent 108dp canvas, symbol at 47.4% width.
+     Composition matches assets/brand/pagari-saja/color/app-icon-taman.svg.
+     Symbol centre lands at (128,128); half-diagonal 34.3dp < 36dp safe radius. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+
+    <group
+        android:pivotX="128"
+        android:pivotY="123"
+        android:scaleX="0.66"
+        android:scaleY="0.66"
+        android:translateY="5">
+
+        <group
+            android:pivotX="102"
+            android:pivotY="148"
+            android:rotation="-35">
+            <path
+                android:fillColor="#5E8A45"
+                android:pathData="M76,148 a26,11 0 1,0 52,0 a26,11 0 1,0 -52,0" />
+        </group>
+        <group
+            android:pivotX="154"
+            android:pivotY="136"
+            android:rotation="35">
+            <path
+                android:fillColor="#5E8A45"
+                android:pathData="M128,136 a26,11 0 1,0 52,0 a26,11 0 1,0 -52,0" />
+        </group>
+
+        <path
+            android:fillColor="#1F6B45"
+            android:pathData="M128,102 H128 A9,9 0 0 1 137,111 V195 A9,9 0 0 1 128,204 H128 A9,9 0 0 1 119,195 V111 A9,9 0 0 1 128,102 Z" />
+        <path
+            android:fillColor="#1F6B45"
+            android:pathData="M45,184 H211 A9,9 0 0 1 220,193 V193 A9,9 0 0 1 211,202 H45 A9,9 0 0 1 36,193 V193 A9,9 0 0 1 45,184 Z" />
+        <path
+            android:fillColor="#1F6B45"
+            android:pathData="M62,132 H62 A14,14 0 0 1 76,146 V192 A14,14 0 0 1 62,206 H62 A14,14 0 0 1 48,192 V146 A14,14 0 0 1 62,132 Z" />
+        <path
+            android:fillColor="#1F6B45"
+            android:pathData="M194,132 H194 A14,14 0 0 1 208,146 V192 A14,14 0 0 1 194,206 H194 A14,14 0 0 1 180,192 V146 A14,14 0 0 1 194,132 Z" />
+
+        <path
+            android:fillColor="#B83E30"
+            android:pathData="M108,108 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+        <path
+            android:fillColor="#B83E30"
+            android:pathData="M87.2,96 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+        <path
+            android:fillColor="#B83E30"
+            android:pathData="M87.2,72 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+        <path
+            android:fillColor="#B83E30"
+            android:pathData="M108,60 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+        <path
+            android:fillColor="#B83E30"
+            android:pathData="M128.8,72 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+        <path
+            android:fillColor="#B83E30"
+            android:pathData="M128.8,96 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+
+        <path
+            android:fillColor="#F6C453"
+            android:pathData="M110,84 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0" />
+    </group>
+</vector>

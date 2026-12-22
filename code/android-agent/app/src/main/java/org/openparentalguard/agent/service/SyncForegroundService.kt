@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.Consent
 import org.openparentalguard.agent.sync.RulesStore
 import org.openparentalguard.agent.sync.SyncClient
@@ -80,14 +81,14 @@ class SyncForegroundService : Service() {
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.deleteNotificationChannel(OLD_CHANNEL_ID)
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Parental monitoring notice", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.sync_notice_channel), NotificationManager.IMPORTANCE_LOW)
             )
             val text = Consent.notice(RulesStore.capabilities)
             return Notification.Builder(context, CHANNEL_ID)
-                .setContentTitle("Pagari Saja is on")
+                .setContentTitle(context.getString(R.string.sync_notice_title))
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
-                .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setOngoing(true)
                 .build()
         }

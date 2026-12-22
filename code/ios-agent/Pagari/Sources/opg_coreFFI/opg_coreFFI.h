@@ -349,9 +349,19 @@ void*_Nonnull uniffi_opg_core_fn_constructor_policyengine_new(RustCallStatus *_N
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_APPLY_RULES_JSON_VERSIONED
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_APPLY_RULES_JSON_VERSIONED
+uint64_t uniffi_opg_core_fn_method_policyengine_apply_rules_json_versioned(void*_Nonnull ptr, RustBuffer json, uint64_t expected_version, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_CHECK_DOMAIN
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_CHECK_DOMAIN
 RustBuffer uniffi_opg_core_fn_method_policyengine_check_domain(void*_Nonnull ptr, RustBuffer text, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_CHECK_DOMAIN_WITH_LIST
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_CHECK_DOMAIN_WITH_LIST
+RustBuffer uniffi_opg_core_fn_method_policyengine_check_domain_with_list(void*_Nonnull ptr, RustBuffer text, int8_t list_available, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_CLEAR
@@ -364,9 +374,24 @@ void uniffi_opg_core_fn_method_policyengine_clear(void*_Nonnull ptr, RustCallSta
 RustBuffer uniffi_opg_core_fn_method_policyengine_decide_app(void*_Nonnull ptr, RustBuffer package, uint64_t used_ms_today, uint32_t local_minute, RustBuffer weekday, uint64_t monotonic_ms, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_DECIDE_APP_AT
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_DECIDE_APP_AT
+RustBuffer uniffi_opg_core_fn_method_policyengine_decide_app_at(void*_Nonnull ptr, RustBuffer package, uint64_t used_ms_today, uint32_t local_minute, RustBuffer weekday, uint64_t monotonic_ms, uint64_t now_ms, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_FIND_KEYWORDS
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_FIND_KEYWORDS
 RustBuffer uniffi_opg_core_fn_method_policyengine_find_keywords(void*_Nonnull ptr, RustBuffer text, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_GRANT_EXCEPTION
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_GRANT_EXCEPTION
+void uniffi_opg_core_fn_method_policyengine_grant_exception(void*_Nonnull ptr, RustBuffer package, uint64_t now_ms, uint64_t duration_ms, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_HAS_EXCEPTION
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_HAS_EXCEPTION
+int8_t uniffi_opg_core_fn_method_policyengine_has_exception(void*_Nonnull ptr, RustBuffer package, uint64_t now_ms, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_NUMBER_BLOCKED
@@ -384,9 +409,19 @@ void uniffi_opg_core_fn_method_policyengine_replace_rules_json(void*_Nonnull ptr
 RustBuffer uniffi_opg_core_fn_method_policyengine_rules(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_RULES_VERSION
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_RULES_VERSION
+uint64_t uniffi_opg_core_fn_method_policyengine_rules_version(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_SHOULD_REJECT_CALL
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_SHOULD_REJECT_CALL
 RustBuffer uniffi_opg_core_fn_method_policyengine_should_reject_call(void*_Nonnull ptr, RustBuffer number, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_WARNING_DUE
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_METHOD_POLICYENGINE_WARNING_DUE
+int8_t uniffi_opg_core_fn_method_policyengine_warning_due(void*_Nonnull ptr, RustBuffer package, uint64_t used_ms_today, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_CLONE_STORAGE
@@ -525,9 +560,44 @@ RustBuffer uniffi_opg_core_fn_method_visitqueue_to_json(void*_Nonnull ptr, RustC
 RustBuffer uniffi_opg_core_fn_method_visitqueue_visits(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_AGGREGATE_CATEGORIES
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_AGGREGATE_CATEGORIES
+RustBuffer uniffi_opg_core_fn_func_aggregate_categories(RustBuffer reasons, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_BUILD_REPORT
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_BUILD_REPORT
+RustBuffer uniffi_opg_core_fn_func_build_report(RustBuffer input, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_BYPASS_CODE
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_BYPASS_CODE
+RustBuffer uniffi_opg_core_fn_func_bypass_code(RustBuffer kind, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_CATEGORY_OF
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_CATEGORY_OF
+RustBuffer uniffi_opg_core_fn_func_category_of(RustBuffer reason, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_CHILD_ID_FOR_TOKEN
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_CHILD_ID_FOR_TOKEN
+RustBuffer uniffi_opg_core_fn_func_child_id_for_token(RustBuffer token, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_CLASSIFY_IMAGE_SCORES
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_CLASSIFY_IMAGE_SCORES
 RustBuffer uniffi_opg_core_fn_func_classify_image_scores(RustBuffer scores, RustBuffer thresholds, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_DETECT_BYPASS
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_DETECT_BYPASS
+RustBuffer uniffi_opg_core_fn_func_detect_bypass(RustBuffer signals, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_DIGEST_AUDIT_ENTRIES
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_DIGEST_AUDIT_ENTRIES
+RustBuffer uniffi_opg_core_fn_func_digest_audit_entries(RustBuffer entries, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_DNS_NXDOMAIN
@@ -545,6 +615,11 @@ RustBuffer uniffi_opg_core_fn_func_dns_question(RustBuffer packet, RustCallStatu
 int8_t uniffi_opg_core_fn_func_domain_blocked(RustBuffer domain, RustBuffer blocked, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_ENCODE_RELEASE_REPORT
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_ENCODE_RELEASE_REPORT
+RustBuffer uniffi_opg_core_fn_func_encode_release_report(RustBuffer report, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_GENERATE_KEYPAIR
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_GENERATE_KEYPAIR
 RustBuffer uniffi_opg_core_fn_func_generate_keypair(RustCallStatus *_Nonnull out_status
@@ -555,6 +630,11 @@ RustBuffer uniffi_opg_core_fn_func_generate_keypair(RustCallStatus *_Nonnull out
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_GENERATE_PAIRING_CODE
 RustBuffer uniffi_opg_core_fn_func_generate_pairing_code(RustCallStatus *_Nonnull out_status
     
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_IS_EMERGENCY_NUMBER
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_IS_EMERGENCY_NUMBER
+int8_t uniffi_opg_core_fn_func_is_emergency_number(RustBuffer number, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_MERGE_DETECTION_EVENTS
@@ -570,6 +650,11 @@ RustBuffer uniffi_opg_core_fn_func_normalize_host(RustBuffer raw, RustCallStatus
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_OPEN
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_OPEN
 RustBuffer uniffi_opg_core_fn_func_open(RustBuffer recipient, RustBuffer sender_public, RustBuffer aad, RustBuffer sealed, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_PARSE_PAIR_URI
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_PARSE_PAIR_URI
+RustBuffer uniffi_opg_core_fn_func_parse_pair_uri(RustBuffer uri, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_PARSE_RULES_JSON
@@ -605,6 +690,11 @@ void uniffi_opg_core_fn_func_validate_downtime(RustBuffer schedules, RustCallSta
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_VALIDATE_ZONE
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_VALIDATE_ZONE
 void uniffi_opg_core_fn_func_validate_zone(RustBuffer zone, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_VERIFY_SIGNATURE
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_FN_FUNC_VERIFY_SIGNATURE
+void uniffi_opg_core_fn_func_verify_signature(RustBuffer public_key, RustBuffer message, RustBuffer signature, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_OPG_CORE_RUSTBUFFER_ALLOC
@@ -887,9 +977,51 @@ void ffi_opg_core_rust_future_free_void(uint64_t handle
 void ffi_opg_core_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_AGGREGATE_CATEGORIES
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_AGGREGATE_CATEGORIES
+uint16_t uniffi_opg_core_checksum_func_aggregate_categories(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_BUILD_REPORT
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_BUILD_REPORT
+uint16_t uniffi_opg_core_checksum_func_build_report(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_BYPASS_CODE
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_BYPASS_CODE
+uint16_t uniffi_opg_core_checksum_func_bypass_code(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_CATEGORY_OF
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_CATEGORY_OF
+uint16_t uniffi_opg_core_checksum_func_category_of(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_CHILD_ID_FOR_TOKEN
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_CHILD_ID_FOR_TOKEN
+uint16_t uniffi_opg_core_checksum_func_child_id_for_token(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_CLASSIFY_IMAGE_SCORES
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_CLASSIFY_IMAGE_SCORES
 uint16_t uniffi_opg_core_checksum_func_classify_image_scores(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_DETECT_BYPASS
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_DETECT_BYPASS
+uint16_t uniffi_opg_core_checksum_func_detect_bypass(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_DIGEST_AUDIT_ENTRIES
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_DIGEST_AUDIT_ENTRIES
+uint16_t uniffi_opg_core_checksum_func_digest_audit_entries(void
     
 );
 #endif
@@ -911,6 +1043,12 @@ uint16_t uniffi_opg_core_checksum_func_domain_blocked(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_ENCODE_RELEASE_REPORT
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_ENCODE_RELEASE_REPORT
+uint16_t uniffi_opg_core_checksum_func_encode_release_report(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_GENERATE_KEYPAIR
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_GENERATE_KEYPAIR
 uint16_t uniffi_opg_core_checksum_func_generate_keypair(void
@@ -920,6 +1058,12 @@ uint16_t uniffi_opg_core_checksum_func_generate_keypair(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_GENERATE_PAIRING_CODE
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_GENERATE_PAIRING_CODE
 uint16_t uniffi_opg_core_checksum_func_generate_pairing_code(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_IS_EMERGENCY_NUMBER
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_IS_EMERGENCY_NUMBER
+uint16_t uniffi_opg_core_checksum_func_is_emergency_number(void
     
 );
 #endif
@@ -938,6 +1082,12 @@ uint16_t uniffi_opg_core_checksum_func_normalize_host(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_OPEN
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_OPEN
 uint16_t uniffi_opg_core_checksum_func_open(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_PARSE_PAIR_URI
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_PARSE_PAIR_URI
+uint16_t uniffi_opg_core_checksum_func_parse_pair_uri(void
     
 );
 #endif
@@ -980,6 +1130,12 @@ uint16_t uniffi_opg_core_checksum_func_validate_downtime(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_VALIDATE_ZONE
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_VALIDATE_ZONE
 uint16_t uniffi_opg_core_checksum_func_validate_zone(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_VERIFY_SIGNATURE
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_FUNC_VERIFY_SIGNATURE
+uint16_t uniffi_opg_core_checksum_func_verify_signature(void
     
 );
 #endif
@@ -1043,9 +1199,21 @@ uint16_t uniffi_opg_core_checksum_method_notificationqueue_to_json(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_APPLY_RULES_JSON_VERSIONED
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_APPLY_RULES_JSON_VERSIONED
+uint16_t uniffi_opg_core_checksum_method_policyengine_apply_rules_json_versioned(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_CHECK_DOMAIN
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_CHECK_DOMAIN
 uint16_t uniffi_opg_core_checksum_method_policyengine_check_domain(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_CHECK_DOMAIN_WITH_LIST
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_CHECK_DOMAIN_WITH_LIST
+uint16_t uniffi_opg_core_checksum_method_policyengine_check_domain_with_list(void
     
 );
 #endif
@@ -1061,9 +1229,27 @@ uint16_t uniffi_opg_core_checksum_method_policyengine_decide_app(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_DECIDE_APP_AT
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_DECIDE_APP_AT
+uint16_t uniffi_opg_core_checksum_method_policyengine_decide_app_at(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_FIND_KEYWORDS
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_FIND_KEYWORDS
 uint16_t uniffi_opg_core_checksum_method_policyengine_find_keywords(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_GRANT_EXCEPTION
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_GRANT_EXCEPTION
+uint16_t uniffi_opg_core_checksum_method_policyengine_grant_exception(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_HAS_EXCEPTION
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_HAS_EXCEPTION
+uint16_t uniffi_opg_core_checksum_method_policyengine_has_exception(void
     
 );
 #endif
@@ -1085,9 +1271,21 @@ uint16_t uniffi_opg_core_checksum_method_policyengine_rules(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_RULES_VERSION
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_RULES_VERSION
+uint16_t uniffi_opg_core_checksum_method_policyengine_rules_version(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_SHOULD_REJECT_CALL
 #define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_SHOULD_REJECT_CALL
 uint16_t uniffi_opg_core_checksum_method_policyengine_should_reject_call(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_WARNING_DUE
+#define UNIFFI_FFIDEF_UNIFFI_OPG_CORE_CHECKSUM_METHOD_POLICYENGINE_WARNING_DUE
+uint16_t uniffi_opg_core_checksum_method_policyengine_warning_due(void
     
 );
 #endif

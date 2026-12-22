@@ -48,6 +48,7 @@ struct DashboardClient {
 
     private func send(_ request: URLRequest, pin: String?) async throws -> Data {
         let pinned = PinnedSession(expectedPin: pin)
+        defer { pinned.session.invalidateAndCancel() }
         do {
             let (data, response) = try await pinned.session.data(for: request)
             try check(response)
@@ -67,6 +68,7 @@ struct DashboardClient {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try PairingRequest(code: code, deviceName: deviceName).body()
         let pinned = PinnedSession(expectedPin: nil)
+        defer { pinned.session.invalidateAndCancel() }
         let (data, response) = try await pinned.session.data(for: request)
         try check(response)
         return (PairingResponse.parse(data), pinned.capturedPin)

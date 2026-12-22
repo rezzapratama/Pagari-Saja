@@ -6,16 +6,31 @@
 //! unlocked. Not the data folder: whoever can read or delete files there gets
 //! past any check made by this app, so that is left to the computer's own login.
 
-use argon2::Argon2;
 use argon2::password_hash::{PasswordHasher, PasswordVerifier};
+use argon2::Argon2;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
 pub const MIN_PASSPHRASE_CHARS: usize = 6;
+/// How long a re-entered passphrase covers sensitive actions.
+pub const REAUTH_WINDOW_SECS: u64 = 120;
 /// Wrong passphrases allowed before the first wait.
 const FREE_ATTEMPTS: u32 = 5;
 const FIRST_LOCKOUT_SECS: u64 = 30;
 const MAX_LOCKOUT_SECS: u64 = 3600;
+
+/// Actions that need the passphrase again even when the dashboard is open.
+pub const SENSITIVE_COMMANDS: &[&str] = &[
+    "unpair_device",
+    "set_blocked_apps",
+    "set_blocked_domains",
+    "set_device_rules",
+    "create_recovery_code",
+];
+
+pub fn command_needs_reauth(command: &str) -> bool {
+    SENSITIVE_COMMANDS.contains(&command)
+}
 
 /// The commands the page may call while the dashboard is locked.
 const OPEN_COMMANDS: &[&str] = &[
@@ -56,6 +71,8 @@ pub struct DashboardLock {
     stored: Stored,
     // In memory only: every start of the dashboard begins locked.
     unlocked: bool,
+    // In memory only: ends at the next lock or restart.
+    reauth_until: u64,
     // The file exists but could not be read: refuse to create or unlock, so a damaged
     // file never silently turns the lock into a first run.
     corrupt: bool,
@@ -90,6 +107,7 @@ impl DashboardLock {
             file,
             stored,
             unlocked: false,
+            reauth_until: 0,
             corrupt,
         }
     }
@@ -191,6 +209,25 @@ impl DashboardLock {
 
     pub fn lock(&mut self) {
         self.unlocked = false;
+        self.reauth_until = 0;
+    }
+
+    /// Confirm the passphrase again for a sensitive action.
+    ///
+    /// Reuses the same failure counter and wait as unlock, so guessing here is
+    /// not cheaper than guessing at the lock screen.
+    pub fn reauth(&mut self, passphrase: &str, now: u64) -> Result<(), String> {
+        if !self.unlocked {
+            return Err("The dashboard is locked.".to_string());
+        }
+        self.check(passphrase, now)?;
+        self.reauth_until = now.saturating_add(REAUTH_WINDOW_SECS);
+        Ok(())
+    }
+
+    /// True while a recent re-entry still covers sensitive actions.
+    pub fn is_reauthenticated(&self, now: u64) -> bool {
+        self.unlocked && now < self.reauth_until
     }
 
     pub fn change(&mut self, current: &str, replacement: &str, now: u64) -> Result<(), String> {
@@ -482,6 +519,58 @@ mod tests {
         drop(lock);
         let reloaded = DashboardLock::load(file);
         assert!(!reloaded.recovery_available());
+    }
+
+    #[test]
+    fn reauth_covers_a_short_window_and_then_expires() {
+        let (_, mut lock) = with_passphrase("reauth");
+        lock.lock();
+        lock.unlock("correct horse", NOW).unwrap();
+        assert!(!lock.is_reauthenticated(NOW));
+        assert!(lock.reauth("wrong", NOW).is_err());
+        assert!(!lock.is_reauthenticated(NOW));
+        lock.reauth("correct horse", NOW).unwrap();
+        assert!(lock.is_reauthenticated(NOW));
+        assert!(lock.is_reauthenticated(NOW + REAUTH_WINDOW_SECS - 1));
+        assert!(!lock.is_reauthenticated(NOW + REAUTH_WINDOW_SECS));
+        lock.lock();
+        assert!(!lock.is_reauthenticated(NOW));
+    }
+
+    #[test]
+    fn reauth_needs_an_unlocked_dashboard() {
+        let (_, mut lock) = with_passphrase("reauth-locked");
+        lock.lock();
+        assert!(lock.reauth("correct horse", NOW).is_err());
+    }
+
+    #[test]
+    fn five_wrong_reauths_lock_even_the_right_passphrase() {
+        let (_, mut lock) = with_passphrase("reauth-lockout");
+        lock.lock();
+        lock.unlock("correct horse", NOW).unwrap();
+        for _ in 0..FREE_ATTEMPTS {
+            assert!(lock.reauth("wrong", NOW).is_err());
+        }
+        assert!(lock.reauth("correct horse", NOW).is_err());
+        assert!(!lock.is_reauthenticated(NOW));
+        lock.reauth("correct horse", NOW + FIRST_LOCKOUT_SECS + 1)
+            .unwrap();
+        assert!(lock.is_reauthenticated(NOW + FIRST_LOCKOUT_SECS + 1));
+    }
+
+    #[test]
+    fn sensitive_commands_are_listed() {
+        for command in [
+            "unpair_device",
+            "set_blocked_apps",
+            "set_blocked_domains",
+            "set_device_rules",
+            "create_recovery_code",
+        ] {
+            assert!(command_needs_reauth(command), "{command}");
+        }
+        assert!(!command_needs_reauth("lock_status"));
     }
 
     #[test]

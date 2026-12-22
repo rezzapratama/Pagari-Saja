@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.util.Log
+import org.openparentalguard.agent.R
 
 /**
  * Shows the child that a remote camera session is running, and which camera.
@@ -15,27 +16,36 @@ object RemoteSessionNotice {
     private const val NOTIFICATION_ID = 2
     private const val TAG = "RemoteSessionNotice"
 
-    fun show(context: Context, kind: String) {
+    /** Returns false when the child cannot see a notice, so the caller must not capture. */
+    fun show(context: Context, kind: String): Boolean {
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Sesi jarak jauh", NotificationManager.IMPORTANCE_HIGH),
-        )
-        val camera = when (kind) {
-            "camera_front" -> "kamera depan"
-            "camera_back" -> "kamera belakang"
-            "microphone" -> "mikrofon"
-            else -> "layar"
+        if (!manager.areNotificationsEnabled()) {
+            Log.w(TAG, "Notifications disabled; refusing to run a hidden session")
+            return false
         }
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, context.getString(R.string.remote_session_channel), NotificationManager.IMPORTANCE_HIGH),
+        )
+        val camera = context.getString(
+            when (kind) {
+                "camera_front" -> R.string.camera_front
+                "camera_back" -> R.string.camera_back
+                "microphone" -> R.string.camera_microphone
+                else -> R.string.camera_screen
+            },
+        )
         val notification = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle("Sesi jarak jauh aktif")
-            .setContentText("Orang tua membuka $camera. Sesi berakhir otomatis.")
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setContentTitle(context.getString(R.string.remote_session_title))
+            .setContentText(context.getString(R.string.remote_session_text, camera))
+            .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()
         try {
             manager.notify(NOTIFICATION_ID, notification)
+            return true
         } catch (e: SecurityException) {
             Log.w(TAG, "Notification permission missing", e)
+            return false
         }
     }
 

@@ -1,0 +1,156 @@
+package org.openparentalguard.agent.pairing
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.CameraSelector
+import org.openparentalguard.agent.R
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.ReaderException
+import com.google.zxing.common.HybridBinarizer
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Pemindai QR pairing. Mengembalikan URI mentah di [EXTRA_URI].
+ *
+ * Kamera hanya dipakai di perangkat anak. Bila izin ditolak, layar memberi
+ * jalan kembali ke formulir manual di [org.openparentalguard.agent.MainActivity].
+ */
+class QrScannerActivity : AppCompatActivity() {
+
+    companion object {
+        const val EXTRA_URI = "pairing_uri"
+        private const val REQUEST_CAMERA = 7
+    }
+
+    private lateinit var previewView: PreviewView
+    private lateinit var message: TextView
+    private lateinit var provider: ProcessCameraProvider
+    private val analysisExecutor = Executors.newSingleThreadExecutor()
+    private val reader = MultiFormatReader().apply {
+        setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
+    }
+    private val found = AtomicBoolean(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        previewView = PreviewView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f,
+            )
+        }
+        message = TextView(this).apply {
+            text = getString(R.string.qr_camera_hint)
+            textSize = 16f
+            setPadding(32, 24, 32, 8)
+        }
+        val manual = Button(this).apply {
+            text = getString(R.string.qr_manual)
+            setOnClickListener { finish() }
+        }
+        setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(previewView)
+            addView(message)
+            addView(manual)
+        })
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            startCamera()
+        } else {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_CAMERA) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            startCamera()
+        } else {
+            message.text = getString(R.string.qr_camera_denied)
+        }
+    }
+
+    private fun startCamera() {
+        val future = ProcessCameraProvider.getInstance(this)
+        future.addListener({
+            provider = future.get()
+            val preview = Preview.Builder().build().also {
+                it.setSurfaceProvider(previewView.surfaceProvider)
+            }
+            val analysis = ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
+            analysis.setAnalyzer(analysisExecutor, ::analyze)
+            provider.unbindAll()
+            provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+        }, ContextCompat.getMainExecutor(this))
+    }
+
+    private fun analyze(image: ImageProxy) {
+        try {
+            if (found.get()) return
+            val width = image.width
+            val height = image.height
+            val plane = image.planes[0]
+            val buffer = plane.buffer
+            val base = buffer.position()
+            val limit = buffer.limit()
+            val y = ByteArray(width * height)
+            for (row in 0 until height) {
+                for (col in 0 until width) {
+                    val index = base + row * plane.rowStride + col * plane.pixelStride
+                    if (index < limit) y[row * width + col] = buffer.get(index)
+                }
+            }
+            val source = PlanarYUVLuminanceSource(y, width, height, 0, 0, width, height, false)
+            val text = try {
+                reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
+            } catch (_: ReaderException) {
+                null
+            } finally {
+                reader.reset()
+            }
+            if (text != null && found.compareAndSet(false, true)) {
+                runOnUiThread {
+                    setResult(RESULT_OK, Intent().putExtra(EXTRA_URI, text))
+                    finish()
+                }
+            }
+        } finally {
+            image.close()
+        }
+    }
+
+    override fun onDestroy() {
+        analysisExecutor.shutdown()
+        if (::provider.isInitialized) provider.unbindAll()
+        super.onDestroy()
+    }
+}

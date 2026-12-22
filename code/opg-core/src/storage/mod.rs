@@ -6,6 +6,7 @@
 pub mod crypto;
 pub mod export;
 pub mod migrate;
+pub mod pairing_records;
 pub mod records;
 pub mod retention;
 pub mod schema;

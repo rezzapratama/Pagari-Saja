@@ -118,6 +118,7 @@ object SyncProtocol {
         contentResult: ContentResult? = null,
         blockedAttempts: List<BlockedAttempt> = emptyList(),
         remoteFrame: RemoteFrame? = null,
+        rulesVersion: ULong = 0uL,
     ): String {
         val weekly = JSONObject()
         for ((pkg, ms) in weeklyUsage) weekly.put(pkg, ms)
@@ -130,6 +131,7 @@ object SyncProtocol {
             .put("enforcement_tier", enforcementTier)
             // Off means blocking and limits stopped (or, as device owner, apps with a limit paused).
             .put("accessibility_on", accessibilityOn)
+            .put("rules_version", rulesVersion.toLong())
             .put("paused_packages", JSONArray(pausedPackages.sorted()))
             .put(
                 "enforcement_failures",
@@ -278,6 +280,14 @@ object SyncProtocol {
      * keeps the last-known block list instead of wiping it (which would unblock
      * every app on one bad response).
      */
+    /** Versi harapan dari /rules. Null bila field tidak ada (dashboard lama). */
+    fun parseExpectedVersion(json: String): ULong? {
+        val obj = JSONObject(json)
+        if (!obj.has("policy_version")) return null
+        val version = obj.optLong("policy_version", -1)
+        return if (version >= 0) version.toULong() else null
+    }
+
     fun parseBlockedPackages(json: String): Set<String> {
         val arr = JSONObject(json).optJSONArray("blocked_packages") ?: return emptySet()
         return (0 until arr.length()).map { arr.getString(it) }.toSet()

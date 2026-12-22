@@ -8,7 +8,10 @@ use rusqlite::Connection;
 
 use super::records::StorageError;
 
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
+
+/// Cadangan sebelum migrasi skema. Nama tetap agar uji dan panduan cepat cocok.
+pub const MIGRATION_BACKUP: &str = "migration_backup_v1";
 
 const RECORDS_DDL: &str = "
 CREATE TABLE IF NOT EXISTS records (
@@ -52,10 +55,39 @@ pub fn open(path: &Path) -> Result<Connection, StorageError> {
     if version > SCHEMA_VERSION {
         return Err(StorageError::SchemaTooNew);
     }
-    if version == 0 {
-        initialize(&mut conn)?;
+    match version {
+        0 => initialize(&mut conn)?,
+        1 => migrate_v1_to_v2(&mut conn, path)?,
+        _ => {}
     }
     Ok(conn)
+}
+
+/// Skema 1 ke 2: buat cadangan sekali, lalu naikkan versi dalam transaksi.
+///
+/// Idempoten: versi 2 tidak masuk lagi. Bila proses berhenti di tengah,
+/// transaksi dibatalkan dan cadangan yang sudah ada dipakai ulang.
+fn migrate_v1_to_v2(conn: &mut Connection, path: &Path) -> Result<(), StorageError> {
+    let backup = path.with_file_name(MIGRATION_BACKUP);
+    if !backup.exists() {
+        // VACUUM INTO menyalin isi WAL juga. Rename membuat cadangan final atomik.
+        let tmp = path.with_file_name(format!("{MIGRATION_BACKUP}.tmp"));
+        let _ = std::fs::remove_file(&tmp);
+        let tmp_text = tmp.to_str().ok_or(StorageError::InvalidPath)?;
+        conn.execute("VACUUM INTO ?1", [tmp_text])
+            .map_err(|_| StorageError::OpenFailed)?;
+        std::fs::rename(&tmp, &backup).map_err(|_| StorageError::OpenFailed)?;
+    }
+    let tx = conn.transaction().map_err(|_| StorageError::OpenFailed)?;
+    tx.execute(
+        "INSERT INTO meta(key, value) VALUES ('schema_version', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        [SCHEMA_VERSION.to_be_bytes().to_vec()],
+    )
+    .map_err(|_| StorageError::OpenFailed)?;
+    tx.pragma_update(None, "user_version", SCHEMA_VERSION)
+        .map_err(|_| StorageError::OpenFailed)?;
+    tx.commit().map_err(|_| StorageError::OpenFailed)
 }
 
 fn initialize(conn: &mut Connection) -> Result<(), StorageError> {
@@ -80,4 +112,97 @@ fn initialize(conn: &mut Connection) -> Result<(), StorageError> {
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)
         .map_err(|_| StorageError::OpenFailed)?;
     tx.commit().map_err(|_| StorageError::OpenFailed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn temp_path(name: &str) -> PathBuf {
+        std::env::temp_dir().join(format!(
+            "opg-schema-{}-{}-{name}.db",
+            std::process::id(),
+            super::super::now_ms()
+        ))
+    }
+
+    fn legacy_v1(path: &Path) {
+        let conn = Connection::open(path).unwrap();
+        conn.execute_batch(RECORDS_DDL).unwrap();
+        conn.pragma_update(None, "user_version", 1u32).unwrap();
+        conn.execute(
+            "INSERT INTO meta(key, value) VALUES ('schema_version', ?1)",
+            [1u32.to_be_bytes().to_vec()],
+        )
+        .unwrap();
+        // State satu perangkat lama: satu record dengan payload terenkripsi.
+        conn.execute(
+            "INSERT INTO records(id, kind, device_id, occurred_at_ms, nonce, payload)
+             VALUES ('old-1', 'event', 'dev-1', 5, X'00', X'0102')",
+            [],
+        )
+        .unwrap();
+    }
+
+    fn cleanup(path: &Path) {
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_file(path.with_file_name(MIGRATION_BACKUP));
+        let _ = std::fs::remove_file(path.with_extension("db-wal"));
+        let _ = std::fs::remove_file(path.with_extension("db-shm"));
+    }
+
+    #[test]
+    fn migrasi_v1_ke_v2_membuat_cadangan_sekali() {
+        let path = temp_path("migrate");
+        legacy_v1(&path);
+
+        let conn = open(&path).unwrap();
+        let version: u32 = conn
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, SCHEMA_VERSION);
+        let kept: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM records WHERE id = 'old-1'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(kept, 1);
+        drop(conn);
+
+        let backup = path.with_file_name(MIGRATION_BACKUP);
+        assert!(backup.exists());
+        let backup_conn = Connection::open(&backup).unwrap();
+        let old: u32 = backup_conn
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(old, 1);
+        let backup_kept: i64 = backup_conn
+            .query_row(
+                "SELECT COUNT(*) FROM records WHERE id = 'old-1'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(backup_kept, 1);
+        drop(backup_conn);
+
+        let first = std::fs::read(&backup).unwrap();
+        drop(open(&path).unwrap());
+        assert_eq!(std::fs::read(&backup).unwrap(), first);
+        cleanup(&path);
+    }
+
+    #[test]
+    fn versi_lebih_baru_ditolak() {
+        let path = temp_path("too-new");
+        let conn = Connection::open(&path).unwrap();
+        conn.pragma_update(None, "user_version", SCHEMA_VERSION + 1)
+            .unwrap();
+        drop(conn);
+        assert_eq!(open(&path).err(), Some(StorageError::SchemaTooNew));
+        cleanup(&path);
+    }
 }

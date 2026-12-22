@@ -1,6 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { open as openFile, save as saveFile } from "@tauri-apps/plugin-dialog";
+import { SUPPORT_EMAIL } from "./config.ts";
+import { applyTextLanguage, watchTextLanguage } from "./dom-i18n.ts";
+import { isFormValid, mailtoUrl, reportBlob, type ReportReply } from "./help-report.ts";
+import { formatDateTime, formatTime, loadLanguage, saveLanguage, t, type LanguageCode } from "./i18n.ts";
+
+// Bahasa aktif untuk format tanggal di seluruh dashboard.
+let uiLanguage: LanguageCode = loadLanguage(localStorage, navigator.language);
 import { formatBytes, formatDuration, topCategories } from "./report.ts";
 import { fail } from "./errors.ts";
 import {
@@ -13,7 +21,7 @@ import {
   toggleAll,
 } from "./catalog.ts";
 import { applyDrafts, collectDrafts, parseDrafts } from "./drafts.ts";
-import { pairingQrText } from "./pairing.ts";
+import { formatCountdown, manualInvite, pairingQrText, pairingRefreshDue, parseInviteUri, policyConflictVersion, policyVersionOf } from "./pairing.ts";
 import { mapUrl, mapView } from "./map.ts";
 import { renderSVG } from "uqr";
 
@@ -21,8 +29,11 @@ interface PairingInfo {
   code: string;
   lan_ip: string;
   port: number;
+  qr_uri: string;
   remote_host: string;
   remote_has_key: boolean;
+  seconds_left: number;
+  expired: boolean;
 }
 
 interface PairedDevice {
@@ -60,6 +71,8 @@ interface DeviceStatus {
   enforcement_failures?: { code: string; package: string }[];
   /** Web filter state: active, consent_revoked, paused_other_vpn or off. Absent from older agents. */
   web_status?: string | null;
+  /** Last policy version the child applied. Absent from older agents. */
+  rules_version?: number;
 }
 
 // docs/device-owner.md; "accessibility" (the standard setup) and older agents' "" show nothing.
@@ -215,6 +228,8 @@ async function refreshPairingInfo() {
   const addrEl = document.querySelector("#pairing-address");
   if (codeEl) codeEl.textContent = info.code;
   if (addrEl) addrEl.textContent = `${info.lan_ip}:${info.port}`;
+  pairingDeadlineMs = Date.now() + info.seconds_left * MS_PER_SECOND;
+  renderPairingCountdown();
   const qrEl = document.querySelector("#pairing-qr");
   if (qrEl) {
     qrEl.innerHTML = renderSVG(pairingQrText(info), {
@@ -256,6 +271,23 @@ const MAX_LON = 180;
 const MINUTES_PER_DAY = 1440; // the dashboard refuses more, too (sync.rs)
 const MAX_EVENTS_SHOWN = 20;
 const AUTO_REFRESH_MS = 30_000;
+const PAIRING_REFRESH_MS = 3_000;
+let pairingDeadlineMs = 0;
+
+function renderPairingCountdown() {
+  const el = document.querySelector("#pairing-expiry");
+  if (!el) return;
+  const { text, expired } = formatCountdown((pairingDeadlineMs - Date.now()) / MS_PER_SECOND);
+  el.textContent = text;
+  const button = document.querySelector<HTMLButtonElement>("#new-code-btn");
+  if (button) button.hidden = !expired;
+  document
+    .querySelector("#pairing-qr")
+    ?.setAttribute(
+      "aria-label",
+      expired ? "Kode QR pairing kedaluwarsa" : "Kode QR berisi alamat, kode, dan tujuan pairing",
+    );
+}
 // Tiga interval tanpa status berarti perangkat tidak terjangkau; tampilkan offline.
 const OFFLINE_AFTER_SEC = 90;
 
@@ -378,6 +410,63 @@ function askTyped(message: string, word: string): Promise<boolean> {
   });
 }
 
+function askPassphrase(): Promise<string | null> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value: string | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-label", "Konfirmasi frasa sandi");
+    const text = document.createElement("p");
+    text.textContent = "Masukkan frasa sandi untuk tindakan ini.";
+    const input = document.createElement("input");
+    input.type = "password";
+    input.autocomplete = "current-password";
+    input.setAttribute("aria-label", "Frasa sandi");
+    const row = document.createElement("div");
+    row.className = "row";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Batal";
+    const ok = document.createElement("button");
+    ok.type = "button";
+    ok.textContent = "Konfirmasi";
+    cancel.addEventListener("click", () => {
+      finish(null);
+      dialog.close();
+    });
+    ok.addEventListener("click", () => {
+      finish(input.value);
+      dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      finish(null);
+    });
+    row.append(cancel, ok);
+    dialog.append(text, input, row);
+    document.body.append(dialog);
+    dialog.showModal();
+    input.focus();
+  });
+}
+
+/** For commands acked by the Rust gate: ask once, confirm, then retry. */
+async function invokeSensitive<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  try {
+    return await invoke<T>(command, args);
+  } catch (error) {
+    if (!String(error).includes("reauth_required")) throw error;
+    const passphrase = await askPassphrase();
+    if (!passphrase) throw error;
+    await invoke("reauth_dashboard", { passphrase });
+    return await invoke<T>(command, args);
+  }
+}
+
 function dashboardShown(): boolean {
   return !(document.querySelector("main")?.hidden ?? true);
 }
@@ -453,6 +542,7 @@ function showDashboard() {
   byId("lock-screen").hidden = true;
   document.querySelector("main")!.hidden = false;
   refreshAll();
+  void refreshParentGrants();
   resetIdleTimer();
 }
 
@@ -650,7 +740,7 @@ async function changePassphrase() {
 async function createRecoveryCode() {
   const result = byId("recovery-create-result");
   try {
-    const code = await invoke<string>("create_recovery_code");
+    const code = await invokeSensitive<string>("create_recovery_code");
     const strong = document.createElement("strong");
     strong.textContent = code;
     result.replaceChildren("Kode baru (tampil sekali): ", strong);
@@ -785,7 +875,7 @@ async function refreshReport() {
       .slice(0, 20)
       .map(
         (alert) =>
-          `${new Date(alert.time_ms).toLocaleString()} · ${alert.keyword} · ${alert.app} (${alert.kind})`,
+          `${formatDateTime(alert.time_ms, uiLanguage)} · ${alert.keyword} · ${alert.app} (${alert.kind})`,
       ),
   );
 }
@@ -883,7 +973,7 @@ async function refreshLocationMap() {
     circle.setAttribute("cy", String(y(zone.lat)));
     circle.setAttribute("r", String(view.zoneRadius(zone.radius_m)));
     circle.setAttribute("fill", "none");
-    circle.setAttribute("stroke", "#3b82f6");
+    circle.style.stroke = "var(--color-positive-deep)";
     circle.setAttribute("stroke-dasharray", "4 3");
     const title = document.createElementNS(ns, "title");
     title.textContent = `Zona aman: ${zone.name}`;
@@ -895,7 +985,7 @@ async function refreshLocationMap() {
     const line = document.createElementNS(ns, "polyline");
     line.setAttribute("points", history.map((h) => `${x(h.lon)},${y(h.lat)}`).join(" "));
     line.setAttribute("fill", "none");
-    line.setAttribute("stroke", "#6b7280");
+    line.style.stroke = "var(--color-text-mute)";
     line.setAttribute("stroke-width", "1.5");
     svg.appendChild(line);
   }
@@ -904,8 +994,8 @@ async function refreshLocationMap() {
     dot.setAttribute("cx", String(x(sample.lon)));
     dot.setAttribute("cy", String(y(sample.lat)));
     dot.setAttribute("r", "2");
-    dot.setAttribute("fill", sample.trusted ? "#6b7280" : "#f59e0b");
-    const label = `${new Date(sample.time_ms).toLocaleString()} · ${sample.lat.toFixed(5)}, ${sample.lon.toFixed(5)} (±${Math.round(sample.accuracy_m)} m)${sample.trusted ? "" : " · tidak tepercaya"}`;
+    dot.style.fill = sample.trusted ? "var(--color-text-mute)" : "var(--color-warning-deep)";
+    const label = `${formatDateTime(sample.time_ms, uiLanguage)} · ${sample.lat.toFixed(5)}, ${sample.lon.toFixed(5)} (±${Math.round(sample.accuracy_m)} m)${sample.trusted ? "" : " · tidak tepercaya"}`;
     const title = document.createElementNS(ns, "title");
     title.textContent = label;
     dot.appendChild(title);
@@ -918,7 +1008,7 @@ async function refreshLocationMap() {
     dot.setAttribute("cx", String(x(status.location.lon)));
     dot.setAttribute("cy", String(y(status.location.lat)));
     dot.setAttribute("r", "5");
-    dot.setAttribute("fill", status.location.trusted === false ? "#f59e0b" : "#16a34a");
+    dot.style.fill = status.location.trusted === false ? "var(--color-warning-deep)" : "var(--color-positive-deep)";
     const label = `Lokasi terakhir${status.location.trusted === false ? " (palsu)" : ""}: ${status.location.lat.toFixed(5)}, ${status.location.lon.toFixed(5)} ±${Math.round(status.location.accuracy_m)} m`;
     const title = document.createElementNS(ns, "title");
     title.textContent = label;
@@ -952,15 +1042,234 @@ function applyGlobalDeviceFilter(token: string) {
   void refreshReport();
 }
 
+let pairedDevices: PairedDevice[] = [];
+let deviceStatuses: DeviceStatus[] = [];
+let conflictToken = "";
+let conflictVersion = 0;
+
+function hidePolicyConflict() {
+  const box = document.querySelector<HTMLElement>("#device-policy-conflict");
+  if (box) box.hidden = true;
+}
+
+function showPolicyConflict(token: string, latest: number, payloadVersion: number) {
+  conflictToken = token;
+  conflictVersion = latest;
+  const box = document.querySelector<HTMLElement>("#device-policy-conflict");
+  const text = document.querySelector("#device-policy-conflict-text");
+  if (box) box.hidden = false;
+  if (text) {
+    text.textContent = `Versi terakhir perangkat: ${latest}. Payload yang disunting: ${payloadVersion}. Muat ulang, atau kirim ulang dengan versi terbaru.`;
+  }
+}
+
+function refreshDevicePolicySelect() {
+  const select = document.querySelector<HTMLSelectElement>("#device-policy-select");
+  if (!select) return;
+  const current = select.value;
+  select.replaceChildren(
+    ...pairedDevices.map((device) => {
+      const option = document.createElement("option");
+      option.value = device.token;
+      option.textContent = device.device_name;
+      return option;
+    }),
+  );
+  if (current && pairedDevices.some((device) => device.token === current)) select.value = current;
+}
+
+function refreshParentInviteSelect() {
+  const select = document.querySelector<HTMLSelectElement>("#parent-invite-child");
+  if (!select) return;
+  const current = select.value;
+  select.replaceChildren(
+    ...pairedDevices.map((device) => {
+      const option = document.createElement("option");
+      option.value = device.token;
+      option.textContent = device.device_name;
+      return option;
+    }),
+  );
+  if (current && pairedDevices.some((device) => device.token === current)) select.value = current;
+}
+
+async function showParentInvite() {
+  const child = document.querySelector<HTMLSelectElement>("#parent-invite-child");
+  const role = document.querySelector<HTMLSelectElement>("#parent-invite-role");
+  const qrEl = document.querySelector("#parent-invite-qr");
+  const status = document.querySelector("#parent-invite-status");
+  if (!child?.value) {
+    if (status) status.textContent = "Belum ada perangkat anak terpasang.";
+    return;
+  }
+  try {
+    const uri = await invoke<string>("create_parent_invite", {
+      childToken: child.value,
+      role: role?.value ?? "viewer",
+    });
+    if (qrEl) qrEl.innerHTML = renderSVG(uri, { ecc: "M", border: 2, pixelSize: 4 });
+    if (status) status.textContent = "QR undangan siap. Pindai dari dashboard orang tua kedua.";
+    await refreshParentGrants();
+  } catch (error) {
+    if (status) status.textContent = `Gagal membuat undangan: ${String(error)}`;
+  }
+}
+
+interface ParentGrant {
+  child_id: string;
+  parent_id: string;
+  parent_name: string;
+  role: string;
+  created_at_ms: number;
+  revoked_at_ms?: number | null;
+}
+
+async function refreshParentGrants() {
+  const list = document.querySelector("#parent-grant-list");
+  if (!list) return;
+  const grants = await invoke<ParentGrant[]>("list_parent_grants").catch(() => []);
+  list.replaceChildren(
+    ...grants.map((grant) => {
+      const item = document.createElement("li");
+      const label = `${grant.parent_name} — ${grant.role}${grant.revoked_at_ms ? " (dicabut)" : ""}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Cabut";
+      button.disabled = Boolean(grant.revoked_at_ms);
+      button.addEventListener("click", () => {
+        if (!window.confirm(`Cabut perangkat orang tua "${grant.parent_name}"? Perangkat itu langsung kehilangan akses.`)) return;
+        void revokeParentGrant(grant);
+      });
+      item.append(label, " ", button);
+      return item;
+    }),
+  );
+}
+
+async function acceptInviteUri(uri: string) {
+  const status = document.querySelector("#invite-status");
+  const parsed = parseInviteUri(uri);
+  if (!parsed.ok) {
+    if (status) status.textContent = parsed.error;
+    return;
+  }
+  try {
+    await invoke("accept_invite_uri", { uri });
+    if (status) status.textContent = `Undangan dari ${parsed.fields.host}:${parsed.fields.port} diterima. Tekan Hubungkan.`;
+  } catch (error) {
+    if (status) status.textContent = `Gagal menerima undangan: ${String(error)}`;
+  }
+}
+
+async function acceptInviteManual() {
+  const status = document.querySelector("#invite-status");
+  const host = document.querySelector<HTMLInputElement>("#invite-host")?.value ?? "";
+  const port = document.querySelector<HTMLInputElement>("#invite-port")?.value ?? "";
+  const code = document.querySelector<HTMLInputElement>("#invite-code")?.value ?? "";
+  const parsed = manualInvite(host, port, code);
+  if (!parsed.ok) {
+    if (status) status.textContent = parsed.error;
+    return;
+  }
+  try {
+    await invoke("accept_invite_manual", {
+      host: parsed.fields.host,
+      port: parsed.fields.port,
+      code: parsed.fields.code,
+    });
+    if (status) status.textContent = `Undangan dari ${parsed.fields.host}:${parsed.fields.port} diterima. Tekan Hubungkan.`;
+  } catch (error) {
+    if (status) status.textContent = `Gagal menerima undangan: ${String(error)}`;
+  }
+}
+
+async function connectParent() {
+  const status = document.querySelector("#invite-status");
+  try {
+    const pin = await invoke<string>("connect_parent_invite");
+    if (status) status.textContent = `Terhubung. Sertifikat dashboard dipin: ${pin.slice(0, 16)}…`;
+  } catch (error) {
+    if (status) status.textContent = `Gagal terhubung: ${String(error)}`;
+  }
+}
+
+async function revokeParentGrant(grant: ParentGrant) {
+  const status = document.querySelector("#parent-grant-status");
+  try {
+    await invoke("revoke_parent_device", {
+      parentId: grant.parent_id,
+      childId: grant.child_id,
+    });
+    if (status) status.textContent = `Perangkat ${grant.parent_name} dicabut.`;
+  } catch (error) {
+    if (status) status.textContent = `Gagal mencabut: ${String(error)}`;
+  }
+  await refreshParentGrants();
+}
+
+async function loadDevicePolicy() {
+  const select = document.querySelector<HTMLSelectElement>("#device-policy-select");
+  const area = document.querySelector<HTMLTextAreaElement>("#device-policy-json");
+  const status = document.querySelector("#device-policy-status");
+  if (!select?.value || !area) {
+    if (status) status.textContent = "Belum ada perangkat terpasang.";
+    return;
+  }
+  try {
+    const json = await invoke<string>("get_device_rules", { token: select.value });
+    area.value = JSON.stringify(JSON.parse(json), null, 2);
+    if (status) status.textContent = "Aturan dimuat.";
+  } catch (error) {
+    if (status) status.textContent = `Gagal memuat: ${String(error)}`;
+  }
+}
+
+async function applyDevicePolicy() {
+  const select = document.querySelector<HTMLSelectElement>("#device-policy-select");
+  const area = document.querySelector<HTMLTextAreaElement>("#device-policy-json");
+  const status = document.querySelector("#device-policy-status");
+  if (!select?.value || !area) {
+    if (status) status.textContent = "Belum ada perangkat terpasang.";
+    return;
+  }
+  try {
+    const payloadVersion = policyVersionOf(area.value);
+    if (payloadVersion === null) {
+      if (status) status.textContent = "JSON tidak valid atau tanpa policy_version.";
+      return;
+    }
+    const latest = deviceStatuses.find((s) => s.token === select.value)?.rules_version;
+    if (latest !== undefined) {
+      const conflict = policyConflictVersion(area.value, latest);
+      if (conflict !== null) {
+        showPolicyConflict(select.value, conflict, payloadVersion);
+        return;
+      }
+    }
+    await invokeSensitive("set_device_rules", { token: select.value, json: area.value });
+    hidePolicyConflict();
+    if (status) status.textContent = "Tersimpan untuk perangkat ini.";
+    await refreshDeviceList();
+  } catch (error) {
+    if (status) status.textContent = `Gagal menyimpan: ${String(error)}`;
+  }
+}
+
 async function refreshDeviceList() {
   const [devices, statuses] = await Promise.all([
     invoke<PairedDevice[]>("list_paired_devices"),
     invoke<DeviceStatus[]>("list_device_status"),
   ]);
+  pairedDevices = devices;
+  deviceStatuses = statuses;
+  refreshDevicePolicySelect();
+  refreshParentInviteSelect();
   const pairingDetails = document.querySelector<HTMLDetailsElement>("#pairing-details");
   if (pairingDetails && devices.length > 0) pairingDetails.open = false;
   const connection = document.querySelector<HTMLDetailsElement>("#group-connection");
   if (connection) connection.open = devices.length === 0;
+  const remoteSection = document.querySelector<HTMLElement>("#remote-section");
+  if (remoteSection) remoteSection.hidden = devices.length === 0;
   const listEl = document.querySelector("#device-list");
   if (!listEl) return;
   listEl.replaceChildren();
@@ -970,6 +1279,8 @@ async function refreshDeviceList() {
     listEl.appendChild(li);
     return;
   }
+  const nameCounts = new Map<string, number>();
+  for (const d of devices) nameCounts.set(d.device_name, (nameCounts.get(d.device_name) ?? 0) + 1);
   listEl.append(
     ...devices.map((d) => {
       const status = statuses.find((s) => s.token === d.token);
@@ -978,7 +1289,8 @@ async function refreshDeviceList() {
       const head = document.createElement("p");
       head.className = "device-head";
       const name = document.createElement("strong");
-      name.textContent = d.device_name;
+      const duplicated = (nameCounts.get(d.device_name) ?? 0) > 1;
+      name.textContent = duplicated ? `${d.device_name} · ${d.token.slice(0, 6)}` : d.device_name;
       const badge = document.createElement("span");
       badge.className = `badge ${status ? (isStatusOnline(status) ? "badge-ok" : "badge-warn") : ""}`;
       badge.textContent = status ? (isStatusOnline(status) ? "Online" : "Offline") : "Tanpa status";
@@ -1013,7 +1325,7 @@ async function refreshDeviceList() {
       unpairBtn.addEventListener("click", async () => {
         if (!(await confirmUnpair(d, status))) return;
         try {
-          await invoke("unpair_device", { token: d.token });
+          await invokeSensitive("unpair_device", { token: d.token });
         } catch (e) {
           unpairBtn.textContent = "Lepas pasangan (gagal, coba lagi)";
           unpairBtn.title = fail("Melepas pasangan", e);
@@ -1271,7 +1583,7 @@ function renderAuditLog() {
   listEl.replaceChildren(
     ...entries.map((entry) => {
       const li = document.createElement("li");
-      li.textContent = `${new Date(entry.time_ms).toLocaleString()} · ${entry.action} · ${
+      li.textContent = `${formatDateTime(entry.time_ms, uiLanguage)} · ${entry.action} · ${
         entry.summary
       } (${entry.actor})`;
       return li;
@@ -1300,9 +1612,9 @@ async function refreshExceptionRequests() {
   listEl.append(
     ...requests.map((request) => {
       const li = document.createElement("li");
-      const label = `${request.package || "unknown app"} · ${request.reason} · ${new Date(
+      const label = `${request.package || "unknown app"} · ${request.reason} · ${formatDateTime(
         request.time_ms,
-      ).toLocaleString()} `;
+        uiLanguage)} `;
       const approve = document.createElement("button");
       approve.textContent = "Izinkan 15 mnt";
       approve.addEventListener("click", async () => {
@@ -1351,7 +1663,7 @@ async function refreshBlockedApps() {
       const removeBtn = document.createElement("button");
       removeBtn.textContent = "Hapus";
       removeBtn.addEventListener("click", async () => {
-        await invoke("set_blocked_apps", { packages: packages.filter((p) => p !== pkg) });
+        await invokeSensitive("set_blocked_apps", { packages: packages.filter((p) => p !== pkg) });
         refreshBlockedApps();
       });
       const allowBtn = document.createElement("button");
@@ -1362,7 +1674,7 @@ async function refreshBlockedApps() {
       });
       const active = exceptions.find((e) => e.package === pkg && e.expires_at_ms > Date.now());
       li.textContent = active
-        ? `${pkg} (diizinkan sampai ${new Date(active.expires_at_ms).toLocaleTimeString()}) `
+        ? `${pkg} (diizinkan sampai ${formatDateTime(active.expires_at_ms, uiLanguage)}) `
         : `${pkg} `;
       li.append(allowBtn, removeBtn);
       return li;
@@ -1381,7 +1693,7 @@ async function refreshBlockedDomains() {
       const removeBtn = document.createElement("button");
       removeBtn.textContent = "Hapus";
       removeBtn.addEventListener("click", async () => {
-        await invoke("set_blocked_domains", { domains: domains.filter((d) => d !== domain) });
+        await invokeSensitive("set_blocked_domains", { domains: domains.filter((d) => d !== domain) });
         refreshBlockedDomains();
       });
       li.textContent = `${domain} `;
@@ -1836,7 +2148,7 @@ function describeKeywordAlert(a: KeywordAlert, who: string): string {
         return `${word} (${a.kind})`;
     }
   })();
-  return `${new Date(a.time_ms).toLocaleString()} — ${who} ${what}`;
+  return `${formatDateTime(a.time_ms, uiLanguage)} — ${who} ${what}`;
 }
 
 async function refreshKeywordAlerts() {
@@ -1927,7 +2239,7 @@ async function refreshGeofenceEvents() {
   listEl.append(
     ...recent.map((e) => {
       const li = document.createElement("li");
-      const when = new Date(e.timestamp * MS_PER_SECOND).toLocaleString();
+      const when = formatDateTime(e.timestamp * MS_PER_SECOND, uiLanguage);
       const who = names.get(e.token) ?? "perangkat tidak terpasang";
       li.textContent = `${when} — ${who} ${e.entered ? "masuk" : "keluar"} ${e.zone}`;
       return li;
@@ -1998,7 +2310,7 @@ async function refreshSos() {
   listEl.replaceChildren(
     ...alerts.map((alert) => {
       const li = document.createElement("li");
-      const when = new Date(alert.time * MS_PER_SECOND).toLocaleString();
+      const when = formatDateTime(alert.time * MS_PER_SECOND, uiLanguage);
       const where =
         alert.lat !== null && alert.lon !== null
           ? ` at ${alert.lat.toFixed(COORD_DECIMALS)}, ${alert.lon.toFixed(COORD_DECIMALS)}`
@@ -2089,7 +2401,7 @@ async function refreshNotifications() {
   listEl.replaceChildren(
     ...entries.slice(0, 100).map((entry) => {
       const li = document.createElement("li");
-      const when = new Date(entry.time).toLocaleString();
+      const when = formatDateTime(entry.time, uiLanguage);
       li.textContent = `${when} — ${names.get(entry.package) ?? entry.package} ×${entry.count}${entry.muted ? " (dibisukan)" : ""}`;
       if (contentAccessActive && entry.token) {
         const button = document.createElement("button");
@@ -2117,7 +2429,7 @@ async function refreshDomainHistory() {
   listEl.replaceChildren(
     ...entries.slice(0, 100).map((entry) => {
       const li = document.createElement("li");
-      const when = new Date(entry.time).toLocaleString();
+      const when = formatDateTime(entry.time, uiLanguage);
       const app = appForDomain(entry.domain, appByDomain);
       const appLabel = app ? ` [${app.name}]` : "";
       li.textContent = `${when} — ${names.get(entry.token) ?? "perangkat tidak terpasang"} — ${entry.domain}${appLabel} ×${entry.count} `;
@@ -2182,13 +2494,13 @@ function describeCall(c: CallEntry): string {
   const who = c.name ? `${c.name} ${c.number}` : c.number || "nomor tak dikenal";
   const minutes = Math.floor(c.duration_s / SECONDS_PER_MINUTE);
   const length = c.duration_s > 0 ? `, ${minutes}m ${c.duration_s % SECONDS_PER_MINUTE}s` : "";
-  return `${new Date(c.time_ms).toLocaleString()} — ${c.kind} ${who}${length}`;
+  return `${formatDateTime(c.time_ms, uiLanguage)} — ${c.kind} ${who}${length}`;
 }
 
 function describeSms(s: SmsEntry): string {
   const direction = s.kind === "sent" ? "ke" : "dari";
   const blocked = s.blocked ? " (nomor diblokir)" : "";
-  return `${new Date(s.time_ms).toLocaleString()} — ${s.kind} ${direction} ${s.address}${blocked}`;
+  return `${formatDateTime(s.time_ms, uiLanguage)} — ${s.kind} ${direction} ${s.address}${blocked}`;
 }
 
 /** Collapsed by default, so a long log or contact list doesn't bury the page. */
@@ -2240,7 +2552,7 @@ function renderComms(name: string, comms: Comms, token: string): HTMLElement[] {
       "Upaya diblokir",
       comms.blocked_attempts.map(
         (a) =>
-          `${new Date(a.time_ms).toLocaleString()} — ${a.kind} ${a.number} (${a.action === "blocked" ? "diblokir" : "tidak dapat diblokir"})`,
+          `${formatDateTime(a.time_ms, uiLanguage)} — ${a.kind} ${a.number} (${a.action === "blocked" ? "diblokir" : "tidak dapat diblokir"})`,
       ),
     ),
   ];
@@ -2338,7 +2650,7 @@ async function refreshSection(section: string) {
     }),
   );
   const stamp = document.querySelector(`[data-stamp="${section}"]`);
-  if (stamp) stamp.textContent = new Date().toLocaleTimeString();
+  if (stamp) stamp.textContent = formatTime(new Date(), uiLanguage);
   const line = sectionErrorLine(section);
   if (!line) return;
   line.hidden = failures.size === 0;
@@ -2351,7 +2663,7 @@ async function refreshAll() {
   refreshInFlight = true;
   try {
     await Promise.allSettled(Object.keys(REFRESH_SECTIONS).map((section) => refreshSection(section)));
-    byId("last-updated").textContent = `Diperbarui ${new Date().toLocaleTimeString()}`;
+    byId("last-updated").textContent = `Diperbarui ${formatTime(new Date(), uiLanguage)}`;
   } finally {
     refreshInFlight = false;
   }
@@ -2547,8 +2859,14 @@ window.addEventListener("DOMContentLoaded", () => {
     refreshKeywordAlerts();
     refreshSos();
     refreshDomainHistory();
-  refreshNotifications();
+    refreshNotifications();
   }, AUTO_REFRESH_MS);
+  setInterval(renderPairingCountdown, MS_PER_SECOND);
+  // Perangkat baru muncul tepat setelah pairing: jangan tunggu 30 detik.
+  setInterval(() => {
+    const details = document.querySelector<HTMLDetailsElement>("#pairing-details");
+    if (pairingRefreshDue(details?.open ?? false, dashboardShown())) void refreshDeviceList();
+  }, PAIRING_REFRESH_MS);
   const copyPairing = async (selector: string, button: HTMLButtonElement) => {
     const text = document.querySelector(selector)?.textContent ?? "";
     if (!text || text === "...") return;
@@ -2562,6 +2880,47 @@ window.addEventListener("DOMContentLoaded", () => {
   document.querySelector("#copy-code-btn")?.addEventListener("click", (e) =>
     void copyPairing("#pairing-code", e.currentTarget as HTMLButtonElement),
   );
+  document.querySelector("#new-code-btn")?.addEventListener("click", async () => {
+    await invoke("new_pairing_code");
+    await refreshPairingInfo();
+  });
+  document.querySelector("#parent-invite-btn")?.addEventListener("click", () => void showParentInvite());
+  document.querySelector("#parent-invite-details")?.addEventListener("toggle", (event) => {
+    if ((event.currentTarget as HTMLDetailsElement).open) void refreshParentGrants();
+  });
+  document.querySelector("#invite-accept-uri")?.addEventListener("click", () => {
+    const uri = document.querySelector<HTMLInputElement>("#invite-uri")?.value ?? "";
+    void acceptInviteUri(uri);
+  });
+  document.querySelector("#invite-accept-manual")?.addEventListener("click", () => void acceptInviteManual());
+  document.querySelector("#invite-connect")?.addEventListener("click", () => void connectParent());
+  document.querySelector("#device-policy-load")?.addEventListener("click", () => void loadDevicePolicy());
+  document.querySelector("#device-policy-apply")?.addEventListener("click", () => void applyDevicePolicy());
+  document.querySelector("#device-policy-select")?.addEventListener("change", () => {
+    hidePolicyConflict();
+    void loadDevicePolicy();
+  });
+  document.querySelector("#device-policy-reload")?.addEventListener("click", () => {
+    hidePolicyConflict();
+    void loadDevicePolicy();
+  });
+  document.querySelector("#device-policy-resend")?.addEventListener("click", () => {
+    const select = document.querySelector<HTMLSelectElement>("#device-policy-select");
+    const area = document.querySelector<HTMLTextAreaElement>("#device-policy-json");
+    if (!select || !area || select.value !== conflictToken) {
+      hidePolicyConflict();
+      return;
+    }
+    try {
+      const parsed = JSON.parse(area.value) as { policy_version?: number };
+      parsed.policy_version = conflictVersion;
+      area.value = JSON.stringify(parsed, null, 2);
+    } catch {
+      // applyDevicePolicy reports the invalid JSON.
+    }
+    hidePolicyConflict();
+    void applyDevicePolicy();
+  });
   document.querySelector("#emergency-contact-save")?.addEventListener("click", async () => {
     const input = document.querySelector<HTMLInputElement>("#emergency-contact");
     if (!input) return;
@@ -2616,7 +2975,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!pkg) return;
     const current = await invoke<string[]>("get_blocked_apps");
     if (!current.includes(pkg)) {
-      await invoke("set_blocked_apps", { packages: [...current, pkg] });
+      await invokeSensitive("set_blocked_apps", { packages: [...current, pkg] });
     }
     input.value = "";
     refreshBlockedApps();
@@ -2629,7 +2988,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!domain) return;
     const current = await invoke<string[]>("get_blocked_domains");
     if (!current.includes(domain)) {
-      await invoke("set_blocked_domains", { domains: [...current, domain] });
+      await invokeSensitive("set_blocked_domains", { domains: [...current, domain] });
     }
     input.value = "";
     refreshBlockedDomains();
@@ -2829,3 +3188,139 @@ window.addEventListener("DOMContentLoaded", () => {
     refreshTimeLimits();
   });
 });
+
+// Bagian Bantuan: bahasa, laporan, dan Tentang.
+window.addEventListener("DOMContentLoaded", () => {
+  setupHelp().catch((error) => console.error(error));
+});
+
+async function setupHelp(): Promise<void> {
+  const select = byId<HTMLSelectElement>("ui-language");
+  let language: LanguageCode = uiLanguage;
+  select.value = language;
+
+  const applyLanguage = (): void => {
+    document.documentElement.lang = language;
+    for (const element of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+      const key = element.dataset.i18n;
+      if (key) element.textContent = t(key, language);
+    }
+    for (const element of document.querySelectorAll<HTMLElement>("[data-i18n-aria]")) {
+      const key = element.dataset.i18nAria;
+      if (key) element.setAttribute("aria-label", t(key, language));
+    }
+  };
+  watchTextLanguage(uiLanguage);
+  applyLanguage();
+
+  const support = byId<HTMLAnchorElement>("about-support");
+  support.href = `mailto:${SUPPORT_EMAIL}`;
+  support.textContent = SUPPORT_EMAIL;
+  try {
+    byId("about-version").textContent = await getVersion();
+  } catch {
+    byId("about-version").textContent = "?";
+  }
+
+  let reply: ReportReply | null = null;
+  const excluded = new Set<number>();
+  const errorBox = byId<HTMLParagraphElement>("report-error");
+  const previewBox = byId<HTMLDivElement>("report-preview-box");
+  const previewText = byId<HTMLPreElement>("report-preview-text");
+  const diagnosticsBox = byId<HTMLDivElement>("report-diagnostics");
+  const sendButton = byId<HTMLButtonElement>("report-send");
+  const copyButton = byId<HTMLButtonElement>("report-copy");
+  const downloadButton = byId<HTMLButtonElement>("report-download");
+
+  const showError = (message: string): void => {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  };
+
+  const setEnabled = (enabled: boolean): void => {
+    for (const button of [sendButton, copyButton, downloadButton]) button.disabled = !enabled;
+  };
+
+  const renderDiagnostics = (): void => {
+    diagnosticsBox.replaceChildren();
+    for (const item of reply?.diagnostics ?? []) {
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = !excluded.has(item.index);
+      box.addEventListener("change", () => {
+        if (box.checked) excluded.delete(item.index);
+        else excluded.add(item.index);
+        void refresh();
+      });
+      label.append(box, document.createTextNode(` ${item.key}: ${item.value}`));
+      diagnosticsBox.append(label);
+    }
+  };
+
+  const refresh = async (): Promise<void> => {
+    errorBox.hidden = true;
+    const form = {
+      kind: byId<HTMLSelectElement>("report-kind").value,
+      observed: byId<HTMLTextAreaElement>("report-observed").value,
+      expected: byId<HTMLTextAreaElement>("report-expected").value,
+      steps: byId<HTMLTextAreaElement>("report-steps").value,
+      impact: byId<HTMLSelectElement>("report-impact").value,
+    };
+    if (!isFormValid(form)) {
+      reply = null;
+      setEnabled(false);
+      previewBox.hidden = true;
+      showError(t("help.required", language));
+      return;
+    }
+    try {
+      reply = await invoke<ReportReply>("build_report", {
+        draft: {
+          ...form,
+          language,
+          excluded: [...excluded],
+        },
+      });
+      previewText.textContent = reply.body_summary;
+      previewBox.hidden = false;
+      setEnabled(true);
+      renderDiagnostics();
+    } catch (error) {
+      reply = null;
+      setEnabled(false);
+      previewBox.hidden = true;
+      showError(`${t("help.previewFailed", language)} ${String(error)}`);
+    }
+  };
+
+  select.addEventListener("change", () => {
+    language = select.value as LanguageCode;
+    uiLanguage = language;
+    saveLanguage(localStorage, language);
+    applyTextLanguage(language);
+    applyLanguage();
+    if (reply) void refresh();
+  });
+  byId("report-preview").addEventListener("click", () => void refresh());
+  sendButton.addEventListener("click", () => {
+    if (!reply) return;
+    openUrl(mailtoUrl(reply)).catch(() => showError(t("help.noMail", language)));
+  });
+  copyButton.addEventListener("click", () => {
+    if (!reply) return;
+    navigator.clipboard.writeText(reply.body_full).then(
+      () => showError(t("help.copied", language)),
+      () => showError(t("help.noMail", language)),
+    );
+  });
+  downloadButton.addEventListener("click", () => {
+    if (!reply) return;
+    const url = URL.createObjectURL(reportBlob(reply));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = reply.attachment_name;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+}

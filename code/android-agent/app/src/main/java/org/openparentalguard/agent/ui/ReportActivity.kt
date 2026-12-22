@@ -1,0 +1,248 @@
+package org.openparentalguard.agent.ui
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import org.openparentalguard.agent.R
+import org.openparentalguard.agent.report.Diagnostics
+import uniffi.opg_core.DiagnosticItem
+import uniffi.opg_core.RenderedReport
+import uniffi.opg_core.ReportDraft
+import uniffi.opg_core.ReportException
+import uniffi.opg_core.ReportImpact
+import uniffi.opg_core.ReportInput
+import uniffi.opg_core.ReportKind
+import uniffi.opg_core.ReportLanguage
+import uniffi.opg_core.buildReport
+import java.io.File
+
+/** Formulir laporan, pratinjau yang dapat diedit, kirim email, dan salin. */
+class ReportActivity : Activity() {
+    private lateinit var observedInput: EditText
+    private lateinit var expectedInput: EditText
+    private lateinit var stepsInput: EditText
+    private lateinit var kindSpinner: Spinner
+    private lateinit var impactSpinner: Spinner
+    private lateinit var previewText: TextView
+    private lateinit var diagnosticsBox: LinearLayout
+    private lateinit var sendButton: Button
+    private lateinit var copyButton: Button
+
+    private val diagnostics = mutableListOf<DiagnosticItem>()
+    private val excluded = mutableSetOf<String>()
+    private var rendered: RenderedReport? = null
+
+    private val kinds = listOf(
+        ReportKind.BUG to R.string.report_kind_bug,
+        ReportKind.FEATURE to R.string.report_kind_feature,
+        ReportKind.DATA_ERROR to R.string.report_kind_data,
+        ReportKind.OTHER to R.string.report_kind_other,
+    )
+    private val impacts = listOf(
+        ReportImpact.BLOCKED to R.string.report_impact_blocked,
+        ReportImpact.ANNOYING to R.string.report_impact_annoying,
+        ReportImpact.MINOR to R.string.report_impact_minor,
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        diagnostics += Diagnostics.collect(this)
+
+        val content = ScrollView(this).apply { isFillViewport = true }
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 48, 48, 48)
+        }
+        content.addView(column)
+
+        column.addView(title(getString(R.string.report_title)))
+
+        column.addView(label(getString(R.string.report_kind)))
+        kindSpinner = spinner(kinds.map { getString(it.second) }).apply { id = R.id.report_kind }
+        column.addView(kindSpinner)
+
+        observedInput = field(getString(R.string.report_observed)).apply { id = R.id.report_observed }
+        column.addView(observedInput)
+        expectedInput = field(getString(R.string.report_expected)).apply { id = R.id.report_expected }
+        column.addView(expectedInput)
+        stepsInput = field(getString(R.string.report_steps)).apply { id = R.id.report_steps }
+        column.addView(stepsInput)
+
+        column.addView(label(getString(R.string.report_impact)))
+        impactSpinner = spinner(impacts.map { getString(it.second) }).apply { id = R.id.report_impact }
+        column.addView(impactSpinner)
+
+        column.addView(
+            Button(this).apply {
+                text = getString(R.string.report_preview)
+                setOnClickListener { preview() }
+            },
+        )
+
+        previewText = TextView(this).apply {
+            setPadding(0, 24, 0, 24)
+            visibility = View.GONE
+        }
+        column.addView(previewText)
+
+        column.addView(label(getString(R.string.report_diagnostics)))
+        diagnosticsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(diagnosticsBox)
+
+        column.addView(
+            TextView(this).apply {
+                text = getString(R.string.report_warning)
+                setPadding(0, 24, 0, 24)
+            },
+        )
+
+        sendButton = Button(this).apply {
+            text = getString(R.string.report_send)
+            isEnabled = false
+            setOnClickListener { send() }
+        }
+        column.addView(sendButton)
+
+        copyButton = Button(this).apply {
+            text = getString(R.string.help_copy)
+            isEnabled = false
+            setOnClickListener { copy() }
+        }
+        column.addView(copyButton)
+
+        renderDiagnosticChoices()
+        setContentView(content)
+    }
+
+    private fun title(text: String) = TextView(this).apply {
+        this.text = text
+        textSize = 22f
+        setPadding(0, 0, 0, 24)
+    }
+
+    private fun label(text: String) = TextView(this).apply {
+        this.text = text
+        setPadding(0, 16, 0, 8)
+    }
+
+    private fun field(hintText: String) = EditText(this).apply {
+        hint = hintText
+        minLines = 2
+        gravity = android.view.Gravity.TOP
+    }
+
+    private fun spinner(labels: List<String>) = Spinner(this).apply {
+        adapter = ArrayAdapter(this@ReportActivity, android.R.layout.simple_spinner_item, labels)
+            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+    }
+
+    private fun renderDiagnosticChoices() {
+        diagnosticsBox.removeAllViews()
+        if (diagnostics.isEmpty()) {
+            diagnosticsBox.addView(TextView(this).apply { text = getString(R.string.report_empty_diagnostics) })
+            return
+        }
+        for (item in diagnostics) {
+            val key = item.key.name
+            val box = CheckBox(this).apply {
+                text = "${Diagnostics.label(this@ReportActivity, item.key)}: ${item.value}"
+                isChecked = key !in excluded
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked) excluded.remove(key) else excluded.add(key)
+                }
+            }
+            diagnosticsBox.addView(box)
+        }
+    }
+
+    private fun language(): ReportLanguage = when (LanguageStore.current(this)) {
+        "en" -> ReportLanguage.EN
+        "ms-MY" -> ReportLanguage.MS_MY
+        else -> ReportLanguage.ID
+    }
+
+    private fun preview() {
+        val draft = ReportDraft(
+            kind = kinds[kindSpinner.selectedItemPosition].first,
+            observed = observedInput.text.toString(),
+            expected = expectedInput.text.toString(),
+            steps = stepsInput.text.toString(),
+            impact = impacts[impactSpinner.selectedItemPosition].first,
+        )
+        val input = ReportInput(
+            draft = draft,
+            diagnostics = diagnostics.filter { it.key.name !in excluded },
+            language = language(),
+            generatedAtMs = System.currentTimeMillis(),
+        )
+        try {
+            val result = buildReport(input)
+            rendered = result
+            previewText.text = result.bodySummary
+            previewText.visibility = View.VISIBLE
+            sendButton.isEnabled = true
+            copyButton.isEnabled = true
+        } catch (error: ReportException) {
+            rendered = null
+            sendButton.isEnabled = false
+            copyButton.isEnabled = false
+            previewText.text = errorText(error)
+            previewText.visibility = View.VISIBLE
+        }
+    }
+
+    private fun errorText(error: ReportException): String = when (error) {
+        is ReportException.EmptyObserved -> getString(R.string.report_observed) + ": " + getString(R.string.report_required)
+        is ReportException.EmptyExpected -> getString(R.string.report_expected) + ": " + getString(R.string.report_required)
+        is ReportException.TooLong -> getString(R.string.report_too_long)
+        is ReportException.TooManyDiagnostics -> getString(R.string.report_too_many_diagnostics)
+    }
+
+    private fun send() {
+        val report = rendered ?: return
+        val file = if (report.needsAttachment) {
+            val dir = File(cacheDir, "laporan").apply { mkdirs() }
+            File(dir, report.attachmentName).apply { writeText(report.bodyFull) }
+        } else {
+            null
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.support_email)))
+            putExtra(Intent.EXTRA_SUBJECT, report.subject)
+            putExtra(Intent.EXTRA_TEXT, report.bodySummary)
+            if (file != null) {
+                val uri = FileProvider.getUriForFile(this@ReportActivity, "$packageName.files", file)
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        try {
+            startActivity(Intent.createChooser(intent, getString(R.string.report_send)))
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, getString(R.string.report_no_email), Toast.LENGTH_LONG).show()
+            copy()
+        }
+    }
+
+    private fun copy() {
+        val report = rendered ?: return
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.report_title), report.bodyFull))
+        Toast.makeText(this, getString(R.string.help_copied), Toast.LENGTH_SHORT).show()
+    }
+}

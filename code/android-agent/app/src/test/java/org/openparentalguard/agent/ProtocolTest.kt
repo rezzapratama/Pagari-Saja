@@ -49,6 +49,18 @@ class ProtocolTest {
     }
 
     @Test
+    fun parentIdentityShowsAddressAndShortPin() {
+        val label = PairingProtocol.parentIdentityLabel("192.168.1.5", "48219", "888ec62ea5c24c9d")
+        assertEquals("192.168.1.5:48219 · sertifikat 888ec62ea5c2", label)
+    }
+
+    @Test
+    fun parentIdentityWithoutPinStaysReadable() {
+        val label = PairingProtocol.parentIdentityLabel("10.0.0.2", "48219", null)
+        assertEquals("10.0.0.2:48219 · sertifikat -", label)
+    }
+
+    @Test
     fun pairingInvalidCodeHasNoToken() {
         val r = PairingProtocol.parseResponse("""{"status":"invalid_code","token":null}""")
         assertFalse(r.success)
@@ -66,9 +78,11 @@ class ProtocolTest {
 
     @Test
     fun pairingRequestEscapesDeviceName() {
-        val obj = JSONObject(PairingProtocol.requestBody("123456", """Pixel "7""""))
+        val obj = JSONObject(PairingProtocol.requestBody("123456", """Pixel "7"""", "ab".repeat(32)))
         assertEquals("123456", obj.getString("code"))
         assertEquals("""Pixel "7"""", obj.getString("device_name"))
+        assertEquals("ab".repeat(32), obj.getString("child_id"))
+        assertEquals("child", obj.getString("purpose"))
     }
 
     @Test
@@ -118,6 +132,23 @@ class ProtocolTest {
         assertTrue(obj.getBoolean("accessibility_on"))
         assertEquals(0, obj.getJSONArray("paused_packages").length())
         assertEquals(0, obj.getJSONArray("enforcement_failures").length())
+        assertEquals(0L, obj.getLong("rules_version"))
+    }
+
+    @Test
+    fun statusBodyCarriesRulesVersion() {
+        val obj = JSONObject(
+            SyncProtocol.statusBody("tok", "com.x", 1L, 0L, emptyMap(), rulesVersion = 7uL),
+        )
+        assertEquals(7L, obj.getLong("rules_version"))
+    }
+
+    @Test
+    fun expectedVersionIsParsedOrNull() {
+        assertEquals(0uL, SyncProtocol.parseExpectedVersion("""{"policy_version":0}"""))
+        assertEquals(3uL, SyncProtocol.parseExpectedVersion("""{"policy_version":3}"""))
+        assertNull(SyncProtocol.parseExpectedVersion("""{}"""))
+        assertNull(SyncProtocol.parseExpectedVersion("""{"policy_version":-1}"""))
     }
 
     @Test

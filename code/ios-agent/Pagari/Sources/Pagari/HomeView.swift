@@ -1,7 +1,11 @@
+import Foundation
+import PagariKit
 import SwiftUI
 import PolicyCore
 
 struct HomeView: View {
+    @Environment(LanguageStore.self) private var languageStore
+    private var language: AppLanguage { languageStore.language }
     let state: AppState
     @State private var domain = ""
     @State private var domainResult: String?
@@ -9,37 +13,37 @@ struct HomeView: View {
     var body: some View {
         Form {
             if let endpoint = state.endpoint {
-                Section("Dashboard") {
-                    LabeledContent("Alamat", value: "\(endpoint.host):\(endpoint.port)")
+                Section(HelpText.text(.homeDashboard, language)) {
+                    LabeledContent(HelpText.text(.homeAddress, language), value: "\(endpoint.host):\(endpoint.port)")
                 }
             }
-            Section("Aturan dari dashboard") {
+            Section(HelpText.text(.homeRules, language)) {
                 if let summary = state.summary {
-                    row("Aplikasi diblokir", summary.blockedPackages)
-                    row("Domain diblokir", summary.blockedDomains)
-                    row("Kata kunci", summary.keywords)
-                    row("Batas waktu", summary.timeLimits)
-                    row("Jadwal downtime", summary.downtimeWindows)
-                    row("Zona", summary.zones)
+                    row(HelpText.text(.homeBlockedApps, language), summary.blockedPackages)
+                    row(HelpText.text(.homeBlockedDomains, language), summary.blockedDomains)
+                    row(HelpText.text(.homeKeywords, language), summary.keywords)
+                    row(HelpText.text(.homeTimeLimits, language), summary.timeLimits)
+                    row(HelpText.text(.homeDowntime, language), summary.downtimeWindows)
+                    row(HelpText.text(.homeZones, language), summary.zones)
                     if !summary.capabilitiesOn.isEmpty {
-                        LabeledContent("Fitur aktif", value: summary.capabilitiesOn.joined(separator: ", "))
+                        LabeledContent(HelpText.text(.homeCapabilities, language), value: summary.capabilitiesOn.joined(separator: ", "))
                     }
                 } else {
-                    Text("Belum ada aturan yang ditarik.").font(.footnote)
+                    Text(HelpText.text(.homeNoRules, language)).font(.footnote)
                 }
             }
-            Section("Periksa domain") {
-                TextField("mis. contoh.com atau https://...", text: $domain)
+            Section(HelpText.text(.checkDomain, language)) {
+                TextField(HelpText.text(.checkDomainPlaceholder, language), text: $domain)
                     .autocorrectionDisabled()
-                Button("Periksa") {
+                Button(HelpText.text(.check, language)) {
                     guard let decision = state.checkDomain(domain) else {
-                        domainResult = "Aturan belum dimuat."
+                        domainResult = HelpText.text(.checkRulesNotLoaded, language)
                         return
                     }
                     if decision.blocked {
-                        domainResult = "Diblokir: \(decision.matchedDomain ?? decision.host)"
+                        domainResult = String(format: HelpText.text(.checkBlocked, language), decision.matchedDomain ?? decision.host)
                     } else {
-                        domainResult = "Diizinkan: \(decision.host)"
+                        domainResult = String(format: HelpText.text(.checkAllowed, language), decision.host)
                     }
                 }
                 .disabled(domain.isEmpty)
@@ -50,12 +54,21 @@ struct HomeView: View {
             if let message = state.message {
                 Section { Text(message).font(.footnote) }
             }
+            Section(HelpText.text(.helpTitle, languageStore.language)) {
+                NavigationLink(HelpText.text(.helpTitle, languageStore.language)) {
+                    HelpView(
+                        paired: state.isPaired,
+                        rulesVersion: state.summary?.policyVersion,
+                        lastError: state.message
+                    )
+                }
+            }
             Section {
-                Button("Tarik ulang aturan") { Task { await state.refresh() } }
+                Button(HelpText.text(.refreshRules, language)) { Task { await state.refresh() } }
                     .disabled(state.busy)
-                Button("Hapus pairing di perangkat ini", role: .destructive) { state.unpair() }
+                Button(HelpText.text(.unpair, language), role: .destructive) { state.unpair() }
             } footer: {
-                Text("iOS tidak memberi Pagari izin memblokir aplikasi lain tanpa entitlement Family Controls dari Apple.")
+                Text(HelpText.text(.iosLimitNote, language))
             }
         }
         .task { await state.refresh() }

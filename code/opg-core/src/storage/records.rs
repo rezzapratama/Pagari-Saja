@@ -13,6 +13,7 @@ pub enum RecordKind {
     Keyword,
     EnforcementFailure,
     ParentDevice,
+    ParentGrant,
     ChildDevice,
     Pairing,
     ProtectionProfile,
@@ -39,7 +40,7 @@ pub enum RecordKind {
 }
 
 impl RecordKind {
-    pub const ALL: [RecordKind; 30] = [
+    pub const ALL: [RecordKind; 31] = [
         RecordKind::Event,
         RecordKind::Report,
         RecordKind::Location,
@@ -47,6 +48,7 @@ impl RecordKind {
         RecordKind::Keyword,
         RecordKind::EnforcementFailure,
         RecordKind::ParentDevice,
+        RecordKind::ParentGrant,
         RecordKind::ChildDevice,
         RecordKind::Pairing,
         RecordKind::ProtectionProfile,
@@ -82,6 +84,7 @@ impl RecordKind {
             RecordKind::Keyword => "keyword",
             RecordKind::EnforcementFailure => "enforcement_failure",
             RecordKind::ParentDevice => "parent_device",
+            RecordKind::ParentGrant => "parent_grant",
             RecordKind::ChildDevice => "child_device",
             RecordKind::Pairing => "pairing",
             RecordKind::ProtectionProfile => "protection_profile",

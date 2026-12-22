@@ -1,18 +1,49 @@
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
+  /* Readable UI face; matches DESIGN.md typography tokens. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Follow the OS preference for native controls and scrollbars too. */
+  color-scheme: light dark;
+  /* Stripe design tokens: light values. Dark mode redefines the semantic ones. */
+  --color-primary: #533afd;
+  --color-on-primary: #ffffff;
+  --color-primary-active: #4434d4;
+  --color-primary-neutral: #2e2b8c;
+  --color-primary-pale: #eceaff;
+  --color-ink: #0d253d;
+  --color-ink-deep: #0d253d;
+  --color-body: #273951;
+  --color-mute: #5f6f87;
+  --color-canvas: #ffffff;
+  --color-canvas-soft: #f6f9fc;
+  --color-page: #f6f9fc;
+  --color-surface: #ffffff;
+  --color-positive: #2e7d4f;
+  --color-positive-deep: #054d28;
+  --color-warning: #f5c542;
+  --color-warning-deep: #8a5a00;
+  --color-warning-content: #4a3b1c;
+  --color-negative: #a72027;
+  --color-negative-deep: #a72027;
+  --color-negative-darkest: #7a0010;
+  --color-negative-bg: #fdecec;
+  --color-alert-text: #a72027;
+  --color-text: #0d253d;
+  --color-text-secondary: #273951;
+  --color-text-mute: #5f6f87;
+  --color-border: #7b8fa6;
+  --color-border-soft: #cfd8e3;
+  --color-focus: #533afd;
+  --color-on-danger: #ffffff;
+  --color-disabled-bg: #e6ebf1;
+  --color-disabled-text: #5a6b80;
+  --color-disabled-border: #b6c2cf;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
 }
+
 
 /* .container's display:flex would otherwise show a hidden lock screen or dashboard. */
 [hidden] {
@@ -45,30 +76,37 @@
 
 a {
   font-weight: 500;
-  color: #646cff;
+  color: var(--color-text);
   text-decoration: inherit;
 }
 
 a:hover {
-  color: #535bf2;
+  color: var(--color-text-secondary);
 }
 
 h1 {
   text-align: center;
 }
 
+.brand-mark {
+  display: block;
+  height: 40px;
+  margin: 0 auto 8px;
+  width: 40px;
+}
+
 input,
 button {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
+  min-height: 44px;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
+  color: var(--color-text);
+  background-color: var(--color-canvas);
   transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
 }
 
 button {
@@ -76,11 +114,11 @@ button {
 }
 
 button:hover {
-  border-color: #396cd8;
+  border-color: var(--color-text);
 }
 button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
+  border-color: var(--color-text);
+  background-color: var(--color-canvas-soft);
 }
 
 input:focus-visible,
@@ -88,103 +126,101 @@ button:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
-  outline: 2px solid #396cd8;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 dialog {
   max-width: 34rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: inherit;
-  background-color: #f6f6f6;
+  background-color: var(--color-canvas-soft);
 }
 
 @media (prefers-color-scheme: dark) {
-  dialog {
-    background-color: #2f2f2f;
-  }
-
   :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
+    --color-primary: #8f7dff;
+    --color-on-primary: #101018;
+    --color-primary-active: #a99bff;
+    --color-primary-neutral: #b9b9f9;
+    --color-primary-pale: #2a2350;
+    --color-ink: #d9d9d9;
+    --color-ink-deep: #d9d9d9;
+    --color-body: #a6a6a6;
+    --color-mute: #8f8f8f;
+    --color-canvas: #1f1f1f;
+    --color-canvas-soft: #171717;
+    --color-page: #171717;
+    --color-surface: #1f1f1f;
+    --color-positive: #7ee2a0;
+    --color-positive-deep: #7ee2a0;
+    --color-warning: #ffd66b;
+    --color-warning-deep: #ffd66b;
+    --color-warning-content: #2e2410;
+    --color-negative: #ff9aa5;
+    --color-negative-deep: #a72027;
+    --color-negative-darkest: #7a0010;
+    --color-negative-bg: #320707;
+    --color-alert-text: #ff9aa5;
+    --color-text: #d9d9d9;
+    --color-text-secondary: #a6a6a6;
+    --color-text-mute: #8f8f8f;
+    --color-border: #8a8a8a;
+    --color-border-soft: #474747;
+    --color-focus: #b9b9f9;
+    --color-on-danger: #ffffff;
+    --color-disabled-bg: #2a2a2a;
+    --color-disabled-text: #8a8a8a;
+    --color-disabled-border: #3f3f3f;
   }
 
-  a:hover {
-    color: #24c8db;
-  }
 
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
-  }
-
-  .hint {
-    color: #a8a8a8;
-  }
-
-  .sos-banner {
-    background: #3a0d12;
-    color: #ffd7dc;
-    border-color: #ff6b7a;
-  }
-
+  body,
+  dialog,
   .skip-link {
-    background: #2f2f2f;
-    color: #f6f6f6;
+    background-color: var(--color-page);
+    color: var(--color-text);
   }
 
-  .status-label {
-    color: #a8a8a8;
+  .hint,
+  .status-label,
+  .privacy-line,
+  ul:empty::after {
+    color: var(--color-text-secondary);
   }
 
-  a {
-    color: #8ab4ff;
-  }
-
-  a:hover {
-    color: #a9c6ff;
-  }
-
-  .privacy-line {
-    color: #a8a8a8;
-  }
-
+  .sos-banner,
   .section-error {
-    background: #2a1417;
-    border-color: #ff6b7a;
-    color: #ffb3bd;
-  }
-
-  .status-card.is-alert strong {
-    color: #ff8a9a;
+    background: var(--color-negative-bg);
+    border-color: var(--color-negative);
+    color: var(--color-on-danger);
   }
 
   .danger-zone {
-    border-color: #ff6b7a;
+    border-color: var(--color-negative);
   }
 
-  .danger-zone h3,
-  button.danger {
-    color: #ff8a9a;
+  a {
+    color: var(--color-primary);
+  }
+
+  a:hover {
+    color: var(--color-primary-active);
   }
 }
 
 .hint {
-  color: #666;
+  color: var(--color-text-secondary);
   font-size: 0.85rem;
 }
 
 .sos-banner {
-  border: 2px solid #b00020;
-  background: #fdecec;
-  color: #4a0008;
+  border: 2px solid var(--color-negative-deep);
+  background: var(--color-negative-bg);
+  color: var(--color-on-danger);
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .sos-banner ul {
@@ -193,7 +229,7 @@ dialog {
 }
 
 ul:empty::after {
-  color: #666;
+  color: var(--color-text-secondary);
   content: "Belum ada data.";
   font-style: italic;
 }
@@ -204,8 +240,8 @@ ul:empty::after {
   top: 0;
   z-index: 10;
   padding: 0.5rem 1rem;
-  background: #f6f6f6;
-  color: #000;
+  background: var(--color-canvas-soft);
+  color: var(--color-text);
 }
 
 .skip-link:focus {
@@ -234,7 +270,10 @@ ul:empty::after {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  background: var(--color-disabled-bg);
+  border-color: var(--color-disabled-border);
+  color: var(--color-disabled-text);
+  opacity: 1;
 }
 
 .advanced {
@@ -246,25 +285,25 @@ button:disabled {
 }
 
 .danger-zone {
-  border: 1px solid #b00020;
-  border-radius: 8px;
+  border: 1px solid var(--color-negative-deep);
+  border-radius: var(--radius-md);
   margin-top: 1rem;
   padding: 1rem;
 }
 
 .danger-zone h3 {
-  color: #b00020;
+  color: var(--color-negative-deep);
   margin: 0 0 0.5rem;
 }
 
 button.danger {
-  border-color: #b00020;
-  color: #b00020;
+  border-color: var(--color-negative-deep);
+  color: var(--color-negative-deep);
 }
 
 dialog {
-  border: 1px solid rgba(127, 127, 127, 0.4);
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   max-width: 34rem;
   padding: 1rem;
 }
@@ -311,8 +350,8 @@ textarea {
 }
 
 .group {
-  border: 1px solid rgba(127, 127, 127, 0.25);
-  border-radius: 8px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
   padding: 0 1rem 1rem;
 }
 
@@ -324,7 +363,7 @@ textarea {
 }
 
 .group[open] > summary {
-  border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+  border-bottom: 1px solid var(--color-border-soft);
   margin-bottom: 0.5rem;
 }
 
@@ -335,7 +374,7 @@ textarea {
 }
 
 .section-index a {
-  border: 1px solid rgba(127, 127, 127, 0.35);
+  border: 1px solid var(--color-border-soft);
   border-radius: 999px;
   padding: 0.25rem 0.6rem;
   text-decoration: none;
@@ -348,8 +387,8 @@ textarea {
 }
 
 .status-card {
-  border: 1px solid rgba(127, 127, 127, 0.3);
-  border-radius: 8px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -364,16 +403,16 @@ button.status-card {
 }
 
 .status-card.is-alert strong {
-  color: #b00020;
+  color: var(--color-alert-text);
 }
 
 .section-index a.active {
-  border-color: #396cd8;
-  color: #396cd8;
+  border-color: var(--color-text);
+  color: var(--color-text);
 }
 
 .pairing-qr {
-  background: #fff;
+  background: #ffffff;
   display: inline-block;
   line-height: 0;
   padding: 0.25rem;
@@ -409,11 +448,11 @@ button.status-card {
 
 .legend-ring {
   background: transparent;
-  border: 2px dashed #3b82f6;
+  border: 2px dashed var(--color-positive-deep);
 }
 
 #location-map [tabindex]:focus {
-  outline: 3px solid #396cd8;
+  outline: 3px solid var(--color-text);
   outline-offset: 2px;
 }
 
@@ -441,29 +480,29 @@ button.status-card {
 }
 
 .badge {
-  border: 1px solid rgba(127, 127, 127, 0.4);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   font-size: 0.8rem;
   padding: 0.1rem 0.5rem;
 }
 
 .badge-ok {
-  background: #e6f4ea;
-  border-color: #2e7d32;
-  color: #1b5e20;
+  background: var(--color-primary-pale);
+  border-color: var(--color-positive);
+  color: var(--color-positive-deep);
 }
 
 .badge-warn {
-  background: #fff4e5;
-  border-color: #b26a00;
-  color: #7a4600;
+  background: var(--color-warning);
+  border-color: var(--color-warning-deep);
+  color: var(--color-warning-content);
 }
 
 .section-error {
-  background: #fff3f3;
-  border: 1px solid #d66;
-  border-radius: 6px;
-  color: #7a0010;
+  background: var(--color-negative-bg);
+  border: 1px solid var(--color-negative);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-danger);
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -473,7 +512,7 @@ button.status-card {
 }
 
 .stamp {
-  color: #777;
+  color: var(--color-text-secondary);
   font-size: 0.8rem;
   font-weight: normal;
   margin-left: 0.5rem;
@@ -505,7 +544,7 @@ button.status-card {
 }
 
 .privacy-line {
-  color: #666;
+  color: var(--color-text-secondary);
   font-size: 0.9rem;
 }
 
@@ -518,12 +557,12 @@ button.status-card {
 }
 
 .status-label {
-  color: #666;
+  color: var(--color-text-secondary);
   font-size: 0.8rem;
 }
 
 .status-card.is-alert {
-  border-color: #b00020;
+  border-color: var(--color-negative-deep);
 }
 
 #notification-list,
@@ -546,8 +585,8 @@ button.status-card {
 
 #remote-image {
   max-width: min(100%, 40rem);
-  border-radius: 12px;
-  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-soft);
 }
 
 #remote-caption {
@@ -571,5 +610,187 @@ button.status-card {
 
   .row > * {
     width: 100%;
+  }
+}
+
+
+/* --- Stripe theme layer --- */
+body {
+  background: var(--color-page);
+  color: var(--color-text);
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-text);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 2.5rem;
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--color-text-secondary);
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-secondary);
+}
+
+button {
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  box-shadow: none;
+}
+
+button:hover,
+button:active {
+  background: var(--color-canvas-soft);
+  border-color: var(--color-text);
+}
+
+button.primary {
+  border-color: transparent;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+button.primary:hover {
+  background: var(--color-primary-active);
+}
+
+button.primary:active {
+  background: var(--color-primary-neutral);
+}
+
+button.danger {
+  border-color: var(--color-negative-deep);
+  background: var(--color-negative-deep);
+  color: var(--color-on-danger);
+}
+
+button.danger:hover {
+  background: var(--color-negative-darkest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.status-card,
+.status-card:hover,
+.status-card:active {
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.group,
+.advanced > summary,
+dialog,
+.pairing-qr {
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.group,
+.advanced > summary {
+  border: 1px solid var(--color-border-soft);
+}
+
+dialog {
+  border: none;
+  color: var(--color-text);
+}
+
+.badge {
+  border-radius: var(--radius-pill);
+}
+
+.badge-ok {
+  border-color: transparent;
+  background: var(--color-primary-pale);
+  color: var(--color-positive-deep);
+}
+
+.badge-warn {
+  border-color: transparent;
+  background: var(--color-warning);
+  color: var(--color-warning-content);
+}
+
+.map-legend {
+  color: var(--color-text-secondary);
+}
+
+.danger-zone h3 {
+  color: var(--color-alert-text);
+}
+
+.legend-last {
+  background: var(--color-positive-deep);
+}
+
+.legend-sample {
+  background: var(--color-text-mute);
+}
+
+.legend-untrusted {
+  background: var(--color-warning-deep);
+}
+
+.legend-ring {
+  border-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode: secondary buttons keep a visible control boundary. */
+@media (prefers-color-scheme: dark) {
+  button:not(.primary):not(.danger):not(.status-card):not(:disabled) {
+    border-color: var(--color-border);
   }
 }

@@ -7,13 +7,19 @@ import android.util.Log
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import org.openparentalguard.agent.pairing.DeviceIdentity
 import org.openparentalguard.agent.pairing.TlsPinning
 import org.openparentalguard.agent.remote.AudioClip
 import org.openparentalguard.agent.remote.CameraSnapshot
 import org.openparentalguard.agent.remote.RemoteSessionNotice
+import org.openparentalguard.agent.report.LastErrorStore
 import org.openparentalguard.agent.service.AppMonitorAccessibilityService
 import org.openparentalguard.agent.service.SyncForegroundService
 import org.openparentalguard.agent.service.WebFilterService
+import uniffi.opg_core.ReleaseReason
+import uniffi.opg_core.ReleaseReport
+import uniffi.opg_core.digestAuditEntries
+import uniffi.opg_core.encodeReleaseReport
 
 private const val PREFS_NAME = "pairing"
 private const val KEY_RELEASE_CODE = "release_code"
@@ -68,6 +74,7 @@ object SyncClient {
                         SmsKeywordScanner.scan(context, RulesStore.keywords, RulesStore.rulesLoaded),
                     )
                 } catch (e: Exception) {
+                    LastErrorStore.record(e.javaClass.simpleName)
                     Log.w(TAG, "SMS keyword scan failed", e)
                 }
                 val token = prefs.getString("token", null)
@@ -101,6 +108,7 @@ object SyncClient {
                         }
                         true
                     } catch (e: Exception) {
+                        LastErrorStore.record(e.javaClass.simpleName)
                         // LAN hiccup or dashboard offline; the remote path may cover it.
                         // Logged, because a bug in building the push lands here too.
                         Log.w(TAG, "LAN sync failed; retrying next tick", e)
@@ -139,6 +147,7 @@ object SyncClient {
                         }
                         remote.remoteTrafficOk()
                     } catch (e: Exception) {
+                        LastErrorStore.record(e.javaClass.simpleName)
                         Log.w(TAG, "Remote sync failed", e)
                     }
                 }
@@ -222,6 +231,7 @@ object SyncClient {
             contentResult = contentResult,
             blockedAttempts = blockedAttempts,
             remoteFrame = remoteFrame,
+            rulesVersion = RulesStore.rulesVersion,
         )
         OutputStreamWriter(conn.outputStream).use { it.write(body) }
         conn.inputStream.use { it.readBytes() }
@@ -251,7 +261,9 @@ object SyncClient {
         if (!RulesStore.remoteSessionConsent || request.expiresAtMs <= System.currentTimeMillis()) {
             return RemoteFrame(request.id, request.kind, "", "", 0, false)
         }
-        RemoteSessionNotice.show(context, request.kind)
+        if (!RemoteSessionNotice.show(context, request.kind)) {
+            return RemoteFrame(request.id, request.kind, "", "", 0, false)
+        }
         val media = try {
             when (request.kind) {
                 "camera_front", "camera_back" -> CameraSnapshot.capture(context, request.kind == "camera_front")
@@ -314,6 +326,7 @@ object SyncClient {
             failed.forEach { EnforcementFailures.report("suspend_refused", it) }
             EnforcementFailures.resolve("suspend_error")
         } catch (e: Exception) {
+            LastErrorStore.record(e.javaClass.simpleName)
             EnforcementFailures.report("suspend_error")
             Log.w(TAG, "Device Owner policies failed; retrying next tick", e)
         }
@@ -330,9 +343,13 @@ object SyncClient {
         if (conn.responseCode == HttpURLConnection.HTTP_GONE) {
             val body = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
             val code = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_RELEASE_CODE, null)
-            if (SyncProtocol.isRelease(body, code)) {
-                unpairedByParent(context)
-                return false
+            if (SyncProtocol.isRelease(body, code) && code != null) {
+                // Jangan hapus apa pun sebelum dashboard mengonfirmasi laporan.
+                if (ReleaseGate.mayWipe(reportRelease(host, port, token, code, pin, context))) {
+                    unpairedByParent(context)
+                    return false
+                }
+                return true
             }
         }
         val response = conn.inputStream.bufferedReader().use { it.readText() } // throws on any other error
@@ -340,6 +357,39 @@ object SyncClient {
             RulesStore.saveRules(context, response)
         }
         return true
+    }
+
+    /**
+     * Kirim laporan terakhir ke dashboard. True hanya bila dashboard menyimpannya.
+     * Gagal berarti data tetap utuh dan sinkronisasi berikutnya mencoba lagi.
+     */
+    private fun reportRelease(host: String, port: Int, token: String, code: String, pin: String, context: Context): Boolean {
+        return try {
+            val report = ReleaseReport(
+                childId = DeviceIdentity.childId(context),
+                releasedAtMs = System.currentTimeMillis().toULong(),
+                policyVersion = RulesStore.rulesVersion,
+                auditDigest = digestAuditEntries(ByteArray(0)),
+                reason = ReleaseReason.OWNER_RELEASE,
+            )
+            val body = encodeReleaseReport(report)
+            val conn = (URL("https://$host:$port/release?token=$token&code=$code").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 5000
+                readTimeout = 5000
+                setRequestProperty("Content-Type", "application/json")
+            }
+            TlsPinning.applyPinned(conn, pin)
+            conn.outputStream.use { it.write(body) }
+            val ok = conn.responseCode == HttpURLConnection.HTTP_OK
+            if (!ok) Log.w(TAG, "Release report refused: ${conn.responseCode}")
+            ok
+        } catch (e: Exception) {
+            LastErrorStore.record(e.javaClass.simpleName)
+            Log.w(TAG, "Release report failed; keeping data for a retry", e)
+            false
+        }
     }
 
     /** Gives the phone back: no Device Owner tier, no rules, no pairing, no alerts left for a future dashboard. */
@@ -371,7 +421,7 @@ object SyncClient {
         val wasLoaded = RulesStore.rulesLoaded
         val before = RulesStore.capabilities
         val contentBefore = RulesStore.messageContentConsent
-        val accepted = RulesStore.replace(json)
+        val accepted = RulesStore.replace(json, SyncProtocol.parseExpectedVersion(json))
         if (!accepted) {
             Log.w(TAG, "Rules rejected; keeping the last good set")
             EnforcementFailures.report("rules_rejected")
