@@ -12,19 +12,19 @@ import uniffi.opg_core.generateKeypair
 object DeviceIdentity {
     private const val PREFS = "pairing"
     private const val KEY_PUBLIC = "identity_public"
-    private const val KEY_SECRET = "identity_secret"
+    private const val LEGACY_SECRET = "identity_secret"
 
-    // shortcut: kunci disimpan di SharedPreferences biasa seperti token.
-    // Naikkan ke Android Keystore saat grant perlu tanda tangan perangkat.
+    // Kunci privat tidak dipakai (child_id hanya dari kunci publik), jadi
+    // tidak disimpan. Nilai lama dari versi sebelumnya dibuang.
+    @Synchronized
     fun childId(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.contains(LEGACY_SECRET)) {
+            prefs.edit().remove(LEGACY_SECRET).apply()
+        }
         val public = prefs.getString(KEY_PUBLIC, null) ?: run {
-            val keypair = generateKeypair()
-            val hex = TlsPinning.hex(keypair.public)
-            prefs.edit()
-                .putString(KEY_PUBLIC, hex)
-                .putString(KEY_SECRET, TlsPinning.hex(keypair.secret))
-                .apply()
+            val hex = TlsPinning.hex(generateKeypair().public)
+            prefs.edit().putString(KEY_PUBLIC, hex).apply()
             hex
         }
         return childIdForToken(public)

@@ -10,6 +10,10 @@ use super::records::StorageError;
 
 pub const SCHEMA_VERSION: u32 = 2;
 
+/// Versi turunan kunci. 2 = HKDF dengan salt per basis data. Basis data lama
+/// tanpa penanda ini memakai salt tetap supaya record lamanya tetap terbuka.
+pub const KDF_VERSION: u32 = 2;
+
 /// Cadangan sebelum migrasi skema. Nama tetap agar uji dan panduan cepat cocok.
 pub const MIGRATION_BACKUP: &str = "migration_backup_v1";
 
@@ -63,6 +67,23 @@ pub fn open(path: &Path) -> Result<Connection, StorageError> {
     Ok(conn)
 }
 
+/// Salt KDF milik basis data ini, hanya bila dibuat oleh versi yang memakainya.
+pub fn kdf_salt(conn: &Connection) -> Option<Vec<u8>> {
+    let version: Vec<u8> = conn
+        .query_row("SELECT value FROM meta WHERE key='kdf_version'", [], |row| {
+            row.get(0)
+        })
+        .ok()?;
+    if version != KDF_VERSION.to_be_bytes().to_vec() {
+        return None;
+    }
+    conn.query_row("SELECT value FROM meta WHERE key='kdf_salt'", [], |row| {
+        row.get::<_, Vec<u8>>(0)
+    })
+    .ok()
+    .filter(|salt| salt.len() == 32)
+}
+
 /// Skema 1 ke 2: buat cadangan sekali, lalu naikkan versi dalam transaksi.
 ///
 /// Idempoten: versi 2 tidak masuk lagi. Bila proses berhenti di tengah,
@@ -97,9 +118,10 @@ fn initialize(conn: &mut Connection) -> Result<(), StorageError> {
 
     let mut salt = [0u8; 32];
     OsRng.fill_bytes(&mut salt);
-    let entries: [(&str, Vec<u8>); 3] = [
+    let entries: [(&str, Vec<u8>); 4] = [
         ("schema_version", SCHEMA_VERSION.to_be_bytes().to_vec()),
         ("kdf_salt", salt.to_vec()),
+        ("kdf_version", KDF_VERSION.to_be_bytes().to_vec()),
         ("created_at_ms", super::now_ms().to_be_bytes().to_vec()),
     ];
     for (key, value) in entries {
