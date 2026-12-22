@@ -22,6 +22,12 @@ object NativePolicy {
             "jna.library.path",
             if (prev.isNullOrEmpty()) dir.path else "$prev${File.pathSeparator}${dir.path}",
         )
+        // The file may exist yet not load (wrong target or missing symbols).
+        try {
+            com.sun.jna.Native.load("opg_core", com.sun.jna.Library::class.java)
+        } catch (e: UnsatisfiedLinkError) {
+            Assume.assumeNoException("Native opg-core tidak dapat dimuat", e)
+        }
         Unit
     }
 
