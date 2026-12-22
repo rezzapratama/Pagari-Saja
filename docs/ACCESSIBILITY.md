@@ -53,7 +53,20 @@ Hasil: lulus, gagal, atau terblokir. Severity: critical, high, medium, low.
 Catatan lingkungan:
 - APK awal gagal start karena `libopg_core.so` lokal basi. Jalankan `code/android-agent/scripts/build-native.sh` setiap simbol UniFFI berubah, lalu build ulang APK.
 - Emulator API 37 memberi peringatan 16 KB page size untuk beberapa library native. Aplikasi berjalan dalam mode kompatibel.
-- Uji jebakan fokus dan skor audit menunggu sesi TalkBack interaktif atau keputusan peninjau.
+
+## Uji interaksi keyboard (TalkBack aktif)
+
+Dijalankan pada layar beranda dengan TalkBack sistem aktif.
+
+| Uji | Langkah | Hasil |
+|---|---|---|
+| Jebakan fokus | DPAD_DOWN dari SCAN QR | Lulus. 10 stop unik: PAIR, panduan, lima baris izin, Permission health, SOS. Tidak ada jebakan. |
+| Aktivasi | ENTER pada baris "Where is the pairing code?" | Lulus. Dialog panduan terbuka. |
+| Fokus dialog | Setelah ENTER | Lulus. Fokus masuk ke isi dialog (ScrollView). |
+| Aksi kembali | BACK saat dialog terbuka | Lulus. Dialog tertutup dan fokus kembali ke baris pemicu. |
+
+Skor dimensi Adaptivitas menunggu keputusan peninjau.
+
 
 
 ## Uji JVM
