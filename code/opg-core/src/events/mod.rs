@@ -140,6 +140,23 @@ impl QueueState {
         }
     }
 
+    /// Buang notifikasi yang sudah diterima dashboard. Yang datang setelah
+    /// pengiriman tetap di antrean.
+    fn acknowledge(&mut self, delivered: Vec<NotificationMeta>) {
+        for meta in delivered {
+            if let Some(entry) = self.packages.get_mut(&meta.package) {
+                entry.count = entry.count.saturating_sub(meta.count);
+            }
+            if self
+                .packages
+                .get(&meta.package)
+                .is_some_and(|entry| entry.count == 0)
+            {
+                self.packages.remove(&meta.package);
+            }
+        }
+    }
+
     fn entries(&self) -> Vec<NotificationMeta> {
         self.packages
             .iter()
@@ -203,6 +220,12 @@ impl NotificationQueue {
         }
         self.lock().record(package, muted, time_ms);
         true
+    }
+
+    /// Tandai notifikasi yang sudah diterima dashboard. Yang datang setelah
+    /// pengiriman tetap di antrean.
+    pub fn acknowledge(&self, delivered: Vec<NotificationMeta>) {
+        self.lock().acknowledge(delivered);
     }
 
     pub fn entries(&self) -> Vec<NotificationMeta> {
@@ -365,6 +388,21 @@ mod tests {
         queue.load_json(json);
         assert_eq!(queue.len(), MAX_PACKAGES as u32);
         assert!(!queue.entries().iter().any(|e| e.package == "bad package"));
+    }
+
+    #[test]
+    fn acknowledging_keeps_notifications_arrived_after_the_send() {
+        let queue = NotificationQueue::new();
+        queue.record("com.a".into(), false, 10);
+        let sent = queue.entries();
+        queue.record("com.a".into(), true, 20);
+        queue.record("com.b".into(), false, 30);
+        queue.acknowledge(sent);
+        let entries = queue.entries();
+        let a = entries.iter().find(|e| e.package == "com.a").unwrap();
+        assert_eq!(a.count, 1);
+        assert_eq!(a.time_ms, 20);
+        assert!(entries.iter().any(|e| e.package == "com.b"));
     }
 
     #[test]

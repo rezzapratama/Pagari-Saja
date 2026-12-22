@@ -41,8 +41,12 @@ object BlockedAttemptStore {
         }
     }
 
-    fun delivered(context: Context) {
-        synchronized(this) { prefs(context).edit().remove(KEY).apply() }
+    fun delivered(context: Context, sent: List<BlockedAttempt>) {
+        synchronized(this) {
+            val remaining = pending(context).toMutableList()
+            for (item in sent) remaining.remove(item)
+            save(context, remaining)
+        }
     }
 
     private fun save(context: Context, list: List<BlockedAttempt>) {

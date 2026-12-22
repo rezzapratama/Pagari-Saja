@@ -341,9 +341,9 @@ object SyncClient {
         if (geofence != null) GeofenceStore.delivered(context, geofence.size)
         SosSender.delivered(context, sos.size)
         if (visits != null) DomainHistoryStore.delivered(context, visits)
-        if (notifications != null) NotificationMetaStore.delivered(context)
+        if (notifications != null) NotificationMetaStore.delivered(context, notifications)
         if (contentResult != null) RulesStore.markContentAnswered(contentResult.id)
-        if (blockedAttempts.isNotEmpty()) BlockedAttemptStore.delivered(context)
+        if (blockedAttempts.isNotEmpty()) BlockedAttemptStore.delivered(context, blockedAttempts)
         if (remoteFrame != null) RulesStore.markRemoteAnswered(remoteFrame.id)
     }
 

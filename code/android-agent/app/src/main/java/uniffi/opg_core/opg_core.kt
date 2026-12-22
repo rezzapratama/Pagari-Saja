@@ -894,6 +894,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -931,6 +933,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_opg_core_fn_constructor_notificationqueue_new(uniffi_out_err: UniffiRustCallStatus, 
     ): Pointer
+    fun uniffi_opg_core_fn_method_notificationqueue_acknowledge(`ptr`: Pointer,`delivered`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_opg_core_fn_method_notificationqueue_clear(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_opg_core_fn_method_notificationqueue_entries(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
@@ -1291,6 +1295,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_opg_core_checksum_method_geofenceevaluator_state_json(
     ): Short
+    fun uniffi_opg_core_checksum_method_notificationqueue_acknowledge(
+    ): Short
     fun uniffi_opg_core_checksum_method_notificationqueue_clear(
     ): Short
     fun uniffi_opg_core_checksum_method_notificationqueue_entries(
@@ -1515,6 +1521,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_method_geofenceevaluator_state_json() != 31865.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_method_notificationqueue_acknowledge() != 15190.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_method_notificationqueue_clear() != 33092.toShort()) {
@@ -2412,6 +2421,12 @@ public object FfiConverterTypeGeofenceEvaluator: FfiConverter<GeofenceEvaluator,
  */
 public interface NotificationQueueInterface {
     
+    /**
+     * Tandai notifikasi yang sudah diterima dashboard. Yang datang setelah
+     * pengiriman tetap di antrean.
+     */
+    fun `acknowledge`(`delivered`: List<NotificationMeta>)
+    
     fun `clear`()
     
     fun `entries`(): List<NotificationMeta>
@@ -2526,6 +2541,21 @@ open class NotificationQueue: Disposable, AutoCloseable, NotificationQueueInterf
             UniffiLib.INSTANCE.uniffi_opg_core_fn_clone_notificationqueue(pointer!!, status)
         }
     }
+
+    
+    /**
+     * Tandai notifikasi yang sudah diterima dashboard. Yang datang setelah
+     * pengiriman tetap di antrean.
+     */override fun `acknowledge`(`delivered`: List<NotificationMeta>)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_method_notificationqueue_acknowledge(
+        it, FfiConverterSequenceTypeNotificationMeta.lower(`delivered`),_status)
+}
+    }
+    
+    
 
     override fun `clear`()
         = 
