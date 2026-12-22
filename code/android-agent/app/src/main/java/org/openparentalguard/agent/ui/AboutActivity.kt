@@ -8,7 +8,6 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -16,6 +15,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import org.openparentalguard.agent.BuildConfig
 import org.openparentalguard.agent.R
 
 /** AirDroid-style About surface: identity first, then support and app rows. */
@@ -26,30 +26,9 @@ class AboutActivity : PagariActivity() {
         val padV = resources.getDimensionPixelSize(R.dimen.space_md)
         val gap = resources.getDimensionPixelSize(R.dimen.space_sm)
 
-        val toolbar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(padH, padV, padH, padV)
-            addView(TextView(this@AboutActivity).apply {
-                text = "\u2039"
-                textSize = 28f
-                gravity = Gravity.CENTER
-                minWidth = resources.getDimensionPixelSize(R.dimen.touch_target)
-                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
-                setPadding(0, 0, gap, 0)
-                contentDescription = getString(R.string.back)
-                setOnClickListener {
-                    finish()
-                    navigateFade()
-                }
-            })
-            addView(TextView(this@AboutActivity).apply {
-                text = getString(R.string.help_about)
-                setTextAppearance(R.style.Pagari_Text_Title)
-            })
-        }
+        val toolbar = PagariViews.toolbar(this, getString(R.string.help_about))
 
-        val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+        val version = BuildConfig.VERSION_NAME
         val iconSize = resources.getDimensionPixelSize(R.dimen.space_2xl)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -98,9 +77,7 @@ class AboutActivity : PagariActivity() {
                 this@AboutActivity,
                 getString(R.string.help_language),
                 languageLabel(),
-            ) { showLanguage() })
-            addView(PagariViews.divider(this@AboutActivity))
-            addView(PagariViews.row(this@AboutActivity, getString(R.string.about_license), "MPL-2.0"))
+            ) { showLanguageSheet() })
         })
 
         val content = ScrollView(this).apply { addView(column) }
@@ -123,30 +100,16 @@ class AboutActivity : PagariActivity() {
         else -> getString(R.string.lang_id)
     }
 
-    private fun showLanguage() {
-        val codes = LanguageStore.SUPPORTED
-        val labels = listOf(
-            getString(R.string.lang_id),
-            getString(R.string.lang_en),
-            getString(R.string.lang_ms),
-        )
-        val checked = codes.indexOf(LanguageStore.current(this)).coerceAtLeast(0)
-        showPagariSheet(getString(R.string.help_language), labels, checked) { which ->
-            val code = codes[which]
-            if (code != LanguageStore.current(this)) {
-                LanguageStore.set(this, code)
-                recreate()
-            }
-        }
-    }
-
     private fun emailSupport() {
-        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${getString(R.string.support_email)}"))
+        val address = getString(R.string.support_email)
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$address"))
         try {
             startActivity(intent)
             navigateFade()
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, getString(R.string.report_no_email), Toast.LENGTH_LONG).show()
+            getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText(address, address))
+            Toast.makeText(this, getString(R.string.support_copied), Toast.LENGTH_LONG).show()
         }
     }
 

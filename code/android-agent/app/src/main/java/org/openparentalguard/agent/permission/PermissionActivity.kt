@@ -17,6 +17,7 @@ import org.openparentalguard.agent.R
 import org.openparentalguard.agent.service.WebFilterService
 import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
+import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
 import uniffi.opg_core.HealthOverall
 import uniffi.opg_core.PermissionStatus
 import uniffi.opg_core.capabilities as opgCapabilities
@@ -49,6 +50,8 @@ class PermissionActivity : PagariActivity() {
         }
         done = Button(this).apply {
             text = getString(R.string.perm_done)
+            setBackgroundResource(R.drawable.bg_button_primary)
+            setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_on_primary))
             setOnClickListener {
                 finishOnboarding()
                 finish()
@@ -61,6 +64,8 @@ class PermissionActivity : PagariActivity() {
         actions.addView(
             Button(this).apply {
                 text = getString(R.string.perm_skip)
+                setBackgroundResource(R.drawable.bg_button_secondary)
+                setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_ink))
                 setOnClickListener {
                     finishOnboarding()
                     finish()
@@ -69,12 +74,14 @@ class PermissionActivity : PagariActivity() {
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
         )
 
-        val root = LinearLayout(this).apply {
+        val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             addView(actions)
         }
+        val root = PagariViews.cappedContentHost(this, column)
         setContentView(root)
+        applyEdgeToEdgeInsets(root)
     }
 
     override fun onResume() {
@@ -120,7 +127,6 @@ class PermissionActivity : PagariActivity() {
                     getString(title),
                     summary = impact?.let { getString(it) },
                     statusColorRes = colorRes(status),
-                    statusDescription = getString(statusRes(status)),
                     onClick = { openScreen(cap.id) },
                 ),
             )

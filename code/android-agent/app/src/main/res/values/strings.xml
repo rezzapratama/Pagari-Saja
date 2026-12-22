@@ -57,6 +57,8 @@
     <string name="perm_calls_needs_10">Pemblokiran panggilan butuh Android 10 atau lebih baru</string>
     <string name="perm_location_ok">Lokasi diizinkan sepanjang waktu</string>
     <string name="sos_queued">SOS dikirim ke orang tua</string>
+    <string name="sos_confirm">Kirim SOS ke orang tua?</string>
+    <string name="sos_send">Kirim</string>
     <string name="sos_already">SOS sudah dikirim. Tunggu satu menit</string>
     <string name="help_report">Laporkan masalah</string>
     <string name="help_copy">Salin laporan</string>
@@ -71,6 +73,7 @@
     <string name="privacy_url" translatable="false">https://github.com/rezzapratama/Pagari-Saja/blob/main/docs/PRIVACY.md</string>
     <string name="help_version">Versi %1$s</string>
     <string name="help_copied">Laporan disalin</string>
+    <string name="support_copied">Tidak ada app email. Alamat dukungan disalin.</string>
     <string name="donation">Donasi</string>
     <string name="donation_hint">Sukarela. Semua fitur tetap tersedia tanpa donasi.</string>
     <string name="donation_no_browser">Tidak ada browser. Salin tautan dan buka manual.</string>
@@ -146,7 +149,6 @@
     <string name="section_actions">Tindakan</string>
     <string name="section_help">Bantuan</string>
     <string name="section_app">Aplikasi</string>
-    <string name="about_license">Lisensi</string>
     <string name="pair_advanced">Koneksi LAN lanjutan</string>
     <string name="pair_guide_title">Di mana kode ikat?</string>
     <string name="pair_guide_body">1. Buka dasbor Pagari Saja di perangkat orang tua.\n2. Tampilkan QR pairing.\n3. Pindai QR, atau masukkan host, port, dan kode secara manual.</string>

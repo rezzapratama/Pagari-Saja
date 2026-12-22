@@ -1,14 +1,19 @@
 package org.openparentalguard.agent.ui
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.core.content.ContextCompat
 import org.openparentalguard.agent.R
 
@@ -37,6 +42,44 @@ object PagariViews {
                     Gravity.CENTER_HORIZONTAL,
                 ),
             )
+        }
+
+    /** Toolbar bersama: ikon kembali 48 dp dengan ripple, lalu judul satu baris. */
+    fun toolbar(activity: Activity, title: String): LinearLayout =
+        LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            val padH = activity.resources.getDimensionPixelSize(R.dimen.space_lg)
+            val padV = activity.resources.getDimensionPixelSize(R.dimen.space_md)
+            val gap = activity.resources.getDimensionPixelSize(R.dimen.space_sm)
+            val target = activity.resources.getDimensionPixelSize(R.dimen.touch_target)
+            setPadding(padH, padV, padH, padV)
+            addView(ImageView(activity).apply {
+                setImageResource(R.drawable.ic_arrow_back)
+                contentDescription = activity.getString(R.string.back)
+                scaleType = ImageView.ScaleType.CENTER
+                val out = TypedValue()
+                activity.theme.resolveAttribute(
+                    android.R.attr.selectableItemBackgroundBorderless,
+                    out,
+                    true,
+                )
+                setBackgroundResource(out.resourceId)
+                setOnClickListener {
+                    activity.finish()
+                    activity.navigateFade()
+                }
+            }, LinearLayout.LayoutParams(target, target))
+            addView(TextView(activity).apply {
+                text = title
+                setTextAppearance(R.style.Pagari_Text_Title)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(gap, 0, 0, 0)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    ViewCompat.setAccessibilityHeading(this, true)
+                }
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
 
     fun section(context: Context, title: String): TextView =
@@ -89,6 +132,7 @@ object PagariViews {
             })
             if (summary != null) {
                 labels.addView(TextView(context).apply {
+                    id = R.id.status_summary
                     text = summary
                     setTextAppearance(R.style.Pagari_Text_Hint)
                     setTextColor(ContextCompat.getColor(context, R.color.pagari_text_mute))
@@ -116,12 +160,11 @@ object PagariViews {
                 })
             }
             if (onClick != null) {
-                addView(TextView(context).apply {
-                    text = "\u203A"
-                    textSize = 22f
-                    setTextColor(ContextCompat.getColor(context, R.color.pagari_text_mute))
-                    setPadding(dp(context, 8), 0, 0, 0)
+                addView(ImageView(context).apply {
+                    setImageResource(R.drawable.ic_chevron_right)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(dp(context, 24), dp(context, 24)).apply {
+                    marginStart = dp(context, 8)
                 })
             }
             if (onClick != null) {

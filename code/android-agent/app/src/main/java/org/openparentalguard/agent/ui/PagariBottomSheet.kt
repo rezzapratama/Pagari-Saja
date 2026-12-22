@@ -1,5 +1,6 @@
 package org.openparentalguard.agent.ui
 
+import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
@@ -39,6 +40,7 @@ fun Context.showPagariSheet(
                 PagariViews.row(
                     context,
                     label,
+                    summary = if (index == checkedIndex) context.getString(R.string.sheet_selected) else null,
                     statusColorRes = if (index == checkedIndex) R.color.pagari_positive_deep else null,
                     statusDescription = if (index == checkedIndex) context.getString(R.string.sheet_selected) else null,
                 ) {
@@ -57,4 +59,22 @@ fun Context.showPagariSheet(
     dialog.show()
     column.translationY = PagariViews.dp(context, 200).toFloat()
     column.animate().translationY(0f).setDuration(PagariMotion.NAV_FADE_MS).start()
+}
+
+/** Sheet bahasa bersama untuk layar utama dan Tentang. */
+fun Activity.showLanguageSheet() {
+    val codes = LanguageStore.SUPPORTED
+    val labels = listOf(
+        getString(R.string.lang_id),
+        getString(R.string.lang_en),
+        getString(R.string.lang_ms),
+    )
+    val checked = codes.indexOf(LanguageStore.current(this)).coerceAtLeast(0)
+    showPagariSheet(getString(R.string.help_language), labels, checked) { which ->
+        val code = codes[which]
+        if (code != LanguageStore.current(this)) {
+            LanguageStore.set(this, code)
+            recreate()
+        }
+    }
 }

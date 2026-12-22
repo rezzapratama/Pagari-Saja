@@ -68,26 +68,7 @@ class ReportActivity : PagariActivity() {
         val padV = resources.getDimensionPixelSize(R.dimen.space_md)
         val gap = resources.getDimensionPixelSize(R.dimen.space_sm)
 
-        val toolbar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(padH, padV, padH, padV)
-            addView(TextView(this@ReportActivity).apply {
-                text = "\u2039"
-                textSize = 28f
-                gravity = android.view.Gravity.CENTER
-                minWidth = resources.getDimensionPixelSize(R.dimen.touch_target)
-                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
-                setPadding(0, 0, gap, 0)
-                contentDescription = getString(R.string.back)
-                setOnClickListener { finish() }
-            })
-            addView(TextView(this@ReportActivity).apply {
-                text = getString(R.string.report_title)
-                setTextAppearance(R.style.Pagari_Text_Title)
-                androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
-            })
-        }
+        val toolbar = PagariViews.toolbar(this, getString(R.string.report_title))
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -147,6 +128,8 @@ class ReportActivity : PagariActivity() {
         column.addView(
             TextView(this).apply {
                 text = getString(R.string.report_warning)
+                setTextAppearance(R.style.Pagari_Text_Hint)
+                setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_text_mute))
                 setPadding(0, gap, 0, gap)
             },
         )
@@ -231,6 +214,9 @@ class ReportActivity : PagariActivity() {
 
     private fun field(hintText: String) = EditText(this).apply {
         hint = hintText
+        contentDescription = hintText
+        // Batas inti laporan 4000 karakter. Cegah input lewat batas.
+        filters = arrayOf(android.text.InputFilter.LengthFilter(4000))
         minLines = 2
         gravity = android.view.Gravity.TOP
         setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_text))
@@ -288,6 +274,7 @@ class ReportActivity : PagariActivity() {
             val result = buildReport(input)
             rendered = result
             previewText.text = result.bodySummary
+            previewText.setTextColor(ContextCompat.getColor(this, R.color.pagari_text))
             previewText.visibility = View.VISIBLE
             sendButton.isEnabled = true
             sendButton.alpha = 1f
@@ -300,6 +287,7 @@ class ReportActivity : PagariActivity() {
             copyButton.isEnabled = false
             copyButton.alpha = 0.4f
             previewText.text = errorText(error)
+            previewText.setTextColor(ContextCompat.getColor(this, R.color.pagari_negative_text))
             previewText.visibility = View.VISIBLE
         }
     }

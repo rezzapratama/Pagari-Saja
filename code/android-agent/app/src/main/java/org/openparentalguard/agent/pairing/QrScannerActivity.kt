@@ -8,12 +8,11 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import org.openparentalguard.agent.R
+import org.openparentalguard.agent.ui.PagariActivity
+import org.openparentalguard.agent.ui.PagariViews
+import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -36,7 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Kamera hanya dipakai di perangkat anak. Bila izin ditolak, layar memberi
  * jalan kembali ke formulir manual di [org.openparentalguard.agent.MainActivity].
  */
-class QrScannerActivity : AppCompatActivity() {
+class QrScannerActivity : PagariActivity() {
 
     companion object {
         const val EXTRA_URI = "pairing_uri"
@@ -84,20 +83,14 @@ class QrScannerActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply { setMargins(dp(24), 0, dp(24), dp(16)) })
         }
-        setContentView(LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            addView(PagariViews.toolbar(this@QrScannerActivity, getString(R.string.pair_scan_qr)))
             addView(previewView)
             addView(bottom)
-        })
-        // Preview stays edge to edge; only the controls clear the system bars and keyboard.
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        ViewCompat.setOnApplyWindowInsetsListener(bottom) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime(),
-            )
-            view.setPadding(0, 0, 0, bars.bottom)
-            insets
         }
+        setContentView(root)
+        applyEdgeToEdgeInsets(root)
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
@@ -149,12 +142,14 @@ class QrScannerActivity : AppCompatActivity() {
             val buffer = plane.buffer
             val base = buffer.position()
             val limit = buffer.limit()
+            // Salin per baris. Loop per piksel terlalu lambat untuk setiap frame.
             val y = ByteArray(width * height)
             for (row in 0 until height) {
-                for (col in 0 until width) {
-                    val index = base + row * plane.rowStride + col * plane.pixelStride
-                    if (index < limit) y[row * width + col] = buffer.get(index)
-                }
+                val start = base + row * plane.rowStride
+                val length = minOf(width, limit - start)
+                if (length <= 0) break
+                buffer.position(start)
+                buffer.get(y, row * width, length)
             }
             val source = PlanarYUVLuminanceSource(y, width, height, 0, 0, width, height, false)
             val text = try {
