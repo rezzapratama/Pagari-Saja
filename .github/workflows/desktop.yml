@@ -1,0 +1,36 @@
+name: Desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "code/desktop-dashboard/**"
+      - ".github/workflows/desktop.yml"
+  pull_request:
+    paths:
+      - "code/desktop-dashboard/**"
+      - ".github/workflows/desktop.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/desktop-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: code/desktop-dashboard/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
