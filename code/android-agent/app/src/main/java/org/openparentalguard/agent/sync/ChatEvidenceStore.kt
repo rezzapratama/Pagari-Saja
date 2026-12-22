@@ -20,6 +20,8 @@ object ChatEvidenceStore {
     private const val DEVICE_ID = "android"
     const val RETENTION_MS = 30L * 24 * 60 * 60 * 1000
     const val MAX_BYTES = 2 * 1024 * 1024
+    private const val MAX_ENTRIES = 200
+    private const val MAX_TOTAL_BYTES = 16L * 1024 * 1024
     private const val QUERY_LIMIT = 1000u
 
     /**
@@ -47,19 +49,39 @@ object ChatEvidenceStore {
         }
     }
 
-    /** Menghapus bukti yang lebih tua dari 30 hari; mengembalikan jumlahnya. */
+    /**
+     * Menghapus bukti yang lebih tua dari 30 hari atau di luar batas jumlah/ukuran
+     * total; mengembalikan jumlahnya. Bukti terbaru dipertahankan.
+     */
     fun prune(context: Context, nowMs: Long = System.currentTimeMillis()): Int {
         val storage = RulesStore.sharedStorage(context) ?: return 0
-        val records = try {
-            storage.query(RecordKind.CHAT_EVIDENCE, 0u, nowMs.toULong(), QUERY_LIMIT, 0u)
+        // Simpan metadata saja, bukan seluruh payload, saat memindai semua halaman.
+        val found = ArrayList<Triple<String, ULong, Int>>()
+        try {
+            var offset = 0u
+            while (true) {
+                val page = storage.query(RecordKind.CHAT_EVIDENCE, 0u, ULong.MAX_VALUE, QUERY_LIMIT, offset)
+                if (page.isEmpty()) break
+                for (record in page) {
+                    found += Triple(record.id, record.occurredAtMs, record.payloadJson.length)
+                }
+                if (page.size < QUERY_LIMIT.toInt()) break
+                offset += QUERY_LIMIT
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Cannot read chat evidence", e)
             return 0
         }
+        var kept = 0
+        var keptBytes = 0L
         var removed = 0
-        for (record in records) {
-            if (nowMs - record.occurredAtMs.toLong() >= RETENTION_MS) {
-                if (storage.delete(record.id)) removed++
+        for ((id, at, size) in found.sortedByDescending { it.second }) {
+            val tooOld = nowMs - at.toLong() >= RETENTION_MS
+            if (tooOld || kept >= MAX_ENTRIES || keptBytes + size > MAX_TOTAL_BYTES) {
+                if (storage.delete(id)) removed++
+            } else {
+                kept++
+                keptBytes += size
             }
         }
         return removed

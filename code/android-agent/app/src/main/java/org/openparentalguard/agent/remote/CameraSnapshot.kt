@@ -51,6 +51,9 @@ object CameraSnapshot {
         var result: ByteArray? = null
         var device: CameraDevice? = null
         var session: CameraCaptureSession? = null
+        // Timeout bisa terjadi sebelum callback; callback yang datang setelahnya
+        // harus menutup sumber dayanya sendiri.
+        val finished = java.util.concurrent.atomic.AtomicBoolean(false)
 
         reader.setOnImageAvailableListener({ r ->
             r.acquireLatestImage()?.use { image ->
@@ -63,12 +66,20 @@ object CameraSnapshot {
         try {
             manager.openCamera(cameraId, object : CameraDevice.StateCallback() {
                 override fun onOpened(camera: CameraDevice) {
+                    if (finished.get()) {
+                        camera.close()
+                        return
+                    }
                     device = camera
                     val surface = reader.surface
                     camera.createCaptureSession(
                         listOf(surface),
                         object : CameraCaptureSession.StateCallback() {
                             override fun onConfigured(configured: CameraCaptureSession) {
+                                if (finished.get()) {
+                                    configured.close()
+                                    return
+                                }
                                 session = configured
                                 val request =
                                     camera.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE)
@@ -83,6 +94,7 @@ object CameraSnapshot {
                             }
 
                             override fun onConfigureFailed(failed: CameraCaptureSession) {
+                                failed.close()
                                 latch.countDown()
                             }
                         },
@@ -91,11 +103,13 @@ object CameraSnapshot {
                 }
 
                 override fun onDisconnected(camera: CameraDevice) {
+                    camera.close()
                     latch.countDown()
                 }
 
                 override fun onError(camera: CameraDevice, error: Int) {
                     Log.w(TAG, "Camera error $error")
+                    camera.close()
                     latch.countDown()
                 }
             }, handler)
@@ -103,9 +117,14 @@ object CameraSnapshot {
             latch.countDown()
         } catch (e: CameraAccessException) {
             latch.countDown()
+        } catch (e: IllegalArgumentException) {
+            // Kamera dipakai aplikasi lain atau tidak tersedia.
+            Log.w(TAG, "Cannot open camera", e)
+            latch.countDown()
         }
 
         latch.await(TIMEOUT_S, TimeUnit.SECONDS)
+        finished.set(true)
         try {
             session?.close()
         } catch (e: Exception) {
