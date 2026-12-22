@@ -20,7 +20,15 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         WRITES.fetch_add(1, Ordering::Relaxed)
     ));
     let tmp = PathBuf::from(tmp);
-    let result = std::fs::File::create(&tmp).and_then(|mut file| {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    // Rahasia (kunci pemilik, token, auth key) ditulis lewat sini: jangan 0644.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let result = options.open(&tmp).and_then(|mut file| {
         file.write_all(bytes)?;
         file.sync_all()?;
         drop(file);
@@ -112,6 +120,18 @@ mod tests {
             std::fs::read_to_string(&path).unwrap(),
             "[\"com.blocked.app\"]"
         );
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_saved_secret_is_readable_only_by_its_owner() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = dir("mode");
+        let path = d.join("owner-key.json");
+        save_json(&path, &"secret").unwrap();
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
         std::fs::remove_dir_all(&d).unwrap();
     }
 

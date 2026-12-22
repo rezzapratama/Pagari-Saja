@@ -91,14 +91,15 @@ object LocationTracker {
     private fun record(location: Location) {
         val fixSec = location.time / MS_PER_SECOND
         if ((lastFix?.timeSec ?: Long.MIN_VALUE) > fixSec) return // keep the newer fix
-        lastFix = LocationFix(
+        val fix = LocationFix(
             location.latitude,
             location.longitude,
             location.accuracy.toDouble(),
             fixSec,
             !isMock(location),
         )
-        onFix?.invoke(lastFix!!)
+        lastFix = fix
+        onFix?.invoke(fix)
     }
 
     private fun isMock(location: Location): Boolean =

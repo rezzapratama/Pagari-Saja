@@ -19,6 +19,8 @@ pub struct ParentPairResult {
     pub token: String,
     /// Fingerprint SHA-256 sertifikat dashboard pemilik.
     pub cert_pin: String,
+    /// Peran yang diberikan undangan; None dari dashboard lama.
+    pub role: Option<opg_core::roles::Role>,
 }
 
 struct PinVerifier {
@@ -168,7 +170,15 @@ pub fn connect(
         .unwrap()
         .clone()
         .ok_or("Sertifikat dashboard tidak terbaca.")?;
-    Ok(ParentPairResult { token, cert_pin })
+    let role = json
+        .get("role")
+        .and_then(|r| r.as_str())
+        .and_then(opg_core::roles::Role::parse);
+    Ok(ParentPairResult {
+        token,
+        cert_pin,
+        role,
+    })
 }
 
 #[cfg(test)]

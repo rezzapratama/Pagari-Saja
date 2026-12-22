@@ -791,12 +791,16 @@ impl ParentRevocation {
 
     /// Cabut perangkat dan semua grant-nya pada anak ini.
     /// Pemilik terakhir tidak boleh dicabut; pakai pemulihan atau angkat pemilik baru.
+    /// Tanda tangan pemilik diverifikasi di sini, bukan oleh pemanggil.
     pub fn apply(
         &self,
+        owner_public_key: &[u8],
+        signature: &[u8],
         actor_id: &str,
         device: &mut ParentDeviceRecord,
         grants: &mut [ParentGrantRecord],
     ) -> Result<AuditEntry, PairingError> {
+        self.verify(owner_public_key, signature)?;
         if device.public_key != hex(&self.parent_public_key) {
             return Err(PairingError::BadMessage);
         }
@@ -1242,7 +1246,15 @@ mod tests {
             .verify(&signing.verifying_key().to_bytes(), &[0u8; 64])
             .is_err());
 
-        let audit = revocation.apply("owner", &mut device, &mut grants).unwrap();
+        let audit = revocation
+            .apply(
+                &signing.verifying_key().to_bytes(),
+                &signature,
+                "owner",
+                &mut device,
+                &mut grants,
+            )
+            .unwrap();
         assert_eq!(audit.action, AuditAction::GrantRevoke);
         assert_eq!(device.revoked_at_ms, Some(500));
         assert_eq!(grants[0].revoked_at_ms, Some(500));
@@ -1261,8 +1273,17 @@ mod tests {
             revoked_at_ms: 500,
             nonce: [3u8; 16],
         };
+        let signing = ed25519_dalek::SigningKey::from_bytes(&[1u8; 32]);
+        use ed25519_dalek::Signer;
+        let signature = signing.sign(&revocation.message()).to_bytes().to_vec();
         assert_eq!(
-            revocation.apply("owner", &mut device, &mut grants),
+            revocation.apply(
+                &signing.verifying_key().to_bytes(),
+                &signature,
+                "owner",
+                &mut device,
+                &mut grants,
+            ),
             Err(PairingError::BadMessage)
         );
         assert_eq!(device.revoked_at_ms, None);
@@ -1279,8 +1300,17 @@ mod tests {
             revoked_at_ms: 500,
             nonce: [3u8; 16],
         };
+        let signing = ed25519_dalek::SigningKey::from_bytes(&[1u8; 32]);
+        use ed25519_dalek::Signer;
+        let signature = signing.sign(&revocation.message()).to_bytes().to_vec();
         assert_eq!(
-            revocation.apply("owner", &mut device, &mut grants),
+            revocation.apply(
+                &signing.verifying_key().to_bytes(),
+                &signature,
+                "owner",
+                &mut device,
+                &mut grants,
+            ),
             Err(PairingError::BadMessage)
         );
     }

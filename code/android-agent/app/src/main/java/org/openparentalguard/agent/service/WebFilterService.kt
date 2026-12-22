@@ -45,11 +45,15 @@ class WebFilterService : VpnService() {
     private var tun: ParcelFileDescriptor? = null
     private var worker: Thread? = null
     private var upstream: InetAddress? = null
+    // Satu thread untuk start/stop: binder VPN (establish, prepare) tidak boleh di main thread.
+    private val control = java.util.concurrent.Executors.newSingleThreadExecutor { task ->
+        Thread(task, "web-filter-control").apply { isDaemon = true }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_STOP -> stopFilter()
-            ACTION_START, null -> startFilter()
+            ACTION_STOP -> control.execute { stopFilter() }
+            ACTION_START, null -> control.execute { startFilter() }
             else -> Log.w(TAG, "Unknown action ${intent.action}")
         }
         // The sync loop restarts the filter when rules arrive; the system must not.
@@ -58,8 +62,10 @@ class WebFilterService : VpnService() {
 
     override fun onRevoke() {
         // The parent (or the OS) revoked consent: drop the tunnel and say so.
-        stopFilter()
-        WebFilterState.set(WebFilterState.CONSENT_REVOKED)
+        control.execute {
+            stopFilter()
+            WebFilterState.set(WebFilterState.CONSENT_REVOKED)
+        }
         super.onRevoke()
     }
 
@@ -124,18 +130,28 @@ class WebFilterService : VpnService() {
         try {
             while (running) {
                 val length = input.read(buffer)
-                if (length <= 0) continue
+                // EOF: the descriptor was closed. Jangan berputar selamanya.
+                if (length < 0) break
+                if (length == 0) continue
                 val reply = handle(buffer.copyOf(length))
                 if (reply != null) output.write(reply)
             }
         } catch (e: Exception) {
             if (running) Log.w(TAG, "Tunnel loop stopped", e)
+        } finally {
+            // Loop berhenti tanpa stopFilter(): state tidak boleh tetap ACTIVE.
+            if (running) {
+                running = false
+                isRunning = false
+                WebFilterState.set(WebFilterState.OFF)
+            }
         }
     }
 
     /** One DNS packet in, one DNS reply out (or none). */
     private fun handle(packet: ByteArray): ByteArray? {
-        val query = parseUdpToDns(packet) ?: return null
+        // Kontrak vpn-service.md: paket yang tidak bisa diparse ditulis kembali apa adanya.
+        val query = parseUdpToDns(packet) ?: return packet
         val question = dnsQuestion(query.payload)
         if (question == null) {
             // Not a DNS question we understand: relay untouched.
@@ -145,14 +161,25 @@ class WebFilterService : VpnService() {
         DomainHistoryStore.record(this, question.name, System.currentTimeMillis())
         val blocked = RulesStore.policy
             ?.checkDomainWithList(question.name, RulesStore.blockedDomains.isNotEmpty())
-            ?.blocked ?: true
+            ?.blocked ?: false
         if (blocked) {
             BlockedCategories.record(this, "web_blocked")
             val reply = dnsNxdomain(query.payload) ?: return null
             return buildUdpReply(query, reply)
         }
-        val reply = relay(query) ?: return null
+        val reply = relay(query) ?: return dnsServfail(query)?.let { buildUdpReply(query, it) }
         return buildUdpReply(query, reply)
+    }
+
+    /** Header DNS dengan rcode SERVFAIL dan bagian jawaban kosong. */
+    private fun dnsServfail(query: UdpQuery): ByteArray? {
+        val payload = query.payload
+        if (payload.size < 12) return null
+        val out = payload.copyOf()
+        out[2] = ((out[2].toInt() and 0xF0) or 0x80).toByte() // QR=1
+        out[3] = ((out[3].toInt() and 0xF0) or 0x02).toByte() // RCODE=2 SERVFAIL
+        for (i in 6..11) out[i] = 0 // ANCOUNT, NSCOUNT, ARCOUNT
+        return out
     }
 
     private fun relay(query: UdpQuery): ByteArray? {

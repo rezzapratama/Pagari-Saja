@@ -47,6 +47,8 @@ struct DashboardClient {
     }
 
     private func send(_ request: URLRequest, pin: String?) async throws -> Data {
+        // Tanpa pin tersimpan, koneksi tidak bisa diverifikasi. Gagal tertutup.
+        guard pin != nil else { throw DashboardError.pinMismatch }
         let pinned = PinnedSession(expectedPin: pin)
         defer { pinned.session.invalidateAndCancel() }
         do {

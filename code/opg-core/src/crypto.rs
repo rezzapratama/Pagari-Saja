@@ -171,8 +171,8 @@ pub struct SigningKeyPair {
 
 /// Buat keypair tanda tangan. Kunci privat disimpan perangkat, tidak pernah dikirim.
 pub fn generate_signing_keypair() -> SigningKeyPair {
-    let mut secret = [0u8; 32];
-    OsRng.fill_bytes(&mut secret);
+    let mut secret = zeroize::Zeroizing::new([0u8; 32]);
+    OsRng.fill_bytes(&mut *secret);
     let signing = ed25519_dalek::SigningKey::from_bytes(&secret);
     SigningKeyPair {
         public: signing.verifying_key().to_bytes().to_vec(),
@@ -182,7 +182,8 @@ pub fn generate_signing_keypair() -> SigningKeyPair {
 
 /// Tanda tangani `message` dengan kunci privat 32 byte.
 pub fn sign_message(secret: Vec<u8>, message: Vec<u8>) -> Result<Vec<u8>, CryptoError> {
-    let secret: [u8; 32] = secret.try_into().map_err(|_| CryptoError::BadLocalKey)?;
+    let secret: zeroize::Zeroizing<[u8; 32]> =
+        zeroize::Zeroizing::new(secret.try_into().map_err(|_| CryptoError::BadLocalKey)?);
     Ok(ed25519_dalek::SigningKey::from_bytes(&secret)
         .sign(&message)
         .to_bytes()

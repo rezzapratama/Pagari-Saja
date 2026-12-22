@@ -37,8 +37,9 @@ final class AppState {
 
     func pair(host: String, port: Int, code: String, deviceName: String) async {
         let cleanHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanCode = code.trimmingCharacters(in: .whitespaces)
         let target = DashboardEndpoint(host: cleanHost, port: port)
-        guard target.isValid, !code.isEmpty else {
+        guard target.isValid, !cleanCode.isEmpty else {
             message = "Isi alamat, port, dan kode pairing."
             return
         }
@@ -46,18 +47,32 @@ final class AppState {
         defer { busy = false }
         do {
             let (response, capturedPin) = try await DashboardClient(endpoint: target, pin: nil)
-                .pair(code: code.trimmingCharacters(in: .whitespaces), deviceName: deviceName)
+                .pair(code: cleanCode, deviceName: deviceName)
             guard response.success, let newToken = response.token else {
                 message = response.status == "invalid_code"
                     ? "Kode pairing salah."
                     : "Pairing gagal: \(response.status)."
                 return
             }
+            // Tanpa pin, koneksi berikutnya menerima sertifikat apa pun. Gagal tertutup.
+            guard let capturedPin else {
+                message = "Pairing gagal: sertifikat dashboard tidak terbaca."
+                return
+            }
             token = newToken
             pin = capturedPin
             endpoint = target
-            store.save(newToken, account: "token")
-            if let capturedPin { store.save(capturedPin, account: "certPin") }
+            guard store.save(newToken, account: "token"),
+                  store.save(capturedPin, account: "certPin")
+            else {
+                token = nil
+                pin = nil
+                endpoint = nil
+                store.delete(account: "token")
+                store.delete(account: "certPin")
+                message = "Pairing gagal: token tidak bisa disimpan aman."
+                return
+            }
             defaults.set(target.host, forKey: "dashboardHost")
             defaults.set(target.port, forKey: "dashboardPort")
             message = "Pairing berhasil."
@@ -73,12 +88,17 @@ final class AppState {
         defer { busy = false }
         do {
             let data = try await client.rules(token: token)
-            summary = RulesSummary.parse(data)
             let engine = PolicyBridge()
             try engine.load(rulesJSON: String(decoding: data, as: UTF8.self))
+            summary = RulesSummary.parse(data)
             policy = engine
-            try? await client.pushStatus(token: token)
-            message = "Aturan diperbarui."
+            var status = "Aturan diperbarui."
+            do {
+                try await client.pushStatus(token: token)
+            } catch {
+                status += " Status tidak terkirim: \(error.localizedDescription)"
+            }
+            message = status
         } catch {
             message = error.localizedDescription
         }

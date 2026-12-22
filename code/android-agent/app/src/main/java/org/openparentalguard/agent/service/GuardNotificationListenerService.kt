@@ -9,27 +9,36 @@ import org.openparentalguard.agent.sync.RulesStore
 
 /**
  * Counts notifications per app while the parent has notifications on.
- * Reads only the package name and whether the notification is silent:
- * never the title, text, or extras.
+ * It reads the package name and whether the notification is silent. It reads
+ * the title and text only when the parent turned message-content consent on.
  */
 class GuardNotificationListenerService : NotificationListenerService() {
+    // Callback ini di main thread; tulis disk/enkripsi harus pindah thread.
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor { task ->
+        Thread(task, "notification-store").apply { isDaemon = true }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName
         if (pkg == packageName) return
         val now = System.currentTimeMillis()
-        if (RulesStore.capabilities.notifications) {
-            NotificationMetaStore.record(this, pkg, isSilent(sbn.notification), now)
+        val notifications = RulesStore.capabilities.notifications
+        val consent = RulesStore.messageContentConsent
+        if (!notifications && !consent) return
+        val silent = isSilent(sbn.notification)
+        val extras = sbn.notification.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        val context = applicationContext
+        worker.execute {
+            if (notifications) NotificationMetaStore.record(context, pkg, silent, now)
+            if (consent) NotificationContentStore.capture(context, pkg, title, text, now)
         }
-        if (RulesStore.messageContentConsent) {
-            val extras = sbn.notification.extras
-            NotificationContentStore.capture(
-                this,
-                pkg,
-                extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(),
-                extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty(),
-                now,
-            )
-        }
+    }
+
+    override fun onDestroy() {
+        worker.shutdown()
+        super.onDestroy()
     }
 
     private fun isSilent(n: Notification): Boolean =

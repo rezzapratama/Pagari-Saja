@@ -119,7 +119,7 @@ impl ParentGrants {
             grants: self.grants.clone(),
         })
         .map_err(|e| e.to_string())?;
-        fs::write(&self.file, text).map_err(|e| e.to_string())
+        crate::persist::write_atomic(&self.file, text.as_bytes()).map_err(|e| e.to_string())
     }
 }
 
@@ -146,9 +146,11 @@ impl OwnerKey {
             public: hex(&pair.public),
             secret: hex(&pair.secret),
         };
-        fs::write(
+        crate::persist::write_atomic(
             &file,
-            serde_json::to_string(&stored).map_err(|e| e.to_string())?,
+            serde_json::to_string(&stored)
+                .map_err(|e| e.to_string())?
+                .as_bytes(),
         )
         .map_err(|e| e.to_string())?;
         Ok(Self {
@@ -205,11 +207,8 @@ impl ParentSessions {
     }
 
     pub fn save(&self) -> Result<(), String> {
-        fs::write(
-            &self.file,
-            serde_json::to_string_pretty(&self.current).map_err(|e| e.to_string())?,
-        )
-        .map_err(|e| e.to_string())
+        let text = serde_json::to_string_pretty(&self.current).map_err(|e| e.to_string())?;
+        crate::persist::write_atomic(&self.file, text.as_bytes()).map_err(|e| e.to_string())
     }
 }
 

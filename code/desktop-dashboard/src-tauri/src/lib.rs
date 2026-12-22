@@ -123,10 +123,15 @@ fn accept_invite_manual(
 #[tauri::command]
 fn create_parent_invite(
     state: tauri::State<Arc<SharedPairingState>>,
+    role_state: tauri::State<SharedParentRole>,
     child_token: String,
     role: String,
 ) -> Result<String, String> {
     let role = opg_core::roles::Role::parse(&role).ok_or("Peran tidak dikenal.")?;
+    let caller = *role_state.lock().unwrap();
+    if !opg_core::roles::allowed_on(caller, role, opg_core::roles::Action::ChangeRole) {
+        return Err("Peran ini tidak boleh diundang.".into());
+    }
     let mut guard = state.lock().unwrap();
     let child_id = guard
         .devices
@@ -150,6 +155,7 @@ fn connect_parent_invite(
     state: tauri::State<Arc<SharedPairingState>>,
     owner: tauri::State<Arc<parent::OwnerKey>>,
     sessions: tauri::State<Arc<Mutex<parent::ParentSessions>>>,
+    role_state: tauri::State<SharedParentRole>,
 ) -> Result<String, String> {
     let invite = state
         .lock()
@@ -159,6 +165,14 @@ fn connect_parent_invite(
         .ok_or("Tempel URI undangan dulu.")?;
     let public = owner.public_hex();
     let identity = opg_core::child_id_from_token(&public);
+    // Pin lama hanya berlaku untuk dashboard yang sama; undangan dashboard
+    // lain memulai TOFU baru.
+    let expected_pin = {
+        let saved = sessions.lock().unwrap();
+        let same = saved.current.host == invite.host && saved.current.port == invite.port;
+        same.then(|| saved.current.cert_pin.clone())
+            .filter(|pin| !pin.is_empty())
+    };
     let result = parent_client::connect(
         &invite.host,
         invite.port,
@@ -166,7 +180,7 @@ fn connect_parent_invite(
         "dashboard-2",
         &identity,
         &public,
-        None,
+        expected_pin.as_deref(),
     )?;
     let mut sessions = sessions.lock().unwrap();
     sessions.current = parent::ParentSession {
@@ -176,6 +190,8 @@ fn connect_parent_invite(
         cert_pin: result.cert_pin.clone(),
     };
     sessions.save()?;
+    // Peran grant menentukan perintah yang boleh dijalankan dashboard ini.
+    *role_state.lock().unwrap() = result.role.unwrap_or(opg_core::roles::Role::Viewer);
     Ok(result.cert_pin)
 }
 
@@ -191,7 +207,21 @@ fn revoke_parent_device(
     child_id: String,
     state: tauri::State<Arc<SharedPairingState>>,
     owner: tauri::State<Arc<parent::OwnerKey>>,
+    role_state: tauri::State<SharedParentRole>,
 ) -> Result<parent::ParentGrant, String> {
+    let target = state
+        .lock()
+        .unwrap()
+        .parent_grants
+        .list()
+        .iter()
+        .find(|g| g.parent_id == parent_id && g.child_id == child_id)
+        .map(|g| g.role)
+        .ok_or("Perangkat orang tua tidak ditemukan.")?;
+    let caller = *role_state.lock().unwrap();
+    if !opg_core::roles::allowed_on(caller, target, opg_core::roles::Action::ChangeRole) {
+        return Err("Peran ini tidak boleh mencabut perangkat itu.".into());
+    }
     let revoked_at_ms = pairing::now_secs() * 1000;
     state
         .lock()
@@ -255,7 +285,7 @@ fn set_device_rules(
     guard.set_device_rules(token.clone(), json)?;
     guard.record_audit(
         "device.rules",
-        &format!("device rules: {}", &token[..token.len().min(8)]),
+        &format!("device rules: {}", token.chars().take(8).collect::<String>()),
     );
     Ok(())
 }
@@ -1230,7 +1260,8 @@ fn gated<R: tauri::Runtime>(invoke: tauri::ipc::Invoke<R>) -> bool {
         .webview()
         .try_state::<SharedParentRole>()
         .map(|role| *role.lock().unwrap())
-        .unwrap_or(opg_core::roles::Role::Owner);
+        // Gagal tertutup: state peran yang hilang tidak boleh memberi Owner.
+        .unwrap_or(opg_core::roles::Role::Viewer);
     if !access::command_allowed(invoke.message.command(), role) {
         invoke.resolver.reject("This role cannot run this command.");
         return true;

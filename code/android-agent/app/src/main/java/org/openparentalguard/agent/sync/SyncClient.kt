@@ -70,12 +70,24 @@ object SyncClient {
         Thread {
             var last = PermissionHealthStore.latest(app) ?: ""
             while (true) {
-                val health = PermissionMonitor.check(app)
-                if (health.snapshot != null && health.snapshot != last) {
-                    last = health.snapshot
-                    pushStatusNow(app, health)
+                try {
+                    val health = PermissionMonitor.check(app)
+                    if (health.snapshot != null && health.snapshot != last) {
+                        last = health.snapshot
+                        pushStatusNow(app, health)
+                    }
+                } catch (e: Exception) {
+                    // Satu kegagalan tidak boleh mematikan pemantau permanen.
+                    LastErrorStore.record(e.javaClass.simpleName)
+                    Log.w(TAG, "Permission watcher failed", e)
                 }
-                Thread.sleep(5_000)
+                try {
+                    Thread.sleep(5_000)
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    watching = false
+                    break
+                }
             }
         }.start()
     }
@@ -132,8 +144,10 @@ object SyncClient {
                 val pinned = pin?.takeIf { TlsPinning.pinnedSyncAllowed(it) }
                 val remoteHost = prefs.getString(KEY_REMOTE_HOST, null)
                 prefs.getString(KEY_REMOTE_AUTH_KEY, null)?.let {
-                    RemoteKeyStore.save(context, it)
-                    prefs.edit().remove(KEY_REMOTE_AUTH_KEY).apply()
+                    // Hapus salinan lama hanya setelah kunci tersimpan di Keystore.
+                    if (RemoteKeyStore.save(context, it)) {
+                        prefs.edit().remove(KEY_REMOTE_AUTH_KEY).apply()
+                    }
                 }
                 val remoteKey = RemoteKeyStore.load(context)
                 // Stored node state works after onboarding discards the single-use key.

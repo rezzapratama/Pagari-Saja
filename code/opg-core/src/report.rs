@@ -474,7 +474,11 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
 /// `YYYYMMDD-HHMM` dari stempel `YYYY-MM-DD HH:MM`.
 fn stamp_compact(stamp: &str) -> String {
     let digits: String = stamp.chars().filter(char::is_ascii_digit).collect();
-    format!("{}-{}", &digits[0..8], &digits[8..12])
+    // Tahun negatif atau sangat besar menghasilkan digit lebih sedikit/lebih
+    // banyak; potong dengan aman daripada panik.
+    let (date, time) = digits.split_at(digits.len().min(8));
+    let time = &time[..time.len().min(4)];
+    format!("{date}-{time}")
 }
 
 #[cfg(test)]
