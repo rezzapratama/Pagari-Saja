@@ -59,7 +59,7 @@
 - [x] T020 [P] [US1] Periksa APK hasil build tidak memuat paket TalkBack (SC-004).
 - [ ] T021 [P] [US3] (butuh perangkat) Catat skor dimensi Adaptivitas audit setelah walkthrough. Bila tidak ada perangkat, tunda bersama T016 (SC-006).
 - [x] T022 [P] [US1] Uji batas keamanan: TalkBack tidak membuka kontrol hentikan fokus di ponsel anak (FR-008).
-- [ ] T023 [P] [US1] (butuh perangkat) Uji jebakan fokus dan aksi kembali pada setiap layar (FR-007).
+- [x] T023 [P] [US1] (butuh perangkat) Uji jebakan fokus dan aksi kembali pada setiap layar (FR-007). Hasil: 10 stop unik tanpa jebakan; dialog memindahkan fokus dan BACK mengembalikannya. Layar Blokir dan QR ditinjau dari kode.
 - [x] T024 [P] [US1] Tinjau diff: tidak ada dependensi baru dan tidak ada panggilan jaringan baru (FR-012).
 
 ## Phase 6: Polish
