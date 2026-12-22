@@ -56,17 +56,17 @@
 
 **Independent Test**: Mulai sesi, matikan jaringan, restart, majukan jam, lalu periksa hasilnya.
 
-- [ ] T018 [US3] Pakai sisa waktu terkecil di jalur penegakan Android dan hapus sesi bila waktu habis (di `SyncClient.kt`/`FocusStore.kt`).
-- [ ] T019 [P] [US3] Tambah paket sesi ke penangguhan di `code/android-agent/.../sync/DeviceOwnerTier.kt` dan uji fungsi murninya.
-- [ ] T020 [P] [US3] Pulihkan sesi setelah restart dari preferensi, tanpa jaringan (di `FocusStore.kt` dan boot flow yang ada).
+- [x] T018 [US3] Pakai sisa waktu terkecil di jalur penegakan Android dan hapus sesi bila waktu habis (di `SyncClient.kt`/`FocusStore.kt`).
+- [x] T019 [P] [US3] Tambah paket sesi ke penangguhan di `code/android-agent/.../sync/DeviceOwnerTier.kt` dan uji fungsi murninya.
+- [x] T020 [P] [US3] Pulihkan sesi setelah restart dari preferensi, tanpa jaringan (di `FocusStore.kt` dan boot flow yang ada).
 - [x] T021 [P] [US3] Bersihkan sesi dan preferensi saat unpair di `code/android-agent/.../sync/SyncClient.kt` dan saat "lupakan" di dashboard.
 - [ ] T022 [US3] (butuh perangkat) Uji perangkat: offline, restart, jam dimajukan, coba hentikan dari ponsel anak.
 
 ## Phase 6: Polish
 
-- [ ] T023 [P] Tambah terjemahan Inggris dan Melayu untuk semua teks baru di `values-en/strings.xml` dan `values-ms-rMY/strings.xml`.
-- [ ] T024 Jalankan ulang semua suite: `cargo test`/`clippy` inti dan dashboard, `testDebugUnitTest` dan `assembleDebug`, `npm test`.
-- [ ] T025 Bangkitkan ulang binding Kotlin dengan `cargo run --bin uniffi-bindgen -- generate --library target/debug/libopg_core.so --language kotlin --out-dir bindings/kotlin` dan pastikan agen Android tetap build.
+- [x] T023 [P] Tambah terjemahan Inggris dan Melayu untuk semua teks baru di `values-en/strings.xml` dan `values-ms-rMY/strings.xml`.
+- [x] T024 Jalankan ulang semua suite: `cargo test`/`clippy` inti dan dashboard, `testDebugUnitTest` dan `assembleDebug`, `npm test`.
+- [x] T025 Bangkitkan ulang binding Kotlin dengan `cargo run --bin uniffi-bindgen -- generate --library target/debug/libopg_core.so --language kotlin --out-dir bindings/kotlin` dan pastikan agen Android tetap build.
 - [ ] T026 Jalankan `/speckit-analyze` lalu `/speckit-converge` untuk 022 dan catat sisa temuan.
 
 ## Dependencies

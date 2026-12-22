@@ -30,6 +30,7 @@ import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.BlockedCategories
 import org.openparentalguard.agent.sync.ChatEvidenceStore
 import org.openparentalguard.agent.sync.EnforcementFailures
+import org.openparentalguard.agent.sync.FocusStore
 import org.openparentalguard.agent.sync.KeywordAlert
 import org.openparentalguard.agent.sync.KeywordAlerts
 import org.openparentalguard.agent.sync.RulesStore
@@ -39,6 +40,7 @@ import org.openparentalguard.agent.sync.UsageStatsReader
 import org.openparentalguard.agent.sync.weekdayOf
 import org.openparentalguard.agent.ui.BlockActivity
 import uniffi.opg_core.AppAction
+import uniffi.opg_core.focusEffectiveNow
 
 /**
  * Reports the foreground app into RulesStore (for status sync) and enforces the
@@ -187,13 +189,23 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         val rules = RulesStore.rules() ?: return false
         val now = LocalDateTime.now()
         val usedMs = if (rules.timeLimits.containsKey(pkg)) UsageStatsReader.todayForegroundMs(this, pkg) else 0L
+        val elapsed = SystemClock.elapsedRealtime().toULong()
+        val wall = System.currentTimeMillis().toULong()
+        // Jam mundur tidak boleh memperpanjang sesi fokus.
+        val focusPrefs = FocusStore.android(this)
+        val focusSession = FocusStore.load(focusPrefs)
+        val nowMs = if (focusSession == null) {
+            wall
+        } else {
+            focusEffectiveNow(focusSession, wall, FocusStore.startedElapsedMs(focusPrefs).toULong(), elapsed)
+        }
         val decision = engine.decideAppAt(
             pkg,
             usedMs.toULong(),
             (now.hour * 60 + now.minute).toUInt(),
             weekdayOf(now.dayOfWeek),
-            SystemClock.elapsedRealtime().toULong(),
-            System.currentTimeMillis().toULong(),
+            elapsed,
+            nowMs,
         )
         if (decision.action != AppAction.CLOSE) return false
         Log.d(TAG, "Sending $pkg home: ${decision.reason}")

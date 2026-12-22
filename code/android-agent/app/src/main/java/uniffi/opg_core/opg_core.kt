@@ -900,6 +900,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -1075,6 +1077,8 @@ internal interface UniffiLib : Library {
     ): Byte
     fun uniffi_opg_core_fn_func_encode_release_report(`report`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_focus_effective_now(`session`: RustBuffer.ByValue,`wallNowMs`: Long,`startedElapsedMs`: Long,`elapsedNowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
     fun uniffi_opg_core_fn_func_focus_remaining_ms(`session`: RustBuffer.ByValue,`nowMs`: Long,`startedElapsedMs`: Long,`elapsedNowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     fun uniffi_opg_core_fn_func_focus_reminder_due(`session`: RustBuffer.ByValue,`nowMs`: Long,`startedElapsedMs`: Long,`elapsedNowMs`: Long,`reminderSent`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1258,6 +1262,8 @@ internal interface UniffiLib : Library {
     fun uniffi_opg_core_checksum_func_domain_blocked(
     ): Short
     fun uniffi_opg_core_checksum_func_encode_release_report(
+    ): Short
+    fun uniffi_opg_core_checksum_func_focus_effective_now(
     ): Short
     fun uniffi_opg_core_checksum_func_focus_remaining_ms(
     ): Short
@@ -1467,6 +1473,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_encode_release_report() != 34529.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_focus_effective_now() != 36738.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_focus_remaining_ms() != 60519.toShort()) {
@@ -8962,6 +8971,21 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCallWithError(ReleaseException) { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_encode_release_report(
         FfiConverterTypeReleaseReport.lower(`report`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Waktu efektif untuk penegakan.
+         *
+         * Jam dinding dibatasi bawah oleh waktu mulai ditambah durasi monoton. Jam yang
+         * dimundurkan tidak memperpanjang sesi; jam yang dimajukan tetap memotongnya.
+         */ fun `focusEffectiveNow`(`session`: FocusSession, `wallNowMs`: kotlin.ULong, `startedElapsedMs`: kotlin.ULong, `elapsedNowMs`: kotlin.ULong): kotlin.ULong {
+            return FfiConverterULong.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_focus_effective_now(
+        FfiConverterTypeFocusSession.lower(`session`),FfiConverterULong.lower(`wallNowMs`),FfiConverterULong.lower(`startedElapsedMs`),FfiConverterULong.lower(`elapsedNowMs`),_status)
 }
     )
     }

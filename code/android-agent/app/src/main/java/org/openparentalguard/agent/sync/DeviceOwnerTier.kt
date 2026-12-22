@@ -14,6 +14,8 @@ import org.openparentalguard.agent.service.AppMonitorAccessibilityService
 import org.openparentalguard.agent.service.GuardAdminReceiver
 import uniffi.opg_core.AppAction
 import uniffi.opg_core.DecisionReason
+import uniffi.opg_core.focusEffectiveNow
+import uniffi.opg_core.focusRemainingMs
 
 /**
  * The optional Device Owner tier (enf3): when the agent is device owner and paired with a
@@ -87,15 +89,41 @@ object DeviceOwnerTier {
         val minute = (now.hour * 60 + now.minute).toUInt()
         val weekday = weekdayOf(now.dayOfWeek)
         val monotonic = SystemClock.elapsedRealtime().toULong()
-        val nowMs = System.currentTimeMillis().toULong()
+        val wallNow = System.currentTimeMillis().toULong()
+        // Jam mundur tidak boleh memperpanjang sesi fokus.
+        val focusPrefs = FocusStore.android(context)
+        val focusSession = FocusStore.load(focusPrefs)
+        val focusStarted = FocusStore.startedElapsedMs(focusPrefs).toULong()
+        val nowMs = if (focusSession == null) {
+            wallNow
+        } else {
+            focusEffectiveNow(focusSession, wallNow, focusStarted, monotonic)
+        }
         val overLimit = rules.timeLimits.keys.filter { pkg ->
             !canCount || engine.decideAppAt(pkg, (used[pkg] ?: 0L).toULong(), minute, weekday, monotonic, nowMs).let {
                 it.action == AppAction.CLOSE && it.reason == DecisionReason.TIME_LIMIT_EXCEEDED
             }
         }
+        // Sesi fokus juga menangguhkan aplikasi, bukan hanya menutupnya di aksesibilitas.
+        val focusWanted = if (focusSession == null ||
+            focusRemainingMs(focusSession, nowMs, focusStarted, monotonic) == 0uL
+        ) {
+            emptySet()
+        } else {
+            val candidates = if (focusSession.blockedPackages.isEmpty()) {
+                context.packageManager.getInstalledApplications(0).map { it.packageName }.toSet()
+            } else {
+                focusSession.blockedPackages.toSet()
+            }
+            candidates.filter { pkg ->
+                engine.decideAppAt(pkg, (used[pkg] ?: 0L).toULong(), minute, weekday, monotonic, nowMs).let {
+                    it.action == AppAction.CLOSE && it.reason == DecisionReason.FOCUS
+                }
+            }.toSet()
+        }
         // Never itself, nor the app that turns Accessibility back on (Android before 14 would
         // suspend Settings): with that gone, the rule for Accessibility off could never end.
-        val wanted = rules.blockedPackages.toSet() + overLimit -
+        val wanted = rules.blockedPackages.toSet() + overLimit + focusWanted -
             context.packageName - accessibilitySettings(context)
         val plan = planSuspension(
             wanted = wanted,

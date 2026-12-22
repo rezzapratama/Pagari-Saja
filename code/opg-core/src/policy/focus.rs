@@ -108,6 +108,21 @@ pub fn focus_reminder_due(
     session.reminder_due(now_ms, started_elapsed_ms, elapsed_now_ms, reminder_sent)
 }
 
+/// Waktu efektif untuk penegakan.
+///
+/// Jam dinding dibatasi bawah oleh waktu mulai ditambah durasi monoton. Jam yang
+/// dimundurkan tidak memperpanjang sesi; jam yang dimajukan tetap memotongnya.
+#[uniffi::export]
+pub fn focus_effective_now(
+    session: &FocusSession,
+    wall_now_ms: u64,
+    started_elapsed_ms: u64,
+    elapsed_now_ms: u64,
+) -> u64 {
+    let spent = elapsed_now_ms.saturating_sub(started_elapsed_ms);
+    wall_now_ms.max(session.started_at_ms.saturating_add(spent))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -186,5 +201,32 @@ mod tests {
         assert!(focus_exempt("com.android.settings", &allowed));
         assert!(focus_exempt("com.school", &allowed));
         assert!(!focus_exempt("com.game", &allowed));
+    }
+
+    #[test]
+    fn effective_now_never_moves_back_with_the_wall_clock() {
+        let s = session(10 * 60_000);
+        let start_wall = s.started_at_ms;
+        let started_elapsed = 1_000;
+        // Jam mundur satu jam: pakai waktu mulai + durasi monoton.
+        assert_eq!(
+            focus_effective_now(
+                &s,
+                start_wall.saturating_sub(3_600_000),
+                started_elapsed,
+                started_elapsed + 60_000
+            ),
+            start_wall + 60_000
+        );
+        // Jam maju: jam dinding menang.
+        assert_eq!(
+            focus_effective_now(
+                &s,
+                start_wall + 5 * 60_000,
+                started_elapsed,
+                started_elapsed + 60_000
+            ),
+            start_wall + 5 * 60_000
+        );
     }
 }
