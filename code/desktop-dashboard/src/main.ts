@@ -2906,7 +2906,14 @@ window.addEventListener("DOMContentLoaded", () => {
   const copyPairing = async (selector: string, button: HTMLButtonElement) => {
     const text = document.querySelector(selector)?.textContent ?? "";
     if (!text || text === "...") return;
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Clipboard bisa ditolak sistem: beri tahu lewat tombolnya sendiri.
+      button.textContent = t("help.copyFailed", uiLanguage);
+      setTimeout(() => (button.textContent = "Salin"), 3000);
+      return;
+    }
     button.textContent = "Tersalin";
     setTimeout(() => (button.textContent = "Salin"), 2000);
   };

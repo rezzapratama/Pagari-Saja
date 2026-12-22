@@ -308,4 +308,4 @@ US1 saja: formulir dan email terisi di ketiga app.
 ## Phase 12: Convergence
 
 - [x] T082 [P] Batalkan pratinjau (`rendered`) setiap kali isi formulir berubah, sehingga Kirim/Salin tidak mengirim laporan lama, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/ReportActivity.kt` dan `code/ios-agent/Pagari/Sources/Pagari/ReportView.swift` per edge case pratinjau setelah perubahan (partial)
-- [ ] T083 [P] Tangani penolakan clipboard: tampilkan pesan galat dan biarkan isi tetap di pratinjau, di `code/desktop-dashboard/src/main.ts` per edge case clipboard ditolak (partial)
+- [x] T083 [P] Tangani penolakan clipboard: tampilkan pesan galat dan biarkan isi tetap di pratinjau, di `code/desktop-dashboard/src/main.ts` per edge case clipboard ditolak (partial)

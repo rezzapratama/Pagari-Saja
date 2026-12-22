@@ -111,6 +111,8 @@ pub enum FilterListError {
     InvalidEncoding,
     #[error("tanda tangan berkas filter tidak valid")]
     BadSignature,
+    #[error("berkas filter kosong atau hanya berisi komentar")]
+    Empty,
 }
 
 fn is_zero(value: &u32) -> bool {
@@ -329,6 +331,10 @@ pub fn parse_filter(input: &[u8]) -> Result<ParsedFilter, FilterListError> {
         }
     }
     check_domain_count(parsed.blocked.len() + parsed.exceptions.len())?;
+    // Berkas kosong atau hanya komentar tidak boleh menjadi langganan tanpa isi.
+    if parsed.report.total_lines == 0 {
+        return Err(FilterListError::Empty);
+    }
     Ok(parsed)
 }
 
@@ -605,6 +611,15 @@ mod tests {
             parse_filter(&[0xff]),
             Err(FilterListError::InvalidEncoding)
         ));
+    }
+
+    #[test]
+    fn an_empty_or_comment_only_file_is_refused() {
+        assert_eq!(parse_filter(b""), Err(FilterListError::Empty));
+        assert_eq!(
+            parse_filter(b"! komentar\n# komentar lain\n   \n"),
+            Err(FilterListError::Empty)
+        );
     }
 
     #[test]

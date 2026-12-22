@@ -41,6 +41,7 @@ const id: Dictionary = {
   "help.required": "Apa terjadi dan apa diharapkan wajib diisi.",
   "help.copied": "Laporan disalin.",
   "help.noMail": "Tidak ada app email. Salin atau unduh laporan.",
+  "help.copyFailed": "Tidak bisa menyalin. Teks tetap tampil di layar.",
   "help.previewFailed": "Laporan gagal disusun.",
 };
 
@@ -75,6 +76,7 @@ const en: Dictionary = {
   "help.required": "What happened and what was expected are required.",
   "help.copied": "Report copied.",
   "help.noMail": "No email app. Copy or download the report.",
+  "help.copyFailed": "Could not copy. The text stays on screen.",
   "help.previewFailed": "Could not build the report.",
 };
 
@@ -109,6 +111,7 @@ const ms: Dictionary = {
   "help.required": "Apa yang berlaku dan apa yang dijangka wajib diisi.",
   "help.copied": "Laporan disalin.",
   "help.noMail": "Tiada app e-mel. Salin atau muat turun laporan.",
+  "help.copyFailed": "Tidak dapat menyalin. Teks kekal pada skrin.",
   "help.previewFailed": "Laporan gagal disusun.",
 };
 
