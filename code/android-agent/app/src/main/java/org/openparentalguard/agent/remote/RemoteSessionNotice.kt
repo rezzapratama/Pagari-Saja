@@ -26,6 +26,12 @@ object RemoteSessionNotice {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, context.getString(R.string.remote_session_channel), NotificationManager.IMPORTANCE_HIGH),
         )
+        // Pengguna bisa memblokir channel; areNotificationsEnabled() tetap true.
+        val channel = manager.getNotificationChannel(CHANNEL_ID)
+        if (channel == null || channel.importance == NotificationManager.IMPORTANCE_NONE) {
+            Log.w(TAG, "Remote session channel blocked; refusing to run a hidden session")
+            return false
+        }
         val camera = context.getString(
             when (kind) {
                 "camera_front" -> R.string.camera_front

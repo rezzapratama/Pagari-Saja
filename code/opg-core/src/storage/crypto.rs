@@ -18,10 +18,19 @@ pub const MIN_SECRET_LEN: usize = 16;
 /// HKDF-SHA256 of the pairing secret. The salt and info are fixed and versioned,
 /// so the same secret always yields the same data key.
 pub fn derive_data_key(pairing_secret: &[u8]) -> Result<Zeroizing<[u8; KEY_LEN]>, StorageError> {
+    derive_data_key_with_salt(pairing_secret, b"opg-storage-salt-v1")
+}
+
+/// HKDF-SHA256 with a per-database salt. New databases store their salt in
+/// `meta`; older ones keep the fixed salt so their records still open.
+pub fn derive_data_key_with_salt(
+    pairing_secret: &[u8],
+    salt: &[u8],
+) -> Result<Zeroizing<[u8; KEY_LEN]>, StorageError> {
     if pairing_secret.len() < MIN_SECRET_LEN {
         return Err(StorageError::KeyInvalid);
     }
-    let hkdf = Hkdf::<Sha256>::new(Some(b"opg-storage-salt-v1"), pairing_secret);
+    let hkdf = Hkdf::<Sha256>::new(Some(salt), pairing_secret);
     let mut key = Zeroizing::new([0u8; KEY_LEN]);
     hkdf.expand(b"opg-storage-key-v1", &mut key[..])
         .map_err(|_| StorageError::KeyInvalid)?;

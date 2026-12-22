@@ -38,9 +38,16 @@ impl Storage {
         if path.trim().is_empty() {
             return Err(StorageError::InvalidPath);
         }
+        if pairing_secret.len() < crypto::MIN_SECRET_LEN {
+            return Err(StorageError::KeyInvalid);
+        }
         let secret = Zeroizing::new(pairing_secret);
-        let key = crypto::derive_data_key(&secret)?;
         let conn = schema::open(std::path::Path::new(&path))?;
+        // Basis data baru membawa salt sendiri; yang lama memakai salt tetap.
+        let key = match schema::kdf_salt(&conn) {
+            Some(salt) => crypto::derive_data_key_with_salt(&secret, &salt)?,
+            None => crypto::derive_data_key(&secret)?,
+        };
         let storage = Arc::new(Self {
             conn: Mutex::new(Some(conn)),
             key,
