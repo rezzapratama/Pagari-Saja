@@ -22,6 +22,7 @@ import {
   toggleAll,
 } from "./catalog.ts";
 import { applyDrafts, collectDrafts, parseDrafts } from "./drafts.ts";
+import { parsePackages, remainingLabel, validMinutes } from "./focus.ts";
 import { formatCountdown, manualInvite, pairingQrText, pairingRefreshDue, parseInviteUri, policyConflictVersion, policyVersionOf } from "./pairing.ts";
 import { mapUrl, mapView } from "./map.ts";
 import { renderSVG } from "uqr";
@@ -2115,6 +2116,86 @@ async function refreshDowntime() {
   );
 }
 
+interface FocusStatus {
+  active: boolean;
+  started_at_ms: number;
+  ends_at_ms: number;
+  remaining_ms: number;
+  blocked_packages: string[];
+  status: string;
+}
+
+async function refreshFocus() {
+  const select = document.querySelector<HTMLSelectElement>("#focus-device");
+  const status = document.querySelector("#focus-status");
+  if (!select) return;
+  const current = select.value;
+  select.replaceChildren(
+    ...pairedDevices.map((device) => {
+      const option = document.createElement("option");
+      option.value = device.token;
+      option.textContent = device.device_name;
+      return option;
+    }),
+  );
+  if (current && pairedDevices.some((device) => device.token === current)) select.value = current;
+  if (!select.value) {
+    if (status) status.textContent = "Belum ada perangkat terpasang.";
+    return;
+  }
+  try {
+    const session = await invoke<FocusStatus | null>("get_focus_session", { token: select.value });
+    if (!status) return;
+    if (!session) status.textContent = "Tidak ada sesi fokus.";
+    else if (session.active) status.textContent = `Berjalan, sisa ${remainingLabel(session.remaining_ms)}.`;
+    else status.textContent = "Sesi terakhir sudah selesai.";
+  } catch (e) {
+    if (status) status.textContent = fail("Membaca mode fokus", e);
+  }
+}
+
+async function startFocus() {
+  const select = document.querySelector<HTMLSelectElement>("#focus-device");
+  const minutesEl = document.querySelector<HTMLInputElement>("#focus-minutes");
+  const appsEl = document.querySelector<HTMLInputElement>("#focus-apps");
+  const status = document.querySelector("#focus-status");
+  const minutes = Number(minutesEl?.value ?? 0);
+  const packages = parsePackages(appsEl?.value ?? "");
+  if (!select?.value) {
+    if (status) status.textContent = "Pilih perangkat dulu.";
+    return;
+  }
+  if (!validMinutes(minutes)) {
+    if (status) status.textContent = "Durasi harus 5 sampai 120 menit.";
+    return;
+  }
+  if (packages.length === 0) {
+    if (status) status.textContent = "Isi minimal satu aplikasi.";
+    return;
+  }
+  try {
+    await invokeSensitive("start_focus_session", { token: select.value, minutes, packages });
+    await refreshFocus();
+  } catch (e) {
+    if (status) status.textContent = fail("Memulai mode fokus", e);
+  }
+}
+
+async function stopFocus() {
+  const select = document.querySelector<HTMLSelectElement>("#focus-device");
+  const status = document.querySelector("#focus-status");
+  if (!select?.value) {
+    if (status) status.textContent = "Pilih perangkat dulu.";
+    return;
+  }
+  try {
+    await invokeSensitive("stop_focus_session", { token: select.value });
+    await refreshFocus();
+  } catch (e) {
+    if (status) status.textContent = fail("Menghentikan mode fokus", e);
+  }
+}
+
 async function saveAlwaysAllowed(packages: string[]) {
   await invoke("set_always_allowed", { packages });
   refreshAlwaysAllowed();
@@ -2620,6 +2701,7 @@ const REFRESH_SECTIONS: Record<string, Array<() => Promise<unknown>>> = {
     refreshKeywords,
     refreshCallRules,
     refreshDowntime,
+    refreshFocus,
     refreshAlwaysAllowed,
     refreshTimeLimits,
     refreshZones,
@@ -3195,6 +3277,9 @@ window.addEventListener("DOMContentLoaded", () => {
       { active: active?.checked ?? true, days, start_minute: startMinute, end_minute: endMinute },
     ]);
   });
+  document.querySelector("#focus-start-btn")?.addEventListener("click", () => void startFocus());
+  document.querySelector("#focus-stop-btn")?.addEventListener("click", () => void stopFocus());
+  document.querySelector("#focus-device")?.addEventListener("change", () => void refreshFocus());
   document.querySelector("#always-allowed-btn")?.addEventListener("click", async () => {
     const input = document.querySelector<HTMLInputElement>("#always-allowed-input");
     const pkg = input?.value.trim();

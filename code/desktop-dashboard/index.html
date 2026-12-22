@@ -315,6 +315,24 @@
       </p>
       <p><button id="downtime-add-btn">Tambah jam blokir</button></p>
       <ul id="downtime-list"></ul>
+
+      <h2>Mode fokus</h2>
+      <p>
+        Sesi sementara: aplikasi yang dipilih diblokir sampai waktu habis. Ponsel menampilkan sisa waktu dan satu pengingat lima menit sebelum selesai.
+      </p>
+      <p>
+        <select id="focus-device" aria-label="Perangkat untuk mode fokus"></select>
+        <input id="focus-minutes" type="number" min="5" max="120" value="25" aria-label="Durasi mode fokus (menit)" />
+        menit
+      </p>
+      <p>
+        <input id="focus-apps" type="text" size="50" placeholder="mis. com.instagram.android, com.google.android.youtube" aria-label="Aplikasi yang diblokir saat mode fokus" />
+      </p>
+      <p>
+        <button id="focus-start-btn">Mulai fokus</button>
+        <button id="focus-stop-btn">Hentikan</button>
+      </p>
+      <p id="focus-status" class="hint" role="status"></p>
       <p>
         <input id="always-allowed-input" type="text" placeholder="mis. com.android.dialer" aria-label="Package aplikasi yang selalu diizinkan" />
         <button id="always-allowed-btn">Selalu izinkan</button>

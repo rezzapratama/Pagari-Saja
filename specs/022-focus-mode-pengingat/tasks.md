@@ -31,12 +31,12 @@
 
 **Independent Test**: Mulai sesi 10 menit dari dashboard, lalu baca aturan perangkat dan status di UI.
 
-- [ ] T007 [P] [US1] Tambah `FocusStatus` dan penyimpanan sesi ke aturan perangkat di `code/desktop-dashboard/src-tauri/src/sync.rs`.
-- [ ] T008 [US1] Tambah perintah `get_focus_session`, `start_focus_session`, dan `stop_focus_session` di `code/desktop-dashboard/src-tauri/src/lib.rs` dengan validasi durasi dan penggantian sesi lama.
-- [ ] T009 [P] [US1] Daftarkan ketiga perintah di `code/desktop-dashboard/src-tauri/src/access.rs` dan masukkan start/stop ke `SENSITIVE_COMMANDS` di `lock.rs`.
-- [ ] T010 [P] [US1] Tambah uji Rust: mulai menulis sesi, sesi baru menggantikan lama, hentikan menghapus sesi, durasi tidak sah ditolak, dan riwayat sesi tercatat tanpa data aplikasi lain (di `lib.rs`/`sync.rs` modul tests).
-- [ ] T011 [P] [US1] Tambah form durasi, daftar aplikasi, tombol mulai/hentikan, dan status sisa waktu di `code/desktop-dashboard/index.html` serta `src/main.ts`.
-- [ ] T012 [P] [US1] Tambah uji UI dashboard di `code/desktop-dashboard/src/focus.test.ts` untuk validasi durasi dan tampilan status.
+- [x] T007 [P] [US1] Tambah `FocusStatus` dan penyimpanan sesi ke aturan perangkat di `code/desktop-dashboard/src-tauri/src/sync.rs`.
+- [x] T008 [US1] Tambah perintah `get_focus_session`, `start_focus_session`, dan `stop_focus_session` di `code/desktop-dashboard/src-tauri/src/lib.rs` dengan validasi durasi dan penggantian sesi lama.
+- [x] T009 [P] [US1] Daftarkan ketiga perintah di `code/desktop-dashboard/src-tauri/src/access.rs` dan masukkan start/stop ke `SENSITIVE_COMMANDS` di `lock.rs`.
+- [x] T010 [P] [US1] Tambah uji Rust: mulai menulis sesi, sesi baru menggantikan lama, hentikan menghapus sesi, durasi tidak sah ditolak, dan riwayat sesi tercatat tanpa data aplikasi lain (di `lib.rs`/`sync.rs` modul tests).
+- [x] T011 [P] [US1] Tambah form durasi, daftar aplikasi, tombol mulai/hentikan, dan status sisa waktu di `code/desktop-dashboard/index.html` serta `src/main.ts`.
+- [x] T012 [P] [US1] Tambah uji UI dashboard di `code/desktop-dashboard/src/focus.test.ts` untuk validasi durasi dan tampilan status.
 
 ## Phase 4: User Story 2 - Anak melihat sisa waktu dan pengingat (P2)
 

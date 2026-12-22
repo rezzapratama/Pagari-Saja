@@ -18,8 +18,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use sync::{
     CallRules, Capabilities, Comms, DataUsageEntry, DeviceStatus, DomainEntry, ExceptionRequest,
-    FilterPreview, GeofenceEvent, KeywordAlert, LocationEntry, NotificationEntry, SharedSyncState,
-    SosAlert, WeeklyUsage, Zone,
+    FilterPreview, FocusStatus, GeofenceEvent, KeywordAlert, LocationEntry, NotificationEntry,
+    SharedSyncState, SosAlert, WeeklyUsage, Zone,
 };
 use tauri::Manager;
 use tauri_plugin_notification::NotificationExt;
@@ -135,7 +135,9 @@ fn create_parent_invite(
     // FR-013: tepat satu pemilik per anak. Kepemilikan berpindah lewat kode
     // pemulihan, bukan lewat undangan kedua.
     if role == opg_core::roles::Role::Owner {
-        return Err("Peran pemilik tidak diundang; pindahkan kepemilikan lewat kode pemulihan.".into());
+        return Err(
+            "Peran pemilik tidak diundang; pindahkan kepemilikan lewat kode pemulihan.".into(),
+        );
     }
     let mut guard = state.lock().unwrap();
     let child_id = guard
@@ -283,9 +285,48 @@ fn set_device_rules(
     guard.set_device_rules(token.clone(), json)?;
     guard.record_audit(
         "device.rules",
-        &format!("device rules: {}", token.chars().take(8).collect::<String>()),
+        &format!(
+            "device rules: {}",
+            token.chars().take(8).collect::<String>()
+        ),
     );
     Ok(())
+}
+
+/// Status sesi Focus Mode satu perangkat, atau null bila tidak ada.
+#[tauri::command]
+fn get_focus_session(
+    token: String,
+    state: tauri::State<Arc<SharedSyncState>>,
+) -> Option<FocusStatus> {
+    state
+        .lock()
+        .unwrap()
+        .focus_status(&token, now_ms().max(0) as u64)
+}
+
+/// Mulai sesi Focus Mode. Sesi lama untuk perangkat itu diganti.
+#[tauri::command]
+fn start_focus_session(
+    token: String,
+    minutes: u32,
+    packages: Vec<String>,
+    state: tauri::State<Arc<SharedSyncState>>,
+    lock: tauri::State<SharedLock>,
+) -> Result<(), String> {
+    require_reauth(&lock, "start_focus_session")?;
+    state.lock().unwrap().start_focus(&token, minutes, packages)
+}
+
+/// Hentikan sesi Focus Mode.
+#[tauri::command]
+fn stop_focus_session(
+    token: String,
+    state: tauri::State<Arc<SharedSyncState>>,
+    lock: tauri::State<SharedLock>,
+) -> Result<(), String> {
+    require_reauth(&lock, "stop_focus_session")?;
+    state.lock().unwrap().stop_focus(&token)
 }
 
 #[tauri::command]
@@ -1318,6 +1359,9 @@ fn commands<R: tauri::Runtime>(invoke: tauri::ipc::Invoke<R>) -> bool {
         set_call_rules,
         get_downtime,
         set_downtime,
+        get_focus_session,
+        start_focus_session,
+        stop_focus_session,
         get_always_allowed,
         set_always_allowed,
         get_time_limits,
