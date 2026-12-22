@@ -302,3 +302,10 @@ US1 saja: formulir dan email terisi di ketiga app.
 
 ---
 - [x] T081 Lengkapi terjemahan Android yang hilang di `values-en` dan `values-ms-rMY` (termasuk `section_*`, `more_options`, dan teks persetujuan pairing) per FR-018 (partial)
+
+---
+
+## Phase 12: Convergence
+
+- [ ] T082 [P] Batalkan pratinjau (`rendered`) setiap kali isi formulir berubah, sehingga Kirim/Salin tidak mengirim laporan lama, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/ReportActivity.kt` dan `code/ios-agent/Pagari/Sources/Pagari/ReportView.swift` per edge case pratinjau setelah perubahan (partial)
+- [ ] T083 [P] Tangani penolakan clipboard: tampilkan pesan galat dan biarkan isi tetap di pratinjau, di `code/desktop-dashboard/src/main.ts` per edge case clipboard ditolak (partial)

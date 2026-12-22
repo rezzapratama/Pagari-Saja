@@ -147,3 +147,7 @@ T015 (uji laporan) || T019 (uji batas) || T020 (uji konsistensi jalur)
 ## Format Validation
 
 Semua tugas memakai format `- [ ] TNNN [P?] [US?] Deskripsi dengan path`.
+
+## Phase 7: Convergence
+
+- [ ] T028 [P] Tegakkan FR-011 untuk teks yang tidak bisa dinormalisasi: saat daftar filter tidak tersedia, blokir semua kecuali koneksi IP literal (edge case 005), jangan kembalikan keputusan "tidak diblokir" apa adanya, di `code/opg-core/src/policy/mod.rs` per FR-011 (partial)
