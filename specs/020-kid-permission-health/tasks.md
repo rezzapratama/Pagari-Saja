@@ -256,7 +256,7 @@ Hasil `/speckit-analyze` setelah `f211a8a`. T023 dan T026 dianggap belum selesai
 - [x] T054 [P] Hapus atau pakai `PermissionHealthStore.latest` dan `deleteAll`, lalu tetapkan retensi di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionHealthStore.kt`
 - [x] T055 [P] Satukan penyusunan snapshot agar `PermissionMonitor` memakai jalur `PermissionCatalog` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/`
 - [x] T056 [P] Lewati baris kemampuan tak dikenal, jangan memakai label baterai, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`
-- [ ] T057 [P] Terjemahkan string 020 yang hilang ke `code/android-agent/app/src/main/res/values-ms-rMY/strings.xml`
+- [x] T057 [P] Terjemahkan string 020 yang hilang ke `code/android-agent/app/src/main/res/values-ms-rMY/strings.xml`
 - [x] T058 [P] Tambah uji kompatibilitas `RecordKind` baru untuk pembaca lama, atau catat alasan di `docs/decisions.md`
 - [x] T059 Jalankan `cd code/android-agent && ./gradlew connectedDebugAndroidTest` di emulator, lalu catat bukti ulang untuk T040
 
