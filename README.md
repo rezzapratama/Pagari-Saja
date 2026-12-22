@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/pagari-saja/lockups/kombinasi/pagari-saja-lockup-kombinasi-reversed.svg">
-    <img src="assets/brand/pagari-saja/lockups/kombinasi/pagari-saja-lockup-kombinasi.svg" alt="Pagari Saja" width="640">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/pagari-saja/pagari-saja-lockup-kombinasi-reversed.svg">
+    <img src="docs/brand/pagari-saja/pagari-saja-lockup-kombinasi.svg" alt="Pagari Saja" width="640">
   </picture>
 </p>
 
@@ -11,7 +11,7 @@
 Berjalan di Android dan desktop (Windows/macOS/Linux); agen iOS awal tersedia. Antarmuka utama bahasa Indonesia.
 
 [![Lisensi: MPL-2.0](https://img.shields.io/badge/lisensi-MPL--2.0-brightgreen.svg)](LICENSE)
-[![Core CI](https://github.com/rezzapratama/Pagari-Saja/actions/workflows/core-ci.yml/badge.svg)](../../actions/workflows/core-ci.yml)
+[![Core CI](https://github.com/rezzapratama/Pagari-Saja/actions/workflows/core-ci.yml/badge.svg)](https://github.com/rezzapratama/Pagari-Saja/actions/workflows/core-ci.yml)
 
 > **Status:** pra-rilis / aktif dibangun. Belum untuk produksi. Lihat [Status & keterbatasan](#status--keterbatasan).
 
