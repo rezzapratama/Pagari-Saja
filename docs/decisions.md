@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-23 — Cakupan fitur lanjutan: snapshot kamera, deteksi lokal, blokir web
+
+**WHY:** Tiga kemampuan sudah ada dan teruji. Mempertahankan yang terbukti dan menunda perluasan menghindari fitur setengah jadi, beban baterai, dan janji privasi yang tidak dapat dipenuhi. Rincian di `specs/026-batas-fitur-lanjutan/`.
+
+**Impact:** Kamera tetap snapshot satu kali selama sesi berizin; live view video ditunda. Deteksi tetap kata kunci ditambah klasifikasi gambar lokal; deteksi media sosial tambahan ditunda. Blokir web tetap per kategori ditambah daftar URL dan langganan filter; mode blokir lain ditunda. Antarmuka dan dokumentasi tidak boleh menjanjikan fitur yang ditunda.
+
+**Status:** active
+
 ## 2026-12-22 — Gerbang keamanan CI sebagai peringatan, bukan required check
 
 **WHY:** Secret-scan (gitleaks) dan supply-chain (cargo-deny) belum pernah ada di `main`; PR #4 lama ditutup tanpa merge. Maintainer ingin gerbangnya berjalan dan memberi peringatan dulu, tanpa memblokir merge. Advisory `RUSTSEC-2026-0620` sudah ditunda dengan alasan yang tercatat.
