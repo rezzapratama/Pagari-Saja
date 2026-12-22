@@ -18,7 +18,9 @@
     <string name="pair_scan_qr">Pindai QR</string>
     <string name="pair_submit">Pasangkan</string>
     <string name="pair_fill_all">Isi semua kolom</string>
-    <string name="pair_name_length">Nama harus 1 sampai %1$d karakter</string>
+    <plurals name="pair_name_length">
+        <item quantity="other">Nama harus 1 sampai %1$d karakter</item>
+    </plurals>
     <string name="pair_check_name">Periksa nama perangkat.</string>
     <string name="pair_waiting">Menunggu dashboard…</string>
     <string name="pair_paired">Terpasang dengan %1$s</string>
@@ -56,8 +58,6 @@
     <string name="perm_location_ok">Lokasi diizinkan sepanjang waktu</string>
     <string name="sos_queued">SOS dikirim ke orang tua</string>
     <string name="sos_already">SOS sudah dikirim. Tunggu satu menit</string>
-
-    <string name="help_title">Bantuan</string>
     <string name="help_report">Laporkan masalah</string>
     <string name="help_copy">Salin laporan</string>
     <string name="help_about">Tentang</string>
@@ -65,7 +65,6 @@
     <string name="help_support">Email dukungan</string>
     <string name="help_version">Versi %1$s</string>
     <string name="help_copied">Laporan disalin</string>
-    <string name="help_copy_failed">Tidak dapat menyalin laporan</string>
     <string name="donation">Donasi</string>
     <string name="donation_hint">Sukarela. Semua fitur tetap tersedia tanpa donasi.</string>
     <string name="donation_no_browser">Tidak ada browser. Salin tautan dan buka manual.</string>
@@ -90,8 +89,6 @@
     <string name="report_preview">Pratinjau</string>
     <string name="report_send">Kirim</string>
     <string name="report_required">Wajib diisi</string>
-    <string name="report_preview_title">Pratinjau laporan</string>
-    <string name="report_remove">Hapus</string>
     <string name="report_warning">Email dikirim dari akun email Anda sendiri. Periksa isi sebelum kirim.</string>
     <string name="report_no_email">Tidak ada app email. Salin laporan.</string>
     <string name="report_diagnostics">Diagnostik</string>
@@ -106,7 +103,6 @@
     <string name="diag_pairing_paired">Terpasang</string>
     <string name="diag_pairing_pending">Menunggu</string>
     <string name="diag_pairing_unpaired">Belum dipasangkan</string>
-    <string name="diag_none">Tidak ada</string>
     <string name="diag_label_app_version">Versi app</string>
     <string name="diag_label_platform">Platform</string>
     <string name="diag_label_os_version">Versi sistem</string>

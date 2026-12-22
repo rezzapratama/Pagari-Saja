@@ -1,5 +1,6 @@
 package org.openparentalguard.agent.sync
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
@@ -29,6 +30,8 @@ object StorageKey {
 
     fun databasePath(context: Context): File = File(context.noBackupFilesDir, "opg/state.db")
 
+    // Committed on purpose: the wrapped key must be on disk before it is returned.
+    @SuppressLint("ApplySharedPref")
     fun loadOrCreate(context: Context): ByteArray {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.getString(WRAPPED, null)?.let { saved ->
@@ -49,6 +52,7 @@ object StorageKey {
     }
 
     /** Drops the wrapped key and the database it opened. */
+    @SuppressLint("ApplySharedPref") // The database is deleted right after; the clear must finish first.
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
         databasePath(context).parentFile?.deleteRecursively()

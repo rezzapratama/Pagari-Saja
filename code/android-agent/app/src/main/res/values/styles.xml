@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Pagari.Text.Display" parent="@android:style/TextAppearance.Material.Headline">
-        <item name="android:fontFamily">sans-serif-light</item>
-        <item name="android:textStyle">normal</item>
-        <item name="android:textSize">@dimen/text_display</item>
-        <item name="android:textColor">@color/pagari_text</item>
-    </style>
-
     <style name="Pagari.Text.Title" parent="@android:style/TextAppearance.Material.Title">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">normal</item>
