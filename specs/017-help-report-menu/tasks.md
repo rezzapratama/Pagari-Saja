@@ -301,3 +301,4 @@ US1 saja: formulir dan email terisi di ketiga app.
 - [x] T081 Lengkapi terjemahan Android yang hilang di `values-en` dan `values-ms-rMY` (termasuk `section_*`, `more_options`, dan teks persetujuan pairing) per FR-018
 
 ---
+- [x] T081 Lengkapi terjemahan Android yang hilang di `values-en` dan `values-ms-rMY` (termasuk `section_*`, `more_options`, dan teks persetujuan pairing) per FR-018 (partial)
