@@ -878,6 +878,20 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -1021,9 +1035,15 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_aggregate_categories(`reasons`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_build_alert(`childId`: RustBuffer.ByValue,`changes`: RustBuffer.ByValue,`windowStartMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_build_report(`input`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_bypass_code(`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_capabilities(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_capability(`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_category_of(`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1047,6 +1067,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_generate_pairing_code(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_is_core(`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     fun uniffi_opg_core_fn_func_is_emergency_number(`number`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     fun uniffi_opg_core_fn_func_merge_detection_events(`keywords`: RustBuffer.ByValue,`findings`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1055,15 +1077,21 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_open(`recipient`: RustBuffer.ByValue,`senderPublic`: RustBuffer.ByValue,`aad`: RustBuffer.ByValue,`sealed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_overall(`states`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_parse_pair_uri(`uri`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_parse_rules_json(`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_parse_snapshot(`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_seal(`sender`: RustBuffer.ByValue,`recipientPublic`: RustBuffer.ByValue,`aad`: RustBuffer.ByValue,`plaintext`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_should_sample(`last`: RustBuffer.ByValue,`next`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     fun uniffi_opg_core_fn_func_sms_text(`deviceName`: RustBuffer.ByValue,`timeLabel`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_opg_core_fn_func_snapshot_json(`snapshot`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_opg_core_fn_func_sos_allowed(`lastMs`: Long,`nowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
@@ -1187,9 +1215,15 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_opg_core_checksum_func_aggregate_categories(
     ): Short
+    fun uniffi_opg_core_checksum_func_build_alert(
+    ): Short
     fun uniffi_opg_core_checksum_func_build_report(
     ): Short
     fun uniffi_opg_core_checksum_func_bypass_code(
+    ): Short
+    fun uniffi_opg_core_checksum_func_capabilities(
+    ): Short
+    fun uniffi_opg_core_checksum_func_capability(
     ): Short
     fun uniffi_opg_core_checksum_func_category_of(
     ): Short
@@ -1213,6 +1247,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_opg_core_checksum_func_generate_pairing_code(
     ): Short
+    fun uniffi_opg_core_checksum_func_is_core(
+    ): Short
     fun uniffi_opg_core_checksum_func_is_emergency_number(
     ): Short
     fun uniffi_opg_core_checksum_func_merge_detection_events(
@@ -1221,15 +1257,21 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_opg_core_checksum_func_open(
     ): Short
+    fun uniffi_opg_core_checksum_func_overall(
+    ): Short
     fun uniffi_opg_core_checksum_func_parse_pair_uri(
     ): Short
     fun uniffi_opg_core_checksum_func_parse_rules_json(
+    ): Short
+    fun uniffi_opg_core_checksum_func_parse_snapshot(
     ): Short
     fun uniffi_opg_core_checksum_func_seal(
     ): Short
     fun uniffi_opg_core_checksum_func_should_sample(
     ): Short
     fun uniffi_opg_core_checksum_func_sms_text(
+    ): Short
+    fun uniffi_opg_core_checksum_func_snapshot_json(
     ): Short
     fun uniffi_opg_core_checksum_func_sos_allowed(
     ): Short
@@ -1361,10 +1403,19 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_opg_core_checksum_func_aggregate_categories() != 13595.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_opg_core_checksum_func_build_alert() != 23086.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_opg_core_checksum_func_build_report() != 23195.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_bypass_code() != 19801.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_capabilities() != 62192.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_capability() != 43793.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_category_of() != 49833.toShort()) {
@@ -1400,6 +1451,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_opg_core_checksum_func_generate_pairing_code() != 27246.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_opg_core_checksum_func_is_core() != 401.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_opg_core_checksum_func_is_emergency_number() != 53987.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1412,10 +1466,16 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_opg_core_checksum_func_open() != 38147.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_opg_core_checksum_func_overall() != 22537.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_opg_core_checksum_func_parse_pair_uri() != 12155.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_parse_rules_json() != 64785.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_parse_snapshot() != 60646.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_seal() != 41839.toShort()) {
@@ -1425,6 +1485,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_sms_text() != 12843.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_func_snapshot_json() != 12898.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_func_sos_allowed() != 38441.toShort()) {
@@ -4201,6 +4264,45 @@ public object FfiConverterTypeCapabilities: FfiConverterRustBuffer<Capabilities>
 
 
 /**
+ * Satu kemampuan perlindungan.
+ */
+data class Capability (
+    var `id`: kotlin.String, 
+    var `tier`: CapabilityTier, 
+    var `requires`: List<kotlin.String>
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCapability: FfiConverterRustBuffer<Capability> {
+    override fun read(buf: ByteBuffer): Capability {
+        return Capability(
+            FfiConverterString.read(buf),
+            FfiConverterTypeCapabilityTier.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Capability) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterTypeCapabilityTier.allocationSize(value.`tier`) +
+            FfiConverterSequenceString.allocationSize(value.`requires`)
+    )
+
+    override fun write(value: Capability, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterTypeCapabilityTier.write(value.`tier`, buf)
+            FfiConverterSequenceString.write(value.`requires`, buf)
+    }
+}
+
+
+
+/**
  * Jumlah kejadian per kategori. Tidak ada field URL, domain, atau isi.
  */
 data class CategoryCount (
@@ -4663,6 +4765,57 @@ public object FfiConverterTypeGeofenceTransition: FfiConverterRustBuffer<Geofenc
             FfiConverterString.write(value.`zone`, buf)
             FfiConverterBoolean.write(value.`entered`, buf)
             FfiConverterULong.write(value.`timeMs`, buf)
+    }
+}
+
+
+
+/**
+ * Ringkasan yang dikirim ke perangkat orang tua.
+ */
+data class HealthSnapshot (
+    var `schemaVersion`: kotlin.UInt, 
+    var `childId`: kotlin.String, 
+    var `overall`: HealthOverall, 
+    var `states`: List<PermissionState>, 
+    var `appVersion`: kotlin.String, 
+    var `generatedAtMs`: kotlin.ULong
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHealthSnapshot: FfiConverterRustBuffer<HealthSnapshot> {
+    override fun read(buf: ByteBuffer): HealthSnapshot {
+        return HealthSnapshot(
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeHealthOverall.read(buf),
+            FfiConverterSequenceTypePermissionState.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HealthSnapshot) = (
+            FfiConverterUInt.allocationSize(value.`schemaVersion`) +
+            FfiConverterString.allocationSize(value.`childId`) +
+            FfiConverterTypeHealthOverall.allocationSize(value.`overall`) +
+            FfiConverterSequenceTypePermissionState.allocationSize(value.`states`) +
+            FfiConverterString.allocationSize(value.`appVersion`) +
+            FfiConverterULong.allocationSize(value.`generatedAtMs`)
+    )
+
+    override fun write(value: HealthSnapshot, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`schemaVersion`, buf)
+            FfiConverterString.write(value.`childId`, buf)
+            FfiConverterTypeHealthOverall.write(value.`overall`, buf)
+            FfiConverterSequenceTypePermissionState.write(value.`states`, buf)
+            FfiConverterString.write(value.`appVersion`, buf)
+            FfiConverterULong.write(value.`generatedAtMs`, buf)
     }
 }
 
@@ -5233,6 +5386,131 @@ public object FfiConverterTypePairUri: FfiConverterRustBuffer<PairUri> {
             FfiConverterUShort.write(value.`port`, buf)
             FfiConverterString.write(value.`code`, buf)
             FfiConverterTypePairPurpose.write(value.`purpose`, buf)
+    }
+}
+
+
+
+/**
+ * Peringatan gabungan untuk wali.
+ */
+data class PermissionAlert (
+    var `childId`: kotlin.String, 
+    var `changes`: List<PermissionChange>, 
+    var `windowStartMs`: kotlin.ULong, 
+    var `dedupeKey`: kotlin.String
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePermissionAlert: FfiConverterRustBuffer<PermissionAlert> {
+    override fun read(buf: ByteBuffer): PermissionAlert {
+        return PermissionAlert(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypePermissionChange.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PermissionAlert) = (
+            FfiConverterString.allocationSize(value.`childId`) +
+            FfiConverterSequenceTypePermissionChange.allocationSize(value.`changes`) +
+            FfiConverterULong.allocationSize(value.`windowStartMs`) +
+            FfiConverterString.allocationSize(value.`dedupeKey`)
+    )
+
+    override fun write(value: PermissionAlert, buf: ByteBuffer) {
+            FfiConverterString.write(value.`childId`, buf)
+            FfiConverterSequenceTypePermissionChange.write(value.`changes`, buf)
+            FfiConverterULong.write(value.`windowStartMs`, buf)
+            FfiConverterString.write(value.`dedupeKey`, buf)
+    }
+}
+
+
+
+/**
+ * Satu perubahan status.
+ */
+data class PermissionChange (
+    var `capabilityId`: kotlin.String, 
+    var `from`: PermissionStatus, 
+    var `to`: PermissionStatus
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePermissionChange: FfiConverterRustBuffer<PermissionChange> {
+    override fun read(buf: ByteBuffer): PermissionChange {
+        return PermissionChange(
+            FfiConverterString.read(buf),
+            FfiConverterTypePermissionStatus.read(buf),
+            FfiConverterTypePermissionStatus.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PermissionChange) = (
+            FfiConverterString.allocationSize(value.`capabilityId`) +
+            FfiConverterTypePermissionStatus.allocationSize(value.`from`) +
+            FfiConverterTypePermissionStatus.allocationSize(value.`to`)
+    )
+
+    override fun write(value: PermissionChange, buf: ByteBuffer) {
+            FfiConverterString.write(value.`capabilityId`, buf)
+            FfiConverterTypePermissionStatus.write(value.`from`, buf)
+            FfiConverterTypePermissionStatus.write(value.`to`, buf)
+    }
+}
+
+
+
+/**
+ * Status satu kemampuan pada satu waktu.
+ */
+data class PermissionState (
+    var `capabilityId`: kotlin.String, 
+    var `status`: PermissionStatus, 
+    var `checkedAtMs`: kotlin.ULong, 
+    var `detail`: kotlin.String?
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePermissionState: FfiConverterRustBuffer<PermissionState> {
+    override fun read(buf: ByteBuffer): PermissionState {
+        return PermissionState(
+            FfiConverterString.read(buf),
+            FfiConverterTypePermissionStatus.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PermissionState) = (
+            FfiConverterString.allocationSize(value.`capabilityId`) +
+            FfiConverterTypePermissionStatus.allocationSize(value.`status`) +
+            FfiConverterULong.allocationSize(value.`checkedAtMs`) +
+            FfiConverterOptionalString.allocationSize(value.`detail`)
+    )
+
+    override fun write(value: PermissionState, buf: ByteBuffer) {
+            FfiConverterString.write(value.`capabilityId`, buf)
+            FfiConverterTypePermissionStatus.write(value.`status`, buf)
+            FfiConverterULong.write(value.`checkedAtMs`, buf)
+            FfiConverterOptionalString.write(value.`detail`, buf)
     }
 }
 
@@ -5839,6 +6117,39 @@ public object FfiConverterTypeCallReason: FfiConverterRustBuffer<CallReason> {
 
 
 
+/**
+ * Tingkat sebuah kemampuan.
+ */
+
+enum class CapabilityTier {
+    
+    CORE,
+    OPTIONAL;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCapabilityTier: FfiConverterRustBuffer<CapabilityTier> {
+    override fun read(buf: ByteBuffer) = try {
+        CapabilityTier.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: CapabilityTier) = 4UL
+
+    override fun write(value: CapabilityTier, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 
 
 sealed class CryptoException: kotlin.Exception() {
@@ -6121,6 +6432,40 @@ public object FfiConverterTypeDiagnosticKey: FfiConverterRustBuffer<DiagnosticKe
     override fun allocationSize(value: DiagnosticKey) = 4UL
 
     override fun write(value: DiagnosticKey, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * Ringkasan kesehatan semua kemampuan.
+ */
+
+enum class HealthOverall {
+    
+    COMPLETE,
+    PARTIAL,
+    NONE;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHealthOverall: FfiConverterRustBuffer<HealthOverall> {
+    override fun read(buf: ByteBuffer) = try {
+        HealthOverall.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: HealthOverall) = 4UL
+
+    override fun write(value: HealthOverall, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -6532,6 +6877,126 @@ public object FfiConverterTypePairUriError : FfiConverterRustBuffer<PairUriExcep
 
 
 /**
+ * Galat kontrak kesehatan izin.
+ */
+sealed class PermissionException: kotlin.Exception() {
+    
+    class UnknownCapability(
+        ) : PermissionException() {
+        override val message
+            get() = ""
+    }
+    
+    class DuplicateCapability(
+        ) : PermissionException() {
+        override val message
+            get() = ""
+    }
+    
+    class InvalidSnapshot(
+        ) : PermissionException() {
+        override val message
+            get() = ""
+    }
+    
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<PermissionException> {
+        override fun lift(error_buf: RustBuffer.ByValue): PermissionException = FfiConverterTypePermissionError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePermissionError : FfiConverterRustBuffer<PermissionException> {
+    override fun read(buf: ByteBuffer): PermissionException {
+        
+
+        return when(buf.getInt()) {
+            1 -> PermissionException.UnknownCapability()
+            2 -> PermissionException.DuplicateCapability()
+            3 -> PermissionException.InvalidSnapshot()
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: PermissionException): ULong {
+        return when(value) {
+            is PermissionException.UnknownCapability -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PermissionException.DuplicateCapability -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is PermissionException.InvalidSnapshot -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: PermissionException, buf: ByteBuffer) {
+        when(value) {
+            is PermissionException.UnknownCapability -> {
+                buf.putInt(1)
+                Unit
+            }
+            is PermissionException.DuplicateCapability -> {
+                buf.putInt(2)
+                Unit
+            }
+            is PermissionException.InvalidSnapshot -> {
+                buf.putInt(3)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+/**
+ * Status nyata satu kemampuan.
+ */
+
+enum class PermissionStatus {
+    
+    ACTIVE,
+    INACTIVE,
+    UNSUPPORTED;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePermissionStatus: FfiConverterRustBuffer<PermissionStatus> {
+    override fun read(buf: ByteBuffer) = try {
+        PermissionStatus.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: PermissionStatus) = 4UL
+
+    override fun write(value: PermissionStatus, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+
+/**
  * Kesalahan parse atau validasi aturan.
  */
 sealed class PolicyException: kotlin.Exception() {
@@ -6696,7 +7161,8 @@ enum class RecordKind {
     KEYWORD_RULE,
     KEYWORD_MATCH,
     CHAT_EVIDENCE,
-    CALL_BLOCK_RULE;
+    CALL_BLOCK_RULE,
+    PERMISSION_HEALTH;
     companion object
 }
 
@@ -7418,6 +7884,38 @@ public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteA
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeCapability: FfiConverterRustBuffer<Capability?> {
+    override fun read(buf: ByteBuffer): Capability? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCapability.read(buf)
+    }
+
+    override fun allocationSize(value: Capability?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCapability.allocationSize(value)
+        }
+    }
+
+    override fun write(value: Capability?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCapability.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeDnsQuestion: FfiConverterRustBuffer<DnsQuestion?> {
     override fun read(buf: ByteBuffer): DnsQuestion? {
         if (buf.get().toInt() == 0) {
@@ -7482,6 +7980,38 @@ public object FfiConverterOptionalTypeLocationFix: FfiConverterRustBuffer<Locati
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypePermissionAlert: FfiConverterRustBuffer<PermissionAlert?> {
+    override fun read(buf: ByteBuffer): PermissionAlert? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePermissionAlert.read(buf)
+    }
+
+    override fun allocationSize(value: PermissionAlert?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePermissionAlert.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PermissionAlert?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePermissionAlert.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -7500,6 +8030,34 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCapability: FfiConverterRustBuffer<List<Capability>> {
+    override fun read(buf: ByteBuffer): List<Capability> {
+        val len = buf.getInt()
+        return List<Capability>(len) {
+            FfiConverterTypeCapability.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Capability>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCapability.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Capability>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCapability.write(it, buf)
         }
     }
 }
@@ -7724,6 +8282,62 @@ public object FfiConverterSequenceTypeNotificationMeta: FfiConverterRustBuffer<L
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeNotificationMeta.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePermissionChange: FfiConverterRustBuffer<List<PermissionChange>> {
+    override fun read(buf: ByteBuffer): List<PermissionChange> {
+        val len = buf.getInt()
+        return List<PermissionChange>(len) {
+            FfiConverterTypePermissionChange.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PermissionChange>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePermissionChange.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PermissionChange>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePermissionChange.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePermissionState: FfiConverterRustBuffer<List<PermissionState>> {
+    override fun read(buf: ByteBuffer): List<PermissionState> {
+        val len = buf.getInt()
+        return List<PermissionState>(len) {
+            FfiConverterTypePermissionState.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PermissionState>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePermissionState.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PermissionState>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePermissionState.write(it, buf)
         }
     }
 }
@@ -8017,6 +8631,22 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     
 
         /**
+         * Susun peringatan dari perubahan dalam satu jendela.
+         *
+         * Hanya kemampuan inti yang berubah menjadi `Inactive` yang dipakai.
+         * Kunci dedupe tidak memuat jendela waktu, jadi kondisi yang sama tidak
+         * dikirim ulang.
+         */ fun `buildAlert`(`childId`: kotlin.String, `changes`: List<PermissionChange>, `windowStartMs`: kotlin.ULong): PermissionAlert? {
+            return FfiConverterOptionalTypePermissionAlert.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_build_alert(
+        FfiConverterString.lower(`childId`),FfiConverterSequenceTypePermissionChange.lower(`changes`),FfiConverterULong.lower(`windowStartMs`),_status)
+}
+    )
+    }
+    
+
+        /**
          * Susun laporan terredaksi dari masukan yang aman.
          */
     @Throws(ReportException::class) fun `buildReport`(`input`: ReportInput): RenderedReport {
@@ -8036,6 +8666,30 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_bypass_code(
         FfiConverterTypeBypassKind.lower(`kind`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Semua kemampuan, inti lebih dulu.
+         */ fun `capabilities`(): List<Capability> {
+            return FfiConverterSequenceTypeCapability.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_capabilities(
+        _status)
+}
+    )
+    }
+    
+
+        /**
+         * Cari satu kemampuan.
+         */ fun `capability`(`id`: kotlin.String): Capability? {
+            return FfiConverterOptionalTypeCapability.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_capability(
+        FfiConverterString.lower(`id`),_status)
 }
     )
     }
@@ -8170,6 +8824,18 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     
 
         /**
+         * Apakah kemampuan ini inti.
+         */ fun `isCore`(`id`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_is_core(
+        FfiConverterString.lower(`id`),_status)
+}
+    )
+    }
+    
+
+        /**
          * True for an emergency number. The phone uses this before any fail-closed
          * default, so 112 is never rejected even when no rules are loaded.
          */ fun `isEmergencyNumber`(`number`: kotlin.String): kotlin.Boolean {
@@ -8220,6 +8886,18 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     
 
         /**
+         * Versi yang menyeberang UniFFI.
+         */ fun `overall`(`states`: List<PermissionState>): HealthOverall {
+            return FfiConverterTypeHealthOverall.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_overall(
+        FfiConverterSequenceTypePermissionState.lower(`states`),_status)
+}
+    )
+    }
+    
+
+        /**
          * Urai URI QR dari Kotlin atau Swift. Logika tetap di sini, bukan di platform.
          */
     @Throws(PairUriException::class) fun `parsePairUri`(`uri`: kotlin.String): PairUri {
@@ -8239,6 +8917,19 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
             return FfiConverterTypeFamilyRules.lift(
     uniffiRustCallWithError(PolicyException) { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_parse_rules_json(
+        FfiConverterString.lower(`json`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Baca dan validasi JSON payload.
+         */
+    @Throws(PermissionException::class) fun `parseSnapshot`(`json`: kotlin.String): HealthSnapshot {
+            return FfiConverterTypeHealthSnapshot.lift(
+    uniffiRustCallWithError(PermissionException) { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_parse_snapshot(
         FfiConverterString.lower(`json`),_status)
 }
     )
@@ -8280,6 +8971,19 @@ public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_opg_core_fn_func_sms_text(
         FfiConverterString.lower(`deviceName`),FfiConverterString.lower(`timeLabel`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Ubah snapshot menjadi JSON payload yang tervalidasi.
+         */
+    @Throws(PermissionException::class) fun `snapshotJson`(`snapshot`: HealthSnapshot): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(PermissionException) { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_func_snapshot_json(
+        FfiConverterTypeHealthSnapshot.lower(`snapshot`),_status)
 }
     )
     }

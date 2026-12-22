@@ -38,7 +38,7 @@ class RemotePairingLiveTest {
 
         val latch = CountDownLatch(1)
         var result: PairingResult? = null
-        PairingClient.pair("10.0.2.2", "48219", "000000", Build.MODEL, null) {
+        PairingClient.pair("10.0.2.2", "48219", "000000", Build.MODEL, "", null) {
             result = it
             latch.countDown()
         }

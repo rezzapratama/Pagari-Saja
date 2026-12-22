@@ -7,7 +7,11 @@ import android.util.Log
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import org.json.JSONArray
+import org.json.JSONObject
 import org.openparentalguard.agent.pairing.DeviceIdentity
+import org.openparentalguard.agent.permission.PermissionMonitor
+import uniffi.opg_core.PermissionAlert
 import org.openparentalguard.agent.pairing.TlsPinning
 import org.openparentalguard.agent.remote.AudioClip
 import org.openparentalguard.agent.remote.CameraSnapshot
@@ -175,6 +179,24 @@ object SyncClient {
         WebFilterService.start(context)
     }
 
+    private fun alertJson(alert: PermissionAlert): JSONObject = JSONObject()
+        .put("child_id", alert.childId)
+        .put(
+            "changes",
+            JSONArray().apply {
+                alert.changes.forEach { change ->
+                    put(
+                        JSONObject()
+                            .put("capability_id", change.capabilityId)
+                            .put("from", change.from.name.lowercase())
+                            .put("to", change.to.name.lowercase()),
+                    )
+                }
+            },
+        )
+        .put("window_start_ms", alert.windowStartMs.toLong())
+        .put("dedupe_key", alert.dedupeKey)
+
     private fun pushStatus(host: String, port: Int, token: String, pin: String, context: Context, tier: String) {
         val accessibilityOn = AppMonitorAccessibilityService.isOn(context)
         if (accessibilityOn) EnforcementFailures.resolve("accessibility_off")
@@ -216,6 +238,7 @@ object SyncClient {
         val remoteFrame = remoteFrame(context)
         BypassMonitor.check(context)
         TamperMonitor.check(context)
+        val permission = PermissionMonitor.check(context)
         val body = SyncProtocol.statusBody(
             token, fg, System.currentTimeMillis() / 1000, usageMs, weekly,
             Consent.location(LocationTracker.lastFix, caps),
@@ -232,6 +255,8 @@ object SyncClient {
             blockedAttempts = blockedAttempts,
             remoteFrame = remoteFrame,
             rulesVersion = RulesStore.rulesVersion,
+            permissionHealth = permission.snapshot?.let { JSONObject(it) },
+            permissionAlert = permission.alert?.let { alertJson(it) },
         )
         OutputStreamWriter(conn.outputStream).use { it.write(body) }
         conn.inputStream.use { it.readBytes() }

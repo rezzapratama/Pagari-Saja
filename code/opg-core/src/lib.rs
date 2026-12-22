@@ -14,6 +14,7 @@ pub mod location;
 pub mod media;
 mod pairing;
 pub mod pairing_qr;
+pub mod permission;
 pub mod policy;
 pub mod report;
 pub mod roles;

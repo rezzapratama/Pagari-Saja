@@ -10,6 +10,7 @@ import { formatDateTime, formatTime, loadLanguage, saveLanguage, t, type Languag
 // Bahasa aktif untuk format tanggal di seluruh dashboard.
 let uiLanguage: LanguageCode = loadLanguage(localStorage, navigator.language);
 import { formatBytes, formatDuration, topCategories } from "./report.ts";
+import { alertLine, healthLine, type PermissionAlert, type PermissionHealth } from "./permission-health.ts";
 import { fail } from "./errors.ts";
 import {
   APP_CATEGORIES,
@@ -73,6 +74,10 @@ interface DeviceStatus {
   web_status?: string | null;
   /** Last policy version the child applied. Absent from older agents. */
   rules_version?: number;
+  /** Permission checklist snapshot. Absent from older agents. */
+  permission_health?: PermissionHealth | null;
+  /** Latest consolidated revocation alert. Absent from older agents. */
+  permission_alert?: PermissionAlert | null;
 }
 
 // docs/device-owner.md; "accessibility" (the standard setup) and older agents' "" show nothing.
@@ -811,6 +816,8 @@ function statusParts(status: DeviceStatus | undefined): string[] {
           .map((failure) => (failure.package ? `${failure.code} (${failure.package})` : failure.code))
           .join(", ")}`
       : "",
+    status.permission_health ? healthLine(status.permission_health) : "",
+    alertLine(status.permission_alert),
     ageSec > OFFLINE_AFTER_SEC ? `⚠️ offline, sinkronisasi terakhir ${formatAge(ageSec)} lalu` : `diperbarui ${ageSec} detik lalu`,
   ].filter((part) => part !== "");
 }

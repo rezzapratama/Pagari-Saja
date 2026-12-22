@@ -295,6 +295,12 @@ pub struct DeviceStatus {
     /// Versi kebijakan terakhir yang di-ack anak; 0 dari agen lama.
     #[serde(default)]
     pub rules_version: u64,
+    /// Snapshot kesehatan izin; None dari agen lama.
+    #[serde(default)]
+    pub permission_health: Option<serde_json::Value>,
+    /// Peringatan pencabutan izin terakhir; None dari agen lama.
+    #[serde(default)]
+    pub permission_alert: Option<serde_json::Value>,
 }
 
 /// Dashboard state, kept as one encrypted record per old JSON file.
@@ -2612,6 +2618,12 @@ struct StatusRequest {
     /// Versi kebijakan yang sudah diterapkan anak.
     #[serde(default)]
     rules_version: u64,
+    /// Snapshot kesehatan izin; None dari agen lama.
+    #[serde(default)]
+    permission_health: Option<serde_json::Value>,
+    /// Peringatan pencabutan izin terakhir; None dari agen lama.
+    #[serde(default)]
+    permission_alert: Option<serde_json::Value>,
 }
 
 /// Keeps the first entry per (code, package), in order, and caps the list.
@@ -2807,6 +2819,8 @@ pub fn handle_status(
                         .and_then(opg_core::webfilter::WebStatus::parse)
                         .map(|s| s.as_str().to_string()),
                     rules_version: req.rules_version,
+                    permission_health: req.permission_health,
+                    permission_alert: req.permission_alert,
                 },
             );
             (
