@@ -33,6 +33,7 @@ Hasil yang diharapkan: semua lulus, termasuk uji supervisor untuk hysteresis, ur
 3. Isi **Host jarak jauh** dengan alamat itu dan **Auth key** dengan kunci Tailscale.
 4. Simpan. Panel harus menampilkan host dan "kunci tersimpan".
 5. Buka form lagi: kolom kunci harus kosong dengan placeholder "tersimpan".
+6. Ukur waktu dari membuka form sampai sinkronisasi jarak jauh pertama berhasil. Target SC-001: kurang dari dua menit.
 
 ## 3. Uji jalur jarak jauh
 
@@ -47,6 +48,7 @@ Hasil yang diharapkan: semua lulus, termasuk uji supervisor untuk hysteresis, ur
 1. Hapus pin sertifikat di ponsel (atau pasangkan ulang tanpa pin): sinkronisasi harus ditolak, termasuk lewat tailnet.
 2. Di dashboard, kosongkan host lalu simpan: konfigurasi jarak jauh terhapus.
 3. Lepas pasangan ponsel dari dashboard: direktori `remote-node` dan berkas `remote-authkey` harus kosong.
+4. Catatan migrasi: salinan lama `remote_authkey` di SharedPreferences hanya ada selama migrasi ke Keystore belum berhasil. Setelah berhasil, salinan itu dihapus. Bila Keystore rusak, pasangkan ulang ponsel.
 
 ## 5. Uji gagal
 

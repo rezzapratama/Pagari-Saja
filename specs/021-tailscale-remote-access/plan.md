@@ -77,7 +77,7 @@ code/android-agent/app/src/main/java/org/openparentalguard/agent/
 │   ├── RemoteNode.kt        # Bungkus tsnetshim (start/stop/status/probe)
 │   ├── RemoteSupervisor.kt  # Kebijakan kapan node menyala (state machine murni)
 │   ├── RemoteKeyStore.kt    # Auth key terenkripsi Keystore
-│   └── RemoteSupervisorTest.kt (di src/test)
+│   └── RemotePath.kt        # Predikat murni kelayakan retry jarak jauh
 ├── service/                 # Layanan Android yang tetap berjalan bersama node
 └── MainActivity.kt          # Form pairing/remote
 

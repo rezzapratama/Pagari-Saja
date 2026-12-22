@@ -40,7 +40,7 @@
 
 - [x] T007 [P] [US2] Uji `urgent offline` sudah tercakup `offline starts nothing` dan `offline stops a running node at once` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteSupervisorTest.kt`.
 - [x] T008 [P] [US2] Tambah uji `backoff caps at five minutes` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteSupervisorTest.kt`.
-- [ ] T009 [US2] (butuh perangkat) Catat skenario uji perangkat (di luar LAN, SOS, idle 5 menit) sebagai butuh perangkat di bawah.
+- [ ] T009 [US2] (butuh perangkat) Jalankan skenario uji perangkat: di luar LAN, SOS, dan idle 5 menit. Tetap terbuka sampai perangkat tersedia.
 
 ## Phase 5: User Story 3 - Kunci dan state aman (P3)
 
@@ -89,3 +89,9 @@ MVP = US1 (konfigurasi aman). US2 sudah hampir lengkap; tinggal uji tepi. US3 se
 - [x] T017 CRITICAL Jalankan `./gradlew assembleDebug` di `code/android-agent` dan catat hasilnya, karena gerbang Android wajib konstitusi VI belum tercakup T013 (missing).
 - [x] T018 Ekstrak predikat murni kelayakan retry jarak jauh dari `SyncClient` ke `RemotePath.kt` (LAN gagal, node menyala, host valid, token/port/pin ada), pakai kembali di `SyncClient`, dan tambah uji JVM `RemotePathTest` untuk semua kombinasi tepi (partial, FR-008).
 - [x] T019 Tambah pemeriksaan otomatis anti-kebocoran auth key: skrip `code/scripts/check-authkey-logging.sh` yang memindai panggilan `Log.*` di `code/android-agent` untuk `authKey`/`remote_authkey`, pasang sebagai langkah `.github/workflows/security.yml`, dan buktikan skrip menangkap kasus positif serta lolos kasus negatif (partial, SC-004).
+
+## Catatan cakupan uji yang sudah ada
+
+- FR-004: `RemoteNode` memakai fake TUN dari tsnet; `VpnService` hanya dipakai `WebFilterService` dan alur consent, bukan node jarak jauh.
+- FR-009/SC-005: `TlsPinningTest.sync_is_refused_until_a_cert_is_pinned` dan `pinning_refuses_a_plain_http_connection` di `code/android-agent/app/src/test`.
+- FR-013: `sync.rs` menolak token kosong atau tak terpasang; uji `token_parsed_from_query`, `missing_token_is_none`, dan penolakan `set_device_rules` untuk token tak dikenal.
