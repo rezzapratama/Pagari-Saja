@@ -33,11 +33,20 @@ struct DashboardClient {
     let pin: String?
 
     private func url(_ path: String) throws -> URL {
-        var text = "https://\(endpoint.host):\(endpoint.port)\(path)"
-        if endpoint.host.contains(":") { // IPv6 literal
-            text = "https://[\(endpoint.host)]:\(endpoint.port)\(path)"
+        var host = endpoint.host
+        if host.hasPrefix("["), host.hasSuffix("]") {
+            host = String(host.dropFirst().dropLast()) // sudah berbentuk [::1]
         }
-        guard let url = URL(string: text) else { throw DashboardError.badAddress }
+        guard !host.isEmpty,
+              !host.contains("/"),
+              !host.contains("@"),
+              !host.contains(" "),
+              host.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
+        else { throw DashboardError.badAddress }
+        let authority = host.contains(":") ? "[\(host)]" : host
+        guard let url = URL(string: "https://\(authority):\(endpoint.port)\(path)") else {
+            throw DashboardError.badAddress
+        }
         return url
     }
 
@@ -55,10 +64,11 @@ struct DashboardClient {
             let (data, response) = try await pinned.session.data(for: request)
             try check(response)
             return data
-        } catch let error as URLError
-            where error.code == .serverCertificateUntrusted || error.code == .cancelled
-        {
-            throw DashboardError.pinMismatch
+        } catch let error as URLError {
+            if error.code == .serverCertificateUntrusted || pinned.pinRejected {
+                throw DashboardError.pinMismatch
+            }
+            throw error
         }
     }
 

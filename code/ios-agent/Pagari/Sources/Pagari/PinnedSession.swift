@@ -8,6 +8,7 @@ final class PinnedSession: NSObject, URLSessionDelegate, @unchecked Sendable {
     private let expectedPin: String?
     private let lock = NSLock()
     private var captured: String?
+    private var rejected = false
 
     init(expectedPin: String?) {
         self.expectedPin = expectedPin
@@ -20,6 +21,13 @@ final class PinnedSession: NSObject, URLSessionDelegate, @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return captured
+    }
+
+    /// True bila sertifikat server ditolak karena tidak cocok dengan pin.
+    var pinRejected: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return rejected
     }
 
     func urlSession(
@@ -35,6 +43,9 @@ final class PinnedSession: NSObject, URLSessionDelegate, @unchecked Sendable {
             return
         }
         if let expectedPin, pin != expectedPin {
+            lock.lock()
+            rejected = true
+            lock.unlock()
             completionHandler(.cancelAuthenticationChallenge, nil)
             return
         }
