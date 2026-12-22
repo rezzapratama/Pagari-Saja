@@ -340,7 +340,7 @@ object SyncClient {
         BlockedCategories.delivered(context, blockedCategories)
         if (geofence != null) GeofenceStore.delivered(context, geofence.size)
         SosSender.delivered(context, sos.size)
-        if (visits != null) DomainHistoryStore.delivered(context)
+        if (visits != null) DomainHistoryStore.delivered(context, visits)
         if (notifications != null) NotificationMetaStore.delivered(context)
         if (contentResult != null) RulesStore.markContentAnswered(contentResult.id)
         if (blockedAttempts.isNotEmpty()) BlockedAttemptStore.delivered(context)

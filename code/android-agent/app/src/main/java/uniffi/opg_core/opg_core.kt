@@ -892,6 +892,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -1019,6 +1021,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_opg_core_fn_constructor_visitqueue_new(uniffi_out_err: UniffiRustCallStatus, 
     ): Pointer
+    fun uniffi_opg_core_fn_method_visitqueue_acknowledge(`ptr`: Pointer,`delivered`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_opg_core_fn_method_visitqueue_clear(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_opg_core_fn_method_visitqueue_is_empty(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
@@ -1359,6 +1363,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_opg_core_checksum_method_storage_update(
     ): Short
+    fun uniffi_opg_core_checksum_method_visitqueue_acknowledge(
+    ): Short
     fun uniffi_opg_core_checksum_method_visitqueue_clear(
     ): Short
     fun uniffi_opg_core_checksum_method_visitqueue_is_empty(
@@ -1617,6 +1623,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_method_storage_update() != 52711.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_opg_core_checksum_method_visitqueue_acknowledge() != 55952.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_opg_core_checksum_method_visitqueue_clear() != 17917.toShort()) {
@@ -3798,6 +3807,12 @@ public object FfiConverterTypeStorage: FfiConverter<Storage, Pointer> {
  */
 public interface VisitQueueInterface {
     
+    /**
+     * Tandai kunjungan yang sudah diterima dashboard. Kunjungan yang datang
+     * setelah pengiriman tetap di antrean.
+     */
+    fun `acknowledge`(`delivered`: List<WebVisit>)
+    
     fun `clear`()
     
     fun `isEmpty`(): kotlin.Boolean
@@ -3911,6 +3926,21 @@ open class VisitQueue: Disposable, AutoCloseable, VisitQueueInterface {
             UniffiLib.INSTANCE.uniffi_opg_core_fn_clone_visitqueue(pointer!!, status)
         }
     }
+
+    
+    /**
+     * Tandai kunjungan yang sudah diterima dashboard. Kunjungan yang datang
+     * setelah pengiriman tetap di antrean.
+     */override fun `acknowledge`(`delivered`: List<WebVisit>)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_opg_core_fn_method_visitqueue_acknowledge(
+        it, FfiConverterSequenceTypeWebVisit.lower(`delivered`),_status)
+}
+    }
+    
+    
 
     override fun `clear`()
         = 
