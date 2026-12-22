@@ -236,3 +236,9 @@ Task: "Implementasikan siklus tiket di code/desktop-dashboard/src-tauri/src/pair
 
 - [x] T061 Tampilkan identitas orang tua (host, port, sidik jari sertifikat) dan minta persetujuan eksplisit sebelum menyimpan kredensial pairing di `MainActivity.kt` per FR-004 (partial)
 
+## Phase 9: Convergence
+
+- [ ] T062 [P] Selaraskan akses penukaran kode pemulihan untuk penonton: penonton yang berhasil menukar kode menjadi pemilik dan pemilik lama dicabut, atau perbarui spec bila gerbang hanya-pemilik disengaja, di `code/desktop-dashboard/src-tauri/src/access.rs` dan `code/opg-core/src/roles.rs` per edge case penonton menukar kode pemulihan (contradicts)
+- [ ] T063 [P] Tegakkan tepat satu pemilik per perangkat anak saat undangan orang tua diberikan, atau dokumentasikan pengecualiannya, di `code/desktop-dashboard/src-tauri/src/pairing.rs` per FR-013 (partial)
+- [ ] T064 [P] Tolak alamat IPv6 link-local tanpa zone id dengan pesan alamat tidak lengkap di `code/opg-core/src/pairing_qr.rs` per edge case QR IPv6 link-local (missing)
+
