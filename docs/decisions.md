@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-22 — `.so` Android dibangun dari sumber, tidak dikomit
+
+**WHY:** Biner `libopg_core.so` di git bisa basi terhadap binding UniFFI dan memicu kegagalan runtime. Tiga biner sekitar 4 MB juga membebani riwayat.
+
+**Impact:** `code/android-agent/scripts/build-native.sh` membangun `arm64-v8a`, `armeabi-v7a`, dan `x86_64` dari `code/opg-core`. CI Android menjalankan skrip sebelum `assembleDebug`, dan trigger-nya kini mencakup `code/opg-core/**`. Biner dihapus dari git dan diabaikan `.gitignore`. Build lokal wajib menjalankan skrip dengan `ANDROID_NDK_HOME` diset. PR #60.
+
+**Status:** active
+
 ## 2026-12-22 — Bahasa default Indonesia, pemilih bahasa per app, laporan lewat email
 
 **WHY:** Pengguna di Android, iOS, dan dashboard harus membaca UI dalam bahasa yang sama. Bahasa Indonesia adalah default. Inggris dan Melayu Malaysia opsional. Laporan bug tidak boleh menambah server pengembang, jadi laporan keluar lewat app email pengguna sendiri.
