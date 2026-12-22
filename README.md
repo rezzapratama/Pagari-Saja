@@ -23,9 +23,9 @@ Memberi orang tua alat pemantauan dan pembatasan perangkat anak yang **100% grat
 
 ## Prinsip inti
 
-- **Tanpa server (RP0).** Antarperangkat terhubung langsung: LAN (mDNS) lebih dulu, lalu P2P terenkripsi end-to-end. Tidak ada biaya server karena tidak ada server developer.
+- **Tanpa server (RP0).** Perangkat anak terhubung langsung ke dashboard orang tua: LAN lebih dulu, lalu jalur Tailscale opsional di luar LAN. Tidak ada biaya server karena tidak ada server developer.
 - **Local-first.** Semua data (lokasi, riwayat, laporan, obrolan) hanya tersimpan di perangkat pengguna. Tidak ada backup otomatis ke cloud.
-- **Terenkripsi end-to-end.** Kunci dibuat saat *pairing* dan tidak pernah keluar dari perangkat.
+- **Terenkripsi antarperangkat.** Lalu lintas aplikasi berjalan lewat HTTPS langsung ke dashboard, dengan sertifikat yang di-pin saat *pairing*. Sesi E2E `opg-core` sudah ada, tetapi belum dipakai alur aplikasi. Kunci tidak pernah keluar dari perangkat.
 - **Terbuka.** Kode sumber bisa dibaca siapa pun. Keamanan bertumpu pada desain yang benar (proteksi konfigurasi/PIN, proses, transparansi data), bukan pada kerahasiaan kode.
 
 ## Arsitektur ringkas
@@ -45,7 +45,7 @@ Inti bersama (Rust)
     └─ link Rust ───► opg-cli (Rust)
 ```
 
-- **Inti ditulis sekali dalam Rust** (`opg-core`, `opg-net`) dan dibagikan ke semua platform. Android memakai **UniFFI**. Desktop dan CLI menaut crate Rust langsung. Logika yang sensitif (kripto, protokol) hidup di sini.
+- **Inti ditulis sekali dalam Rust** (`opg-core`, `opg-net`) dan dibagikan ke semua platform. Android memakai **UniFFI**. Desktop dan CLI menaut crate Rust langsung. Logika yang sensitif (kripto, protokol) hidup di sini. Pengecualian saat ini: pairing dan sync aplikasi berjalan lewat HTTPS di shim tiap platform (lihat Status).
 - **Shim native tipis** hanya untuk API sistem per-OS (AccessibilityService, UsageStats, VpnService, DeviceOwner di Android).
 - **Dashboard orang tua** memakai **Tauri** (satu basis kode untuk Windows/macOS/Linux).
 - **iOS** agen awal ada di `code/ios-agent/`: pairing, Keychain, tarik aturan, dan evaluasi lokal lewat UniFFI. Penegakan aplikasi menunggu entitlement Family Controls dari Apple.
@@ -58,9 +58,11 @@ Yang sudah ada:
 
 | Modul | Status |
 |---|---|
-| Inti kripto E2E (X25519 + XChaCha20-Poly1305, HKDF) | selesai, teruji |
-| Pairing (SPAKE2, kode 6 digit, lockout) | selesai, teruji |
-| Transport LAN (TCP + framing, mDNS) | inti selesai; multicast live belum diuji |
+| Inti kripto E2E (X25519 + XChaCha20-Poly1305, HKDF) | selesai, teruji; belum dipakai alur aplikasi |
+| Pairing inti (SPAKE2, kode 6 digit, lockout) | selesai, teruji; belum dipakai alur aplikasi |
+| Transport LAN inti (TCP + framing, mDNS) | inti selesai; multicast live belum diuji; belum dipakai alur aplikasi |
+| Pairing dan sync aplikasi (kode 6 digit lewat HTTPS, sertifikat di-pin, token perangkat) | berjalan: Android/iOS ke dashboard desktop |
+| Jalur Tailscale (fallback di luar LAN, `code/remote/tsnetshim/`) | ada di agen Android, opsional |
 | Dashboard desktop (Tauri) | tertaut ke `opg-core` dan `opg-net` |
 | Android agent | sedang berjalan |
 | iOS agent | agen awal: pairing, tarik aturan, evaluasi lokal; penegakan menunggu Family Controls |
@@ -71,7 +73,8 @@ Yang sudah ada:
 
 - **iOS** paling terbatas: banyak kemampuan dibatasi oleh aturan Apple (Family Controls), bukan oleh biaya. Fitur yang tidak mungkin di suatu platform dicatat terbuka di *Matriks Kesetaraan Fitur* beserta alasannya.
 - **Android 12+**: titik privasi kamera/mik dan indikator cast dipaksa OS dan tidak bisa ditekan aplikasi biasa.
-- Transport saat ini **LAN-only**; jalur WAN (WebRTC/Nostr/Tor) dan lapisan opsional Tailscale menyusul.
+- **Transport**: LAN lebih dulu. Bila LAN gagal, agen Android dapat mencoba lewat tailnet Tailscale (opsional). Tanpa `controlURL` sendiri, jalur ini memakai server koordinasi Tailscale (pihak ketiga, bukan server developer). Jalur WAN tanpa pihak ketiga (WebRTC/Nostr/Tor) belum ada.
+- **Pairing pertama** mempercayai sertifikat dashboard yang pertama terlihat (*trust-on-first-use*). Lakukan pairing di jaringan yang dipercaya. SPAKE2 di `opg-core` dirancang menutup celah ini, tetapi belum dipakai alur aplikasi.
 
 ## Membangun
 
