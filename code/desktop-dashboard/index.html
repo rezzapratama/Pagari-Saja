@@ -16,6 +16,7 @@
   <body>
   <a id="skip-link" class="skip-link" href="#main-content">Lewati ke konten</a>
     <section id="lock-screen" class="container" hidden>
+      <div class="lock-card">
       <img class="brand-mark" src="/favicon.svg" alt="" width="40" height="40" />
       <h1>Pagari Saja</h1>
       <form id="lock-form">
@@ -30,7 +31,7 @@
       </form>
       <p id="lock-error" role="alert"></p>
       <p id="lock-sos" class="sos-banner" hidden></p>
-      <p>Lupa? Frasa sandi tidak bisa dipulihkan tanpa kode pemulihan. Tanpa keduanya, data anak tidak bisa dibuka.</p>
+      <p class="hint">Lupa? Frasa sandi tidak bisa dipulihkan tanpa kode pemulihan. Tanpa keduanya, data anak tidak bisa dibuka.</p>
       <details id="lock-recovery-panel" hidden>
         <summary>Pulihkan dengan kode pemulihan</summary>
         <p>
@@ -40,6 +41,7 @@
         </p>
         <p id="lock-recovery-error" role="alert"></p>
       </details>
+      </div>
     </section>
 
     <main id="main-content" class="container" hidden>
@@ -435,7 +437,12 @@
         </div>
         <p id="remote-status" role="status"></p>
         <figure id="remote-result" hidden>
-          <img id="remote-image" alt="Potret dari kamera perangkat anak" />
+          <!-- Transparent placeholder: the capture stream fills src at runtime. -->
+          <img
+            id="remote-image"
+            alt="Potret dari kamera perangkat anak"
+            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          />
           <audio id="remote-audio" controls hidden></audio>
           <figcaption id="remote-caption"></figcaption>
         </figure>

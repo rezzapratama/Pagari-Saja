@@ -500,7 +500,11 @@ async function showLockScreen() {
   window.clearTimeout(idleTimer);
   saveDrafts();
   byId("skip-link").hidden = true;
-  const status = await invoke<LockStatus>("lock_status");
+  // In a plain browser (no Tauri IPC) render the lock screen read-only instead of throwing.
+  const status: LockStatus =
+    "__TAURI_INTERNALS__" in window
+      ? await invoke<LockStatus>("lock_status")
+      : { configured: false, unlocked: false, retry_after_secs: 0 };
   if (status.unlocked) {
     showDashboard();
     return;
