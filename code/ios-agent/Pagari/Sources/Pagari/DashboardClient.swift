@@ -87,8 +87,9 @@ struct DashboardClient {
     }
 
     func rules(token: String) async throws -> Data {
-        let encoded = token.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? token
-        var request = URLRequest(url: try url("/rules?token=\(encoded)"))
+        var request = URLRequest(url: try url("/rules"))
+        // Token lewat header: tidak tercatat di URL, log, atau proxy.
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.timeoutInterval = 10
         let data = try await send(request, pin: pin)
         guard RulesSummary.parse(data) != nil else { throw DashboardError.badRules }
