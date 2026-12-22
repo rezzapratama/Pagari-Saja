@@ -1,10 +1,16 @@
 package org.openparentalguard.agent.service
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import androidx.core.app.ServiceCompat
+import org.openparentalguard.agent.R
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.DatagramPacket
@@ -30,6 +36,8 @@ private const val IPV4_HEADER = 20
 private const val UDP_HEADER = 8
 private const val RELAY_TIMEOUT_MS = 5000
 private const val FALLBACK_DNS = "1.1.1.1"
+private const val NOTICE_ID = 3
+private const val NOTICE_CHANNEL = "web_filter"
 
 /**
  * Local web filter without root. The TUN interface only routes our virtual DNS
@@ -105,6 +113,7 @@ class WebFilterService : VpnService() {
         running = true
         isRunning = true
         WebFilterState.set(WebFilterState.ACTIVE)
+        showNotice()
         worker = Thread { loop(descriptor) }.apply {
             name = "web-filter"
             isDaemon = true
@@ -120,7 +129,37 @@ class WebFilterService : VpnService() {
         tun?.close()
         tun = null
         WebFilterState.set(WebFilterState.OFF)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
+    }
+
+    /** FR-002: notifikasi layanan depan selama VPN aktif. */
+    private fun showNotice() {
+        try {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    NOTICE_CHANNEL,
+                    getString(R.string.web_filter_channel),
+                    NotificationManager.IMPORTANCE_LOW,
+                ),
+            )
+            val notice = Notification.Builder(this, NOTICE_CHANNEL)
+                .setContentTitle(getString(R.string.web_filter_notice_title))
+                .setContentText(getString(R.string.web_filter_notice_text))
+                .setSmallIcon(R.drawable.ic_notification)
+                .setOngoing(true)
+                .build()
+            ServiceCompat.startForeground(
+                this,
+                NOTICE_ID,
+                notice,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+            )
+        } catch (e: Exception) {
+            // Notifikasi gagal tidak boleh mematikan filter.
+            Log.w(TAG, "Cannot show the filter notice", e)
+        }
     }
 
     private fun loop(descriptor: ParcelFileDescriptor) {
@@ -278,6 +317,7 @@ class WebFilterService : VpnService() {
         tun?.close()
         tun = null
         WebFilterState.set(WebFilterState.OFF)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 
