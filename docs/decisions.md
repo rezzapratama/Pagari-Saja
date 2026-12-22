@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-22 — Tailscale tetap opsional dan hanya disematkan di ponsel
+
+**WHY:** Node Tailscale berjalan di dalam proses agen Android lewat `code/remote/tsnetshim`, tanpa aplikasi Tailscale terpisah dan tanpa mengambil slot `VpnService`. Dashboard cukup memakai klien Tailscale resmi di komputer. Cakupan ini diputuskan pemilik produk saat spesifikasi 021.
+
+**Impact:** Jalur jarak jauh mati secara bawaan. Node hanya menyala setelah dua kegagalan LAN berturut-turut atau pekerjaan mendesak, lalu berhenti setelah 5 menit idle. Tanpa `controlURL` sendiri, koordinasi memakai server Tailscale pihak ketiga. Semua koneksi tetap HTTPS dengan sertifikat dashboard di-pin dan token perangkat. iOS tidak ikut jalur ini. Detail di `specs/021-tailscale-remote-access/`.
+
+**Status:** active
+
 ## 2026-12-22 — Tunda RUSTSEC-2026-0620 (curve25519-dalek 4.1.3)
 
 **WHY:** `cargo audit` di dashboard melaporkan RUSTSEC-2026-0620 (Scalar Multiplication Arithmetic Bug in AVX-512 Backend). Patch hanya ada di curve25519-dalek >= 5.1.0. Versi 4.1.3 ditarik oleh ed25519-dalek 2.2.0, spake2 0.4.0, dan x25519-dalek 2.0.1, yang belum mendukung 5.x.
