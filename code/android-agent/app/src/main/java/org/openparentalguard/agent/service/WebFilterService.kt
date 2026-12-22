@@ -19,6 +19,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import org.openparentalguard.agent.sync.BlockedCategories
 import org.openparentalguard.agent.sync.DomainHistoryStore
+import org.openparentalguard.agent.sync.EnforcementFailures
 import org.openparentalguard.agent.sync.RulesStore
 import org.openparentalguard.agent.sync.WebFilterState
 import uniffi.opg_core.dnsNxdomain
@@ -114,6 +115,12 @@ class WebFilterService : VpnService() {
         isRunning = true
         WebFilterState.set(WebFilterState.ACTIVE)
         showNotice()
+        // FR-015: tanpa daftar filter, semua web diblokir; orang tua harus tahu.
+        if (RulesStore.blockedDomains.isEmpty()) {
+            EnforcementFailures.report(FILTER_LIST_MISSING)
+        } else {
+            EnforcementFailures.resolve(FILTER_LIST_MISSING)
+        }
         worker = Thread { loop(descriptor) }.apply {
             name = "web-filter"
             isDaemon = true
@@ -129,6 +136,7 @@ class WebFilterService : VpnService() {
         tun?.close()
         tun = null
         WebFilterState.set(WebFilterState.OFF)
+        EnforcementFailures.resolve(FILTER_LIST_MISSING)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -322,6 +330,8 @@ class WebFilterService : VpnService() {
     }
 
     companion object {
+        private const val FILTER_LIST_MISSING = "filter_list_missing"
+
         /** True while the tunnel thread owns the VPN interface. */
         @Volatile
         var isRunning = false
