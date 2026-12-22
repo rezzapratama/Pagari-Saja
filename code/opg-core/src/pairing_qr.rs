@@ -60,7 +60,7 @@ pub enum PairUriError {
     BadParam,
     #[error("parameter URI pairing tidak lengkap")]
     MissingParam,
-    #[error("alamat dashboard tidak valid")]
+    #[error("alamat dashboard tidak valid atau tidak lengkap")]
     BadHost,
     #[error("port harus 1 sampai 65535")]
     BadPort,
@@ -171,8 +171,12 @@ pub(crate) fn valid_host(host: &str) -> bool {
     if host.is_empty() || host.len() > 253 || host.contains('%') {
         return false;
     }
-    if host.parse::<IpAddr>().is_ok() {
-        return true;
+    if let Ok(ip) = host.parse::<IpAddr>() {
+        // IPv6 link-local tanpa zone id tidak bisa dirutekan.
+        return match ip {
+            IpAddr::V4(_) => true,
+            IpAddr::V6(v6) => (v6.segments()[0] & 0xffc0) != 0xfe80,
+        };
     }
     host.split('.').all(|label| {
         !label.is_empty()
@@ -253,10 +257,12 @@ mod tests {
             Ok(sample())
         );
         assert_eq!(
-            PairUri::parse("pagari://pair/1?host=fe80%3A%3A1&port=8787&code=042317&purpose=child")
-                .unwrap()
-                .host,
-            "fe80::1"
+            PairUri::parse(
+                "pagari://pair/1?host=2001%3Adb8%3A%3A1&port=8787&code=042317&purpose=child"
+            )
+            .unwrap()
+            .host,
+            "2001:db8::1"
         );
         assert_eq!(
             PairUri::parse(
@@ -324,6 +330,10 @@ mod tests {
                 PairUriError::BadHost,
             ),
             (
+                "pagari://pair/1?host=fe80%3A%3A1&port=8787&code=042317&purpose=child",
+                PairUriError::BadHost,
+            ),
+            (
                 "pagari://pair/1?host=&port=8787&code=042317&purpose=child",
                 PairUriError::BadParam,
             ),
@@ -355,7 +365,7 @@ mod tests {
         for uri in [
             sample(),
             PairUri {
-                host: "fe80::1".into(),
+                host: "2001:db8::1".into(),
                 port: 443,
                 code: "000000".into(),
                 purpose: PairPurpose::Parent,
