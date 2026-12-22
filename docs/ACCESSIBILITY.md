@@ -65,7 +65,7 @@ Dijalankan pada layar beranda dengan TalkBack sistem aktif.
 | Fokus dialog | Setelah ENTER | Lulus. Fokus masuk ke isi dialog (ScrollView). |
 | Aksi kembali | BACK saat dialog terbuka | Lulus. Dialog tertutup dan fokus kembali ke baris pemicu. |
 
-Skor dimensi Adaptivitas menunggu keputusan peninjau.
+Skor dimensi Adaptivitas: **3/4** (keputusan peninjau, 2026-12-23). Alasan: label, urutan fokus, live region, dan fokus dialog terbukti di runtime. Layar Blokir dan Pemindai QR baru ditinjau dari kode.
 
 
 
