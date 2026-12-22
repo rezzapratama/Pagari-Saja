@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand, ValueEnum};
 use opg_core::policy::parse::parse_rules_json;
 use opg_core::policy::profile::{ApplyOutcome, PolicyProfile, PolicyRequest};
-use opg_core::{generate_keypair, generate_pairing_code, PairPurpose, PairUri};
+use opg_core::{PairPurpose, PairUri, generate_keypair, generate_pairing_code};
 use opg_net::discovery::{PROTO_VERSION, SERVICE_TYPE};
 use std::path::PathBuf;
 
