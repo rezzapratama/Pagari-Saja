@@ -7,6 +7,8 @@
 
 # Pagari Saja
 
+<a href="https://github.com/sponsors/rezzapratama"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-donasi-yellow?logo=buymeacoffee&logoColor=white" alt="Buy Me a Coffee" height="32"></a>
+
 **Kontrol orang tua (parental control) gratis, open source, tanpa server berbayar.**
 Berjalan di Android dan desktop (Windows/macOS/Linux); agen iOS awal tersedia. Antarmuka utama bahasa Indonesia.
 
