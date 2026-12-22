@@ -85,3 +85,7 @@
 ## Implementation Strategy
 
 MVP = US1. Lalu US2, lalu US3. Setiap story diakhiri ujinya sendiri. Jangan menaikkan batas sebelum T025 mencatat hasil. Jangan menambah penerapan `@@` tanpa spec baru yang membuktikan presedensi.
+
+## Phase 7: Convergence
+
+- [ ] T028 [P] Tolak berkas kosong atau hanya komentar dengan pesan jelas, bukan menerima langganan tanpa domain, di `code/opg-core/src/webfilter/filterlist.rs` per edge case berkas kosong (missing)
