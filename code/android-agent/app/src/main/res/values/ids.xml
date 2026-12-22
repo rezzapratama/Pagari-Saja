@@ -5,4 +5,5 @@
     <item name="report_observed" type="id" />
     <item name="report_expected" type="id" />
     <item name="report_steps" type="id" />
+    <item name="status_dot" type="id" />
 </resources>

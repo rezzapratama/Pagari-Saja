@@ -1,6 +1,7 @@
 package org.openparentalguard.agent.ui
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -41,6 +42,7 @@ object PagariViews {
         context: Context,
         title: String,
         summary: String? = null,
+        statusColorRes: Int? = null,
         onClick: (() -> Unit)? = null,
     ): LinearLayout =
         LinearLayout(context).apply {
@@ -71,6 +73,18 @@ object PagariViews {
                 })
             }
             addView(labels)
+            if (statusColorRes != null) {
+                addView(View(context).apply {
+                    id = R.id.status_dot
+                    layoutParams = LinearLayout.LayoutParams(dp(context, 8), dp(context, 8)).apply {
+                        marginEnd = dp(context, 8)
+                    }
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(ContextCompat.getColor(context, statusColorRes))
+                    }
+                })
+            }
             if (onClick != null) {
                 addView(TextView(context).apply {
                     text = "\u203A"
