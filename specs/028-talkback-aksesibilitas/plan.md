@@ -8,7 +8,7 @@
 
 Aplikasi Android memakai UI programatik di `code/android-agent`. Fitur ini menambah label aksesibilitas, penanda gambar dekoratif, urutan fokus, live region, dan penanganan fokus dialog. TalkBack yang dipakai adalah TalkBack sistem. Tidak ada kode TalkBack yang dibundel atau diubah.
 
-Uji runtime dengan TalkBack membutuhkan emulator atau perangkat. Uji itu dicatat sebagai task perangkat.
+Uji runtime dengan TalkBack dijalankan di emulator API 37. Dua layar yang tidak diekspor ditinjau dari kode.
 
 ## Technical Context
 

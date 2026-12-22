@@ -31,7 +31,7 @@
 
 **Fakta:** TalkBack tidak berjalan di uji JVM. Uji butuh emulator atau perangkat dengan TalkBack.
 
-**Keputusan:** Helper murni diuji di JVM. Walkthrough lima layar masuk task perangkat. Hasil dicatat di `docs/ACCESSIBILITY.md`.
+**Hasil:** Walkthrough dijalankan di emulator Medium_Phone (API 37, arm64) dengan TalkBack sistem. Beranda, Izin, Laporan, Tentang, dialog privasi, dan bottom sheet lulus. Blokir dan Pemindai QR tidak dapat dibuka dari shell karena activity tidak diekspor, jadi ditinjau dari kode. Uji fokus dan aksi kembali memakai keyevent: 10 stop unik tanpa jebakan, ENTER membuka dialog, BACK mengembalikan fokus.
 
 ## Batas keamanan
 
