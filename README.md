@@ -30,7 +30,7 @@ Memberi orang tua alat pemantauan dan pembatasan perangkat anak yang **100% grat
 
 ## Arsitektur ringkas
 
-![Arsitektur runtime Pagari Saja](.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.svg)
+![Arsitektur runtime Pagari Saja](.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.png)
 
 [Lihat diagram interaktif](.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html)
 
