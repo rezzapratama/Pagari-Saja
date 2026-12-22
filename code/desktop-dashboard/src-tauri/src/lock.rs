@@ -25,8 +25,50 @@ pub const SENSITIVE_COMMANDS: &[&str] = &[
     "set_blocked_apps",
     "set_blocked_domains",
     "set_device_rules",
+    "set_remote_config",
+    "new_pairing_code",
+    "accept_invite_uri",
+    "accept_invite_manual",
+    "connect_parent_invite",
+    "create_parent_invite",
+    "revoke_parent_device",
+    "save_custom_app",
+    "delete_custom_app",
+    "set_app_selection",
+    "import_app_catalog",
+    "apply_filter_import",
+    "set_filter_subscription_enabled",
+    "delete_filter_subscription",
+    "set_keywords",
+    "set_capability",
+    "set_call_rules",
+    "set_downtime",
+    "set_always_allowed",
+    "set_time_limits",
+    "grant_app_exception",
+    "clear_app_exceptions",
+    "decide_exception_request",
+    "clear_location_history",
+    "set_silent_mode",
+    "set_chat_evidence",
+    "wipe_chat_evidence",
+    "set_message_content_consent",
+    "set_remote_session_consent",
+    "start_remote_session",
+    "stop_remote_session",
     "start_focus_session",
     "stop_focus_session",
+    "set_retention_days",
+    "delete_all_records",
+    "prune_records",
+    "write_records",
+    "export_state",
+    "import_state",
+    "set_zones",
+    "set_emergency_contact",
+    "dismiss_sos",
+    "delete_domain_entry",
+    "clear_domain_history",
     "create_recovery_code",
 ];
 
@@ -583,5 +625,56 @@ mod tests {
         assert!(lock.status(NOW).configured);
         assert!(lock.create("correct horse").is_err());
         assert!(lock.unlock("correct horse", NOW).is_err());
+    }
+
+    #[test]
+    fn a_numeric_pin_of_six_digits_is_accepted() {
+        let file = temp_file("numeric-pin");
+        let mut lock = DashboardLock::load(file.clone());
+        lock.create("123456").unwrap();
+        let mut reopened = DashboardLock::load(file);
+        assert!(!reopened.is_unlocked());
+        assert!(reopened.unlock("123456", NOW).is_ok());
+    }
+
+    #[test]
+    fn every_dangerous_command_needs_reauth() {
+        // FR-007: perintah yang mengubah kebijakan, kredensial, atau menghapus data.
+        for command in [
+            "unpair_device",
+            "set_device_rules",
+            "set_remote_config",
+            "set_downtime",
+            "set_time_limits",
+            "set_always_allowed",
+            "set_capability",
+            "set_keywords",
+            "set_call_rules",
+            "grant_app_exception",
+            "clear_app_exceptions",
+            "delete_all_records",
+            "import_state",
+            "set_zones",
+            "set_emergency_contact",
+            "set_retention_days",
+            "set_silent_mode",
+            "set_chat_evidence",
+            "wipe_chat_evidence",
+            "set_message_content_consent",
+            "set_remote_session_consent",
+            "dismiss_sos",
+            "write_records",
+            "prune_records",
+            "delete_domain_entry",
+            "clear_domain_history",
+            "start_focus_session",
+            "stop_focus_session",
+            "create_recovery_code",
+        ] {
+            assert!(
+                command_needs_reauth(command),
+                "{command} harus butuh reauth"
+            );
+        }
     }
 }

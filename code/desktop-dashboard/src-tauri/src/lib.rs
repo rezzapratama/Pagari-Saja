@@ -1294,6 +1294,20 @@ fn gated<R: tauri::Runtime>(invoke: tauri::ipc::Invoke<R>) -> bool {
         invoke.resolver.reject("The dashboard is locked.");
         return true;
     }
+    // Satu gerbang untuk semua perintah sensitif: daftar di lock.rs, bukan ingatan pemanggil.
+    let reauth_ok = invoke
+        .message
+        .webview()
+        .try_state::<SharedLock>()
+        .is_none_or(|lock| {
+            let guard = lock.lock().unwrap();
+            !lock::command_needs_reauth(invoke.message.command())
+                || guard.is_reauthenticated(pairing::now_secs())
+        });
+    if !reauth_ok {
+        invoke.resolver.reject("reauth_required");
+        return true;
+    }
     let role = invoke
         .message
         .webview()
