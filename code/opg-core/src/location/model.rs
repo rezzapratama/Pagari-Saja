@@ -80,11 +80,11 @@ pub(crate) fn valid_coords(lat: f64, lon: f64) -> bool {
 /// Kesalahan data lokasi atau zona.
 #[derive(Debug, thiserror::Error, uniffi::Error, PartialEq, Eq)]
 pub enum LocationError {
-    #[error("invalid zone")]
+    #[error("zona tidak valid")]
     InvalidZone,
-    #[error("invalid location")]
+    #[error("lokasi tidak valid")]
     InvalidLocation,
-    #[error("invalid geofence state")]
+    #[error("keadaan geofence tidak valid")]
     InvalidState,
 }
 
