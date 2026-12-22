@@ -188,6 +188,38 @@ class ReportActivity : PagariActivity() {
         setContentView(root)
         content.enterContent()
         applyEdgeToEdgeInsets(root)
+
+        // Isi berubah: pratinjau lama tidak boleh dikirim.
+        val onChange = object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) = invalidatePreview()
+        }
+        observedInput.addTextChangedListener(onChange)
+        expectedInput.addTextChangedListener(onChange)
+        stepsInput.addTextChangedListener(onChange)
+        val onSelect = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: android.widget.AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long,
+            ) = invalidatePreview()
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+        kindSpinner.onItemSelectedListener = onSelect
+        impactSpinner.onItemSelectedListener = onSelect
+    }
+
+    private fun invalidatePreview() {
+        if (rendered == null) return
+        rendered = null
+        previewText.visibility = View.GONE
+        sendButton.isEnabled = false
+        sendButton.alpha = 0.4f
+        copyButton.isEnabled = false
+        copyButton.alpha = 0.4f
     }
 
     private fun matchWidth() = LinearLayout.LayoutParams(

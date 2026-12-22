@@ -93,6 +93,12 @@ struct ReportView: View {
             }
         }
         .navigationTitle(HelpText.text(.reportTitle, language))
+        .onChange(of: observed) { _, _ in invalidatePreview() }
+        .onChange(of: expected) { _, _ in invalidatePreview() }
+        .onChange(of: steps) { _, _ in invalidatePreview() }
+        .onChange(of: kind) { _, _ in invalidatePreview() }
+        .onChange(of: impact) { _, _ in invalidatePreview() }
+        .onChange(of: excluded) { _, _ in invalidatePreview() }
         .sheet(isPresented: $showShare) {
             #if canImport(UIKit)
             ShareSheet(items: shareItems, subject: shareSubject)
@@ -113,6 +119,12 @@ struct ReportView: View {
             rendered = nil
             errorText = error.localizedDescription
         }
+    }
+
+    /// Isi berubah: pratinjau lama tidak boleh dikirim.
+    private func invalidatePreview() {
+        rendered = nil
+        errorText = nil
     }
 
     private func makeInput() -> ReportInput {
