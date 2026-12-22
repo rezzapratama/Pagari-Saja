@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "code/android-agent/**"
+      - "code/opg-core/**"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
       - "code/android-agent/**"
+      - "code/opg-core/**"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -26,6 +28,19 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code/opg-core
+      - uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r27c
+      - run: ./scripts/build-native.sh
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
       - run: ./gradlew assembleDebug
       - run: ./gradlew testDebugUnitTest
       # Known local flake with this project's installed SDK/lint-tooling
