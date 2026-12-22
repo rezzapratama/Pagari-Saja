@@ -13,6 +13,7 @@ class AccessibilityTest {
             "Izin lokasi. Butuh akses. Tidak aktif",
             rowDescription("Izin lokasi", "Butuh akses", "Tidak aktif"),
         )
+        assertEquals("A. B. C", rowDescription("A.", "B", "C."))
     }
 
     @Test

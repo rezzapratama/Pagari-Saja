@@ -54,7 +54,7 @@
 
 **Independent Test**: Ikuti `quickstart.md` dan periksa catatan hasil.
 
-- [ ] T016 [US3] (butuh perangkat) Walkthrough TalkBack lima layar. Catat hasil dan severity di `docs/ACCESSIBILITY.md`.
+- [x] T016 [US3] (butuh perangkat) Walkthrough TalkBack lima layar. Catat hasil dan severity di `docs/ACCESSIBILITY.md`. Hasil: tiga layar lulus, dua terblokir karena activity tidak diekspor.
 - [x] T017 [US3] Bila TalkBack tidak tersedia, catat tunda di `docs/decisions.md` dengan pemicu tinjau.
 - [x] T020 [P] [US1] Periksa APK hasil build tidak memuat paket TalkBack (SC-004).
 - [ ] T021 [P] [US3] (butuh perangkat) Catat skor dimensi Adaptivitas audit setelah walkthrough. Bila tidak ada perangkat, tunda bersama T016 (SC-006).
