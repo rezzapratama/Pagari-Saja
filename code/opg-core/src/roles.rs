@@ -29,6 +29,9 @@ pub enum Action {
     ChangeRole,
     /// Mengubah kredensial perangkat orang tua lain.
     ManageCredentials,
+    /// Menukar kode pemulihan. Kode itu sendiri adalah kredensialnya, jadi
+    /// semua peran boleh mencoba; penukaran yang berhasil mengangkat pemilik.
+    RecoverAccess,
     /// Menukar kode pemulihan dan mengangkat pemilik.
     ExchangeRecovery,
 }
@@ -58,9 +61,13 @@ pub fn allowed(role: Role, action: Action) -> bool {
         Role::Owner => true,
         Role::Admin => matches!(
             action,
-            Action::View | Action::UpdatePolicy | Action::ManagePairing | Action::ChangeRole
+            Action::View
+                | Action::UpdatePolicy
+                | Action::ManagePairing
+                | Action::ChangeRole
+                | Action::RecoverAccess
         ),
-        Role::Viewer => action == Action::View,
+        Role::Viewer => matches!(action, Action::View | Action::RecoverAccess),
     }
 }
 
@@ -75,7 +82,7 @@ pub fn allowed_on(actor: Role, target: Role, action: Action) -> bool {
     match action {
         Action::ChangeRole | Action::ManagePairing => actor == Role::Owner || target != Role::Owner,
         Action::ManageCredentials | Action::ExchangeRecovery => actor == Role::Owner,
-        Action::View | Action::UpdatePolicy => true,
+        Action::View | Action::UpdatePolicy | Action::RecoverAccess => true,
     }
 }
 
@@ -197,12 +204,12 @@ mod tests {
             Action::ChangeRole,
             Action::ManageCredentials,
             Action::ExchangeRecovery,
+            Action::RecoverAccess,
         ] {
-            assert_eq!(allowed(Role::Viewer, action), action == Action::View);
-            assert_eq!(
-                allowed_on(Role::Viewer, Role::Owner, action),
-                action == Action::View
-            );
+            // Kode pemulihan adalah kredensial: penonton boleh mencobanya.
+            let may_use = matches!(action, Action::View | Action::RecoverAccess);
+            assert_eq!(allowed(Role::Viewer, action), may_use);
+            assert_eq!(allowed_on(Role::Viewer, Role::Owner, action), may_use);
         }
     }
 

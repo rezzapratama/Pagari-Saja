@@ -132,6 +132,11 @@ fn create_parent_invite(
     if !opg_core::roles::allowed_on(caller, role, opg_core::roles::Action::ChangeRole) {
         return Err("Peran ini tidak boleh diundang.".into());
     }
+    // FR-013: tepat satu pemilik per anak. Kepemilikan berpindah lewat kode
+    // pemulihan, bukan lewat undangan kedua.
+    if role == opg_core::roles::Role::Owner {
+        return Err("Peran pemilik tidak diundang; pindahkan kepemilikan lewat kode pemulihan.".into());
+    }
     let mut guard = state.lock().unwrap();
     let child_id = guard
         .devices
