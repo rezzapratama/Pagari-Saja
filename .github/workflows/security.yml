@@ -32,6 +32,9 @@ jobs:
           # ORGANISASI, set secret GITLEAKS_LICENSE (gitleaks-action v2 mewajibkannya
           # untuk org). Konfigurasi aturan ada di .gitleaks.toml.
 
+      - name: Auth key tidak masuk log
+        run: code/scripts/check-authkey-logging.sh
+
   supply-chain:
     name: supply-chain (cargo-deny)
     runs-on: ubuntu-latest
