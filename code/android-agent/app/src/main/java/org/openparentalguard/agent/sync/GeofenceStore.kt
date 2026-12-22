@@ -1,5 +1,6 @@
 package org.openparentalguard.agent.sync
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import org.json.JSONArray
@@ -44,6 +45,7 @@ object GeofenceStore {
 
     /** Evaluates one fix and queues any zone transitions for the next push. */
     @Synchronized
+    @SuppressLint("ApplySharedPref") // The queued event is committed on purpose, see below.
     fun evaluate(context: Context, fix: LocationFix) {
         val zones = RulesStore.zones
         if (zones.isEmpty()) return
@@ -103,7 +105,7 @@ object GeofenceStore {
     /** Forgets presence and queue, e.g. after the parent unpaired the phone. */
     @Synchronized
     fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         evaluator = null
     }
 

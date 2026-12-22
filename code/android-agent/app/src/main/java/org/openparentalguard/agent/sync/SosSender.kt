@@ -1,6 +1,7 @@
 package org.openparentalguard.agent.sync
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -41,6 +42,7 @@ object SosSender {
      * repeated tap neither floods the dashboard nor the SMS number.
      */
     @Synchronized
+    @SuppressLint("ApplySharedPref") // The alert must survive process death before the push.
     fun press(context: Context): Boolean {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -130,7 +132,7 @@ object SosSender {
     /** Forgets the queue and cooldown after the parent unpaired the phone. */
     @Synchronized
     fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
     }
 
     private fun queueJson(queue: List<Alert>): String =
