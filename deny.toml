@@ -1,0 +1,44 @@
+# Kebijakan cargo-deny untuk crate inti (opg-core, opg-net).
+# Jalan di .github/workflows/security.yml (peringatan, bukan required check).
+# Lihat https://embarkstudios.github.io/cargo-deny
+
+[advisories]
+version = 2
+# Hanya gate "unmaintained" untuk crate workspace kita; dep transitif yang tak kita
+# kontrol (mis. basic-toml/bincode/paste via uniffi) tak memblokir CI.
+unmaintained = "workspace"
+# Baseline temuan PRE-EXISTING di dep tree crate inti. Tambahkan HANYA dengan
+# alasan + pemilik + tanggal tinjau. Advisory BARU tetap muncul sebagai peringatan.
+ignore = [
+  # RUSTSEC-2026-0620: curve25519-dalek < 5.1.0 (backend AVX-512 butuh nightly;
+  # build stable tidak memakainya; belum ada curve25519-dalek 5.x yang kompatibel).
+  # Keputusan menunda tercatat di docs/decisions.md. Ditinjau 2026-12-22.
+  "RUSTSEC-2026-0620",
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+  "MPL-2.0",              # lisensi proyek
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "CC0-1.0",
+]
+
+[bans]
+# Versi ganda & wildcard = peringatan, bukan gagal (lazim di dependency transitif).
+multiple-versions = "warn"
+wildcards = "warn"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

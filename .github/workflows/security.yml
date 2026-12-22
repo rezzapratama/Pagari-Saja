@@ -1,0 +1,77 @@
+name: Security
+
+# Gerbang keamanan rantai pasok + anti-secret. Selalu jalan (tanpa path-filter).
+# SENGAJA tidak didaftarkan sebagai required check: hasilnya peringatan, bukan
+# penghalang merge. Lihat docs/branch-protection.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: secret-scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # pindai seluruh riwayat pada push; PR dipindai per-diff
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Repo publik akun personal: gratis, tanpa lisensi. Jika repo pindah ke
+          # ORGANISASI, set secret GITLEAKS_LICENSE (gitleaks-action v2 mewajibkannya
+          # untuk org). Konfigurasi aturan ada di .gitleaks.toml.
+
+  supply-chain:
+    name: supply-chain (cargo-deny)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [opg-core, opg-net]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lewati bila crate belum ada di branch ini
+        id: detect
+        shell: bash
+        run: |
+          if [ -f "code/${{ matrix.crate }}/Cargo.toml" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${{ matrix.crate }} belum ada — lewati supply-chain."
+          fi
+
+      - name: Pasang Rust
+        if: steps.detect.outputs.found == 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache
+        if: steps.detect.outputs.found == 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code/${{ matrix.crate }}
+
+      - name: Pasang cargo-deny (biner prebuilt)
+        if: steps.detect.outputs.found == 'true'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: cargo-deny (advisories · bans · licenses · sources)
+        # Satu gate memakai DB RustSec yang sama dengan cargo-audit. Lockfile yang
+        # sudah di-commit dipakai apa adanya supaya hasilnya reproducibility.
+        # --config WAJIB: tanpa itu cargo-deny mencari config di dir crate, bukan root.
+        if: steps.detect.outputs.found == 'true'
+        run: cargo deny --manifest-path "code/${{ matrix.crate }}/Cargo.toml" --config deny.toml check

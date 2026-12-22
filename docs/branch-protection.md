@@ -11,6 +11,8 @@ Proteksi `main` mewajibkan satu status check: **`fmt · clippy · test`**.
 
 Karena itu `build` **tidak** diwajibkan. Bila build ingin diwajibkan, tambah job shim yang selalu lapur sukses saat path tidak tersentuh, lalu daftarkan check itu sebagai required.
 
+`Security` (`.github/workflows/security.yml`: gitleaks dan cargo-deny) juga sengaja **tidak** diwajibkan. Hasilnya peringatan: status merah terlihat di PR, tetapi tidak menghalangi merge. Daftarkan sebagai required bila gerbang ini sudah stabil dan maintainer ingin memblokir. Baseline advisory yang ditunda dijelaskan di `deny.toml` dan `docs/decisions.md`.
+
 ## Setelan proteksi `main` (referensi)
 
 **Settings → Branches / Rulesets**, target `main`:
