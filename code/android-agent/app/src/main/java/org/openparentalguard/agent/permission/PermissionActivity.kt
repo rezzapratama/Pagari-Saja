@@ -18,6 +18,7 @@ import org.openparentalguard.agent.service.WebFilterService
 import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
+import org.openparentalguard.agent.ui.enterContent
 import uniffi.opg_core.HealthOverall
 import uniffi.opg_core.PermissionStatus
 import uniffi.opg_core.capabilities as opgCapabilities
@@ -82,6 +83,7 @@ class PermissionActivity : PagariActivity() {
         val root = PagariViews.cappedContentHost(this, column)
         setContentView(root)
         applyEdgeToEdgeInsets(root)
+        scroll.enterContent()
     }
 
     override fun onResume() {

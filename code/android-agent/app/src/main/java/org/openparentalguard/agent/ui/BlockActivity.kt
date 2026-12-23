@@ -75,6 +75,7 @@ class BlockActivity : PagariActivity() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
                 finish()
+                navigateFade()
             }
         }
         home.setBackgroundResource(R.drawable.bg_button_secondary)
@@ -111,6 +112,7 @@ class BlockActivity : PagariActivity() {
         }
         setContentView(scroll)
         applyEdgeToEdgeInsets(scroll)
+        scroll.enterContent()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // Jangan biarkan tombol kembali membuka aplikasi yang diblokir di belakang.
@@ -120,6 +122,7 @@ class BlockActivity : PagariActivity() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
                 finish()
+                navigateFade()
             }
         })
     }
