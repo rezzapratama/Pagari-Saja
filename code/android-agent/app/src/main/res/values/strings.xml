@@ -42,6 +42,7 @@
     <string name="qr_ok">QR terbaca. Tekan Pasangkan.</string>
     <string name="qr_parent">QR ini untuk perangkat orang tua.</string>
     <string name="qr_broken">QR rusak. Coba lagi atau isi manual.</string>
+    <string name="qr_camera_failed">Kamera tidak dapat dibuka. Isi alamat dan kode secara manual.</string>
 
     <string name="perm_location">Izinkan lokasi (sepanjang waktu)</string>
     <string name="perm_comms">Bagikan log panggilan, log SMS, dan kontak (tanpa isi pesan)</string>
@@ -158,6 +159,7 @@
     <string name="perm_health">Kesehatan izin</string>
     <string name="perm_first_run_title">Lengkapi izin perlindungan</string>
     <string name="perm_first_run_body">Setiap izin dipakai untuk satu tujuan. Anda dapat melewati dan melengkapi nanti.</string>
+    <string name="perm_progress">%1$d dari %2$d aktif</string>
     <string name="perm_limited_banner">Mode terbatas. Beberapa perlindungan tidak berjalan.</string>
     <string name="perm_limited_banner_named">Mode terbatas. Belum aktif: %1$s.</string>
     <string name="perm_done">Selesai</string>

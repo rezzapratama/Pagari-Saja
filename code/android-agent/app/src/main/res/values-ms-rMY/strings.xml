@@ -37,6 +37,7 @@
     <string name="qr_ok">QR dibaca. Tekan Pasangkan.</string>
     <string name="qr_parent">QR ini untuk peranti ibu bapa.</string>
     <string name="qr_broken">QR rosak. Cuba lagi atau isi manual.</string>
+    <string name="qr_camera_failed">Kamera tidak dapat dibuka. Isi alamat dan kod secara manual.</string>
 
     <string name="perm_location">Benarkan lokasi (sepanjang masa)</string>
     <string name="perm_comms">Kongsi log panggilan, log SMS dan kenalan (tanpa isi mesej)</string>
@@ -157,6 +158,7 @@
     <string name="perm_health">Kesihatan kebenaran</string>
     <string name="perm_first_run_title">Lengkapkan kebenaran perlindungan</string>
     <string name="perm_first_run_body">Setiap kebenaran digunakan untuk satu tujuan. Anda boleh melangkau dan melengkapkannya kemudian.</string>
+    <string name="perm_progress">%1$d daripada %2$d aktif</string>
     <string name="perm_limited_banner">Mod terhad. Sesetengah perlindungan tidak berjalan.</string>
     <string name="perm_limited_banner_named">Mod terhad. Belum aktif: %1$s.</string>
     <string name="perm_done">Selesai</string>

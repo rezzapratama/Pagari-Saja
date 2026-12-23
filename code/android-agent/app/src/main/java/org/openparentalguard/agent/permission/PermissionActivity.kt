@@ -106,6 +106,8 @@ class PermissionActivity : PagariActivity() {
         list.removeAllViews()
         list.addView(title(getString(R.string.perm_first_run_title)))
         list.addView(body(getString(R.string.perm_first_run_body)))
+        val activeCount = states.count { it.status == PermissionStatus.ACTIVE }
+        list.addView(body(getString(R.string.perm_progress, activeCount, states.size)))
         banner = body(
             inactiveCoreCapabilities(states)
                 .mapNotNull { titleRes(it)?.let(::getString) }

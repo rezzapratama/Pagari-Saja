@@ -43,6 +43,7 @@
     <string name="qr_ok">QR read. Press Pair.</string>
     <string name="qr_parent">This QR is for a parent device.</string>
     <string name="qr_broken">Broken QR. Try again or fill manually.</string>
+    <string name="qr_camera_failed">The camera could not open. Fill in the address and code manually.</string>
 
     <string name="perm_location">Grant location (all the time)</string>
     <string name="perm_comms">Share call log, SMS log and contacts (never message text)</string>
@@ -158,6 +159,7 @@
     <string name="perm_health">Permission health</string>
     <string name="perm_first_run_title">Complete protection permissions</string>
     <string name="perm_first_run_body">Each permission has one purpose. You can skip and complete it later.</string>
+    <string name="perm_progress">%1$d of %2$d active</string>
     <string name="perm_limited_banner">Limited mode. Some protections are not running.</string>
     <string name="perm_limited_banner_named">Limited mode. Not active: %1$s.</string>
     <string name="perm_done">Done</string>
