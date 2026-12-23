@@ -276,11 +276,15 @@ class MainActivity : PagariActivity() {
                     addView(codeInput)
                     addView(fieldLabel(getString(R.string.pair_device_name_hint), nameInput))
                     addView(nameInput)
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.pair_advanced)) {
+                    lateinit var advancedRow: LinearLayout
+                    advancedRow = PagariViews.row(this@MainActivity, getString(R.string.pair_advanced)) {
                         val show = lanFields.visibility == View.GONE
                         lanFields.visibility = if (show) View.VISIBLE else View.GONE
+                        advancedRow.findViewById<ImageView>(R.id.row_chevron)?.rotation =
+                            if (show) 90f else 0f
                         if (show) hostInput.requestFocus()
-                    })
+                    }
+                    addView(advancedRow)
                     addView(lanFields)
                     addView(scanButton, matchWidth().apply { topMargin = gap })
                     addView(pairButton, matchWidth().apply { topMargin = gap; bottomMargin = gap })

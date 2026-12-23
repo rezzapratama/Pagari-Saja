@@ -89,8 +89,7 @@
         <!-- Pemindai QR pairing. Tidak diekspor. Hasil dikembalikan ke MainActivity. -->
         <activity
             android:name=".pairing.QrScannerActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+            android:exported="false" />
 
         <activity
             android:name=".permission.PermissionActivity"

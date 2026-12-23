@@ -164,6 +164,7 @@ object PagariViews {
             }
             if (onClick != null) {
                 addView(ImageView(context).apply {
+                    id = R.id.row_chevron
                     setImageResource(R.drawable.ic_chevron_right)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }, LinearLayout.LayoutParams(dp(context, 24), dp(context, 24)).apply {

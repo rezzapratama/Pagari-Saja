@@ -32,6 +32,7 @@ class PermissionActivity : PagariActivity() {
     private lateinit var list: LinearLayout
     private lateinit var banner: TextView
     private lateinit var done: Button
+    private lateinit var doneHint: TextView
     private lateinit var catalog: PermissionCatalog
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,9 +47,16 @@ class PermissionActivity : PagariActivity() {
         scroll.addView(list)
 
         val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(20))
         }
+        doneHint = TextView(this).apply {
+            text = getString(R.string.perm_done_hint)
+            setTextAppearance(R.style.Pagari_Text_Hint)
+            setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_text_mute))
+            setPadding(0, 0, 0, dp(8))
+        }
+        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         done = Button(this).apply {
             text = getString(R.string.perm_done)
             setBackgroundResource(R.drawable.bg_button_primary)
@@ -58,11 +66,11 @@ class PermissionActivity : PagariActivity() {
                 finish()
             }
         }
-        actions.addView(
+        buttons.addView(
             done,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) },
         )
-        actions.addView(
+        buttons.addView(
             Button(this).apply {
                 text = getString(R.string.perm_skip)
                 setBackgroundResource(R.drawable.bg_button_secondary)
@@ -74,6 +82,8 @@ class PermissionActivity : PagariActivity() {
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
         )
+        actions.addView(doneHint)
+        actions.addView(buttons)
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -147,6 +157,24 @@ class PermissionActivity : PagariActivity() {
                 ),
             )
         }
+        // Satu langkah terpandu: buka kapabilitas pertama yang belum aktif.
+        val next = ordered.firstOrNull { byId[it.id]?.status == PermissionStatus.INACTIVE }
+        val nextLabel = next?.let { cap -> titleRes(cap.id)?.let(::getString) }
+        if (next != null && nextLabel != null) {
+            list.addView(
+                Button(this).apply {
+                    text = getString(R.string.perm_next, nextLabel)
+                    setBackgroundResource(R.drawable.bg_button_primary)
+                    setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_on_primary))
+                    minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+                    setOnClickListener { openScreen(next.id) }
+                },
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(8); bottomMargin = dp(8) },
+            )
+        }
         list.addView(PagariViews.section(this, getString(R.string.section_device_permissions)))
         list.addView(PagariViews.card(this).apply {
             addView(deviceRow(R.string.perm_comms, commsGranted(), ::requestCommsAccess))
@@ -157,6 +185,7 @@ class PermissionActivity : PagariActivity() {
         })
         done.isEnabled = overall == HealthOverall.COMPLETE
         done.alpha = if (done.isEnabled) 1f else 0.4f
+        doneHint.visibility = if (done.isEnabled) android.view.View.GONE else android.view.View.VISIBLE
     }
 
     private fun deviceRow(titleRes: Int, granted: Boolean?, action: () -> Unit): LinearLayout {
