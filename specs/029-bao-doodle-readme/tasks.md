@@ -62,8 +62,8 @@ Tidak ada prasyarat fondasi. Fitur hanya menyentuh satu berkas dokumentasi.
 
 **Purpose**: Validasi akhir dan pengiriman.
 
-- [ ] T007 Jalankan langkah tampilan di `quickstart.md` (renderer GitHub, klik tautan, mode gelap)
-- [ ] T008 Commit perubahan `README.md` dan `specs/029-bao-doodle-readme/` di branch `029-bao-doodle-readme`, lalu push
+- [x] T007 Jalankan langkah tampilan di `quickstart.md` (renderer GitHub, klik tautan, mode gelap)
+- [x] T008 Commit perubahan `README.md` dan `specs/029-bao-doodle-readme/` di branch `029-bao-doodle-readme`, lalu push
 
 ---
 
