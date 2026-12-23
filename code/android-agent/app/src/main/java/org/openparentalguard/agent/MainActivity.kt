@@ -115,12 +115,10 @@ class MainActivity : PagariActivity() {
             imeOptions = EditorInfo.IME_ACTION_NEXT
         }
         codeInput = EditText(this).apply {
-            hint = getString(R.string.pair_code_hint)
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_DONE
         }
         val nameInput = EditText(this).apply {
-            hint = getString(R.string.pair_device_name_hint)
             setText(Build.MODEL)
         }
         statusView = TextView(this).apply {
@@ -243,6 +241,9 @@ class MainActivity : PagariActivity() {
                 text = getString(R.string.app_name)
                 setTextAppearance(R.style.Pagari_Text_Title)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
+                }
             })
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(R.drawable.ic_more_vert)
@@ -284,7 +285,9 @@ class MainActivity : PagariActivity() {
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_pairing)))
                 addView(PagariViews.card(this@MainActivity).apply {
+                    addView(fieldLabel(getString(R.string.pair_code_hint), codeInput))
                     addView(codeInput)
+                    addView(fieldLabel(getString(R.string.pair_device_name_hint), nameInput))
                     addView(nameInput)
                     addView(PagariViews.row(this@MainActivity, getString(R.string.pair_advanced)) {
                         val show = lanFields.visibility == View.GONE
@@ -293,7 +296,7 @@ class MainActivity : PagariActivity() {
                     })
                     addView(lanFields)
                     addView(scanButton, matchWidth().apply { topMargin = gap })
-                    addView(pairButton, matchWidth().apply { topMargin = gap })
+                    addView(pairButton, matchWidth().apply { topMargin = gap; bottomMargin = gap })
                     addView(PagariViews.divider(this@MainActivity))
                     addView(PagariViews.row(this@MainActivity, getString(R.string.pair_guide_title)) {
                         showPairGuideDialog()
@@ -379,8 +382,12 @@ class MainActivity : PagariActivity() {
             else View.ACCESSIBILITY_LIVE_REGION_NONE
         statusView.text = next
         statusView.setTextColor(ContextCompat.getColor(this, colorRes))
-        statusView.alpha = 0.4f
-        statusView.animate().alpha(1f).setDuration(640L).start()
+        if (animationsEnabled()) {
+            statusView.alpha = 0.4f
+            statusView.animate().alpha(1f).setDuration(640L).start()
+        } else {
+            statusView.alpha = 1f
+        }
     }
 
     private fun renderPairFailure(result: PairingResult) {
@@ -418,6 +425,17 @@ class MainActivity : PagariActivity() {
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT,
     )
+
+    /** Label tetap di atas field, agar tujuan input terbaca juga saat teks sudah terisi. */
+    private fun fieldLabel(text: String, field: EditText): TextView {
+        if (field.id == View.NO_ID) field.id = View.generateViewId()
+        return TextView(this).apply {
+            this.text = text
+            setTextAppearance(R.style.Pagari_Text_Hint)
+            setPadding(0, 0, 0, resources.getDimensionPixelSize(R.dimen.space_sm))
+            labelFor = field.id
+        }
+    }
 
     private fun showOverflowMenu(anchor: View) {
         val popup = PopupMenu(this, anchor)
@@ -531,7 +549,8 @@ class MainActivity : PagariActivity() {
         }
     }
 
-    private fun requestCommsAccess() {        val missing = COMMS_PERMISSIONS.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+    private fun requestCommsAccess() {
+        val missing = COMMS_PERMISSIONS.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isEmpty()) {
             Toast.makeText(this, getString(R.string.perm_comms_ok), Toast.LENGTH_SHORT).show()
         } else {

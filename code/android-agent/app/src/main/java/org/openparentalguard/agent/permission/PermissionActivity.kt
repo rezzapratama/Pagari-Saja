@@ -60,7 +60,7 @@ class PermissionActivity : PagariActivity() {
         }
         actions.addView(
             done,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) },
         )
         actions.addView(
             Button(this).apply {
@@ -103,9 +103,10 @@ class PermissionActivity : PagariActivity() {
     private fun render() {
         val states = catalog.states()
         val overall = opgOverall(states)
+        val firstRun = shouldShow(this)
         list.removeAllViews()
-        list.addView(title(getString(R.string.perm_first_run_title)))
-        list.addView(body(getString(R.string.perm_first_run_body)))
+        list.addView(title(getString(if (firstRun) R.string.perm_first_run_title else R.string.perm_health)))
+        if (firstRun) list.addView(body(getString(R.string.perm_first_run_body)))
         val activeCount = states.count { it.status == PermissionStatus.ACTIVE }
         list.addView(body(getString(R.string.perm_progress, activeCount, states.size)))
         banner = body(
@@ -125,17 +126,21 @@ class PermissionActivity : PagariActivity() {
             val title = titleRes(cap.id) ?: continue
             val status = byId[cap.id]?.status ?: PermissionStatus.INACTIVE
             val impact = impactRes(cap.id)
+            val statusText = getString(statusRes(status))
             list.addView(
                 PagariViews.row(
                     this,
                     getString(title),
-                    summary = impact?.let { getString(it) },
+                    // Status ditulis, bukan hanya titik berwarna.
+                    summary = listOfNotNull(statusText, impact?.let { getString(it) })
+                        .joinToString(" · "),
                     statusColorRes = colorRes(status),
                     onClick = { openScreen(cap.id) },
                 ),
             )
         }
         done.isEnabled = overall == HealthOverall.COMPLETE
+        done.alpha = if (done.isEnabled) 1f else 0.4f
     }
 
     private fun openScreen(id: String) {
@@ -212,6 +217,9 @@ class PermissionActivity : PagariActivity() {
         setTextAppearance(R.style.Pagari_Text_Title)
         setTextColor(ContextCompat.getColor(context, R.color.pagari_text))
         setPadding(0, 0, 0, dp(8))
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
+        }
     }
 
     private fun body(text: String) = TextView(this).apply {
