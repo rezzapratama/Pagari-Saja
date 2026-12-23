@@ -10,6 +10,8 @@
 
 **Alternatives considered**: Endpoint `/api/v1/doodle/png` (16.350 byte) ditolak karena lebih besar dan raster.
 
+**Diperbarui**: Aset dipindahkan ke lokal `assets/brand/pagari-saja/mascot/bao.png` (PNG 256x256) agar README tidak bergantung pada host pihak ketiga. SHA-256 aset sama dengan berkas sumber.
+
 ## Keputusan 2 - HTML inline, bukan sintaks Markdown gambar
 
 **Decision**: Blok `<p align="center">` berisi `<a>` dan `<img width="96">`.

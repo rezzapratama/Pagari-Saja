@@ -9,22 +9,21 @@ Panduan validasi. Bukan panduan implementasi.
 - Akses internet.
 - Browser untuk membuka README di GitHub.
 
-## 1. Cek endpoint gambar
+## 1. Cek aset gambar
 
 ```bash
-curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' \
-  'https://ink-folk.vercel.app/api/v1/doodle/svg?seed=Bao&size=256&shape=rounded&background=transparent&scale=88&face=laugh&hair=cap'
+file assets/brand/pagari-saja/mascot/bao.png
 ```
 
-Harapan: `200 image/svg+xml; charset=utf-8`.
+Harapan: `PNG image data, 256 x 256, 8-bit/color RGBA, non-interlaced`.
 
 ## 2. Cek README
 
 ```bash
-grep -n 'ink-folk' README.md
+grep -n 'mascot/bao' README.md
 ```
 
-Harapan: satu baris `img` dengan seluruh parameter (`seed`, `size`, `shape`, `background`, `scale`, `face`, `hair`) dan `&amp;` sebagai pemisah.
+Harapan: satu baris `img` dengan `src="assets/brand/pagari-saja/mascot/bao.png"`.
 
 ## 3. Cek tampilan
 

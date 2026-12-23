@@ -11,7 +11,7 @@
   <a href="https://github.com/sponsors/rezzapratama"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-donasi-yellow?logo=buymeacoffee&logoColor=white" alt="Buy Me a Coffee" height="32"></a>
   <br>
   <a href="https://github.com/sponsors/rezzapratama">
-    <img src="https://ink-folk.vercel.app/api/v1/doodle/svg?seed=Bao&amp;size=256&amp;shape=rounded&amp;background=transparent&amp;scale=88&amp;face=laugh&amp;hair=cap" alt="Maskot Bao" width="96">
+    <img src="assets/brand/pagari-saja/mascot/bao.png" alt="Maskot Bao" width="96">
   </a>
 </p>
 

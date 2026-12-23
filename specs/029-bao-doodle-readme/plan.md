@@ -6,13 +6,13 @@
 
 ## Summary
 
-Tambahkan gambar maskot Bao (avatar doodle ink-folk) tepat di bawah badge donasi Buy Me a Coffee di `README.md`. Gambar ditautkan ke halaman GitHub Sponsors. Sumber gambar adalah endpoint SVG publik, bukan halaman playground HTML.
+Tambahkan gambar maskot Bao (avatar doodle ink-folk) tepat di bawah badge donasi Buy Me a Coffee di `README.md`. Gambar ditautkan ke halaman GitHub Sponsors. Aset disimpan lokal di `assets/brand/pagari-saja/mascot/bao.png`.
 
 ## Technical Context
 
 **Language/Version**: Markdown dan HTML inline di `README.md`. Tanpa kode program.
 
-**Primary Dependencies**: Tidak ada. Hanya endpoint gambar eksternal `ink-folk.vercel.app`.
+**Primary Dependencies**: Tidak ada. Gambar memakai aset lokal.
 
 **Storage**: Tidak ada.
 

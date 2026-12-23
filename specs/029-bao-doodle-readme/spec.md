@@ -35,7 +35,7 @@ Pengunjung repository membuka README dan melihat maskot Bao tepat di bawah badge
 
 ### Functional Requirements
 
-- **FR-001**: README MUST memuat gambar Bao dari `https://ink-folk.vercel.app/api/v1/doodle/svg` dengan parameter `seed=Bao`, `size=256`, `shape=rounded`, `background=transparent`, `scale=88`, `face=laugh`, `hair=cap`.
+- **FR-001**: README MUST memuat gambar Bao dari aset lokal `assets/brand/pagari-saja/mascot/bao.png` (PNG 256x256 dari ink-folk, seed Bao, face laugh, hair cap).
 - **FR-002**: Gambar MUST berada di bawah badge donasi Buy Me a Coffee.
 - **FR-003**: Gambar MUST memiliki teks alternatif "Maskot Bao".
 - **FR-004**: Gambar MUST menjadi tautan ke `https://github.com/sponsors/rezzapratama`.
