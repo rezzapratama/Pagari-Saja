@@ -20,6 +20,7 @@
     <string name="pair_submit">Pair</string>
     <string name="pair_fill_all">Fill in all fields</string>
     <string name="pair_invalid_port">Port must be a number from 1 to 65535</string>
+    <string name="pair_invalid_code_length">The pairing code must be 6 digits</string>
     <plurals name="pair_name_length">
         <item quantity="one">Name must be 1 to %1$d character</item>
         <item quantity="other">Name must be 1 to %1$d characters</item>

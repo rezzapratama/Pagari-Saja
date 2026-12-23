@@ -20,6 +20,7 @@
     <string name="pair_submit">Pasangkan</string>
     <string name="pair_fill_all">Isi semua ruangan</string>
     <string name="pair_invalid_port">Port mesti nombor 1 hingga 65535</string>
+    <string name="pair_invalid_code_length">Kod pasangan mesti 6 digit</string>
     <plurals name="pair_name_length">
         <item quantity="other">Nama mesti 1 hingga %1$d aksara</item>
     </plurals>

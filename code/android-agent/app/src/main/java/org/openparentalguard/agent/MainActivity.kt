@@ -139,6 +139,10 @@ class MainActivity : PagariActivity() {
                     portInput.error = getString(R.string.pair_invalid_port)
                     return@setOnClickListener
                 }
+                if (code.length != 6) {
+                    codeInput.error = getString(R.string.pair_invalid_code_length)
+                    return@setOnClickListener
+                }
                 if (deviceName.isEmpty() || deviceName.length > MAX_DEVICE_NAME) {
                     nameInput.error = resources.getQuantityString(R.plurals.pair_name_length, MAX_DEVICE_NAME, MAX_DEVICE_NAME)
                     renderPairState("!", getString(R.string.pair_check_name), R.color.pagari_negative_text)
