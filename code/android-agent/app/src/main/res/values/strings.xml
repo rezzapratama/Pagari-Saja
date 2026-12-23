@@ -170,7 +170,6 @@
     <string name="perm_done">Selesai</string>
     <string name="perm_skip">Lewati</string>
     <string name="perm_next">Aktifkan berikutnya: %1$s</string>
-    <string name="perm_done_hint">Selesaikan izin inti agar Selesai aktif.</string>
     <string name="perm_status_active">Aktif</string>
     <string name="perm_status_inactive">Tidak aktif</string>
     <string name="perm_status_unsupported">Tidak didukung</string>

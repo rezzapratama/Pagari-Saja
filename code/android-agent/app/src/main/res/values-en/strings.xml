@@ -170,7 +170,6 @@
     <string name="perm_done">Done</string>
     <string name="perm_skip">Skip</string>
     <string name="perm_next">Activate next: %1$s</string>
-    <string name="perm_done_hint">Complete the core permissions to enable Done.</string>
     <string name="perm_status_active">Active</string>
     <string name="perm_status_inactive">Not active</string>
     <string name="perm_status_unsupported">Not supported</string>

@@ -169,7 +169,6 @@
     <string name="perm_done">Selesai</string>
     <string name="perm_skip">Langkau</string>
     <string name="perm_next">Aktifkan seterusnya: %1$s</string>
-    <string name="perm_done_hint">Lengkapkan kebenaran teras agar Selesai aktif.</string>
     <string name="perm_status_active">Aktif</string>
     <string name="perm_status_inactive">Tidak aktif</string>
     <string name="perm_status_unsupported">Tidak disokong</string>
