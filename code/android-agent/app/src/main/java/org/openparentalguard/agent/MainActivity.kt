@@ -19,6 +19,7 @@ import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.graphics.drawable.GradientDrawable
 import android.text.InputType
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.View
@@ -55,7 +56,7 @@ import org.openparentalguard.agent.ui.PagariViews
 import org.openparentalguard.agent.ui.enterContent
 import org.openparentalguard.agent.ui.animationsEnabled
 import org.openparentalguard.agent.ui.navigateFade
-import org.openparentalguard.agent.ui.showPagariSheet
+import org.openparentalguard.agent.ui.showLanguageSheet
 import org.openparentalguard.agent.ui.ReportActivity
 import org.openparentalguard.agent.sync.RemoteKeyStore
 import org.openparentalguard.agent.sync.SosSender
@@ -85,7 +86,7 @@ class MainActivity : PagariActivity() {
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
     private lateinit var codeInput: EditText
-    private val permissionStatus = mutableListOf<Pair<View, () -> Boolean?>>()
+    private val permissionStatus = mutableListOf<Pair<LinearLayout, () -> Boolean?>>()
     private val statusGate = AnnouncementGate()
     private var heroAnimator: ObjectAnimator? = null
 
@@ -133,7 +134,8 @@ class MainActivity : PagariActivity() {
                 navigateFade()
             }
         }
-        val pairButton = Button(this).apply {
+        val pairButton = Button(this)
+        pairButton.apply {
             text = getString(R.string.pair_submit)
             setOnClickListener {
                 val host = hostInput.text.toString().trim()
@@ -149,10 +151,12 @@ class MainActivity : PagariActivity() {
                     renderPairState("!", getString(R.string.pair_check_name), R.color.pagari_negative_text)
                     return@setOnClickListener
                 }
+                pairButton.isEnabled = false
                 renderPairState("…", getString(R.string.pair_waiting), R.color.pagari_text_secondary)
                 // Read now, not at creation: the dashboard can release the phone while this screen is open.
                 val requiredPin = PairingProtocol.pinForPairing(prefs.getString("token", null), prefs.getString("cert_pin", null))
                 PairingClient.pair(host, port, code, deviceName, DeviceIdentity.childId(this@MainActivity), requiredPin) { result ->
+                    pairButton.isEnabled = true
                     if (result.success) {
                         askParentConsent(host, port, result) { approved ->
                             if (!approved) {
@@ -184,7 +188,7 @@ class MainActivity : PagariActivity() {
 
         val sosButton = Button(this).apply {
             text = getString(R.string.perm_sos)
-            setOnClickListener { sendSos() }
+            setOnClickListener { confirmSos() }
         }
 
         val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
@@ -228,7 +232,7 @@ class MainActivity : PagariActivity() {
         pairButton.setTextColor(ContextCompat.getColor(this, R.color.pagari_on_primary))
         pairButton.minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
         sosButton.setBackgroundResource(R.drawable.bg_button_danger)
-        sosButton.setTextColor(ContextCompat.getColor(this, R.color.pagari_canvas))
+        sosButton.setTextColor(android.graphics.Color.WHITE)
         sosButton.minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
 
         val toolbar = LinearLayout(this).apply {
@@ -240,21 +244,22 @@ class MainActivity : PagariActivity() {
                 setTextAppearance(R.style.Pagari_Text_Title)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
-            addView(TextView(this@MainActivity).apply {
-                text = "\u22EE"
-                textSize = 24f
-                gravity = Gravity.CENTER
-                minWidth = resources.getDimensionPixelSize(R.dimen.touch_target)
-                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
-                setPadding(gap, 0, gap, 0)
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_more_vert)
                 contentDescription = getString(R.string.more_options)
+                scaleType = ImageView.ScaleType.CENTER
+                val out = TypedValue()
+                theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, out, true)
+                setBackgroundResource(out.resourceId)
                 setOnClickListener { showOverflowMenu(it) }
-            })
+            }, LinearLayout.LayoutParams(
+                resources.getDimensionPixelSize(R.dimen.touch_target),
+                resources.getDimensionPixelSize(R.dimen.touch_target),
+            ))
         }
 
         val versionView = TextView(this).apply {
-            val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
-            text = getString(R.string.help_version, version)
+            text = getString(R.string.help_version, BuildConfig.VERSION_NAME)
             setTextAppearance(R.style.Pagari_Text_Hint)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.pagari_text_mute))
             gravity = Gravity.CENTER
@@ -422,7 +427,7 @@ class MainActivity : PagariActivity() {
         popup.menu.add(0, 4, 3, getString(R.string.help_about))
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                1 -> showLanguageDialog()
+                1 -> showLanguageSheet()
                 2 -> {
                     startActivity(Intent(this, ReportActivity::class.java))
                     navigateFade()
@@ -437,23 +442,6 @@ class MainActivity : PagariActivity() {
             true
         }
         popup.show()
-    }
-
-    private fun showLanguageDialog() {
-        val codes = LanguageStore.SUPPORTED
-        val labels = listOf(
-            getString(R.string.lang_id),
-            getString(R.string.lang_en),
-            getString(R.string.lang_ms),
-        )
-        val checked = codes.indexOf(LanguageStore.current(this)).coerceAtLeast(0)
-        showPagariSheet(getString(R.string.help_language), labels, checked) { which ->
-            val code = codes[which]
-            if (code != LanguageStore.current(this)) {
-                LanguageStore.set(this, code)
-                recreate()
-            }
-        }
     }
 
     private fun showPairGuideDialog() {
@@ -472,15 +460,22 @@ class MainActivity : PagariActivity() {
         val row = PagariViews.row(
             this,
             getString(titleRes),
+            summary = statusLabel(state),
             statusColorRes = statusColor(state),
-            statusDescription = getString(
-                if (state == true) R.string.permission_active else R.string.permission_inactive,
-            ),
             onClick = action,
         )
-        row.findViewById<View>(R.id.status_dot)?.let { permissionStatus += it to granted }
+        permissionStatus += row to granted
         return row
     }
+
+    /** Status ditulis sebagai teks. Warna hanya penguat, bukan satu-satunya penanda. */
+    private fun statusLabel(granted: Boolean?): String = getString(
+        when (granted) {
+            true -> R.string.permission_active
+            false -> R.string.permission_inactive
+            null -> R.string.perm_status_unsupported
+        },
+    )
 
     private fun statusColor(granted: Boolean?): Int = when (granted) {
         true -> R.color.pagari_positive_deep
@@ -489,9 +484,14 @@ class MainActivity : PagariActivity() {
     }
 
     private fun refreshPermissionStatus() {
-        permissionStatus.forEach { (dot, granted) ->
-            val color = ContextCompat.getColor(this, statusColor(granted()))
-            (dot.background as? GradientDrawable)?.setColor(color)
+        permissionStatus.forEach { (row, granted) ->
+            val state = granted()
+            row.findViewById<View>(R.id.status_dot)?.let { dot ->
+                (dot.background as? GradientDrawable)?.setColor(
+                    ContextCompat.getColor(this, statusColor(state)),
+                )
+            }
+            row.findViewById<TextView>(R.id.status_summary)?.text = statusLabel(state)
         }
     }
 
@@ -601,6 +601,16 @@ class MainActivity : PagariActivity() {
         } catch (_: RuntimeException) {
             Toast.makeText(this, getString(R.string.donation_copy_failed), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** SOS memicu alarm di dashboard. Konfirmasi dulu agar tidak terkirim tidak sengaja. */
+    private fun confirmSos() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.perm_sos)
+            .setMessage(R.string.sos_confirm)
+            .setPositiveButton(R.string.sos_send) { _, _ -> sendSos() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** SOS reaches the dashboard over the sync channel; SMS is the fallback. */

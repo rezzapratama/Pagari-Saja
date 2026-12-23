@@ -58,6 +58,8 @@
     <string name="perm_calls_needs_10">Call blocking needs Android 10 or later</string>
     <string name="perm_location_ok">Location is allowed all the time</string>
     <string name="sos_queued">SOS queued for the parent</string>
+    <string name="sos_confirm">Send SOS to the parent?</string>
+    <string name="sos_send">Send</string>
     <string name="sos_already">SOS already sent. Wait a minute</string>
     <string name="help_report">Report a problem</string>
     <string name="help_copy">Copy report</string>
@@ -71,6 +73,7 @@
     <string name="sheet_selected">Selected</string>
     <string name="help_version">Version %1$s</string>
     <string name="help_copied">Report copied</string>
+    <string name="support_copied">No email app. Support address copied.</string>
     <string name="donation">Donate</string>
     <string name="donation_hint">Optional. All features stay available without a donation.</string>
     <string name="donation_no_browser">No browser. Copy the link and open it manually.</string>
@@ -150,7 +153,6 @@
     <string name="report_detail">Details</string>
     <string name="section_help">Help</string>
     <string name="section_app">App</string>
-    <string name="about_license">License</string>
     <string name="permission_active">Active</string>
     <string name="permission_inactive">Not active</string>
     <string name="perm_health">Permission health</string>

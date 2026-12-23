@@ -52,6 +52,8 @@
     <string name="perm_calls_needs_10">Penyekatan panggilan memerlukan Android 10 atau lebih baharu</string>
     <string name="perm_location_ok">Lokasi dibenarkan sepanjang masa</string>
     <string name="sos_queued">SOS dihantar kepada ibu bapa</string>
+    <string name="sos_confirm">Hantar SOS kepada ibu bapa?</string>
+    <string name="sos_send">Hantar</string>
     <string name="sos_already">SOS sudah dihantar. Tunggu satu minit</string>
     <string name="help_report">Laporkan masalah</string>
     <string name="help_copy">Salin laporan</string>
@@ -65,6 +67,7 @@
     <string name="sheet_selected">Dipilih</string>
     <string name="help_version">Versi %1$s</string>
     <string name="help_copied">Laporan disalin</string>
+    <string name="support_copied">Tiada app e-mel. Alamat sokongan disalin.</string>
     <string name="donation">Derma</string>
     <string name="donation_hint">Sukarela. Semua ciri kekal tersedia tanpa derma.</string>
     <string name="donation_no_browser">Tiada pelayar. Salin pautan dan buka secara manual.</string>
@@ -149,7 +152,6 @@
     <string name="report_detail">Butiran</string>
     <string name="section_help">Bantuan</string>
     <string name="section_app">Aplikasi</string>
-    <string name="about_license">Lesen</string>
     <string name="permission_active">Aktif</string>
     <string name="permission_inactive">Belum aktif</string>
     <string name="perm_health">Kesihatan kebenaran</string>

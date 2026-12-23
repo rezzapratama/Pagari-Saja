@@ -42,7 +42,7 @@ Dijalankan 2026-12-23 pada emulator Medium_Phone (Android 17, API 37) dengan Tal
 | Layar | Langkah | Hasil | Severity | Catatan |
 |---|---|---|---|---|
 | Pasangkan dan beranda | Fokus berurutan; baris izin dibaca | Lulus | - | Satu fokus per baris. Status dibacakan sekali. Tombol overflow berlabel "More options". |
-| Blokir | Uji instrumented `BlockActivityAccessibilityTest` | Lulus | - | 4 uji: setiap kontrol klik berlabel, judul heading, ikon dekoratif, tidak ada kontrol hentikan, kembali menutup layar. |
+| Blokir | Uji instrumented dan traversal TalkBack | Lulus | - | 4 uji instrumented lulus. Traversal: 2 stop (minta pengecualian, ke beranda). BACK keluar ke launcher. Aktivasi semua kontrol belum diuji. |
 | Laporan | Fokus berurutan; pratinjau | Lulus | - | Judul heading. Spinner membacakan nilai terpilih. Kolom memakai hint. |
 | Tentang | Fokus berurutan; dialog privasi | Lulus | - | Baris bergabung. Dialog privasi punya judul, teks lokal, CLOSE, dan OPEN IN BROWSER. |
 | Pemindai QR | Buka layar | Lulus | - | Pratinjau kamera tidak muncul di pohon TalkBack. Pesan kamera dan FILL MANUALLY terbaca. |
@@ -76,9 +76,9 @@ Empat kriteria, satu poin masing-masing.
 | Inset sistem dan IME benar | 1 | `applyEdgeToEdgeInsets`; layar beranda dan izin di emulator |
 | Lebar baca dibatasi di layar besar | 1 | `PagariViews.cappedContentWidth` (640 dp) |
 | Navigasi kembali dan orientasi benar | 1 | BACK menutup dialog; QR terkunci potret |
-| TalkBack diuji pada semua layar utama | 0 | 4 dari 5 alur diverifikasi traversal TalkBack. Blokir diverifikasi uji instrumented properti aksesibilitas, bukan traversal TalkBack. |
+| TalkBack diuji penuh dengan aktivasi kontrol | 0 | 5 alur punya bukti runtime. Blokir: traversal 2 stop dan BACK lulus, aktivasi kontrol belum diuji. |
 
-Total: 3/4. Kriteria keempat menjadi 1 setelah Blokir diuji runtime.
+Total: 3/4. Kriteria keempat menjadi 1 setelah aktivasi kontrol di layar Blokir diuji.
 
 
 

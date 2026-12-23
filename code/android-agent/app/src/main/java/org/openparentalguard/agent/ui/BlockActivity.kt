@@ -16,7 +16,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
-import java.util.Locale
 import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.ExceptionRequests
 
@@ -29,7 +28,7 @@ class BlockActivity : PagariActivity() {
         super.onCreate(savedInstanceState)
         val reason = intent.getStringExtra(EXTRA_REASON).orEmpty()
         val packageName = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
-        val english = Locale.getDefault().language == "en"
+        val language = LanguageStore.current(this)
 
         val title = TextView(this).apply {
             text = getString(R.string.block_title)
@@ -40,7 +39,7 @@ class BlockActivity : PagariActivity() {
             }
         }
         val message = TextView(this).apply {
-            text = messageFor(reason, english)
+            text = messageFor(reason, language)
             setTextAppearance(R.style.Pagari_Text_Subtitle)
             gravity = Gravity.CENTER
         }
@@ -76,6 +75,7 @@ class BlockActivity : PagariActivity() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
                 finish()
+                navigateFade()
             }
         }
         home.setBackgroundResource(R.drawable.bg_button_secondary)
@@ -112,6 +112,7 @@ class BlockActivity : PagariActivity() {
         }
         setContentView(scroll)
         applyEdgeToEdgeInsets(scroll)
+        scroll.enterContent()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // Jangan biarkan tombol kembali membuka aplikasi yang diblokir di belakang.
@@ -121,6 +122,7 @@ class BlockActivity : PagariActivity() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
                 finish()
+                navigateFade()
             }
         })
     }
@@ -137,17 +139,26 @@ class BlockActivity : PagariActivity() {
                 .putExtra(EXTRA_PACKAGE, packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
-        fun messageFor(reason: String): String = messageFor(reason, english = false)
+        fun messageFor(reason: String): String = messageFor(reason, LanguageStore.DEFAULT)
 
-        fun messageFor(reason: String, english: Boolean): String = if (english) {
-            when (reason) {
+        fun messageFor(reason: String, english: Boolean): String =
+            messageFor(reason, if (english) "en" else LanguageStore.DEFAULT)
+
+        /** Pesan mengikuti bahasa pilihan pengguna, bukan bahasa sistem. */
+        fun messageFor(reason: String, language: String): String = when (language) {
+            "en" -> when (reason) {
                 "time_limit_exceeded" -> "This app's time for today is used up."
                 "downtime" -> "This app is outside the allowed hours."
                 "blocked_package" -> "A parent blocked this app."
                 else -> "A parent limits this access."
             }
-        } else {
-            when (reason) {
+            "ms-MY" -> when (reason) {
+                "time_limit_exceeded" -> "Masa penggunaan app ini hari ini sudah habis."
+                "downtime" -> "App ini di luar waktu penggunaan."
+                "blocked_package" -> "App ini disekat oleh ibu bapa."
+                else -> "Akses ini dihadkan oleh ibu bapa."
+            }
+            else -> when (reason) {
                 "time_limit_exceeded" -> "Waktu pemakaian aplikasi ini hari ini sudah habis."
                 "downtime" -> "Aplikasi ini sedang di luar jam pemakaian."
                 "blocked_package" -> "Aplikasi ini diblokir oleh orang tua."
