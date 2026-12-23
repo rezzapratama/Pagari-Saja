@@ -76,7 +76,10 @@ class ReportActivity : PagariActivity() {
         }
 
         column.addView(PagariViews.section(this, getString(R.string.report_kind)))
-        kindSpinner = spinner(kinds.map { getString(it.second) }).apply { id = R.id.report_kind }
+        kindSpinner = spinner(kinds.map { getString(it.second) }).apply {
+            id = R.id.report_kind
+            contentDescription = getString(R.string.report_kind)
+        }
         column.addView(PagariViews.card(this).apply {
             setPadding(padH, padV, padH, padV)
             addView(kindSpinner, matchWidth())
@@ -92,9 +95,18 @@ class ReportActivity : PagariActivity() {
             addView(expectedInput, matchWidth().apply { bottomMargin = gap })
             addView(stepsInput, matchWidth())
         })
+        column.addView(TextView(this).apply {
+            text = getString(R.string.report_steps_help)
+            setTextAppearance(R.style.Pagari_Text_Hint)
+            setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_text_mute))
+            setPadding(0, gap, 0, 0)
+        })
 
         column.addView(PagariViews.section(this, getString(R.string.report_impact)))
-        impactSpinner = spinner(impacts.map { getString(it.second) }).apply { id = R.id.report_impact }
+        impactSpinner = spinner(impacts.map { getString(it.second) }).apply {
+            id = R.id.report_impact
+            contentDescription = getString(R.string.report_impact)
+        }
         column.addView(PagariViews.card(this).apply {
             setPadding(padH, padV, padH, padV)
             addView(impactSpinner, matchWidth())
@@ -103,8 +115,8 @@ class ReportActivity : PagariActivity() {
         column.addView(
             Button(this).apply {
                 text = getString(R.string.report_preview)
-                setBackgroundResource(R.drawable.bg_button_primary)
-                setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_on_primary))
+                setBackgroundResource(R.drawable.bg_button_secondary)
+                setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_ink))
                 minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
                 setOnClickListener { preview() }
             },
@@ -257,6 +269,8 @@ class ReportActivity : PagariActivity() {
     }
 
     private fun preview() {
+        observedInput.error = null
+        expectedInput.error = null
         val draft = ReportDraft(
             kind = kinds[kindSpinner.selectedItemPosition].first,
             observed = observedInput.text.toString(),
@@ -281,6 +295,11 @@ class ReportActivity : PagariActivity() {
             copyButton.isEnabled = true
             copyButton.alpha = 1f
         } catch (error: ReportException) {
+            when (error) {
+                is ReportException.EmptyObserved -> observedInput.error = getString(R.string.report_required)
+                is ReportException.EmptyExpected -> expectedInput.error = getString(R.string.report_required)
+                else -> Unit
+            }
             rendered = null
             sendButton.isEnabled = false
             sendButton.alpha = 0.4f

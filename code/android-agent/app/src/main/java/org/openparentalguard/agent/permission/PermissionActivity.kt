@@ -41,13 +41,13 @@ class PermissionActivity : PagariActivity() {
         val scroll = ScrollView(this)
         list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(24))
+            setPadding(dp(16), dp(24), dp(16), dp(24))
         }
         scroll.addView(list)
 
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(20), dp(8), dp(20), dp(20))
+            setPadding(dp(16), dp(8), dp(16), dp(20))
         }
         done = Button(this).apply {
             text = getString(R.string.perm_done)
@@ -122,7 +122,15 @@ class PermissionActivity : PagariActivity() {
         }
         list.addView(banner)
         val byId = states.associateBy { it.capabilityId }
-        for (cap in opgCapabilities()) {
+        // Yang belum aktif tampil lebih dulu; yang tidak didukung paling bawah.
+        val ordered = opgCapabilities().sortedBy {
+            when (byId[it.id]?.status) {
+                PermissionStatus.ACTIVE -> 2
+                PermissionStatus.UNSUPPORTED -> 1
+                else -> 0
+            }
+        }
+        for (cap in ordered) {
             val title = titleRes(cap.id) ?: continue
             val status = byId[cap.id]?.status ?: PermissionStatus.INACTIVE
             val impact = impactRes(cap.id)
@@ -139,8 +147,88 @@ class PermissionActivity : PagariActivity() {
                 ),
             )
         }
+        list.addView(PagariViews.section(this, getString(R.string.section_device_permissions)))
+        list.addView(PagariViews.card(this).apply {
+            addView(deviceRow(R.string.perm_comms, commsGranted(), ::requestCommsAccess))
+            addView(PagariViews.divider(this@PermissionActivity))
+            addView(deviceRow(R.string.perm_calls, callsGranted(), ::requestCallScreening))
+            addView(PagariViews.divider(this@PermissionActivity))
+            addView(deviceRow(R.string.perm_media, mediaGranted(), ::requestMediaAccess))
+        })
         done.isEnabled = overall == HealthOverall.COMPLETE
         done.alpha = if (done.isEnabled) 1f else 0.4f
+    }
+
+    private fun deviceRow(titleRes: Int, granted: Boolean?, action: () -> Unit): LinearLayout {
+        val status = when (granted) {
+            true -> PermissionStatus.ACTIVE
+            false -> PermissionStatus.INACTIVE
+            null -> PermissionStatus.UNSUPPORTED
+        }
+        return PagariViews.row(
+            this,
+            getString(titleRes),
+            summary = getString(statusRes(status)),
+            statusColorRes = colorRes(status),
+            onClick = action,
+        )
+    }
+
+    private fun granted(permission: String) =
+        checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun commsGranted(): Boolean? = COMMS_PERMISSIONS.all(::granted)
+
+    private fun callsGranted(): Boolean? =
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            getSystemService(android.app.role.RoleManager::class.java)
+                ?.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING) == true
+        } else {
+            null
+        }
+
+    private fun mediaGranted(): Boolean? =
+        granted(Manifest.permission.CAMERA) && granted(Manifest.permission.RECORD_AUDIO)
+
+    private fun requestMediaAccess() {
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        ) {
+            android.widget.Toast.makeText(this, getString(R.string.perm_media_ok), android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            requestPermissions(
+                arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
+                REQ_MEDIA,
+            )
+        }
+    }
+
+    private fun requestCommsAccess() {
+        val missing = COMMS_PERMISSIONS.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) {
+            android.widget.Toast.makeText(this, getString(R.string.perm_comms_ok), android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            requestPermissions(missing.toTypedArray(), REQ_COMMS)
+        }
+    }
+
+    /** Role penyaring panggilan dipakai CallGuardService; Android meminta konfirmasi pengguna. */
+    private fun requestCallScreening() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            android.widget.Toast.makeText(this, getString(R.string.perm_calls_needs_10), android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        val roles = getSystemService(android.app.role.RoleManager::class.java)
+        when {
+            !roles.isRoleAvailable(android.app.role.RoleManager.ROLE_CALL_SCREENING) ->
+                android.widget.Toast.makeText(this, getString(R.string.perm_calls_unsupported), android.widget.Toast.LENGTH_LONG).show()
+            roles.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING) ->
+                android.widget.Toast.makeText(this, getString(R.string.perm_calls_active), android.widget.Toast.LENGTH_SHORT).show()
+            else -> startActivityForResult(
+                roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_CALL_SCREENING),
+                REQ_CALL_SCREENING,
+            )
+        }
     }
 
     private fun openScreen(id: String) {
@@ -193,6 +281,7 @@ class PermissionActivity : PagariActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_VPN && resultCode == RESULT_OK) WebFilterService.start(this)
+        if (requestCode == REQ_CALL_SCREENING) render()
     }
 
     private fun showAccessibilityGuide() {
@@ -276,6 +365,14 @@ class PermissionActivity : PagariActivity() {
         private const val KEY_SEEN = "seen"
         private const val REQ_LOCATION = 20
         private const val REQ_VPN = 21
+        private const val REQ_COMMS = 22
+        private const val REQ_CALL_SCREENING = 23
+        private const val REQ_MEDIA = 24
+        private val COMMS_PERMISSIONS = arrayOf(
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_SMS,
+            Manifest.permission.READ_CONTACTS,
+        )
 
         /** True bila checklist belum pernah diselesaikan atau dilewati. */
         fun shouldShow(context: Context): Boolean =

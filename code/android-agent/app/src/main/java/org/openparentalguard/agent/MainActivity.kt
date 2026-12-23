@@ -3,21 +3,18 @@ package org.openparentalguard.agent
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.net.VpnService
-import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
-import android.graphics.drawable.GradientDrawable
+import android.text.InputFilter
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
@@ -33,7 +30,6 @@ import android.widget.ScrollView
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.openparentalguard.agent.pairing.DeviceIdentity
 import org.openparentalguard.agent.pairing.E2EPairing
@@ -41,11 +37,15 @@ import org.openparentalguard.agent.pairing.PairingClient
 import org.openparentalguard.agent.pairing.PairingProtocol
 import org.openparentalguard.agent.pairing.PairingResult
 import org.openparentalguard.agent.pairing.QrScannerActivity
+import org.openparentalguard.agent.permission.AndroidPermissionStatusReader
 import org.openparentalguard.agent.permission.PermissionActivity
+import org.openparentalguard.agent.permission.PermissionCatalog
+import uniffi.opg_core.HealthOverall
 import uniffi.opg_core.PairPurpose
 import uniffi.opg_core.PairUriException
+import uniffi.opg_core.PermissionStatus
+import uniffi.opg_core.overall as opgOverall
 import org.openparentalguard.agent.service.SyncForegroundService
-import org.openparentalguard.agent.service.WebFilterService
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
 import org.openparentalguard.agent.ui.AnnouncementGate
 import org.openparentalguard.agent.ui.AboutActivity
@@ -62,20 +62,10 @@ import org.openparentalguard.agent.sync.RemoteKeyStore
 import org.openparentalguard.agent.sync.SosSender
 
 private const val PREFS_NAME = "pairing"
-private const val REQ_LOCATION = 1
-private const val REQ_COMMS = 2
-private const val REQ_CALL_SCREENING = 3
 private const val REQ_NOTICE = 4
 private const val REQ_SMS = 5
-private const val REQ_VPN = 6
-private const val REQ_MEDIA = 7
 private const val REQ_SCAN = 8
 private const val MAX_DEVICE_NAME = 64
-private val COMMS_PERMISSIONS = arrayOf(
-    Manifest.permission.READ_CALL_LOG,
-    Manifest.permission.READ_SMS,
-    Manifest.permission.READ_CONTACTS,
-)
 
 /**
  * Pairing/status screen: scan the dashboard QR, or enter its LAN address
@@ -86,14 +76,13 @@ class MainActivity : PagariActivity() {
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
     private lateinit var codeInput: EditText
-    private val permissionStatus = mutableListOf<Pair<LinearLayout, () -> Boolean?>>()
+    private lateinit var permissionSummary: LinearLayout
     private val statusGate = AnnouncementGate()
     private var heroAnimator: ObjectAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LanguageStore.restore(this)
-        permissionStatus.clear()
 
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         ContextCompat.startForegroundService(this, Intent(this, SyncForegroundService::class.java))
@@ -117,6 +106,7 @@ class MainActivity : PagariActivity() {
         codeInput = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_DONE
+            filters = arrayOf(InputFilter.LengthFilter(6))
         }
         val nameInput = EditText(this).apply {
             setText(Build.MODEL)
@@ -142,6 +132,11 @@ class MainActivity : PagariActivity() {
                 val deviceName = nameInput.text.toString().trim()
                 if (host.isEmpty() || port.isEmpty() || code.isEmpty()) {
                     Toast.makeText(this@MainActivity, getString(R.string.pair_fill_all), Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                val portNumber = port.toIntOrNull()
+                if (portNumber == null || portNumber !in 1..65535) {
+                    portInput.error = getString(R.string.pair_invalid_port)
                     return@setOnClickListener
                 }
                 if (deviceName.isEmpty() || deviceName.length > MAX_DEVICE_NAME) {
@@ -259,14 +254,6 @@ class MainActivity : PagariActivity() {
             ))
         }
 
-        val versionView = TextView(this).apply {
-            text = getString(R.string.help_version, BuildConfig.VERSION_NAME)
-            setTextAppearance(R.style.Pagari_Text_Hint)
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.pagari_text_mute))
-            gravity = Gravity.CENTER
-            setPadding(0, resources.getDimensionPixelSize(R.dimen.space_xl), 0, 0)
-        }
-
         val lanFields = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
@@ -304,31 +291,10 @@ class MainActivity : PagariActivity() {
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_permissions)))
                 addView(PagariViews.card(this@MainActivity).apply {
-                    addView(permissionRow(R.string.perm_location, ::locationGranted) { requestLocationAccess() })
-                    addView(PagariViews.divider(this@MainActivity))
-                    addView(permissionRow(R.string.perm_comms, ::commsGranted) { requestCommsAccess() })
-                    addView(PagariViews.divider(this@MainActivity))
-                    addView(permissionRow(R.string.perm_calls, ::callsGranted) { requestCallScreening() })
-                    addView(PagariViews.divider(this@MainActivity))
-                    addView(permissionRow(R.string.perm_media, ::mediaGranted) { requestMediaAccess() })
-                })
-                addView(PagariViews.section(this@MainActivity, getString(R.string.section_special_access)))
-                addView(PagariViews.card(this@MainActivity).apply {
-                    addView(permissionRow(R.string.perm_notifications, ::notificationsGranted) {
-                        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    })
-                    addView(PagariViews.divider(this@MainActivity))
-                    addView(permissionRow(R.string.perm_web, ::webGranted) { requestWebFilter() })
-                    addView(PagariViews.divider(this@MainActivity))
-                    addView(
-                        PagariViews.row(
-                            this@MainActivity,
-                            getString(R.string.perm_health),
-                            onClick = {
-                                startActivity(Intent(this@MainActivity, PermissionActivity::class.java))
-                            },
-                        ),
-                    )
+                    permissionSummary = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                    }
+                    addView(permissionSummary)
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_actions)))
                 addView(PagariViews.card(this@MainActivity).apply {
@@ -337,7 +303,6 @@ class MainActivity : PagariActivity() {
                         bottomMargin = gap
                     })
                 })
-                addView(versionView)
             })
         }
         val root = LinearLayout(this).apply {
@@ -371,7 +336,7 @@ class MainActivity : PagariActivity() {
         } else {
             renderPairState("", getString(R.string.pair_not_paired), R.color.pagari_text)
         }
-        refreshPermissionStatus()
+        renderPermissionSummary()
     }
 
     /** Satu keadaan pairing: simbol, kata, dan warna. Bukan warna saja. */
@@ -473,105 +438,27 @@ class MainActivity : PagariActivity() {
             .show()
     }
 
-    private fun permissionRow(titleRes: Int, granted: () -> Boolean?, action: () -> Unit): LinearLayout {
-        val state = granted()
-        val row = PagariViews.row(
-            this,
-            getString(titleRes),
-            summary = statusLabel(state),
-            statusColorRes = statusColor(state),
-            onClick = action,
+    /** Satu baris status izin, dengan tautan ke layar Izin lengkap. */
+    private fun renderPermissionSummary() {
+        if (!::permissionSummary.isInitialized) return
+        val states = PermissionCatalog(AndroidPermissionStatusReader(this)).states()
+        val overall = opgOverall(states)
+        val active = states.count { it.status == PermissionStatus.ACTIVE }
+        val limited = overall != HealthOverall.COMPLETE
+        permissionSummary.removeAllViews()
+        permissionSummary.addView(
+            PagariViews.row(
+                this,
+                getString(R.string.perm_health),
+                summary = getString(
+                    if (limited) R.string.perm_limited_summary else R.string.perm_progress,
+                    active,
+                    states.size,
+                ),
+                statusColorRes = if (limited) R.color.pagari_negative else R.color.pagari_positive_deep,
+                onClick = { startActivity(Intent(this, PermissionActivity::class.java)) },
+            ),
         )
-        permissionStatus += row to granted
-        return row
-    }
-
-    /** Status ditulis sebagai teks. Warna hanya penguat, bukan satu-satunya penanda. */
-    private fun statusLabel(granted: Boolean?): String = getString(
-        when (granted) {
-            true -> R.string.permission_active
-            false -> R.string.permission_inactive
-            null -> R.string.perm_status_unsupported
-        },
-    )
-
-    private fun statusColor(granted: Boolean?): Int = when (granted) {
-        true -> R.color.pagari_positive_deep
-        false -> R.color.pagari_negative
-        null -> R.color.pagari_text_mute
-    }
-
-    private fun refreshPermissionStatus() {
-        permissionStatus.forEach { (row, granted) ->
-            val state = granted()
-            row.findViewById<View>(R.id.status_dot)?.let { dot ->
-                (dot.background as? GradientDrawable)?.setColor(
-                    ContextCompat.getColor(this, statusColor(state)),
-                )
-            }
-            row.findViewById<TextView>(R.id.status_summary)?.text = statusLabel(state)
-        }
-    }
-
-    private fun granted(permission: String) =
-        checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
-
-    private fun locationGranted(): Boolean? =
-        granted(Manifest.permission.ACCESS_FINE_LOCATION) || granted(Manifest.permission.ACCESS_COARSE_LOCATION)
-
-    private fun commsGranted(): Boolean? = COMMS_PERMISSIONS.all(::granted)
-
-    private fun callsGranted(): Boolean? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
-        } else {
-            null
-        }
-
-    private fun mediaGranted(): Boolean? =
-        granted(Manifest.permission.CAMERA) && granted(Manifest.permission.RECORD_AUDIO)
-
-    private fun notificationsGranted(): Boolean? =
-        NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
-
-    private fun webGranted(): Boolean? = WebFilterService.isRunning
-
-    private fun requestMediaAccess() {
-        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
-            checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        ) {
-            Toast.makeText(this, getString(R.string.perm_media_ok), Toast.LENGTH_SHORT).show()
-        } else {
-            requestPermissions(
-                arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
-                REQ_MEDIA,
-            )
-        }
-    }
-
-    private fun requestCommsAccess() {
-        val missing = COMMS_PERMISSIONS.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isEmpty()) {
-            Toast.makeText(this, getString(R.string.perm_comms_ok), Toast.LENGTH_SHORT).show()
-        } else {
-            requestPermissions(missing.toTypedArray(), REQ_COMMS)
-        }
-    }
-
-    /** The call-screening role lets CallGuardService reject calls; Android asks the user to confirm. */
-    private fun requestCallScreening() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            Toast.makeText(this, getString(R.string.perm_calls_needs_10), Toast.LENGTH_LONG).show()
-            return
-        }
-        val roles = getSystemService(RoleManager::class.java)
-        when {
-            !roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) ->
-                Toast.makeText(this, getString(R.string.perm_calls_unsupported), Toast.LENGTH_LONG).show()
-            roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) ->
-                Toast.makeText(this, getString(R.string.perm_calls_active), Toast.LENGTH_SHORT).show()
-            else -> startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), REQ_CALL_SCREENING)
-        }
     }
 
     /** Menampilkan pilihan donasi. Tidak ada data pembayaran yang diproses app. */
@@ -646,19 +533,8 @@ class MainActivity : PagariActivity() {
         ).show()
     }
 
-    /** Asks for the one-time VPN consent, then starts the filter service. */
-    private fun requestWebFilter() {
-        val consent = VpnService.prepare(this)
-        if (consent == null) {
-            WebFilterService.start(this)
-        } else {
-            startActivityForResult(consent, REQ_VPN)
-        }
-    }
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_VPN && resultCode == RESULT_OK) WebFilterService.start(this)
         if (requestCode == REQ_SCAN && resultCode == RESULT_OK) {
             val uri = data?.getStringExtra(QrScannerActivity.EXTRA_URI)
             if (uri == null) {
@@ -681,26 +557,9 @@ class MainActivity : PagariActivity() {
         }
     }
 
-    /** Foreground location first; Android only offers "all the time" as a second step. */
-    private fun requestLocationAccess() {
-        val fine = Manifest.permission.ACCESS_FINE_LOCATION
-        val background = Manifest.permission.ACCESS_BACKGROUND_LOCATION
-        when {
-            checkSelfPermission(fine) != PackageManager.PERMISSION_GRANTED ->
-                requestPermissions(arrayOf(fine, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION)
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                checkSelfPermission(background) != PackageManager.PERMISSION_GRANTED ->
-                // On Android 11+ this opens the app's location settings page.
-                requestPermissions(arrayOf(background), REQ_LOCATION)
-            else -> Toast.makeText(this, getString(R.string.perm_location_ok), Toast.LENGTH_SHORT).show()
-        }
-    }
-
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        // Once foreground location is granted, go straight on to "all the time".
         val allGranted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
-        if (requestCode == REQ_LOCATION && allGranted) requestLocationAccess()
         if (requestCode == REQ_SMS && allGranted) sendSos()
         if (requestCode == REQ_NOTICE && allGranted) SyncForegroundService.showNotice(this)
     }

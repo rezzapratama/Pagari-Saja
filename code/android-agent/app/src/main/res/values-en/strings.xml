@@ -18,6 +18,7 @@
     <string name="pair_scan_qr">Scan QR</string>
     <string name="pair_submit">Pair</string>
     <string name="pair_fill_all">Fill in all fields</string>
+    <string name="pair_invalid_port">Port must be a number from 1 to 65535</string>
     <plurals name="pair_name_length">
         <item quantity="one">Name must be 1 to %1$d character</item>
         <item quantity="other">Name must be 1 to %1$d characters</item>
@@ -92,6 +93,7 @@
     <string name="report_observed">What happened</string>
     <string name="report_expected">What was expected</string>
     <string name="report_steps">Steps to reproduce (optional)</string>
+    <string name="report_steps_help">Example: open the app, tap the button, then note the result.</string>
     <string name="report_impact">Impact</string>
     <string name="report_impact_blocked">Cannot be used</string>
     <string name="report_impact_annoying">Annoying</string>
@@ -144,6 +146,7 @@
     <string name="more_options">More options</string>
     <string name="section_pairing">Pairing</string>
     <string name="section_permissions">Permissions</string>
+    <string name="section_device_permissions">Device permissions</string>
     <string name="section_actions">Actions</string>
     <string name="section_special_access">Special access</string>
     <string name="pair_advanced">Advanced LAN connection</string>
@@ -157,6 +160,7 @@
     <string name="permission_active">Active</string>
     <string name="permission_inactive">Not active</string>
     <string name="perm_health">Permission health</string>
+    <string name="perm_limited_summary">Limited mode · %1$d of %2$d active</string>
     <string name="perm_first_run_title">Complete protection permissions</string>
     <string name="perm_first_run_body">Each permission has one purpose. You can skip and complete it later.</string>
     <string name="perm_progress">%1$d of %2$d active</string>
@@ -167,13 +171,13 @@
     <string name="perm_status_active">Active</string>
     <string name="perm_status_inactive">Not active</string>
     <string name="perm_status_unsupported">Not supported</string>
-    <string name="perm_cap_accessibility">Accessibility service</string>
-    <string name="perm_cap_app_limit">App limits and overlay</string>
-    <string name="perm_cap_usage_access">Usage access</string>
-    <string name="perm_cap_notification_access">Notification access</string>
+    <string name="perm_cap_accessibility">Accessibility service (reads app screens)</string>
+    <string name="perm_cap_app_limit">App limits and drawing over other apps</string>
+    <string name="perm_cap_usage_access">Usage access (app usage time)</string>
+    <string name="perm_cap_notification_access">Notification access (incoming message summaries)</string>
     <string name="perm_cap_location">Location</string>
     <string name="perm_cap_social_detection">Social content detection</string>
-    <string name="perm_cap_website_restriction">Website restriction</string>
+    <string name="perm_cap_website_restriction">Website restriction (web filter)</string>
     <string name="perm_cap_battery_optimization">Battery optimization</string>
     <string name="perm_impact_accessibility">Used for app limits, content detection and website restriction.</string>
     <string name="perm_impact_app_limit">Pauses apps that pass their time limit.</string>

@@ -18,6 +18,7 @@
     <string name="pair_scan_qr">Pindai QR</string>
     <string name="pair_submit">Pasangkan</string>
     <string name="pair_fill_all">Isi semua kolom</string>
+    <string name="pair_invalid_port">Port harus angka 1 sampai 65535</string>
     <plurals name="pair_name_length">
         <item quantity="other">Nama harus 1 sampai %1$d karakter</item>
     </plurals>
@@ -92,6 +93,7 @@
     <string name="report_observed">Apa terjadi</string>
     <string name="report_expected">Apa diharapkan</string>
     <string name="report_steps">Langkah reproduksi (opsional)</string>
+    <string name="report_steps_help">Contoh: buka aplikasi, tekan tombol, lalu lihat hasilnya.</string>
     <string name="report_impact">Dampak</string>
     <string name="report_impact_blocked">Tidak bisa dipakai</string>
     <string name="report_impact_annoying">Mengganggu</string>
@@ -146,6 +148,7 @@
     <string name="report_detail">Detail</string>
     <string name="section_pairing">Pairing</string>
     <string name="section_permissions">Izin</string>
+    <string name="section_device_permissions">Izin perangkat</string>
     <string name="section_special_access">Akses khusus</string>
     <string name="section_actions">Tindakan</string>
     <string name="section_help">Bantuan</string>
@@ -157,6 +160,7 @@
     <string name="permission_active">Aktif</string>
     <string name="permission_inactive">Belum aktif</string>
     <string name="perm_health">Kesehatan izin</string>
+    <string name="perm_limited_summary">Mode terbatas · %1$d dari %2$d aktif</string>
     <string name="perm_first_run_title">Lengkapi izin perlindungan</string>
     <string name="perm_first_run_body">Setiap izin dipakai untuk satu tujuan. Anda dapat melewati dan melengkapi nanti.</string>
     <string name="perm_progress">%1$d dari %2$d aktif</string>
@@ -167,13 +171,13 @@
     <string name="perm_status_active">Aktif</string>
     <string name="perm_status_inactive">Tidak aktif</string>
     <string name="perm_status_unsupported">Tidak didukung</string>
-    <string name="perm_cap_accessibility">Layanan aksesibilitas</string>
-    <string name="perm_cap_app_limit">Batas aplikasi dan overlay</string>
-    <string name="perm_cap_usage_access">Akses data pemakaian</string>
-    <string name="perm_cap_notification_access">Akses notifikasi</string>
+    <string name="perm_cap_accessibility">Layanan aksesibilitas (akses tampilan aplikasi)</string>
+    <string name="perm_cap_app_limit">Batas aplikasi dan tampilan di atas aplikasi</string>
+    <string name="perm_cap_usage_access">Akses data pemakaian (waktu pakai aplikasi)</string>
+    <string name="perm_cap_notification_access">Akses notifikasi (ringkasan pesan masuk)</string>
     <string name="perm_cap_location">Lokasi</string>
     <string name="perm_cap_social_detection">Deteksi konten sosial</string>
-    <string name="perm_cap_website_restriction">Pembatasan situs</string>
+    <string name="perm_cap_website_restriction">Pembatasan situs (filter web)</string>
     <string name="perm_cap_battery_optimization">Optimasi baterai</string>
     <string name="perm_impact_accessibility">Dipakai untuk batas aplikasi, deteksi konten, dan pembatasan situs.</string>
     <string name="perm_impact_app_limit">Menjeda aplikasi yang melewati batas waktu.</string>

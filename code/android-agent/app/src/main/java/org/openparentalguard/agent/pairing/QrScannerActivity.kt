@@ -13,6 +13,7 @@ import org.openparentalguard.agent.R
 import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
+import org.openparentalguard.agent.ui.enterContent
 import org.openparentalguard.agent.ui.navigateFade
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -66,7 +67,7 @@ class QrScannerActivity : PagariActivity() {
         message = TextView(this).apply {
             text = getString(R.string.qr_camera_hint)
             setTextAppearance(R.style.Pagari_Text_Hint)
-            val padH = resources.getDimensionPixelSize(R.dimen.space_xl)
+            val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
             setPadding(padH, resources.getDimensionPixelSize(R.dimen.space_lg), padH, resources.getDimensionPixelSize(R.dimen.space_sm))
             accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -87,7 +88,7 @@ class QrScannerActivity : PagariActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                val padH = resources.getDimensionPixelSize(R.dimen.space_xl)
+                val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
                 setMargins(padH, 0, padH, resources.getDimensionPixelSize(R.dimen.space_lg))
             })
         }
@@ -105,6 +106,7 @@ class QrScannerActivity : PagariActivity() {
         }
         setContentView(root)
         applyEdgeToEdgeInsets(root)
+        bottom.enterContent()
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED

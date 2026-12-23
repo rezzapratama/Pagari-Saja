@@ -18,6 +18,7 @@
     <string name="pair_scan_qr">Imbas QR</string>
     <string name="pair_submit">Pasangkan</string>
     <string name="pair_fill_all">Isi semua ruangan</string>
+    <string name="pair_invalid_port">Port mesti nombor 1 hingga 65535</string>
     <plurals name="pair_name_length">
         <item quantity="other">Nama mesti 1 hingga %1$d aksara</item>
     </plurals>
@@ -86,6 +87,7 @@
     <string name="report_observed">Apa yang berlaku</string>
     <string name="report_expected">Apa yang dijangka</string>
     <string name="report_steps">Langkah menghasilkan semula (pilihan)</string>
+    <string name="report_steps_help">Contoh: buka aplikasi, tekan butang, kemudian lihat hasilnya.</string>
     <string name="report_impact">Kesan</string>
     <string name="report_impact_blocked">Tidak boleh digunakan</string>
     <string name="report_impact_annoying">Mengganggu</string>
@@ -138,6 +140,7 @@
     <string name="more_options">Pilihan lain</string>
     <string name="section_pairing">Pemasangan</string>
     <string name="section_permissions">Kebenaran</string>
+    <string name="section_device_permissions">Kebenaran peranti</string>
     <string name="section_actions">Tindakan</string>
     <string name="pair_consent_title">Setujui ibu bapa ini?</string>
     <string name="pair_consent_message">Anda akan mempercayai:\n%1$s\n\nHanya setujui jika anda mengenali alamat ini.</string>
@@ -156,6 +159,7 @@
     <string name="permission_active">Aktif</string>
     <string name="permission_inactive">Belum aktif</string>
     <string name="perm_health">Kesihatan kebenaran</string>
+    <string name="perm_limited_summary">Mod terhad · %1$d daripada %2$d aktif</string>
     <string name="perm_first_run_title">Lengkapkan kebenaran perlindungan</string>
     <string name="perm_first_run_body">Setiap kebenaran digunakan untuk satu tujuan. Anda boleh melangkau dan melengkapkannya kemudian.</string>
     <string name="perm_progress">%1$d daripada %2$d aktif</string>
@@ -166,13 +170,13 @@
     <string name="perm_status_active">Aktif</string>
     <string name="perm_status_inactive">Tidak aktif</string>
     <string name="perm_status_unsupported">Tidak disokong</string>
-    <string name="perm_cap_accessibility">Perkhidmatan kebolehcapaian</string>
-    <string name="perm_cap_app_limit">Had aplikasi dan paparan atas</string>
-    <string name="perm_cap_usage_access">Akses data penggunaan</string>
-    <string name="perm_cap_notification_access">Akses pemberitahuan</string>
+    <string name="perm_cap_accessibility">Perkhidmatan kebolehcapaian (akses skrin aplikasi)</string>
+    <string name="perm_cap_app_limit">Had aplikasi dan paparan di atas aplikasi</string>
+    <string name="perm_cap_usage_access">Akses data penggunaan (masa guna aplikasi)</string>
+    <string name="perm_cap_notification_access">Akses pemberitahuan (ringkasan mesej masuk)</string>
     <string name="perm_cap_location">Lokasi</string>
     <string name="perm_cap_social_detection">Pengesanan kandungan sosial</string>
-    <string name="perm_cap_website_restriction">Sekatan laman web</string>
+    <string name="perm_cap_website_restriction">Sekatan laman web (penapis web)</string>
     <string name="perm_cap_battery_optimization">Pengoptimuman bateri</string>
     <string name="perm_impact_accessibility">Digunakan untuk had aplikasi, pengesanan kandungan dan sekatan laman web.</string>
     <string name="perm_impact_app_limit">Menjeda aplikasi yang melebihi had masa.</string>
