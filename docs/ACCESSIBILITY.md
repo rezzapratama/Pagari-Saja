@@ -2,7 +2,7 @@
 
 Aturan TalkBack untuk aplikasi anak. TalkBack yang dipakai adalah TalkBack sistem dari Google. Proyek tidak membundel atau mengubah TalkBack.
 
-Versi: 1 | Tanggal: 2026-12-23
+Versi: 1 | Tanggal: 2026-12-24
 
 ## Aturan
 
@@ -42,7 +42,7 @@ Dijalankan 2026-12-23 pada emulator Medium_Phone (Android 17, API 37) dengan Tal
 | Layar | Langkah | Hasil | Severity | Catatan |
 |---|---|---|---|---|
 | Pasangkan dan beranda | Fokus berurutan; baris izin dibaca | Lulus | - | Satu fokus per baris. Status dibacakan sekali. Tombol overflow berlabel "More options". |
-| Blokir | Uji instrumented dan traversal TalkBack | Lulus | - | 4 uji instrumented lulus. Traversal: 2 stop (minta pengecualian, ke beranda). BACK keluar ke launcher. Aktivasi semua kontrol belum diuji. |
+| Blokir | Uji instrumented dan traversal TalkBack | Lulus | - | 4 uji instrumented lulus. Traversal: 2 stop (minta pengecualian, ke beranda). Aktivasi kedua kontrol dan BACK diuji ulang 2026-12-24. |
 | Laporan | Fokus berurutan; pratinjau | Lulus | - | Judul heading. Spinner membacakan nilai terpilih. Kolom memakai hint. |
 | Tentang | Fokus berurutan; dialog privasi | Lulus | - | Baris bergabung. Dialog privasi punya judul, teks lokal, CLOSE, dan OPEN IN BROWSER. |
 | Pemindai QR | Buka layar | Lulus | - | Pratinjau kamera tidak muncul di pohon TalkBack. Pesan kamera dan FILL MANUALLY terbaca. |
@@ -65,7 +65,19 @@ Dijalankan pada layar beranda dengan TalkBack sistem aktif.
 | Fokus dialog | Setelah ENTER | Lulus. Fokus masuk ke isi dialog (ScrollView). |
 | Aksi kembali | BACK saat dialog terbuka | Lulus. Dialog tertutup dan fokus kembali ke baris pemicu. |
 
-Skor dimensi Adaptivitas: **3/4** (keputusan peninjau, 2026-12-23).
+### Aktivasi kontrol layar Blokir
+
+Dijalankan 2026-12-24 pada emulator Medium_Phone (Android 17, API 37) dengan TalkBack sistem aktif.
+
+| Langkah | Hasil |
+|---|---|
+| DPAD_DOWN dari fokus awal | Lulus. Fokus pindah ke `REQUEST AN EXCEPTION` (`Send an exception request to the parent`). |
+| ENTER pada `REQUEST AN EXCEPTION` | Lulus. Label menjadi `REQUEST SENT`, tombol nonaktif, dan petunjuk berubah menjadi `The request reached the parent. Wait for approval.` Permintaan `com.example.test` (`blocked_package`) tersimpan di antrean. |
+| DPAD_DOWN setelah tombol nonaktif | Lulus. Fokus pindah ke `BACK TO HOME`. |
+| ENTER pada `BACK TO HOME` | Lulus. Layar Blokir tertutup dan launcher terbuka. |
+| BACK sistem pada layar segar | Lulus. Layar Blokir tertutup dan launcher terbuka. |
+
+Skor dimensi Adaptivitas: **4/4** (keputusan peninjau, 2026-12-24).
 
 ### Rubrik skor Adaptivitas
 
@@ -76,9 +88,9 @@ Empat kriteria, satu poin masing-masing.
 | Inset sistem dan IME benar | 1 | `applyEdgeToEdgeInsets`; layar beranda dan izin di emulator |
 | Lebar baca dibatasi di layar besar | 1 | `PagariViews.cappedContentWidth` (640 dp) |
 | Navigasi kembali dan orientasi benar | 1 | BACK menutup dialog; QR terkunci potret |
-| TalkBack diuji penuh dengan aktivasi kontrol | 0 | 5 alur punya bukti runtime. Blokir: traversal 2 stop dan BACK lulus, aktivasi kontrol belum diuji. |
+| TalkBack diuji penuh dengan aktivasi kontrol | 1 | 5 alur punya bukti runtime. Blokir: traversal 2 stop, aktivasi kedua kontrol, dan BACK lulus. |
 
-Total: 3/4. Kriteria keempat menjadi 1 setelah aktivasi kontrol di layar Blokir diuji.
+Total: 4/4.
 
 
 
