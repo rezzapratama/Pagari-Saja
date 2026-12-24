@@ -160,6 +160,8 @@ const en: Table = {
   "Panggilan, SMS, dan kontak": "Calls, SMS, and contacts",
   "Hanya siapa dan kapan. Isi pesan tidak pernah meninggalkan ponsel.":
     "Only who and when. Message content never leaves the phone.",
+  "Hanya siapa dan kapan. Isi pesan hanya dikirim saat Anda memintanya lewat Akses isi pesan.":
+    "Only who and when. Message content is sent only when you request it through Message content access.",
   "Cadangan": "Backup",
   "Ekspor": "Export",
   "Mode senyap": "Silent mode",
@@ -529,6 +531,8 @@ const ms: Table = {
   "Panggilan, SMS, dan kontak": "Panggilan, SMS, dan kenalan",
   "Hanya siapa dan kapan. Isi pesan tidak pernah meninggalkan ponsel.":
     "Hanya siapa dan bila. Kandungan mesej tidak pernah meninggalkan telefon.",
+  "Hanya siapa dan kapan. Isi pesan hanya dikirim saat Anda memintanya lewat Akses isi pesan.":
+    "Hanya siapa dan bila. Kandungan mesej dihantar hanya apabila anda memintanya melalui Akses kandungan mesej.",
   "Cadangan": "Sandaran",
   "Ekspor": "Eksport",
   "Mode senyap": "Mod senyap",
