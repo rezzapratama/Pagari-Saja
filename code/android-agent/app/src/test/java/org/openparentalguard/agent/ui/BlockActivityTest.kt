@@ -21,4 +21,14 @@ class BlockActivityTest {
     fun unknownReasonFallsBackToTheGenericExplanation() {
         assertEquals(BlockActivity.messageFor("tidak-dikenal"), BlockActivity.messageFor(""))
     }
+
+    @Test
+    fun focusMessageShowsRemainingTimeAndEndTime() {
+        val indonesian = BlockActivity.focusMessage(65_000, "19.30", LanguageStore.DEFAULT)
+        assertEquals("Mode fokus aktif. Sisa 01:05, berakhir pukul 19.30.", indonesian)
+        val english = BlockActivity.focusMessage(65_000, "19:30", "en")
+        assertEquals("Focus mode is on. 01:05 left, ends at 19:30.", english)
+        val malay = BlockActivity.focusMessage(65_000, "19:30", "ms-MY")
+        assertEquals("Mod fokus aktif. Baki 01:05, tamat pukul 19:30.", malay)
+    }
 }

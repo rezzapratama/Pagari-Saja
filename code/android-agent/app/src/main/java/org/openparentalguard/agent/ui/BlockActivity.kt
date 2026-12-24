@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -18,6 +19,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.ExceptionRequests
+import org.openparentalguard.agent.sync.FocusStore
+import uniffi.opg_core.focusEffectiveNow
+import uniffi.opg_core.focusRemainingMs
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Halaman blokir: menjelaskan kategori yang diblokir dan menyediakan tombol
@@ -39,7 +46,7 @@ class BlockActivity : PagariActivity() {
             }
         }
         val message = TextView(this).apply {
-            text = messageFor(reason, language)
+            text = if (reason == "focus") focusMessage(this@BlockActivity, language) else messageFor(reason, language)
             setTextAppearance(R.style.Pagari_Text_Subtitle)
             gravity = Gravity.CENTER
         }
@@ -138,6 +145,28 @@ class BlockActivity : PagariActivity() {
                 .putExtra(EXTRA_REASON, reason)
                 .putExtra(EXTRA_PACKAGE, packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+        /** Sisa waktu dan jam selesai sesi fokus; null bila sesi tidak terbaca. */
+        private fun focusMessage(activity: Activity, language: String): String {
+            val prefs = FocusStore.android(activity)
+            val session = FocusStore.load(prefs) ?: return messageFor("focus", language)
+            val startedElapsed = FocusStore.startedElapsedMs(prefs).toULong()
+            val elapsed = SystemClock.elapsedRealtime().toULong()
+            val nowMs = focusEffectiveNow(session, System.currentTimeMillis().toULong(), startedElapsed, elapsed)
+            val remainingMs = focusRemainingMs(session, nowMs, startedElapsed, elapsed).toLong()
+            val end = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(System.currentTimeMillis() + remainingMs))
+            return focusMessage(remainingMs, end, language)
+        }
+
+        fun focusMessage(remainingMs: Long, endTime: String, language: String): String {
+            val totalSeconds = (remainingMs.coerceAtLeast(0) + 999) / 1000
+            val remaining = String.format(Locale.ROOT, "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
+            return when (language) {
+                "en" -> "Focus mode is on. $remaining left, ends at $endTime."
+                "ms-MY" -> "Mod fokus aktif. Baki $remaining, tamat pukul $endTime."
+                else -> "Mode fokus aktif. Sisa $remaining, berakhir pukul $endTime."
+            }
+        }
 
         fun messageFor(reason: String): String = messageFor(reason, LanguageStore.DEFAULT)
 
