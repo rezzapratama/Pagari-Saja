@@ -224,9 +224,11 @@ class AppMonitorAccessibilityService : AccessibilityService() {
             elapsed,
             nowMs,
         )
-        if (decision.action != AppAction.CLOSE) return false
+        if (decision.action != AppAction.CLOSE) {
+            warnIfDue(decision.action, pkg, usedMs)
+            return false
+        }
         Log.d(TAG, "Sending $pkg home: ${decision.reason}")
-        warnIfDue(pkg, usedMs)
         if (performGlobalAction(GLOBAL_ACTION_HOME)) {
             EnforcementFailures.resolve("home_failed", pkg)
         } else {
@@ -240,15 +242,15 @@ class AppMonitorAccessibilityService : AccessibilityService() {
     }
 
     /** Peringatan 5 menit sebelum batas, paling sering sekali per 5 menit per aplikasi. */
-    private fun warnIfDue(pkg: String, usedMs: Long) {
+    private fun warnIfDue(action: AppAction, pkg: String, usedMs: Long) {
         val engine = RulesStore.policy ?: return
-        if (!engine.warningDue(pkg, usedMs.toULong())) return
+        if (!shouldWarnBeforeLimit(action, engine.warningDue(pkg, usedMs.toULong()))) return
         val now = SystemClock.elapsedRealtime()
         val last = warnedAt[pkg]
         if (last != null && now - last < WARN_INTERVAL_MS) return
         warnedAt[pkg] = now
         handler.post {
-            Toast.makeText(this, getString(R.string.app_limit_five_minutes), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.app_limit_almost_up), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -448,3 +450,7 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         )
     }
 }
+
+/** Peringatan batas hanya saat aplikasi masih boleh dipakai; blokir tidak didahului peringatan. */
+internal fun shouldWarnBeforeLimit(action: AppAction, warningDue: Boolean): Boolean =
+    action == AppAction.ALLOW && warningDue

@@ -125,7 +125,7 @@
     <string name="diag_label_pairing_status">Pairing status</string>
     <string name="diag_label_last_error">Last error</string>
     <string name="diag_label_report_time">Report time</string>
-    <string name="app_limit_five_minutes">This app has 5 minutes left.</string>
+    <string name="app_limit_almost_up">This app is almost out of time.</string>
     <string name="remote_session_title">Remote session active</string>
     <string name="remote_session_text">The parent opened %1$s. The session ends automatically.</string>
     <string name="remote_session_channel">Remote session</string>
