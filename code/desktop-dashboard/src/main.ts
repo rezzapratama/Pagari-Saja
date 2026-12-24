@@ -2426,7 +2426,7 @@ async function refreshSos() {
   listEl.replaceChildren(
     ...alerts.map((alert) => {
       const li = document.createElement("li");
-      const when = formatDateTime(alert.time * MS_PER_SECOND, uiLanguage) + impossibleTime(alert.time * MS_PER_SECOND);
+      const when = formatDateTime(alert.time, uiLanguage) + impossibleTime(alert.time);
       const where =
         alert.lat !== null && alert.lon !== null
           ? ` at ${alert.lat.toFixed(COORD_DECIMALS)}, ${alert.lon.toFixed(COORD_DECIMALS)}`
