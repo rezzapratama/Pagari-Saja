@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-25 — Isi notifikasi terenkripsi hanya untuk `NotificationRecord`
+
+**WHY:** `NotificationContentStore` menyimpan isi notifikasi terenkripsi dengan retensi 30 hari, tetapi validasi `RecordInput` menolak key `body` untuk semua record, sehingga isi tidak pernah tersimpan dan permintaan `Minta isi` selalu ditolak. Key terlarang tetap perlu ditolak untuk record metadata.
+
+**Impact:** `NotificationRecord` boleh memiliki key `body` di level atas; record jenis lain dan `body` bersarang tetap ditolak. Isi SMS tetap dibaca dari provider saat diminta dan tidak ditulis ke penyimpanan anak. Saat dashboard dikunci, request dan result isi pesan dihapus; consent mati menghapus semua `notification_record`.
+
+**Status:** active
+
 ## 2026-12-24 — Layar blokir fokus memakai task terpisah
 
 **WHY:** `BlockActivity` berbagi task dengan `MainActivity` dan tidak ditutup saat sesi fokus selesai. Layar lama muncul saat aplikasi dibuka dan baru hilang lewat Back.
