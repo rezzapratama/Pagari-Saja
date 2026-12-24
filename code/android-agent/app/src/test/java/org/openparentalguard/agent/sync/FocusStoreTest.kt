@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openparentalguard.agent.NativePolicy
 import uniffi.opg_core.FocusSession
 
 class FocusStoreTest {
@@ -68,6 +69,7 @@ class FocusStoreTest {
     }
 
     @Test fun `remaining time follows the active session and drops when gone`() {
+        NativePolicy.load()
         val prefs = FakePrefs()
         assertEquals(0L, FocusStore.remainingMs(prefs, 1_300_000uL, 5_000uL))
 
@@ -80,6 +82,7 @@ class FocusStoreTest {
     }
 
     @Test fun `remaining time is zero for a broken session`() {
+        NativePolicy.load()
         val prefs = FakePrefs()
         prefs.putString("session", "{bukan json")
         assertEquals(0L, FocusStore.remainingMs(prefs, 1_300_000uL, 5_000uL))
