@@ -1188,8 +1188,9 @@ fn unlock_dashboard(passphrase: String, lock: tauri::State<SharedLock>) -> Resul
 }
 
 #[tauri::command]
-fn lock_dashboard(lock: tauri::State<SharedLock>) {
+fn lock_dashboard(lock: tauri::State<SharedLock>, state: tauri::State<Arc<SharedSyncState>>) {
     lock.lock().unwrap().lock();
+    state.lock().unwrap().drop_content_access();
 }
 
 #[tauri::command]
@@ -1478,6 +1479,7 @@ mod tests {
         app.manage(Arc::new(SharedPairingState::new(
             pairing::load_or_init_state(dir.join("paired-devices.json")),
         )));
+        app.manage(Arc::new(SharedSyncState::new(sync::load_or_init(&dir))));
         let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
             .build()
             .unwrap();

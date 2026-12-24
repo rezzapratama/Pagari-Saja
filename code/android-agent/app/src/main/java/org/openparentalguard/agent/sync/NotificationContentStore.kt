@@ -54,7 +54,10 @@ object NotificationContentStore {
         }
     }
 
-    /** Membaca isi satu notifikasi. Mengembalikan null bila tidak ada. */
+    /**
+     * Membaca isi satu notifikasi. Bila timestamp terakhir milik ringkasan
+     * tanpa isi (mis. notifikasi sistem), pakai isi terbaru dari paket yang sama.
+     */
     fun read(context: Context, id: String): String? {
         val storage = RulesStore.sharedStorage(context) ?: return null
         val records = try {
@@ -63,12 +66,21 @@ object NotificationContentStore {
             Log.w(TAG, "Cannot read notification content", e)
             return null
         }
-        val record = records.firstOrNull { it.id == id } ?: return null
+        val exact = records.firstOrNull { it.id == id }
+        val prefix = packagePrefix(id)
+        val record = exact ?: prefix?.let { p -> records.firstOrNull { it.id.startsWith(p) } } ?: return null
         return try {
             JSONObject(record.payloadJson).optString("body").ifEmpty { null }
         } catch (e: Exception) {
             null
         }
+    }
+
+    private fun packagePrefix(id: String): String? {
+        if (!id.startsWith("ntf:")) return null
+        val pkg = id.removePrefix("ntf:").substringBeforeLast(':')
+        if (pkg.isEmpty() || pkg.contains(':')) return null
+        return "ntf:$pkg:"
     }
 
     /** Menghapus isi yang lebih tua dari 30 hari dan kelebihan entri. */
