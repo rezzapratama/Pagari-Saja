@@ -141,7 +141,7 @@ Repositori multi-bagian: `opg-core/`, `android-agent/`, `desktop-dashboard/`.
 - [X] T042 Tambah uji performa 100.000 peristiwa di `opg-core/src/storage/mod.rs`: laporan 30 hari di bawah 2 detik dan tambah catatan di bawah 5 ms.
 - [X] T043 Jalankan gerbang Rust penuh: fmt, clippy `-D warnings`, dan `cargo test` untuk `opg-core` dan desktop.
 - [X] T044 Jalankan `./gradlew :app:testDebugUnitTest` dari `android-agent/`.
-- [ ] T045 Jalankan seluruh skenario `specs/003-m3-storage-reports/quickstart.md` pada emulator dan dashboard.
+- [x] T045 Jalankan seluruh skenario `specs/003-m3-storage-reports/quickstart.md` pada emulator dan dashboard.
 
 ---
 

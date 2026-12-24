@@ -11,6 +11,14 @@ something that looks wrong — it may be intentional.**
 
 **Status:** superseded
 
+## 2026-12-24 — Latch downtime bertahan saat sinkronisasi aturan identik
+
+**WHY:** Sinkronisasi 30 detik selalu mengirim ulang aturan yang sama dengan nomor versi baru. `apply_rules_json_versioned` sebelumnya menghapus latch downtime setiap kali menerima payload, sehingga anak dapat lolos dari downtime setelah tick berikutnya dengan memajukan jam.
+
+**Impact:** `apply_rules_json_versioned` hanya menghapus latch bila isi `FamilyRules` berubah. Uji `identical_versioned_sync_keeps_latch_until_rules_change` mengunci perilaku. `replace_rules_json` tetap menghapus latch.
+
+**Status:** active
+
 ## 2026-12-24 — TalkBack: aktivasi kontrol layar Blokir lulus
 
 **WHY:** Probe sementara membuka layar Blokir di emulator dengan TalkBack sistem aktif. `DPAD_DOWN` lalu `ENTER` mengaktifkan `REQUEST AN EXCEPTION`: label berubah menjadi `REQUEST SENT`, tombol nonaktif, dan permintaan `com.example.test` tersimpan di antrean. `DPAD_DOWN` lalu `ENTER` pada `BACK TO HOME` dan tombol BACK sistem sama-sama menutup layar ke launcher.

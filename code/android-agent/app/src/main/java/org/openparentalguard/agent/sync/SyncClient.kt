@@ -430,7 +430,8 @@ object SyncClient {
     fun loadCachedRules(context: Context) {
         if (RulesStore.rulesLoaded) return
         val json = RulesStore.loadRules(context) ?: return
-        if (!applyRules(json, context)) {
+        // Cache is the last accepted snapshot; its policy_version was the old engine's, so don't compare it.
+        if (!applyRules(json, context, versioned = false)) {
             Log.w(TAG, "Ignoring unreadable cached rules; waiting for the next sync")
         }
     }
@@ -519,7 +520,6 @@ object SyncClient {
         FocusStore.clear(FocusStore.android(context))
         remote.reset()
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
-        RulesStore.wipe(context)
         RulesStore.clear()
         RulesStore.rulesLoaded = true
         GeofenceStore.clear(context)
@@ -529,6 +529,9 @@ object SyncClient {
         BlockedCategories.clear(context)
         ChatEvidenceStore.deleteAll(context)
         NotificationContentStore.deleteAll(context)
+        PermissionHealthStore.deleteAll(context)
+        // Wipe last: the deleteAll helpers reopen the shared store if it is gone.
+        RulesStore.wipe(context)
         Log.i(TAG, "Unpaired by the parent: rules lifted, Device Owner tier released")
     }
 
@@ -537,11 +540,12 @@ object SyncClient {
      * invalid: the last good rules stay in force and the caller must not cache it.
      */
     @Synchronized
-    private fun applyRules(json: String, context: Context): Boolean {
+    private fun applyRules(json: String, context: Context, versioned: Boolean = true): Boolean {
         val wasLoaded = RulesStore.rulesLoaded
         val before = RulesStore.capabilities
         val contentBefore = RulesStore.messageContentConsent
-        val accepted = RulesStore.replace(json, SyncProtocol.parseExpectedVersion(json))
+        val expected = if (versioned) SyncProtocol.parseExpectedVersion(json) else null
+        val accepted = RulesStore.replace(json, expected)
         if (!accepted) {
             Log.w(TAG, "Rules rejected; keeping the last good set")
             EnforcementFailures.report("rules_rejected")

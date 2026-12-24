@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke as rawInvoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { open as openFile, save as saveFile } from "@tauri-apps/plugin-dialog";
@@ -276,7 +276,7 @@ const MAX_LAT = 90;
 const MAX_LON = 180;
 const MINUTES_PER_DAY = 1440; // the dashboard refuses more, too (sync.rs)
 const MAX_EVENTS_SHOWN = 20;
-const AUTO_REFRESH_MS = 30_000;
+const AUTO_REFRESH_MS = 5_000;
 const PAIRING_REFRESH_MS = 3_000;
 let pairingDeadlineMs = 0;
 
@@ -460,17 +460,22 @@ function askPassphrase(): Promise<string | null> {
   });
 }
 
-/** For commands acked by the Rust gate: ask once, confirm, then retry. */
-async function invokeSensitive<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+/** Every command goes through here, so sensitive Tauri calls prompt for reauth instead of failing. */
+async function invoke<T = unknown>(command: string, args?: Record<string, unknown>): Promise<T> {
   try {
-    return await invoke<T>(command, args);
+    return await rawInvoke<T>(command, args);
   } catch (error) {
     if (!String(error).includes("reauth_required")) throw error;
     const passphrase = await askPassphrase();
     if (!passphrase) throw error;
-    await invoke("reauth_dashboard", { passphrase });
-    return await invoke<T>(command, args);
+    await rawInvoke("reauth_dashboard", { passphrase });
+    return await rawInvoke<T>(command, args);
   }
+}
+
+/** Kept for callers that name the intent; the wrapper above handles the reauth prompt. */
+async function invokeSensitive<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  return invoke<T>(command, args);
 }
 
 function dashboardShown(): boolean {
@@ -2974,7 +2979,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (
       active instanceof HTMLElement &&
       active.closest("main") &&
-      active.matches("input, textarea, select, button")
+      active.matches('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select')
     ) {
       paused();
       return;

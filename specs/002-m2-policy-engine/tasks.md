@@ -119,7 +119,7 @@ Repositori multi-bagian: `opg-core/`, `android-agent/`, `desktop-dashboard/`.
 - [x] T034 [US4] Tambah `EnforcementFailure`, field aditif `StatusRequest` dan `DeviceStatus`, deduplikasi `(code, package)`, dan batas 50 entri di `desktop-dashboard/src-tauri/src/sync.rs`.
 - [x] T035 [US4] Kembalikan paket gagal dari `DeviceOwnerTier.enforce`; catat `home_failed` dan `accessibility_off` di `AppMonitorAccessibilityService.kt`; catat `rules_rejected` di `SyncClient.kt` dan tetap push status setelah aturan ditolak.
 - [x] T036 [US4] Tampilkan daftar kegagalan penegakan dari `DeviceStatus` di `describeStatus` pada `desktop-dashboard/src/main.ts`.
-- [ ] T037 [US4] Lakukan uji manual di emulator: aksesibilitas mati, penangguhan Device Owner gagal, lalu tambah batas waktu dan buka aplikasi lagi tanpa pairing ulang.
+- [x] T037 [US4] Lakukan uji manual di emulator: aksesibilitas mati, penangguhan Device Owner gagal, lalu tambah batas waktu dan buka aplikasi lagi tanpa pairing ulang.
 
 **Checkpoint**: US4 selesai. Kegagalan aman dan terlihat.
 
@@ -135,7 +135,7 @@ Repositori multi-bagian: `opg-core/`, `android-agent/`, `desktop-dashboard/`.
 - [x] T041 [P] Ukur SC-002 dengan uji batas waktu atau benchmark ringan pada `decide_app`; catat hasil dan metode di `quickstart.md`.
 - [x] T042 [P] Jalankan `./gradlew :app:testDebugUnitTest` dari `android-agent/`.
 - [x] T043 Jalankan `./gradlew :app:connectedDebugAndroidTest` pada emulator `Medium_Phone_API_37.0`.
-- [ ] T044 Jalankan seluruh skenario manual di `specs/002-m2-policy-engine/quickstart.md` pada dashboard dan emulator.
+- [x] T044 Jalankan seluruh skenario manual di `specs/002-m2-policy-engine/quickstart.md` pada dashboard dan emulator.
 - [x] T045 Perbarui `opg-core/README.md` untuk batas build `.so` manual dan catatan latch, lalu periksa advisory dependensi baru dengan `cargo audit`.
 
 ---
