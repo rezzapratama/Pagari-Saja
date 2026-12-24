@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "3a35a408-94a4-4b50-93e1-a326114b2d9e",
+  "deliveryReceiptId": "6ada470d-75d3-4f35-b32e-5e2169604f4d",
   "artifact": {
     "path": "/Users/mac/open-parental-guard/.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html",
-    "sha256": "1196977890f37878fb1c0f793a9b9c87eb4907c582e65143fbfdd37b57e8ab22",
-    "bytes": 1256110
+    "sha256": "e863c73f16d445a16779640bfd1a23dec00c0902d3b33fb3a57f61a782b3ffef",
+    "bytes": 1258911
   },
   "state": {
     "detail": "read",
@@ -51,15 +51,15 @@
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
-          "svgPx": 634,
+          "svgPx": 649,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.051920341394027,
         "minimumProjectedNonEdgeTextPx": 10.051920341394027,
         "minimumProjectedEdgeTextPx": 10.530583214793742,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -105,15 +105,15 @@
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
-          "svgPx": 709,
+          "svgPx": 726,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -153,21 +153,21 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1856,
-        "diagramWidth": 1826,
+        "readerWidth": 1813,
+        "diagramWidth": 1783,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -213,15 +213,15 @@
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
-          "svgPx": 880,
+          "svgPx": 902,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -320,15 +320,15 @@
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
-          "svgPx": 634,
+          "svgPx": 649,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.051920341394027,
         "minimumProjectedNonEdgeTextPx": 10.051920341394027,
         "minimumProjectedEdgeTextPx": 10.530583214793742,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -374,15 +374,15 @@
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
-          "svgPx": 709,
+          "svgPx": 726,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -422,21 +422,21 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1856,
-        "diagramWidth": 1826,
+        "readerWidth": 1813,
+        "diagramWidth": 1783,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -482,15 +482,15 @@
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
-          "svgPx": 880,
+          "svgPx": 902,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -541,15 +541,15 @@
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
-          "svgPx": 634,
+          "svgPx": 649,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.051920341394027,
         "minimumProjectedNonEdgeTextPx": 10.051920341394027,
         "minimumProjectedEdgeTextPx": 10.530583214793742,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -595,15 +595,15 @@
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
-          "svgPx": 709,
+          "svgPx": 726,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -643,21 +643,21 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1856,
-        "diagramWidth": 1826,
+        "readerWidth": 1813,
+        "diagramWidth": 1783,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",
@@ -703,15 +703,15 @@
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
-          "svgPx": 880,
+          "svgPx": 902,
           "cardsPx": 0,
-          "viewBoxHeight": 662
+          "viewBoxHeight": 678
         },
         "viewBoxWidth": 1406,
         "minimumProjectedNodeTextPx": 10.5,
         "minimumProjectedNonEdgeTextPx": 10.5,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Dashboard orang tua",
+        "minimumProjectedNodeText": "Perangkat orang tua (dashboard tepercaya)",
         "minimumProjectedNodeTextDetail": "boundary",
         "minimumProjectedNodeTextOwner": {
           "kind": "boundary",

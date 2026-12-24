@@ -84,9 +84,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          f=.archify/architecture-pagari-runtime-20261220-043147/candidate.json
+          diagram=$(grep -oE '\.archify/architecture-[^/]+/pagari-runtime\.(png|svg|html)' README.md | head -1 || true)
+          if [ -z "$diagram" ]; then
+            echo "::notice::Diagram arsitektur belum ada di README."
+            exit 0
+          fi
+          d=$(dirname "$diagram")
+          f="$d/candidate.json"
           if [ ! -f "$f" ]; then
-            echo "::notice::Diagram arsitektur belum ada."
+            echo "::warning::Diagram README ($diagram) tidak punya $f."
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "reason=Diagram README tidak punya candidate.json." >> "$GITHUB_OUTPUT"
             exit 0
           fi
           rev=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["meta"]["repository"]["revision"])' "$f")
@@ -98,7 +106,7 @@ jobs:
           if ! git cat-file -e "$rev^{commit}" 2>/dev/null; then
             reason="Revision diagram tidak ditemukan."
           else
-            changed=$(git diff --name-only "$rev" HEAD -- code/ | head -20)
+            changed=$(git diff --name-only "$rev" HEAD -- code/ | sed -n '1,20p')
             if [ -z "$changed" ]; then
               echo "Tidak ada perubahan kode sejak diagram dibuat."
               exit 0
@@ -113,19 +121,27 @@ jobs:
             echo ""
             echo "$reason"
             echo ""
+            echo "Diagram README: \`$diagram\`"
+            echo ""
             echo '```bash'
             echo "node /Users/mac/.agents/skills/archify/bin/archify.mjs finalize architecture \\"
             echo "  $f \\"
-            echo "  .archify/architecture-pagari-runtime-20261220-043147/pagari-runtime.html \\"
-            echo "  --repo-root . --out-dir .archify/architecture-pagari-runtime-20261220-043147/review-N --json"
+            echo "  $d/pagari-runtime.html \\"
+            echo "  --repo-root . --out-dir $d/review-N --json"
             echo '```'
             echo ""
-            echo "Setelah regenerate, ekspor ulang SVG:"
+            echo "Lalu ekspor ulang gambar README (SVG tema terang, dan PNG 2x karena README memakai PNG):"
             echo '```bash'
             echo "node /Users/mac/.agents/skills/archify/bin/export-svg.mjs \\"
-            echo "  .archify/architecture-pagari-runtime-20261220-043147/pagari-runtime.html \\"
-            echo "  .archify/architecture-pagari-runtime-20261220-043147/pagari-runtime.svg auto"
+            echo "  $d/pagari-runtime.html \\"
+            echo "  $d/pagari-runtime.svg light"
+            echo "google-chrome --headless --disable-gpu --hide-scrollbars \\"
+            echo "  --screenshot=$d/pagari-runtime.png \\"
+            echo "  --window-size=<lebar>,<tinggi> --force-device-scale-factor=2 \\"
+            echo "  file://$PWD/$d/pagari-runtime.svg"
             echo '```'
+            echo ""
+            echo "Ambil lebar dan tinggi dari atribut \`width\`/\`height\` SVG."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Komentar PR
@@ -143,7 +159,7 @@ jobs:
               '',
               process.env.REASON,
               '',
-              'Regenerate dengan `archify finalize`, lalu ekspor ulang `pagari-runtime.svg`. Lihat job summary untuk perintah lengkap.',
+              'Regenerate dengan `archify finalize`, lalu ekspor ulang gambar README (SVG + PNG). Lihat job summary untuk perintah lengkap.',
             ].join('\n');
             const { owner, repo } = context.repo;
             const issue_number = context.payload.pull_request.number;

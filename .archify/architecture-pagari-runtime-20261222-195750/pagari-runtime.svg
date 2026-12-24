@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg data-layout-choice="%7B%22strategy%22%3A%22beside-frame-5%22%2C%22candidates%22%3A%5B%7B%22strategy%22%3A%22tiers-4-2%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22tiers-4-2-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-balanced%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-balanced-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-clear%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-clear-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-0%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-0-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-9%22%2C%22score%22%3A206.2%2C%22coverage%22%3A0.14%2C%22crossings%22%3A2%2C%22bends%22%3A16%2C%22length%22%3A6309%2C%22stretch%22%3A1.03%7D%2C%7B%22strategy%22%3A%22beside-frame-9-compact%22%2C%22score%22%3A206.2%2C%22coverage%22%3A0.14%2C%22crossings%22%3A2%2C%22bends%22%3A16%2C%22length%22%3A6309%2C%22stretch%22%3A1.03%7D%2C%7B%22strategy%22%3A%22beside-frame-5%22%2C%22score%22%3A119.48%2C%22coverage%22%3A0.17%2C%22crossings%22%3A0%2C%22bends%22%3A14%2C%22length%22%3A4285%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22beside-frame-5-compact%22%2C%22score%22%3A119.48%2C%22coverage%22%3A0.17%2C%22crossings%22%3A0%2C%22bends%22%3A14%2C%22length%22%3A4285%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22columns%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22adjacent-frames%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22adjacent-frames-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-4%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-4-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-3%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-3-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%5D%7D" viewBox="0 0 1406 759" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="10" data-reader-primary-text="14" data-degradation-rung="1" style="--flow-cycle: 8.000s; width: 1406px; height: 759px; min-width: 0px;" width="1406" height="759" xmlns="http://www.w3.org/2000/svg" data-theme="light"><style>
+<svg data-layout-choice="%7B%22strategy%22%3A%22beside-frame-5%22%2C%22candidates%22%3A%5B%7B%22strategy%22%3A%22tiers-4-2%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22tiers-4-2-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-balanced%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-balanced-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-clear%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22mixed-frames-clear-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-0%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-0-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-9%22%2C%22score%22%3A179.25%2C%22coverage%22%3A0.14%2C%22crossings%22%3A1%2C%22bends%22%3A16%2C%22length%22%3A5880%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22beside-frame-9-compact%22%2C%22score%22%3A179.25%2C%22coverage%22%3A0.14%2C%22crossings%22%3A1%2C%22bends%22%3A16%2C%22length%22%3A5880%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22beside-frame-5%22%2C%22score%22%3A120.56%2C%22coverage%22%3A0.17%2C%22crossings%22%3A0%2C%22bends%22%3A14%2C%22length%22%3A4325%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22beside-frame-5-compact%22%2C%22score%22%3A120.56%2C%22coverage%22%3A0.17%2C%22crossings%22%3A0%2C%22bends%22%3A14%2C%22length%22%3A4325%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22columns%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22adjacent-frames%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22adjacent-frames-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-4%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-4-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-3%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22flow-frames-3-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%5D%7D" viewBox="0 0 1406 867" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="10" data-reader-primary-text="14" data-degradation-rung="1" style="--flow-cycle: 8.000s; width: 1406px; height: 867px; min-width: 0px;" width="1406" height="867" xmlns="http://www.w3.org/2000/svg" data-theme="light"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -588,13 +588,13 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-2 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.727% { opacity: var(--flow-peak, 0.9); }
-  25.889% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  29.526%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  24.432% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  28.068%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-2 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  25.889% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  46.344%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  24.432% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  44.886%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-3 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -621,13 +621,13 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-5 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.727% { opacity: var(--flow-peak, 0.9); }
-  16.841% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  20.477%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  18.14% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  21.776%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-5 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  16.841% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  37.295%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  18.14% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  38.594%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-6 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -643,13 +643,13 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-7 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.727% { opacity: var(--flow-peak, 0.9); }
-  23.412% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  27.048%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  17.691% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  21.328%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-7 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  23.412% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  43.867%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  17.691% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  38.146%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-8 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -664,14 +664,14 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-9 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.909% { opacity: var(--flow-peak, 0.9); }
-  9.545% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  13.182%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.645% { opacity: var(--flow-peak, 0.9); }
+  13.227% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.863%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-9 { 
-  0%, 2.864% { opacity: 0; }
-  9.545% { opacity: var(--flow-peak, 0.3); }
-  30%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 3.968% { opacity: 0; }
+  13.227% { opacity: var(--flow-peak, 0.3); }
+  33.682%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-10 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -686,14 +686,14 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.909% { opacity: var(--flow-peak, 0.9); }
-  9.545% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  13.182%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.094% { opacity: var(--flow-peak, 0.9); }
+  10.471% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  14.107%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-11 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  9.545% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  30%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  10.471% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  30.925%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -733,21 +733,21 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  23.412% { filter: var(--ambient-node-base-filter, none); }
-  26.139%, 32.957% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  50.685% { filter: var(--ambient-node-base-filter, none); }
+  17.691% { filter: var(--ambient-node-base-filter, none); }
+  20.419%, 27.237% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  44.964% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  9.545% { filter: var(--ambient-node-base-filter, none); }
-  12.273%, 19.091% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  36.818% { filter: var(--ambient-node-base-filter, none); }
+  13.227% { filter: var(--ambient-node-base-filter, none); }
+  15.954%, 22.773% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  40.5% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-8 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  9.545% { filter: var(--ambient-node-base-filter, none); }
-  12.273%, 19.091% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  36.818% { filter: var(--ambient-node-base-filter, none); }
+  10.471% { filter: var(--ambient-node-base-filter, none); }
+  13.198%, 20.016% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  37.744% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-9 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -788,8 +788,8 @@ svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-fram
 svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
 svg[data-node-ui] [data-legend] text { font-size: 11px; }
 svg[data-node-ui] [data-legend] &gt; text { font-size: 12px; }
-:root, svg { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --text-heading: color-mix(in srgb, #5b6474 70%, #111827); --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --sigil-fill-mix: 11%; --sigil-stroke-mix: 88%; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --frontend-card-fill: color-mix(in srgb, #0891b2 6%, #ffffff); --backend-card-fill: color-mix(in srgb, #059669 6%, #ffffff); --database-card-fill: color-mix(in srgb, #7c3aed 5%, #ffffff); --cloud-card-fill: color-mix(in srgb, #d97706 5%, #ffffff); --security-card-fill: color-mix(in srgb, #e11d48 5%, #ffffff); --messagebus-card-fill: color-mix(in srgb, #ea580c 6%, #ffffff); --external-card-fill: color-mix(in srgb, #64748b 6%, #ffffff); --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-</style><rect x="0" y="0" width="1406" height="759" fill="#f4f5f7"/><metadata id="archify-software-notices">NOTICE
+:root, svg { --bg: #f4f9fc; --grid: #d4e5ee; --canvas-dot: #e2e7ec; --text: #102638; --text-muted: #587287; --text-dim: #8aa2b4; --text-faint: #5d778a; --text-heading: color-mix(in srgb, #587287 70%, #102638); --panel: rgba(255, 255, 255, 0.82); --panel-border: #bfd5e2; --lane-fill: rgba(232, 243, 248, 0.62); --lane-stroke: #a9c5d5; --arrow: #7b97aa; --arrow-emphasis: #0d9488; --arrow-security: #c53a59; --arrow-dashed: #7254c7; --edge-label: #587287; --mask: #ffffff; --sigil-fill-mix: 13%; --sigil-stroke-mix: 90%; --frontend-fill: rgba(6, 182, 212, 0.09); --frontend-stroke: #0789a1; --backend-fill: rgba(5, 150, 105, 0.09); --backend-stroke: #087f69; --database-fill: rgba(124, 58, 237, 0.09); --database-stroke: #7254c7; --cloud-fill: rgba(217, 119, 6, 0.08); --cloud-stroke: #b9670b; --security-fill: rgba(225, 29, 72, 0.08); --security-stroke: #c53a59; --messagebus-fill: rgba(234, 88, 12, 0.08); --messagebus-stroke: #c65f27; --external-fill: rgba(100, 116, 139, 0.1); --external-stroke: #607a8c; --frontend-card-fill: color-mix(in srgb, #0789a1 6%, #ffffff); --backend-card-fill: color-mix(in srgb, #087f69 6%, #ffffff); --database-card-fill: color-mix(in srgb, #7254c7 5%, #ffffff); --cloud-card-fill: color-mix(in srgb, #b9670b 5%, #ffffff); --security-card-fill: color-mix(in srgb, #c53a59 5%, #ffffff); --messagebus-card-fill: color-mix(in srgb, #c65f27 6%, #ffffff); --external-card-fill: color-mix(in srgb, #607a8c 6%, #ffffff); --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #067e95; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
+</style><rect x="0" y="0" width="1406" height="867" fill="#f4f9fc"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1169,8 +1169,10 @@ opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.</metadata>
         <title id="archify-diagram-title">Arsitektur runtime Pagari Saja</title>
         <desc id="archify-diagram-description">An architecture diagram generated by Archify.
-android-sync · child-android → dashboard-host · HTTPS /pair, /rules, /status — Pin sertifikat wajib; tanpa pin tersimpan koneksi tidak dijalankan.
-tailnet · child-android → tailscale · fallback di luar LAN — Node dinyalakan setelah LAN gagal berulang atau ada pekerjaan mendesak.
+android-sync · child-android → dashboard-host · HTTPS /pair, /rules, /status, /focus — Pin sertifikat dashboard wajib; token perangkat di header; tanpa pin sinkron gagal tertutup.
+ios-sync · child-ios → dashboard-host · HTTPS /pair, /rules, /status — Pin sertifikat dashboard wajib; token Bearer di header; tanpa pin koneksi ditolak.
+host-policy · dashboard-host → core-policy · validasi aturan &amp; sesi fokus — Payload aturan atau sesi fokus tidak valid ditolak; aturan lama tetap berlaku.
+tailnet · child-android → tailscale · egress jarak jauh via shim tsnet — Dipakai setelah LAN gagal; request lewat node tsnet dan wajib cocok dengan SHA-256 pin sertifikat dashboard.
 lan-selftest · dashboard-host → lan-net · self-test pairing &amp; mDNS — Jalur inti ini belum dipakai alur aplikasi; hanya diuji dari command dashboard.</desc>
         <!-- Definitions -->
         <defs>
@@ -1229,102 +1231,102 @@ lan-selftest · dashboard-host → lan-net · self-test pairing &amp; mDNS — J
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Dashboard orang tua" x="292" y="403" width="852" height="142" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Perangkat orang tua (dashboard tepercaya)" x="292" y="419" width="852" height="142" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Aplikasi anak" x="292" y="49" width="852" height="122" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Perangkat anak (runtime yang dikelola)" x="292" y="49" width="852" height="122" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Pihak ketiga" x="292" y="231" width="232" height="122" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Pihak ketiga eksternal (Tailscale)" x="292" y="247" width="232" height="122" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 942 479 L 802 479" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="parent-ui" data-edge-to="dashboard-host" data-edge-label="invoke perintah Tauri" data-edge-key="0" data-edge-id="ui-invoke" data-composition-points="942,479;802,479" data-composition-crossover="halo" data-composition-independent="true" d="M 942 479 L 802 479" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 942 495 L 802 495" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="parent-ui" data-edge-to="dashboard-host" data-edge-label="invoke Tauri (reauth aksi sensitif)" data-edge-key="0" data-edge-id="ui-invoke" data-composition-points="942,495;802,495" data-composition-crossover="halo" data-composition-independent="true" d="M 942 495 L 802 495" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 480 148 L 480 175 Q 480 187 492 187 L 632 187 Q 644 187 644 199 L 644 433" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="child-android" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status" data-edge-key="1" data-edge-detail="Pin sertifikat wajib; tanpa pin tersimpan koneksi tidak dijalankan." data-edge-id="android-sync" data-composition-points="480,148;480,187;644,187;644,433" data-composition-crossover="halo" data-composition-independent="true" d="M 480 148 L 480 175 Q 480 187 492 187 L 632 187 Q 644 187 644 199 L 644 433" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 480 148 L 480 175 Q 480 187 492 187 L 632 187 Q 644 187 644 199 L 644 449" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="child-android" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status, /focus" data-edge-key="1" data-edge-detail="Pin sertifikat dashboard wajib; token perangkat di header; tanpa pin sinkron gagal tertutup." data-edge-id="android-sync" data-composition-points="480,148;480,187;644,187;644,449" data-composition-crossover="halo" data-composition-independent="true" d="M 480 148 L 480 175 Q 480 187 492 187 L 632 187 Q 644 187 644 199 L 644 449" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 716 148 L 716 351 Q 716 363 704 363 L 685 363 Q 673 363 673 375 L 673 433" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="child-ios" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status" data-edge-key="2" data-edge-id="ios-sync" data-composition-points="716,148;716,363;673,363;673,433" data-composition-crossover="halo" data-composition-independent="true" d="M 716 148 L 716 351 Q 716 363 704 363 L 685 363 Q 673 363 673 375 L 673 433" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 759 148 L 759 449" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="child-ios" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status" data-edge-key="2" data-edge-detail="Pin sertifikat dashboard wajib; token Bearer di header; tanpa pin koneksi ditolak." data-edge-id="ios-sync" data-composition-points="759,148;759,449" data-composition-crossover="halo" data-composition-independent="true" d="M 759 148 L 759 449" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 630 479 L 494 479" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="dashboard-host" data-edge-to="parent-store" data-edge-label="simpan state &amp; kunci" data-edge-key="3" data-edge-id="host-persist" data-composition-points="630,479;494,479" data-composition-crossover="halo" data-composition-independent="true" d="M 630 479 L 494 479" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 630 495 L 494 495" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dashboard-host" data-edge-to="parent-store" data-edge-label="simpan state &amp; kunci" data-edge-key="3" data-edge-id="host-persist" data-composition-points="630,495;494,495" data-composition-crossover="halo" data-composition-independent="true" d="M 630 495 L 494 495" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 788 433 L 788 337 Q 788 325 800 325 L 1194 325" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="dashboard-host" data-edge-to="core-policy" data-edge-label="validasi aturan" data-edge-key="4" data-edge-id="host-policy" data-composition-points="788,433;788,325;1194,325" data-composition-crossover="halo" data-composition-independent="true" d="M 788 433 L 788 337 Q 788 325 800 325 L 1194 325" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 788 449 L 788 353 Q 788 341 800 341 L 1194 341" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dashboard-host" data-edge-to="core-policy" data-edge-label="validasi aturan &amp; sesi fokus" data-edge-key="4" data-edge-detail="Payload aturan atau sesi fokus tidak valid ditolak; aturan lama tetap berlaku." data-edge-id="host-policy" data-composition-points="788,449;788,341;1194,341" data-composition-crossover="halo" data-composition-independent="true" d="M 788 449 L 788 353 Q 788 341 800 341 L 1194 341" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1100 151 L 1100 257 Q 1100 269 1112 269 L 1194 269" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="android-shims" data-edge-to="core-policy" data-edge-label="evaluasi app, URL, panggilan" data-edge-key="5" data-edge-id="shim-policy" data-composition-points="1100,151;1100,269;1194,269" data-composition-crossover="halo" data-composition-independent="true" d="M 1100 151 L 1100 257 Q 1100 269 1112 269 L 1194 269" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1100 151 L 1100 273 Q 1100 285 1112 285 L 1194 285" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="android-shims" data-edge-to="core-policy" data-edge-label="evaluasi app, URL, panggilan, fokus" data-edge-key="5" data-edge-id="shim-policy" data-composition-points="1100,151;1100,285;1194,285" data-composition-crossover="halo" data-composition-independent="true" d="M 1100 151 L 1100 273 Q 1100 285 1112 285 L 1194 285" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
           <path data-graph-role="automatic-crossover-underlay" d="M 956 79 L 956 16 Q 956 4 944 4 L 211 4 Q 199 4 199 16 L 199 69" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="android-shims" data-edge-to="core-detect" data-edge-label="parsing DNS &amp; klasifikasi gambar" data-edge-key="6" data-edge-id="shim-detect" data-composition-points="956,79;956,4;199,4;199,69" data-composition-crossover="halo" data-composition-independent="true" d="M 956 79 L 956 16 Q 956 4 944 4 L 211 4 Q 199 4 199 16 L 199 69" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 322 115 L 274 115 Q 262 115 262 127 L 262 169 Q 262 181 250 181 L 168 181 Q 156 181 156 193 L 156 251" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="child-android" data-edge-to="local-store" data-edge-label="buka &amp; tulis Storage" data-edge-key="7" data-edge-id="android-store" data-composition-points="322,115;262,115;262,181;156,181;156,251" data-composition-crossover="halo" data-composition-independent="true" d="M 322 115 L 274 115 Q 262 115 262 127 L 262 169 Q 262 181 250 181 L 168 181 Q 156 181 156 193 L 156 251" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 336 148 L 336 175 Q 336 187 324 187 L 240 187 Q 228 187 228 199 L 228 267" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="child-android" data-edge-to="local-store" data-edge-label="buka &amp; tulis Storage" data-edge-key="7" data-edge-id="android-store" data-composition-points="336,148;336,187;228,187;228,267" data-composition-crossover="halo" data-composition-independent="true" d="M 336 148 L 336 175 Q 336 187 324 187 L 240 187 Q 228 187 228 199 L 228 267" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 788 148 L 788 285 Q 788 297 800 297 L 1194 297" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="child-ios" data-edge-to="core-policy" data-edge-label="PolicyEngine (UniFFI)" data-edge-key="8" data-edge-id="ios-policy" data-composition-points="788,148;788,297;1194,297" data-composition-crossover="halo" data-composition-independent="true" d="M 788 148 L 788 285 Q 788 297 800 297 L 1194 297" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 802 115 L 876 115 Q 888 115 888 127 L 888 301 Q 888 313 900 313 L 1194 313" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="child-ios" data-edge-to="core-policy" data-edge-label="PolicyEngine (UniFFI)" data-edge-key="8" data-edge-id="ios-policy" data-composition-points="802,115;888,115;888,313;1194,313" data-composition-crossover="halo" data-composition-independent="true" d="M 802 115 L 876 115 Q 888 115 888 127 L 888 301 Q 888 313 900 313 L 1194 313" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 408 148 L 408 261" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="child-android" data-edge-to="tailscale" data-edge-label="fallback di luar LAN" data-edge-key="9" data-edge-detail="Node dinyalakan setelah LAN gagal berulang atau ada pekerjaan mendesak." data-edge-id="tailnet" data-composition-points="408,148;408,261" data-composition-crossover="halo" data-composition-independent="true" d="M 408 148 L 408 261" class="a-dashed" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 408 148 L 408 175 Q 408 187 420 187 L 439 187 Q 451 187 451 199 L 451 277" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="child-android" data-edge-to="tailscale" data-edge-label="egress jarak jauh via shim tsnet" data-edge-key="9" data-edge-detail="Dipakai setelah LAN gagal; request lewat node tsnet dan wajib cocok dengan SHA-256 pin sertifikat dashboard." data-edge-id="tailnet" data-composition-points="408,148;408,187;451,187;451,277" data-composition-crossover="halo" data-composition-independent="true" d="M 408 148 L 408 175 Q 408 187 420 187 L 439 187 Q 451 187 451 199 L 451 277" class="a-dashed" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 644 525 L 644 563 Q 644 575 632 575 L 240 575 Q 228 575 228 563 L 228 515" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="dashboard-host" data-edge-to="lan-net" data-edge-label="self-test pairing &amp; mDNS" data-edge-key="10" data-edge-detail="Jalur inti ini belum dipakai alur aplikasi; hanya diuji dari command dashboard." data-edge-id="lan-selftest" data-composition-points="644,525;644,575;228,575;228,515" data-composition-crossover="halo" data-composition-independent="true" d="M 644 525 L 644 563 Q 644 575 632 575 L 240 575 Q 228 575 228 563 L 228 515" class="a-dashed" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 644 541 L 644 579 Q 644 591 632 591 L 240 591 Q 228 591 228 579 L 228 531" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dashboard-host" data-edge-to="lan-net" data-edge-label="self-test pairing &amp; mDNS" data-edge-key="10" data-edge-detail="Jalur inti ini belum dipakai alur aplikasi; hanya diuji dari command dashboard." data-edge-id="lan-selftest" data-composition-points="644,541;644,591;228,591;228,531" data-composition-crossover="halo" data-composition-independent="true" d="M 644 541 L 644 579 Q 644 591 632 591 L 240 591 Q 228 591 228 579 L 228 531" class="a-dashed" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1280 148 L 1280 261" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="cli" data-edge-to="core-policy" data-edge-label="policy-check &amp; apply" data-edge-key="11" data-edge-id="cli-policy" data-composition-points="1280,148;1280,261" data-composition-crossover="halo" data-composition-independent="true" d="M 1280 148 L 1280 261" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1280 148 L 1280 277" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli" data-edge-to="core-policy" data-edge-label="policy-check &amp; apply" data-edge-key="11" data-edge-id="cli-policy" data-composition-points="1280,148;1280,277" data-composition-crossover="halo" data-composition-independent="true" d="M 1280 148 L 1280 277" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-parent-ui" data-node-id="parent-ui" data-node-label="Dashboard orang tua" tabindex="0" role="button" aria-label="Focus Dashboard orang tua, UI Tauri (TypeScript), Dashboard orang tua" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="UI Tauri (TypeScript)" data-node-context="Dashboard orang tua" data-node-card="">
-          <title>Dashboard orang tua · UI Tauri (TypeScript) · Dashboard orang tua</title>
-          <rect x="942" y="433" width="172" height="92" rx="8" class="c-mask"/>
-          <rect x="942" y="433" width="172" height="92" rx="8" class="c-frontend" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(954 471) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-parent-ui" data-node-id="parent-ui" data-node-label="Dashboard orang tua" tabindex="0" role="button" aria-label="Focus Dashboard orang tua, UI Tauri (TypeScript), Perangkat orang tua (dashboard tepercaya)" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="UI Tauri (TypeScript)" data-node-context="Perangkat orang tua (dashboard tepercaya)" data-node-card="">
+          <title>Dashboard orang tua · UI Tauri (TypeScript) · Perangkat orang tua (dashboard tepercaya)</title>
+          <rect x="942" y="449" width="172" height="92" rx="8" class="c-mask"/>
+          <rect x="942" y="449" width="172" height="92" rx="8" class="c-frontend" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(954 487) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="980" y="471" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128"><tspan x="980" dy="-10">Dashboard </tspan><tspan x="980" dy="20">orang tua</tspan></text>
-          <text x="980" y="505" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="980" dy="-8">UI Tauri </tspan><tspan x="980" dy="16">(TypeScript)</tspan></text>
+          <text data-node-label="" x="980" y="487" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128"><tspan x="980" dy="-10">Dashboard </tspan><tspan x="980" dy="20">orang tua</tspan></text>
+          <text x="980" y="521" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="980" dy="-8">UI Tauri </tspan><tspan x="980" dy="16">(TypeScript)</tspan></text>
         </g>
 
-        <g id="node-dashboard-host" data-node-id="dashboard-host" data-node-label="Dashboard orang tua" tabindex="0" role="button" aria-label="Focus Dashboard orang tua, Tauri + server HTTPS, Dashboard orang tua" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Tauri + server HTTPS" data-node-context="Dashboard orang tua" data-node-card="">
-          <title>Dashboard orang tua · Tauri + server HTTPS · Dashboard orang tua</title>
-          <rect x="630" y="433" width="172" height="92" rx="8" class="c-mask"/>
-          <rect x="630" y="433" width="172" height="92" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(642 471) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-dashboard-host" data-node-id="dashboard-host" data-node-label="Dashboard orang tua" tabindex="0" role="button" aria-label="Focus Dashboard orang tua, Tauri + server HTTPS, Perangkat orang tua (dashboard tepercaya)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Tauri + server HTTPS" data-node-context="Perangkat orang tua (dashboard tepercaya)" data-node-card="">
+          <title>Dashboard orang tua · Tauri + server HTTPS · Perangkat orang tua (dashboard tepercaya)</title>
+          <rect x="630" y="449" width="172" height="92" rx="8" class="c-mask"/>
+          <rect x="630" y="449" width="172" height="92" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(642 487) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="668" y="471" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128"><tspan x="668" dy="-10">Dashboard </tspan><tspan x="668" dy="20">orang tua</tspan></text>
-          <text x="668" y="505" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="668" dy="-8">Tauri + </tspan><tspan x="668" dy="16">server HTTPS</tspan></text>
+          <text data-node-label="" x="668" y="487" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128"><tspan x="668" dy="-10">Dashboard </tspan><tspan x="668" dy="20">orang tua</tspan></text>
+          <text x="668" y="521" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="668" dy="-8">Tauri + </tspan><tspan x="668" dy="16">server HTTPS</tspan></text>
         </g>
 
-        <g id="node-parent-store" data-node-id="parent-store" data-node-label="State dashboard" tabindex="0" role="button" aria-label="Focus State dashboard, JSON, sertifikat, kunci, Dashboard orang tua" aria-pressed="false" data-node-kind="database" data-node-sublabel="JSON, sertifikat, kunci" data-node-context="Dashboard orang tua" data-node-card="">
-          <title>State dashboard · JSON, sertifikat, kunci · Dashboard orang tua</title>
-          <rect x="322" y="443" width="172" height="72" rx="8" class="c-mask"/>
-          <rect x="322" y="443" width="172" height="72" rx="8" class="c-database" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(334 471) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-parent-store" data-node-id="parent-store" data-node-label="State dashboard" tabindex="0" role="button" aria-label="Focus State dashboard, JSON, sertifikat, kunci, Perangkat orang tua (dashboard tepercaya)" aria-pressed="false" data-node-kind="database" data-node-sublabel="JSON, sertifikat, kunci" data-node-context="Perangkat orang tua (dashboard tepercaya)" data-node-card="">
+          <title>State dashboard · JSON, sertifikat, kunci · Perangkat orang tua (dashboard tepercaya)</title>
+          <rect x="322" y="459" width="172" height="72" rx="8" class="c-mask"/>
+          <rect x="322" y="459" width="172" height="72" rx="8" class="c-database" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(334 487) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="360" y="471" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">State dashboard</text>
-          <text x="360" y="495" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="360" dy="-8">JSON, </tspan><tspan x="360" dy="16">sertifikat, kunci</tspan></text>
+          <text data-node-label="" x="360" y="487" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">State dashboard</text>
+          <text x="360" y="511" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="360" dy="-8">JSON, </tspan><tspan x="360" dy="16">sertifikat, kunci</tspan></text>
         </g>
 
-        <g id="node-child-android" data-node-id="child-android" data-node-label="Agen Android" tabindex="0" role="button" aria-label="Focus Agen Android, Kotlin + UniFFI, Aplikasi anak" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Kotlin + UniFFI" data-node-context="Aplikasi anak" data-node-card="">
-          <title>Agen Android · Kotlin + UniFFI · Aplikasi anak</title>
+        <g id="node-child-android" data-node-id="child-android" data-node-label="Agen Android" tabindex="0" role="button" aria-label="Focus Agen Android, Kotlin + UniFFI, Perangkat anak (runtime yang dikelola)" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Kotlin + UniFFI" data-node-context="Perangkat anak (runtime yang dikelola)" data-node-card="">
+          <title>Agen Android · Kotlin + UniFFI · Perangkat anak (runtime yang dikelola)</title>
           <rect x="322" y="82" width="172" height="66" rx="8" class="c-mask"/>
           <rect x="322" y="82" width="172" height="66" rx="8" class="c-frontend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="mobile" class="semantic-sigil s-frontend" transform="translate(334 107) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1334,8 +1336,8 @@ lan-selftest · dashboard-host → lan-net · self-test pairing &amp; mDNS — J
           <text x="360" y="131" class="t-muted" font-size="11" text-anchor="start" data-card-width="128">Kotlin + UniFFI</text>
         </g>
 
-        <g id="node-android-shims" data-node-id="android-shims" data-node-label="Layanan Android" tabindex="0" role="button" aria-label="Focus Layanan Android, Accessibility, VPN, panggilan, Aplikasi anak" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Accessibility, VPN, panggilan" data-node-context="Aplikasi anak" data-node-card="">
-          <title>Layanan Android · Accessibility, VPN, panggilan · Aplikasi anak</title>
+        <g id="node-android-shims" data-node-id="android-shims" data-node-label="Layanan Android" tabindex="0" role="button" aria-label="Focus Layanan Android, Accessibility, VPN, panggilan, Perangkat anak (runtime yang dikelola)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Accessibility, VPN, panggilan" data-node-context="Perangkat anak (runtime yang dikelola)" data-node-card="">
+          <title>Layanan Android · Accessibility, VPN, panggilan · Perangkat anak (runtime yang dikelola)</title>
           <rect x="942" y="79" width="172" height="72" rx="8" class="c-mask"/>
           <rect x="942" y="79" width="172" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(954 107) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1345,8 +1347,8 @@ lan-selftest · dashboard-host → lan-net · self-test pairing &amp; mDNS — J
           <text x="980" y="131" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="980" dy="-8">Accessibility, </tspan><tspan x="980" dy="16">VPN, panggilan</tspan></text>
         </g>
 
-        <g id="node-child-ios" data-node-id="child-ios" data-node-label="Agen iOS" tabindex="0" role="button" aria-label="Focus Agen iOS, Swift + PolicyCore, Aplikasi anak" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Swift + PolicyCore" data-node-context="Aplikasi anak" data-node-card="">
-          <title>Agen iOS · Swift + PolicyCore · Aplikasi anak</title>
+        <g id="node-child-ios" data-node-id="child-ios" data-node-label="Agen iOS" tabindex="0" role="button" aria-label="Focus Agen iOS, Swift + PolicyCore, Perangkat anak (runtime yang dikelola)" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Swift + PolicyCore" data-node-context="Perangkat anak (runtime yang dikelola)" data-node-card="">
+          <title>Agen iOS · Swift + PolicyCore · Perangkat anak (runtime yang dikelola)</title>
           <rect x="630" y="82" width="172" height="66" rx="8" class="c-mask"/>
           <rect x="630" y="82" width="172" height="66" rx="8" class="c-frontend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="mobile" class="semantic-sigil s-frontend" transform="translate(642 107) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1356,16 +1358,16 @@ lan-selftest · dashboard-host → lan-net · self-test pairing &amp; mDNS — J
           <text x="668" y="131" class="t-muted" font-size="11" text-anchor="start" data-card-width="128">Swift + PolicyCore</text>
         </g>
 
-        <g id="node-core-policy" data-node-id="core-policy" data-node-label="Mesin kebijakan" tabindex="0" role="button" aria-label="Focus Mesin kebijakan, opg-core: blokir, izin, batas waktu, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="opg-core: blokir, izin, batas waktu" data-node-context="Architecture component" data-node-card="">
-          <title>Mesin kebijakan · opg-core: blokir, izin, batas waktu · Architecture component</title>
-          <rect x="1194" y="261" width="172" height="72" rx="8" class="c-mask"/>
-          <rect x="1194" y="261" width="172" height="72" rx="8" class="c-security" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1206 289) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-core-policy" data-node-id="core-policy" data-node-label="Mesin kebijakan" tabindex="0" role="button" aria-label="Focus Mesin kebijakan, opg-core: blokir, izin, fokus, waktu, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="opg-core: blokir, izin, fokus, waktu" data-node-context="Architecture component" data-node-card="">
+          <title>Mesin kebijakan · opg-core: blokir, izin, fokus, waktu · Architecture component</title>
+          <rect x="1194" y="277" width="172" height="72" rx="8" class="c-mask"/>
+          <rect x="1194" y="277" width="172" height="72" rx="8" class="c-security" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1206 305) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="1232" y="289" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">Mesin kebijakan</text>
-          <text x="1232" y="313" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="1232" dy="-8">opg-core: blokir, </tspan><tspan x="1232" dy="16">izin, batas waktu</tspan></text>
+          <text data-node-label="" x="1232" y="305" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">Mesin kebijakan</text>
+          <text x="1232" y="329" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="1232" dy="-8">opg-core: blokir, </tspan><tspan x="1232" dy="16">izin, fokus, waktu</tspan></text>
         </g>
 
         <g id="node-core-detect" data-node-id="core-detect" data-node-label="Deteksi &amp; filter web" tabindex="0" role="button" aria-label="Focus Deteksi &amp; filter web, opg-core: gambar, DNS, domain, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="opg-core: gambar, DNS, domain" data-node-context="Architecture component" data-node-card="">
@@ -1381,37 +1383,37 @@ lan-selftest · dashboard-host → lan-net · self-test pairing &amp; mDNS — J
 
         <g id="node-local-store" data-node-id="local-store" data-node-label="Penyimpanan lokal" tabindex="0" role="button" aria-label="Focus Penyimpanan lokal, SQLite terenkripsi per perangkat, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="SQLite terenkripsi per perangkat" data-node-context="Architecture component" data-node-card="">
           <title>Penyimpanan lokal · SQLite terenkripsi per perangkat · Architecture component</title>
-          <rect x="70" y="251" width="172" height="92" rx="8" class="c-mask"/>
-          <rect x="70" y="251" width="172" height="92" rx="8" class="c-database" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(82 289) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="70" y="267" width="172" height="92" rx="8" class="c-mask"/>
+          <rect x="70" y="267" width="172" height="92" rx="8" class="c-database" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(82 305) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="108" y="289" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128"><tspan x="108" dy="-10">Penyimpanan </tspan><tspan x="108" dy="20">lokal</tspan></text>
-          <text x="108" y="323" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="108" dy="-8">SQLite terenkripsi</tspan><tspan x="108" dy="16"> per perangkat</tspan></text>
+          <text data-node-label="" x="108" y="305" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128"><tspan x="108" dy="-10">Penyimpanan </tspan><tspan x="108" dy="20">lokal</tspan></text>
+          <text x="108" y="339" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="108" dy="-8">SQLite terenkripsi</tspan><tspan x="108" dy="16"> per perangkat</tspan></text>
         </g>
 
         <g id="node-lan-net" data-node-id="lan-net" data-node-label="Transport LAN" tabindex="0" role="button" aria-label="Focus Transport LAN, opg-net: TCP + mDNS, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="opg-net: TCP + mDNS" data-node-context="Architecture component" data-node-card="">
           <title>Transport LAN · opg-net: TCP + mDNS · Architecture component</title>
-          <rect x="70" y="443" width="172" height="72" rx="8" class="c-mask"/>
-          <rect x="70" y="443" width="172" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(82 471) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="70" y="459" width="172" height="72" rx="8" class="c-mask"/>
+          <rect x="70" y="459" width="172" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(82 487) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="108" y="471" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">Transport LAN</text>
-          <text x="108" y="495" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="108" dy="-8">opg-net: </tspan><tspan x="108" dy="16">TCP + mDNS</tspan></text>
+          <text data-node-label="" x="108" y="487" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">Transport LAN</text>
+          <text x="108" y="511" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="108" dy="-8">opg-net: </tspan><tspan x="108" dy="16">TCP + mDNS</tspan></text>
         </g>
 
-        <g id="node-tailscale" data-node-id="tailscale" data-node-label="Tailscale" tabindex="0" role="button" aria-label="Focus Tailscale, Jalur jarak jauh opsional, Pihak ketiga" aria-pressed="false" data-node-kind="external" data-node-sublabel="Jalur jarak jauh opsional" data-node-context="Pihak ketiga" data-node-card="">
-          <title>Tailscale · Jalur jarak jauh opsional · Pihak ketiga</title>
-          <rect x="322" y="261" width="172" height="72" rx="8" class="c-mask"/>
-          <rect x="322" y="261" width="172" height="72" rx="8" class="c-external" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(334 289) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-tailscale" data-node-id="tailscale" data-node-label="Tailscale" tabindex="0" role="button" aria-label="Focus Tailscale, Jalur jarak jauh opsional, Pihak ketiga eksternal (Tailscale)" aria-pressed="false" data-node-kind="external" data-node-sublabel="Jalur jarak jauh opsional" data-node-context="Pihak ketiga eksternal (Tailscale)" data-node-card="">
+          <title>Tailscale · Jalur jarak jauh opsional · Pihak ketiga eksternal (Tailscale)</title>
+          <rect x="322" y="277" width="172" height="72" rx="8" class="c-mask"/>
+          <rect x="322" y="277" width="172" height="72" rx="8" class="c-external" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(334 305) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="360" y="289" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">Tailscale</text>
-          <text x="360" y="313" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="360" dy="-8">Jalur jarak </tspan><tspan x="360" dy="16">jauh opsional</tspan></text>
+          <text data-node-label="" x="360" y="305" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="128">Tailscale</text>
+          <text x="360" y="329" class="t-muted" font-size="11" text-anchor="start" data-card-width="128"><tspan x="360" dy="-8">Jalur jarak </tspan><tspan x="360" dy="16">jauh opsional</tspan></text>
         </g>
 
         <g id="node-cli" data-node-id="cli" data-node-label="opg-cli" tabindex="0" role="button" aria-label="Focus opg-cli, Diagnosa &amp; kunci, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Diagnosa &amp; kunci" data-node-context="Architecture component" data-node-card="">
@@ -1426,93 +1428,93 @@ lan-selftest · dashboard-host → lan-net · self-test pairing &amp; mDNS — J
         </g>
 
         <!-- Connection labels -->
-        <g data-edge-from="parent-ui" data-edge-to="dashboard-host" data-edge-label="invoke perintah Tauri" data-edge-key="0" data-edge-id="ui-invoke">
-          <rect x="822" y="452" width="108" height="54" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
-          <text x="876" y="482" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="876" dy="-16">invoke </tspan><tspan x="876" dy="16">perintah </tspan><tspan x="876" dy="16">Tauri</tspan></text>
+        <g data-edge-from="parent-ui" data-edge-to="dashboard-host" data-edge-label="invoke Tauri (reauth aksi sensitif)" data-edge-key="0" data-edge-id="ui-invoke">
+          <rect x="822" y="468" width="108" height="54" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
+          <text x="876" y="498" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="876" dy="-16">invoke Tauri </tspan><tspan x="876" dy="16">(reauth aksi </tspan><tspan x="876" dy="16">sensitif)</tspan></text>
         </g>
-        <g data-edge-from="child-android" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status" data-edge-key="1" data-edge-detail="Pin sertifikat wajib; tanpa pin tersimpan koneksi tidak dijalankan." data-edge-id="android-sync">
-          <rect x="588" y="286.5" width="112" height="38" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
-          <text x="644" y="308.5" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="644" dy="-8">HTTPS /pair, /</tspan><tspan x="644" dy="16">rules, /status</tspan></text>
+        <g data-edge-from="child-android" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status, /focus" data-edge-key="1" data-edge-detail="Pin sertifikat dashboard wajib; token perangkat di header; tanpa pin sinkron gagal tertutup." data-edge-id="android-sync">
+          <rect x="561" y="294.5" width="166" height="38" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
+          <text x="644" y="316.5" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="644" dy="-8">HTTPS /pair, /rules, /</tspan><tspan x="644" dy="16">status, /focus</tspan></text>
         </g>
-        <g data-edge-from="child-ios" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status" data-edge-key="2" data-edge-id="ios-sync">
-          <rect x="660" y="237" width="112" height="38" rx="11" class="c-mask c-pill c-pill-default" data-pill-multiline=""/>
-          <text x="716" y="259" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="716" dy="-8">HTTPS /pair, /</tspan><tspan x="716" dy="16">rules, /status</tspan></text>
+        <g data-edge-from="child-ios" data-edge-to="dashboard-host" data-edge-label="HTTPS /pair, /rules, /status" data-edge-key="2" data-edge-detail="Pin sertifikat dashboard wajib; token Bearer di header; tanpa pin koneksi ditolak." data-edge-id="ios-sync">
+          <rect x="763" y="275.5" width="112" height="38" rx="11" class="c-mask c-pill c-pill-default" data-pill-multiline=""/>
+          <text x="819" y="297.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="819" dy="-8">HTTPS /pair, /</tspan><tspan x="819" dy="16">rules, /status</tspan></text>
         </g>
         <g data-edge-from="dashboard-host" data-edge-to="parent-store" data-edge-label="simpan state &amp; kunci" data-edge-key="3" data-edge-id="host-persist">
-          <rect x="514" y="460" width="104" height="38" rx="11" class="c-mask c-pill c-pill-default" data-pill-multiline=""/>
-          <text x="566" y="482" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="566" dy="-8">simpan state </tspan><tspan x="566" dy="16">&amp; kunci</tspan></text>
+          <rect x="514" y="476" width="104" height="38" rx="11" class="c-mask c-pill c-pill-default" data-pill-multiline=""/>
+          <text x="566" y="498" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="566" dy="-8">simpan state </tspan><tspan x="566" dy="16">&amp; kunci</tspan></text>
         </g>
-        <g data-edge-from="dashboard-host" data-edge-to="core-policy" data-edge-label="validasi aturan" data-edge-key="4" data-edge-id="host-policy">
-          <rect x="729.5" y="367.5" width="117" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
-          <text x="788" y="381.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="788" dy="0">validasi aturan</tspan></text>
+        <g data-edge-from="dashboard-host" data-edge-to="core-policy" data-edge-label="validasi aturan &amp; sesi fokus" data-edge-key="4" data-edge-detail="Payload aturan atau sesi fokus tidak valid ditolak; aturan lama tetap berlaku." data-edge-id="host-policy">
+          <rect x="923.5" y="322" width="124" height="38" rx="11" class="c-mask c-pill c-pill-default" data-pill-multiline=""/>
+          <text x="985.5" y="344" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="985.5" dy="-8">validasi aturan </tspan><tspan x="985.5" dy="16">&amp; sesi fokus</tspan></text>
         </g>
-        <g data-edge-from="android-shims" data-edge-to="core-policy" data-edge-label="evaluasi app, URL, panggilan" data-edge-key="5" data-edge-id="shim-policy">
-          <rect x="1044" y="191.5" width="112" height="38" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
-          <text x="1100" y="213.5" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1100" dy="-8">evaluasi app, </tspan><tspan x="1100" dy="16">URL, panggilan</tspan></text>
+        <g data-edge-from="android-shims" data-edge-to="core-policy" data-edge-label="evaluasi app, URL, panggilan, fokus" data-edge-key="5" data-edge-id="shim-policy">
+          <rect x="1027.5" y="199.5" width="145" height="38" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
+          <text x="1100" y="221.5" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1100" dy="-8">evaluasi app, URL, </tspan><tspan x="1100" dy="16">panggilan, fokus</tspan></text>
         </g>
         <g data-edge-from="android-shims" data-edge-to="core-detect" data-edge-label="parsing DNS &amp; klasifikasi gambar" data-edge-key="6" data-edge-id="shim-detect">
           <rect x="130" y="13" width="138" height="38" rx="11" class="c-mask c-pill c-pill-default" data-pill-multiline=""/>
           <text x="199" y="35" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="199" dy="-8">parsing DNS &amp; </tspan><tspan x="199" dy="16">klasifikasi gambar</tspan></text>
         </g>
         <g data-edge-from="child-android" data-edge-to="local-store" data-edge-label="buka &amp; tulis Storage" data-edge-key="7" data-edge-id="android-store">
-          <rect x="80" y="200.5" width="152" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
-          <text x="156" y="214.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="156" dy="0">buka &amp; tulis Storage</tspan></text>
+          <rect x="152" y="211.5" width="152" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="228" y="225.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="228" dy="0">buka &amp; tulis Storage</tspan></text>
         </g>
         <g data-edge-from="child-ios" data-edge-to="core-policy" data-edge-label="PolicyEngine (UniFFI)" data-edge-key="8" data-edge-id="ios-policy">
-          <rect x="906" y="286" width="159" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
-          <text x="985.5" y="300" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="985.5" dy="0">PolicyEngine (UniFFI)</tspan></text>
+          <rect x="808.5" y="203" width="159" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="888" y="217" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="888" dy="0">PolicyEngine (UniFFI)</tspan></text>
         </g>
-        <g data-edge-from="child-android" data-edge-to="tailscale" data-edge-label="fallback di luar LAN" data-edge-key="9" data-edge-detail="Node dinyalakan setelah LAN gagal berulang atau ada pekerjaan mendesak." data-edge-id="tailnet">
-          <rect x="252" y="189.5" width="152" height="22" rx="11" class="c-mask c-pill c-pill-dashed"/>
-          <text x="328" y="203.5" class="t-edge-dashed" font-size="11" font-weight="500" text-anchor="middle"><tspan x="328" dy="0">fallback di luar LAN</tspan></text>
+        <g data-edge-from="child-android" data-edge-to="tailscale" data-edge-label="egress jarak jauh via shim tsnet" data-edge-key="9" data-edge-detail="Dipakai setelah LAN gagal; request lewat node tsnet dan wajib cocok dengan SHA-256 pin sertifikat dashboard." data-edge-id="tailnet">
+          <rect x="382" y="196" width="138" height="38" rx="11" class="c-mask c-pill c-pill-dashed" data-pill-multiline=""/>
+          <text x="451" y="218" class="t-edge-dashed" font-size="11" font-weight="500" text-anchor="middle"><tspan x="451" dy="-8">egress jarak jauh </tspan><tspan x="451" dy="16">via shim tsnet</tspan></text>
         </g>
         <g data-edge-from="dashboard-host" data-edge-to="lan-net" data-edge-label="self-test pairing &amp; mDNS" data-edge-key="10" data-edge-detail="Jalur inti ini belum dipakai alur aplikasi; hanya diuji dari command dashboard." data-edge-id="lan-selftest">
-          <rect x="380" y="556" width="112" height="38" rx="11" class="c-mask c-pill c-pill-dashed" data-pill-multiline=""/>
-          <text x="436" y="578" class="t-edge-dashed" font-size="11" font-weight="500" text-anchor="middle"><tspan x="436" dy="-8">self-test </tspan><tspan x="436" dy="16">pairing &amp; mDNS</tspan></text>
+          <rect x="380" y="572" width="112" height="38" rx="11" class="c-mask c-pill c-pill-dashed" data-pill-multiline=""/>
+          <text x="436" y="594" class="t-edge-dashed" font-size="11" font-weight="500" text-anchor="middle"><tspan x="436" dy="-8">self-test </tspan><tspan x="436" dy="16">pairing &amp; mDNS</tspan></text>
         </g>
         <g data-edge-from="cli" data-edge-to="core-policy" data-edge-label="policy-check &amp; apply" data-edge-key="11" data-edge-id="cli-policy">
-          <rect x="1204" y="189.5" width="152" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
-          <text x="1280" y="203.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1280" dy="0">policy-check &amp; apply</tspan></text>
+          <rect x="1204" y="197.5" width="152" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="1280" y="211.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1280" dy="0">policy-check &amp; apply</tspan></text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Dashboard orang tua">
-          <rect data-graph-role="structural-frame-label-mask" x="296" y="407" width="113.4090436580645" height="17" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="300" y="419.175" class="t-cloud" font-size="10.5" textLength="105.4090436580645" lengthAdjust="spacingAndGlyphs" font-weight="600">Dashboard orang tua</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Perangkat orang tua (dashboard tepercaya)">
+          <rect data-graph-role="structural-frame-label-mask" x="296" y="423" width="233.14583105161284" height="17" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="300" y="435.175" class="t-cloud" font-size="10.5" textLength="225.14583105161284" lengthAdjust="spacingAndGlyphs" font-weight="600">Perangkat orang tua (dashboard tepercaya)</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Aplikasi anak">
-          <rect data-graph-role="structural-frame-label-mask" x="296" y="53" width="80.75355618709676" height="17" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="300" y="65.175" class="t-cloud" font-size="10.5" textLength="72.75355618709676" lengthAdjust="spacingAndGlyphs" font-weight="600">Aplikasi anak</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Perangkat anak (runtime yang dikelola)">
+          <rect data-graph-role="structural-frame-label-mask" x="296" y="53" width="216.818087316129" height="17" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="300" y="65.175" class="t-cloud" font-size="10.5" textLength="208.818087316129" lengthAdjust="spacingAndGlyphs" font-weight="600">Perangkat anak (runtime yang dikelola)</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="Pihak ketiga">
-          <rect data-graph-role="structural-frame-label-mask" x="296" y="235" width="75.31097494193547" height="17" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="300" y="247.175" class="t-cloud" font-size="10.5" textLength="67.31097494193547" lengthAdjust="spacingAndGlyphs" font-weight="600">Pihak ketiga</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="Pihak ketiga eksternal (Tailscale)">
+          <rect data-graph-role="structural-frame-label-mask" x="296" y="350" width="195.04776233548384" height="17" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="300" y="362.175" class="t-cloud" font-size="10.5" textLength="187.04776233548384" lengthAdjust="spacingAndGlyphs" font-weight="600">Pihak ketiga eksternal (Tailscale)</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="626" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="646" data-legend-width="93">
-            <rect x="40" y="637" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="646" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          <text x="40" y="642" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="662" data-legend-width="93">
+            <rect x="40" y="653" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="662" class="t-muted" font-size="10" font-weight="500">Frontend</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-x="155" data-legend-baseline="646" data-legend-width="87">
-            <rect x="155" y="637" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="646" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-x="155" data-legend-baseline="662" data-legend-width="87">
+            <rect x="155" y="653" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="177" y="662" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-x="264" data-legend-baseline="646" data-legend-width="93">
-            <rect x="264" y="637" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="286" y="646" class="t-muted" font-size="10" font-weight="500">Database</text>
+          <g data-legend-semantic-kind="database" data-legend-x="264" data-legend-baseline="662" data-legend-width="93">
+            <rect x="264" y="653" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="286" y="662" class="t-muted" font-size="10" font-weight="500">Database</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="379" data-legend-baseline="646" data-legend-width="93">
-            <rect x="379" y="637" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="401" y="646" class="t-muted" font-size="10" font-weight="500">Security</text>
+          <g data-legend-semantic-kind="security" data-legend-x="379" data-legend-baseline="662" data-legend-width="93">
+            <rect x="379" y="653" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="401" y="662" class="t-muted" font-size="10" font-weight="500">Security</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-x="494" data-legend-baseline="646" data-legend-width="93">
-            <rect x="494" y="637" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="516" y="646" class="t-muted" font-size="10" font-weight="500">External</text>
+          <g data-legend-semantic-kind="external" data-legend-x="494" data-legend-baseline="662" data-legend-width="93">
+            <rect x="494" y="653" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="516" y="662" class="t-muted" font-size="10" font-weight="500">External</text>
           </g>
         </g>
-      <text x="16" y="689" style="white-space: pre; font-size: 13px; fill: var(--text);">1. android-sync · child-android → dashboard-host — HTTPS /pair, /rules, /status — Pin sertifikat wajib; tanpa pin tersimpan koneksi tidak dijalankan.</text><text x="16" y="716" style="white-space: pre; font-size: 13px; fill: var(--text);">2. tailnet · child-android → tailscale — fallback di luar LAN — Node dinyalakan setelah LAN gagal berulang atau ada pekerjaan mendesak.</text><text x="16" y="743" style="white-space: pre; font-size: 13px; fill: var(--text);">3. lan-selftest · dashboard-host → lan-net — self-test pairing &amp; mDNS — Jalur inti ini belum dipakai alur aplikasi; hanya diuji dari command dashboard.</text></svg>
+      <text x="16" y="705" style="white-space: pre; font-size: 13px; fill: var(--text);">1. android-sync · child-android → dashboard-host — HTTPS /pair, /rules, /status, /focus — Pin sertifikat dashboard wajib; token perangkat di header; tanpa pin sinkron gagal te</text><text x="16" y="724" style="white-space: pre; font-size: 13px; fill: var(--text);">rtutup.</text><text x="16" y="751" style="white-space: pre; font-size: 13px; fill: var(--text);">2. ios-sync · child-ios → dashboard-host — HTTPS /pair, /rules, /status — Pin sertifikat dashboard wajib; token Bearer di header; tanpa pin koneksi ditolak.</text><text x="16" y="778" style="white-space: pre; font-size: 13px; fill: var(--text);">3. host-policy · dashboard-host → core-policy — validasi aturan &amp; sesi fokus — Payload aturan atau sesi fokus tidak valid ditolak; aturan lama tetap berlaku.</text><text x="16" y="805" style="white-space: pre; font-size: 13px; fill: var(--text);">4. tailnet · child-android → tailscale — egress jarak jauh via shim tsnet — Dipakai setelah LAN gagal; request lewat node tsnet dan wajib cocok dengan SHA-256 pin sertifikat d</text><text x="16" y="824" style="white-space: pre; font-size: 13px; fill: var(--text);">ashboard.</text><text x="16" y="851" style="white-space: pre; font-size: 13px; fill: var(--text);">5. lan-selftest · dashboard-host → lan-net — self-test pairing &amp; mDNS — Jalur inti ini belum dipakai alur aplikasi; hanya diuji dari command dashboard.</text></svg>
