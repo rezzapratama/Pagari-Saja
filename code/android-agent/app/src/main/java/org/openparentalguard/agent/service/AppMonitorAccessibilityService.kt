@@ -227,13 +227,15 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         if (decision.action != AppAction.CLOSE) return false
         Log.d(TAG, "Sending $pkg home: ${decision.reason}")
         warnIfDue(pkg, usedMs)
-        startActivity(BlockActivity.intent(this, decision.reason.toString().lowercase(), pkg))
-        BlockedCategories.record(this, decision.reason.toString())
         if (performGlobalAction(GLOBAL_ACTION_HOME)) {
             EnforcementFailures.resolve("home_failed", pkg)
         } else {
             EnforcementFailures.report("home_failed", pkg)
         }
+        // Start after HOME settles so the launcher does not cover the block explanation.
+        val intent = BlockActivity.intent(this, decision.reason.toString().lowercase(), pkg)
+        handler.postDelayed({ startActivity(intent) }, BLOCK_ACTIVITY_DELAY_MS)
+        BlockedCategories.record(this, decision.reason.toString())
         return true
     }
 
@@ -417,6 +419,7 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         }
 
         private const val TAG = "AppMonitorService"
+        private const val BLOCK_ACTIVITY_DELAY_MS = 400L
         /// Aplikasi obrolan AI yang boleh memicu bukti tangkapan layar.
         private val AI_CHAT_APPS = setOf(
             "com.openai.chatgpt",
