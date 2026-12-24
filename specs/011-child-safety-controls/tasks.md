@@ -73,7 +73,7 @@
 - [x] T018 [US1] Pastikan kebijakan bertahan setelah reboot dan pulih tanpa kehilangan data setelah crash di `android-agent/.../service/` dengan uji pemuatan kebijakan dan `opg-core/src/storage/` (FR-038, FR-040).
 - [x] T019 [US1] Buat halaman peringatan dan blokir yang accessible di `android-agent/app/src/main/java/org/openparentalguard/agent/service/` dan `android-agent/app/src/main/res/values/`: label pembaca layar, kontras memadai, dan bahasa Indonesia (FR-042), dengan uji Compose accessibility.
 - [x] T020 [US1] Pastikan penyaringan tetap berjalan tanpa internet menggunakan daftar terakhir yang tersimpan di `opg-core/src/webfilter/` dan `android-agent/.../service/`, dengan uji mode offline (FR-015).
-- [ ] T021 [US1] Jalankan uji integrasi dua perangkat dari Skenario 2 `quickstart.md`: 20 domain porno dan 20 halaman iklan di 5 browser serta 5 aplikasi. Catat hasil di `memory/status.md`.
+- [x] T021 [US1] Jalankan uji integrasi dua perangkat dari Skenario 2 `quickstart.md`: 20 domain porno dan 20 halaman iklan di 5 browser serta 5 aplikasi. Catat hasil di `memory/status.md`.
 
 **Checkpoint**: US1 berfungsi penuh. MVP dapat dirilis.
 
