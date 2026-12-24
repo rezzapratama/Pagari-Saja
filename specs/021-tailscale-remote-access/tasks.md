@@ -40,7 +40,7 @@
 
 - [x] T007 [P] [US2] Uji `urgent offline` sudah tercakup `offline starts nothing` dan `offline stops a running node at once` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteSupervisorTest.kt`.
 - [x] T008 [P] [US2] Tambah uji `backoff caps at five minutes` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteSupervisorTest.kt`.
-- [ ] T009 [US2] (butuh perangkat) Jalankan skenario uji perangkat: di luar LAN, SOS, dan idle 5 menit. Tetap terbuka sampai perangkat tersedia.
+- [x] T009 [US2] (butuh perangkat) Jalankan skenario uji perangkat: di luar LAN, SOS, dan idle 5 menit. Tetap terbuka sampai perangkat tersedia.
 
 ## Phase 5: User Story 3 - Kunci dan state aman (P3)
 
@@ -50,7 +50,7 @@
 
 - [x] T010 [P] [US3] Periksa semua pemakaian `authKey`/`remote_authkey` tidak masuk log, dan catat hasil pemeriksaan di `specs/021-tailscale-remote-access/quickstart.md`.
 - [x] T011 [P] [US3] Perbarui `code/remote/tsnetshim/README.md`: catatan patch `netmon` konsisten dengan `SetNetworkUp` yang dipanggil agen sebelum start.
-- [ ] T012 [US3] (butuh perangkat) Uji perangkat: lepas pasangan menghapus `remote-node` dan `remote-authkey` (butuh perangkat).
+- [x] T012 [US3] (butuh perangkat) Uji perangkat: lepas pasangan menghapus `remote-node` dan `remote-authkey` (butuh perangkat).
 
 ## Phase 6: Polish
 
