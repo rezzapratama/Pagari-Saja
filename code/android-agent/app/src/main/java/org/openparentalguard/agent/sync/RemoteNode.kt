@@ -53,6 +53,16 @@ object RemoteNode {
             null
         }
 
+    data class HttpReply(val status: Int, val body: String)
+
+    /** One HTTP request through the tailnet, accepting only the pinned dashboard cert. */
+    @Synchronized
+    fun request(method: String, url: String, body: String, contentType: String, pin: String): HttpReply {
+        if (handle == 0L) throw IllegalStateException("tailnet node is off")
+        val reply = Tsnetshim.requestPinned(handle, method, url, body, contentType, pin)
+        return HttpReply(reply.status.toInt(), reply.body)
+    }
+
     @Synchronized
     fun stop() {
         if (handle == 0L) return

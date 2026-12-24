@@ -6,6 +6,9 @@ package tsnetshim
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/tls"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -153,6 +156,13 @@ func Probe(handle int64, address string) (string, error) {
 	return conn.RemoteAddr().String(), nil
 }
 
+// Reply is one HTTP response through the tailnet. Status is returned even
+// for non-2xx so the client can read a release body on 410.
+type Reply struct {
+	Status int
+	Body   string
+}
+
 // Get fetches url through the tailnet and returns the body.
 func Get(handle int64, url string) (string, error) {
 	return do(handle, http.MethodGet, url, "", "")
@@ -161,6 +171,66 @@ func Get(handle int64, url string) (string, error) {
 // Post sends body through the tailnet and returns the response body.
 func Post(handle int64, url, body, contentType string) (string, error) {
 	return do(handle, http.MethodPost, url, body, contentType)
+}
+
+// RequestPinned performs one HTTP request through the tailnet and accepts the
+// dashboard certificate only when its SHA-256 matches pin.
+func RequestPinned(handle int64, method, url, body, contentType, pin string) (*Reply, error) {
+	mu.Lock()
+	node := nodes[handle]
+	mu.Unlock()
+	if node == nil {
+		return nil, errors.New("unknown node")
+	}
+	pin = strings.ToLower(strings.TrimSpace(pin))
+	if len(pin) != sha256.Size*2 {
+		return nil, errors.New("certificate pin required")
+	}
+	if _, err := hex.DecodeString(pin); err != nil {
+		return nil, errors.New("certificate pin invalid")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, method, url, strings.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
+	}
+	tr := &http.Transport{
+		DialContext:       node.srv.Dial,
+		ForceAttemptHTTP2: true,
+		TLSClientConfig: &tls.Config{
+			// The dashboard cert is self-signed; the pin below replaces the trust store.
+			InsecureSkipVerify: true,
+			VerifyConnection: func(cs tls.ConnectionState) error {
+				if len(cs.PeerCertificates) == 0 {
+					return errors.New("empty certificate chain")
+				}
+				if !pinMatchesDER(cs.PeerCertificates[0].Raw, pin) {
+					return errors.New("certificate pin mismatch")
+				}
+				return nil
+			},
+		},
+	}
+	defer tr.CloseIdleConnections()
+	resp, err := (&http.Client{Transport: tr}).Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	out, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil {
+		return nil, err
+	}
+	return &Reply{Status: resp.StatusCode, Body: string(out)}, nil
+}
+
+func pinMatchesDER(der []byte, pin string) bool {
+	sum := sha256.Sum256(der)
+	return hex.EncodeToString(sum[:]) == pin
 }
 
 func do(handle int64, method, url, body, contentType string) (string, error) {

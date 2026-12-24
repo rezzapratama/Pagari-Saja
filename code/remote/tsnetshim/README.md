@@ -41,7 +41,11 @@ app sandbox hides host details from Go:
 ## Shim surface
 
 `Start(dir, authKey, hostname, controlURL)`, `Stop(handle)`, `Status(handle)`,
-`Probe(handle, address)`, `Get(handle, url)`, `Post(handle, url, body, contentType)`.
+`Probe(handle, address)`, `Get(handle, url)`, `Post(handle, url, body, contentType)`,
+`RequestPinned(handle, method, url, body, contentType, pin)` returning status and
+body. `RequestPinned` verifies the dashboard's self-signed certificate against
+the pairing pin inside the tailnet HTTP client; non-2xx statuses come back in
+`Reply.Status` so `/rules` can read a release body on 410.
 Auth keys are never logged. The key may be empty when stored state already
 authenticated the node. The state directory belongs under `noBackupFilesDir`.
 
