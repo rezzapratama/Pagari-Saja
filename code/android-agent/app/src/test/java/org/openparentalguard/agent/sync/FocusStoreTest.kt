@@ -66,4 +66,22 @@ class FocusStoreTest {
         FocusStore.save(prefs, all, 0)
         assertEquals(all, FocusStore.load(prefs))
     }
+
+    @Test fun `remaining time follows the active session and drops when gone`() {
+        val prefs = FakePrefs()
+        assertEquals(0L, FocusStore.remainingMs(prefs, 1_300_000uL, 5_000uL))
+
+        FocusStore.save(prefs, session(), 5_000)
+        assertEquals(300_000L, FocusStore.remainingMs(prefs, 1_300_000uL, 5_000uL))
+        assertEquals(0L, FocusStore.remainingMs(prefs, 1_700_000uL, 5_000uL))
+
+        FocusStore.clear(prefs)
+        assertEquals(0L, FocusStore.remainingMs(prefs, 1_300_000uL, 5_000uL))
+    }
+
+    @Test fun `remaining time is zero for a broken session`() {
+        val prefs = FakePrefs()
+        prefs.putString("session", "{bukan json")
+        assertEquals(0L, FocusStore.remainingMs(prefs, 1_300_000uL, 5_000uL))
+    }
 }

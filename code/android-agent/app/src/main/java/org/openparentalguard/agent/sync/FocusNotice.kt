@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.text.format.DateUtils
 import org.openparentalguard.agent.R
+import org.openparentalguard.agent.ui.BlockActivity
 import uniffi.opg_core.focusRemainingMs
 import uniffi.opg_core.focusReminderDue
 
@@ -26,6 +27,7 @@ object FocusNotice {
         if (session == null) {
             manager.cancel(ONGOING_ID)
             manager.cancel(REMINDER_ID)
+            BlockActivity.dismissActiveFocus()
             return
         }
         val nowMs = System.currentTimeMillis().toULong()
@@ -35,6 +37,7 @@ object FocusNotice {
         if (remaining == 0uL) {
             FocusStore.setStatus(prefs, "finished")
             manager.cancel(ONGOING_ID)
+            BlockActivity.dismissActiveFocus()
             return
         }
         if (!manager.areNotificationsEnabled()) return
