@@ -1,10 +1,12 @@
 package org.openparentalguard.agent
 
+import android.Manifest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openparentalguard.agent.remote.CameraSnapshot
@@ -12,6 +14,9 @@ import org.openparentalguard.agent.remote.CameraSnapshot
 /** The real camera path: one JPEG still, never a stream. */
 @RunWith(AndroidJUnit4::class)
 class CameraSnapshotTest {
+    @Before
+    fun grantCameraPermission() = grantRuntimePermission(Manifest.permission.CAMERA)
+
     @Test
     fun capturesOneJpeg() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
