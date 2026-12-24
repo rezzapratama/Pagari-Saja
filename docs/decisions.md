@@ -251,4 +251,4 @@ kerja sesi tetap lokal di `local/ai/memory/`.
 ## 2026-12-11 — Adopted Anchor memory discipline
 **Why:** keep agent memory verifiable and prevent re-litigating settled choices.
 **Impact:** memory ledger + @meta anchors + integrity hooks are now in effect.
-**Status:** active
+**Status:** superseded (2026-12-25: memory_lint.py, docs/anchor-anchors-spec.md, dan integrity hook tidak ada di repo)
