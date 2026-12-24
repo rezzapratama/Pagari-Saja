@@ -5,6 +5,7 @@ import android.net.VpnService
 import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
+import java.io.IOException
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -203,10 +204,10 @@ object SyncClient {
                 val retry = remoteRetryTarget(lanOk, remote.isUp, remoteHost, token, port, pinned)
                 if (retry != null) {
                     try {
-                        if (pullRules(retry.host, retry.port, retry.token, retry.pin, context)) {
+                        if (pullRules(retry.host, retry.port, retry.token, retry.pin, context, viaNode = true)) {
                             applyDeviceOwnerPolicies(context)
                             policiesApplied = true
-                            pushStatus(retry.host, retry.port, retry.token, retry.pin, context, DeviceOwnerTier.tier(context, hasReleaseCode))
+                            pushStatus(retry.host, retry.port, retry.token, retry.pin, context, DeviceOwnerTier.tier(context, hasReleaseCode), viaNode = true)
                             syncFocus(context)
                         }
                         remote.remoteTrafficOk()
@@ -291,21 +292,24 @@ object SyncClient {
         context: Context,
         tier: String,
         permission: PermissionMonitor.Result? = null,
+        viaNode: Boolean = false,
     ) {
         val accessibilityOn = AppMonitorAccessibilityService.isOn(context)
         if (accessibilityOn) EnforcementFailures.resolve("accessibility_off")
         else EnforcementFailures.report("accessibility_off")
-        val conn = (URL("https://$host:$port/status").openConnection() as HttpURLConnection).apply {
+        val conn = if (viaNode) null else (URL("https://$host:$port/status").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
             connectTimeout = 5000
             readTimeout = 5000
             setRequestProperty("Content-Type", "application/json")
         }
-        TlsPinning.applyPinned(conn, pin)
-        // Fail here while the dashboard is unreachable (the phone is away from home),
-        // before reading usage stats and the call/SMS/contact providers for nothing.
-        conn.connect()
+        if (conn != null) {
+            TlsPinning.applyPinned(conn, pin)
+            // Fail here while the dashboard is unreachable (the phone is away from home),
+            // before reading usage stats and the call/SMS/contact providers for nothing.
+            conn.connect()
+        }
         val fg = RulesStore.lastForegroundPackage ?: ""
         val usageMs = UsageStatsReader.todayTotalForegroundMs(context)
         val weekly = UsageStatsReader.last7DaysUsage(context)
@@ -352,8 +356,13 @@ object SyncClient {
             permissionHealth = health.snapshot?.let { JSONObject(it) },
             permissionAlert = health.alert?.let { alertJson(it) },
         )
-        OutputStreamWriter(conn.outputStream).use { it.write(body) }
-        conn.inputStream.use { it.readBytes() }
+        if (viaNode) {
+            val reply = RemoteNode.request("POST", "https://$host:$port/status", body, "application/json", pin)
+            if (reply.status !in 200..299) throw IOException("dashboard returned ${reply.status}")
+        } else {
+            OutputStreamWriter(conn!!.outputStream).use { it.write(body) }
+            conn.inputStream.use { it.readBytes() }
+        }
         // Counted only once the dashboard took it: a failed comms push (e.g. network
         // not up yet right after boot) is retried next tick, not 5 minutes later.
         pushes++
@@ -452,29 +461,51 @@ object SyncClient {
         }
     }
 
-    private fun pullRules(host: String, port: Int, token: String, pin: String, context: Context): Boolean {
+    private fun pullRules(
+        host: String,
+        port: Int,
+        token: String,
+        pin: String,
+        context: Context,
+        viaNode: Boolean = false,
+    ): Boolean {
         // token is server-generated hex (gen_token), so it needs no query escaping.
-        val conn = (URL("https://$host:$port/rules?token=$token").openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 5000
-            readTimeout = 5000
+        val url = "https://$host:$port/rules?token=$token"
+        val status: Int
+        val body: String
+        if (viaNode) {
+            val reply = RemoteNode.request("GET", url, "", "", pin)
+            status = reply.status
+            body = reply.body
+        } else {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 5000
+                readTimeout = 5000
+            }
+            TlsPinning.applyPinned(conn, pin)
+            status = conn.responseCode
+            body = if (status == HttpURLConnection.HTTP_GONE) {
+                conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            } else {
+                conn.inputStream.bufferedReader().use { it.readText() }
+            }
         }
-        TlsPinning.applyPinned(conn, pin)
-        if (conn.responseCode == HttpURLConnection.HTTP_GONE) {
-            val body = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+        if (status == HttpURLConnection.HTTP_GONE) {
             val code = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_RELEASE_CODE, null)
             if (SyncProtocol.isRelease(body, code) && code != null) {
                 // Jangan hapus apa pun sebelum dashboard mengonfirmasi laporan.
-                if (ReleaseGate.mayWipe(reportRelease(host, port, token, code, pin, context))) {
+                if (ReleaseGate.mayWipe(reportRelease(host, port, token, code, pin, context, viaNode))) {
                     unpairedByParent(context)
                     return false
                 }
                 return true
             }
+            throw IOException("dashboard returned $status")
         }
-        val response = conn.inputStream.bufferedReader().use { it.readText() } // throws on any other error
-        if (applyRules(response, context)) {
-            RulesStore.saveRules(context, response)
+        if (status !in 200..299) throw IOException("dashboard returned $status")
+        if (applyRules(body, context)) {
+            RulesStore.saveRules(context, body)
         }
         return true
     }
@@ -483,7 +514,15 @@ object SyncClient {
      * Kirim laporan terakhir ke dashboard. True hanya bila dashboard menyimpannya.
      * Gagal berarti data tetap utuh dan sinkronisasi berikutnya mencoba lagi.
      */
-    private fun reportRelease(host: String, port: Int, token: String, code: String, pin: String, context: Context): Boolean {
+    private fun reportRelease(
+        host: String,
+        port: Int,
+        token: String,
+        code: String,
+        pin: String,
+        context: Context,
+        viaNode: Boolean = false,
+    ): Boolean {
         return try {
             val report = ReleaseReport(
                 childId = DeviceIdentity.childId(context),
@@ -493,17 +532,22 @@ object SyncClient {
                 reason = ReleaseReason.OWNER_RELEASE,
             )
             val body = encodeReleaseReport(report)
-            val conn = (URL("https://$host:$port/release?token=$token&code=$code").openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                doOutput = true
-                connectTimeout = 5000
-                readTimeout = 5000
-                setRequestProperty("Content-Type", "application/json")
+            val url = "https://$host:$port/release?token=$token&code=$code"
+            val ok = if (viaNode) {
+                RemoteNode.request("POST", url, body.toString(Charsets.UTF_8), "application/json", pin).status == HttpURLConnection.HTTP_OK
+            } else {
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    doOutput = true
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                    setRequestProperty("Content-Type", "application/json")
+                }
+                TlsPinning.applyPinned(conn, pin)
+                conn.outputStream.use { it.write(body) }
+                conn.responseCode == HttpURLConnection.HTTP_OK
             }
-            TlsPinning.applyPinned(conn, pin)
-            conn.outputStream.use { it.write(body) }
-            val ok = conn.responseCode == HttpURLConnection.HTTP_OK
-            if (!ok) Log.w(TAG, "Release report refused: ${conn.responseCode}")
+            if (!ok) Log.w(TAG, "Release report refused")
             ok
         } catch (e: Exception) {
             LastErrorStore.record(e.javaClass.simpleName)
