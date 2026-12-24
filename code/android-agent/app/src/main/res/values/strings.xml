@@ -125,7 +125,7 @@
     <string name="diag_label_pairing_status">Status pairing</string>
     <string name="diag_label_last_error">Galat terakhir</string>
     <string name="diag_label_report_time">Waktu laporan</string>
-    <string name="app_limit_five_minutes">Waktu aplikasi ini tinggal 5 menit.</string>
+    <string name="app_limit_almost_up">Waktu aplikasi ini hampir habis.</string>
     <string name="remote_session_title">Sesi jarak jauh aktif</string>
     <string name="remote_session_text">Orang tua membuka %1$s. Sesi berakhir otomatis.</string>
     <string name="remote_session_channel">Sesi jarak jauh</string>
