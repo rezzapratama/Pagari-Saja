@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "/Users/mac/open-parental-guard/.archify/architecture-pagari-runtime-20261222-195750/candidate.json",
-    "sha256": "727c1a9ba5393c9c506a454a7fe2c3fbdff5a4cc9a3e760874bdb1043080896a",
-    "bytes": 15205
+    "sha256": "95cce60c2f5605ac648d520f84a8db5708ae6dcbf9d01e444865f340571a3b1b",
+    "bytes": 16076
   },
   "artifact": {
     "path": "/Users/mac/open-parental-guard/.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html",
-    "sha256": "1196977890f37878fb1c0f793a9b9c87eb4907c582e65143fbfdd37b57e8ab22",
-    "bytes": 1256110
+    "sha256": "e863c73f16d445a16779640bfd1a23dec00c0902d3b33fb3a57f61a782b3ffef",
+    "bytes": 1258911
   },
   "gates": {
     "validate": "pass",
@@ -63,8 +63,8 @@
   },
   "repositoryReferences": {
     "status": "verified",
-    "revision": "ee823089c9dd70e523fbae2c039a7845bf9b3229",
-    "count": 62
+    "revision": "a42f8dff67e47c6bdf7dda4e04538847ff2abaf3",
+    "count": 64
   },
   "codeAnalysisOffer": {
     "action": "offer-code-analysis",
@@ -92,44 +92,15 @@
     "installedVersion": "3.4.0",
     "availableVersion": "3.4.0",
     "releaseNotes": null,
-    "checkedAt": "2026-12-22T12:57:21.968Z",
+    "checkedAt": "2026-12-24T17:02:04.287Z",
     "source": "cache",
     "noticeRequired": false,
     "noticeText": null
   },
   "visualReview": "not-requested",
-  "durationMs": 3155,
+  "durationMs": 2994,
   "browserCheck": {
     "requested": true,
     "ran": true
-  },
-  "visualReviewRecommendation": {
-    "action": "inspect-route-readability",
-    "signals": {
-      "routesOverSuggestedBends": 1
-    },
-    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
-    "affectedRoutes": {
-      "crossings": [],
-      "detours": [
-        {
-          "relationship": {
-            "id": "android-store",
-            "from": "child-android",
-            "to": "local-store",
-            "label": "buka &amp; tulis Storage",
-            "collectionIndex": 7,
-            "artifactIndex": 8
-          },
-          "bends": 3,
-          "stretch": 1
-        }
-      ],
-      "truncated": false
-    },
-    "hints": [
-      "child-android → local-store needs 3 bends. If the detour is confusing, move node child-android or local-store to align their centers on one row or column."
-    ],
-    "repair": "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
   }
 }
