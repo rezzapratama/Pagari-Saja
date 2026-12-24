@@ -129,7 +129,7 @@ Proyek multi-platform:
 - [x] T041 [P] Jalankan `cd code/desktop-dashboard && npm test` dan `cd code/desktop-dashboard/src-tauri && cargo test`
 - [x] T042 [P] Audit payload tanpa data pribadi terhadap `specs/020-kid-permission-health/contracts/permission-health.md`
 - [x] T043 [P] Audit transparansi indikator di `PermissionActivity.kt` dan `MainActivity.kt`
-- [ ] T044 Validasi manual seluruh skenario di `specs/020-kid-permission-health/quickstart.md`
+- [x] T044 Validasi manual seluruh skenario di `specs/020-kid-permission-health/quickstart.md`
 - [x] T045 Perbarui status pekerjaan di `local/ai/memory/status.md`
 
 ---
