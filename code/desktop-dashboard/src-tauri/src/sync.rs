@@ -1521,6 +1521,17 @@ impl SyncState {
         self.content_results.remove(id)
     }
 
+    /// Drops a pending reveal and any unrevealed body when the dashboard locks.
+    pub fn drop_content_access(&mut self) {
+        self.content_results.clear();
+        let _ = save_then_keep(
+            &mut self.store,
+            "content-request.json",
+            None,
+            &mut self.content_request,
+        );
+    }
+
     pub fn set_keywords(&mut self, keywords: Vec<String>) -> Result<(), String> {
         save_then_keep(
             &mut self.store,
@@ -3554,6 +3565,29 @@ mod tests {
         s.record_content_result(right).unwrap();
         assert_eq!(s.take_content_result(&request.id).unwrap().text, "rahasia");
         assert!(s.take_content_result(&request.id).is_none());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dropping_content_access_clears_request_and_unrevealed_body() {
+        let (mut s, dir) = fresh_state("content-lock");
+        s.set_message_content_consent(true).unwrap();
+        let request = s
+            .request_content(
+                "dev_1",
+                opg_core::events::content::ContentKind::Sms,
+                "sms:1",
+            )
+            .unwrap();
+        s.record_content_result(
+            opg_core::events::content::ContentResult::new(&request.id, "rahasia").unwrap(),
+        )
+        .unwrap();
+        s.drop_content_access();
+        assert!(s.take_content_result(&request.id).is_none());
+        assert!(!try_rules_json(&s, "dev_1")
+            .unwrap()
+            .contains("content_request"));
         let _ = fs::remove_dir_all(&dir);
     }
 

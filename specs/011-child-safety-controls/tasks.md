@@ -154,7 +154,7 @@
 
 ### Implementation
 
-- [ ] T042 [US5] Kumpulkan metadata notifikasi per aplikasi (dengan sakelar) dan metadata panggilan/SMS (nomor, waktu, durasi, jenis) di `android-agent/.../service/` dan `opg-core/src/events/`. Sembunyikan isi pesan secara bawaan. Tampilkan isi hanya setelah kredensial, lalu catat akses. Simpan lokal dan terenkripsi dengan retensi 30 hari (FR-045, FR-046, FR-047, FR-052), dengan uji akses tercatat.
+- [x] T042 [US5] Kumpulkan metadata notifikasi per aplikasi (dengan sakelar) dan metadata panggilan/SMS (nomor, waktu, durasi, jenis) di `android-agent/.../service/` dan `opg-core/src/events/`. Sembunyikan isi pesan secara bawaan. Tampilkan isi hanya setelah kredensial, lalu catat akses. Simpan lokal dan terenkripsi dengan retensi 30 hari (FR-045, FR-046, FR-047, FR-052), dengan uji akses tercatat.
 - [x] T043 [US5] Implementasikan sesi remote kamera, mikrofon, dan layar dengan kredensial, batas waktu, berhenti otomatis, dan log sesi (waktu, jenis, durasi, hasil) di `opg-core/src/session.rs`, `opg-net/src/`, dan `android-agent/.../remote/` (folder baru), dengan uji sesi berakhir saat izin dicabut (FR-048, FR-049, FR-050).
 - [x] T044 [US5] Tampilkan sesi aktif ke anak dalam mode normal dan pilih kamera depan/belakang selama sesi di dashboard serta `android-agent/.../remote/` (FR-051, FR-054).
 - [x] T045 [US5] Implementasikan mode senyap dengan persetujuan wali yang tercatat dan dapat dicabut. Jangan sembunyikan indikator OS di `opg-core/src/storage/` dan `android-agent/.../service/`, dengan uji consent wajib (FR-004, FR-053).

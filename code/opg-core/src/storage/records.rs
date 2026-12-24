@@ -219,7 +219,9 @@ impl RecordInput {
         }
         let value: serde_json::Value =
             serde_json::from_str(&self.payload_json).map_err(|_| StorageError::InvalidRecord)?;
-        if !value.is_object() || has_forbidden_key(&value) {
+        // Notification content is the one encrypted record allowed a top-level body.
+        let allow_body = self.kind == RecordKind::NotificationRecord;
+        if !value.is_object() || has_forbidden_key(&value, allow_body) {
             return Err(StorageError::InvalidRecord);
         }
         Ok(())
@@ -238,12 +240,13 @@ impl Record {
     }
 }
 
-fn has_forbidden_key(value: &serde_json::Value) -> bool {
+fn has_forbidden_key(value: &serde_json::Value, allow_top_body: bool) -> bool {
     match value {
-        serde_json::Value::Object(map) => map
-            .iter()
-            .any(|(key, value)| FORBIDDEN_KEYS.contains(&key.as_str()) || has_forbidden_key(value)),
-        serde_json::Value::Array(items) => items.iter().any(has_forbidden_key),
+        serde_json::Value::Object(map) => map.iter().any(|(key, value)| {
+            let allowed = allow_top_body && key == "body";
+            (!allowed && FORBIDDEN_KEYS.contains(&key.as_str())) || has_forbidden_key(value, false)
+        }),
+        serde_json::Value::Array(items) => items.iter().any(|item| has_forbidden_key(item, false)),
         _ => false,
     }
 }
@@ -308,6 +311,22 @@ mod tests {
                 Err(StorageError::InvalidRecord)
             );
         }
+    }
+
+    #[test]
+    fn only_notification_records_may_store_a_top_level_body() {
+        let mut record = input("ntf:pkg:1", r#"{"package":"pkg","body":"hi"}"#);
+        record.kind = RecordKind::NotificationRecord;
+        record.validate(NOW).unwrap();
+
+        let mut nested = input("ntf:pkg:2", r#"{"package":"pkg","detail":{"body":"hi"}}"#);
+        nested.kind = RecordKind::NotificationRecord;
+        assert_eq!(nested.validate(NOW), Err(StorageError::InvalidRecord));
+
+        assert_eq!(
+            input("event:1", r#"{"package":"pkg","body":"hi"}"#).validate(NOW),
+            Err(StorageError::InvalidRecord)
+        );
     }
 
     #[test]

@@ -2,7 +2,10 @@
 
 # Message content access (T042)
 
-Status: design only. No message body is collected today.
+Status: implemented. Isi notifikasi disimpan terenkripsi sebagai
+`NotificationRecord` hanya saat consent aktif (retensi 30 hari, dihapus saat
+consent mati atau unpair); isi SMS dibaca dari provider saat diminta dan tidak
+ditulis ke penyimpanan anak.
 
 ## Goal
 

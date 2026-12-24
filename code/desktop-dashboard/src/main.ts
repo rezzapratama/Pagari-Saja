@@ -706,6 +706,11 @@ async function refreshCapabilities() {
 async function lockNow() {
   // An open dialog must not stay on screen over the lock screen; closing it cancels.
   document.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach((dialog) => dialog.close());
+  window.clearTimeout(contentPoll);
+  const contentPanel = document.querySelector<HTMLElement>("#content-result");
+  if (contentPanel) contentPanel.hidden = true;
+  const contentBody = document.querySelector("#content-result-text");
+  if (contentBody) contentBody.textContent = "";
   // Fails only if Rust is already locked, which is where this is going anyway.
   await invoke("lock_dashboard").catch(() => undefined);
   await showLockScreen();
@@ -1423,6 +1428,7 @@ function pollContent(id: string, expiresAt: number) {
     );
     if (result) {
       showContent(result.ok ? result.text + (result.truncated ? "\n\n[isi dipotong]" : "") : "Perangkat menolak permintaan.");
+      refreshAuditLog();
       return;
     }
     if (Date.now() >= expiresAt) {
