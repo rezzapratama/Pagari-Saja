@@ -18,6 +18,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Location reporting + dashboard-side geofencing. Background is required
          ("Allow all the time"): the sync FGS now declares the location type while the
          parent has location on, but "all the time" is still requested so samples keep
@@ -41,6 +42,10 @@
     <queries>
         <intent>
             <action android:name="android.settings.ACCESSIBILITY_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
         </intent>
     </queries>
     <!-- Enabled accessibility services are auto-rebound by the system after reboot, and

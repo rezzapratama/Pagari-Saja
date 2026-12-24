@@ -76,9 +76,12 @@ impl PolicyEngine {
         if expected_version != state.version {
             return Err(PolicyError::VersionConflict);
         }
+        let changed = state.rules != rules;
         state.rules = rules;
         state.domain_matcher = domain_matcher;
-        state.downtime_latch = None;
+        if changed {
+            state.downtime_latch = None;
+        }
         state.version = state.version.saturating_add(1);
         Ok(state.version)
     }
@@ -390,6 +393,23 @@ mod tests {
         engine
             .replace_rules_json(r#"{"keywords": ["judi"]}"#.into())
             .expect("payload valid harus diterima");
+        assert_eq!(engine.lock().downtime_latch, None);
+    }
+
+    #[test]
+    fn identical_versioned_sync_keeps_latch_until_rules_change() {
+        let engine = PolicyEngine::new();
+        engine
+            .apply_rules_json_versioned(r#"{"keywords": ["judi"]}"#.into(), 0)
+            .unwrap();
+        engine.lock().downtime_latch = Some(42);
+        engine
+            .apply_rules_json_versioned(r#"{"keywords": ["judi"]}"#.into(), 1)
+            .unwrap();
+        assert_eq!(engine.lock().downtime_latch, Some(42));
+        engine
+            .apply_rules_json_versioned(r#"{"keywords": ["porno"]}"#.into(), 2)
+            .unwrap();
         assert_eq!(engine.lock().downtime_latch, None);
     }
 

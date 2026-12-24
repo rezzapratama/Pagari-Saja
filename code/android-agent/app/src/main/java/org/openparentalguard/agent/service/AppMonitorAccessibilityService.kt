@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Handler
@@ -183,8 +184,24 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         return apps.ifEmpty { listOfNotNull(rootInActiveWindow?.packageName?.toString() ?: RulesStore.lastForegroundPackage) }
     }
 
+    /** True for system surfaces that must never be closed, or leaving a blocked app would loop. */
+    private fun isSystemSurface(pkg: String): Boolean {
+        if (pkg in setOf(
+                "com.android.systemui",
+                "com.android.vpndialogs",
+                "com.android.permissioncontroller",
+                "com.google.android.permissioncontroller",
+            )
+        ) return true
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val launcher = packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName
+        return pkg == launcher
+    }
+
     /** Sends a blocked, over-budget or downtime app home; true if it did. Enforcer thread only. */
     private fun enforce(pkg: String): Boolean {
+        if (isSystemSurface(pkg)) return false
         val engine = RulesStore.policy ?: return false
         val rules = RulesStore.rules() ?: return false
         val now = LocalDateTime.now()

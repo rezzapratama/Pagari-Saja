@@ -38,7 +38,7 @@
 - [x] T010 [US1] Perluas `RulesResponse` di `desktop-dashboard/src-tauri/src/sync.rs` memakai `AppCatalog::expand` dan gabungkan dengan `blocked_domains`. Urutkan dan buang duplikat.
 - [x] T011 [US1] Tambah bagian katalog di `desktop-dashboard/index.html` dan `desktop-dashboard/src/main.ts`: daftar aplikasi, toggle blokir, jumlah domain, dan peringatan ID tidak dikenal.
 - [x] T012 [US1] Tambah uji Rust di `desktop-dashboard/src-tauri/src/sync.rs` untuk perluasan, dedupe, ID tidak dikenal, dan payload lama tanpa kunci katalog tetap diterima.
-- [ ] T013 [US1] Uji manual emulator: blokir TikTok, segarkan aturan, buka `www.tiktok.com` dan `example.org`.
+- [x] T013 [US1] Uji manual emulator: blokir TikTok, segarkan aturan, buka `www.tiktok.com` dan `example.org`.
 
 ## Phase 4: User Story 2 - Blokir satu kategori (P2)
 
