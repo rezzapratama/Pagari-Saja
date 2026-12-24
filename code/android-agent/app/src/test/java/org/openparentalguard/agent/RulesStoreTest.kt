@@ -6,7 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.openparentalguard.agent.sync.FocusPrefs
+import org.openparentalguard.agent.sync.FocusStore
 import org.openparentalguard.agent.sync.RulesStore
+import uniffi.opg_core.FocusSession
+import java.time.LocalDateTime
 
 /** The store keeps one engine: new rules replace old ones atomically, bad ones never do. */
 class RulesStoreTest {
@@ -103,5 +107,36 @@ class RulesStoreTest {
         RulesStore.clear()
         assertTrue(RulesStore.keywords.isEmpty())
         assertEquals(emptySet<String>(), RulesStore.blockedPackages)
+    }
+
+    @Test
+    fun focusStopsBlockingWhenPackageBecomesAlwaysAllowed() {
+        val values = mutableMapOf<String, Any>()
+        val prefs = object : FocusPrefs {
+            override fun getString(key: String): String? = values[key] as? String
+            override fun getLong(key: String): Long = values[key] as? Long ?: 0L
+            override fun getBoolean(key: String): Boolean = values[key] as? Boolean ?: false
+            override fun putString(key: String, value: String?) {
+                if (value == null) values.remove(key) else values[key] = value
+            }
+            override fun putLong(key: String, value: Long) {
+                values[key] = value
+            }
+            override fun putBoolean(key: String, value: Boolean) {
+                values[key] = value
+            }
+        }
+        val session = FocusSession(1_000_000uL, 1_600_000uL, 600_000uL, listOf("com.game"))
+        FocusStore.save(prefs, session, elapsedNowMs = 0)
+        val focusJson = """"focus":{"started_at_ms":1000000,"ends_at_ms":1600000,"duration_ms":600000,"blocked_packages":["com.game"]}"""
+        val now = LocalDateTime.of(2026, 1, 1, 12, 0)
+        val wallNow = 1_300_000uL
+        val elapsedNow = 300_000uL
+
+        assertTrue(RulesStore.replace("{$focusJson}"))
+        assertTrue(FocusStore.focusBlocksPackage(prefs, "com.game", wallNow, elapsedNow, now))
+
+        assertTrue(RulesStore.replace("{$focusJson,\"always_allowed\":[\"com.game\"]}"))
+        assertFalse(FocusStore.focusBlocksPackage(prefs, "com.game", wallNow, elapsedNow, now))
     }
 }

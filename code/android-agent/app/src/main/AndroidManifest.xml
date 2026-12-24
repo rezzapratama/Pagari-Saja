@@ -101,7 +101,9 @@
         <activity
             android:name=".ui.BlockActivity"
             android:exported="false"
-            android:excludeFromRecents="true" />
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="org.openparentalguard.agent.BLOCK" />
 
         <!-- Detects the foreground app to enforce screen-time / app-block rules.
              User must enable this manually in Settings > Accessibility. -->

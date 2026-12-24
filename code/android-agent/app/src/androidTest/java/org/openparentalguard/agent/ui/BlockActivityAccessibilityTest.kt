@@ -1,14 +1,22 @@
 package org.openparentalguard.agent.ui
 
+import android.app.Instrumentation
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -85,12 +93,51 @@ class BlockActivityAccessibilityTest {
     }
 
     @Test
-    fun back_finishes_the_screen() {
-        launch().use { scenario ->
-            scenario.onActivity { activity ->
-                activity.onBackPressedDispatcher.onBackPressed()
-                assertTrue("layar blokir harus selesai setelah kembali", activity.isFinishing)
+    fun block_screen_uses_its_own_task() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val info = context.packageManager.getActivityInfo(
+            ComponentName(context, BlockActivity::class.java),
+            PackageManager.GET_META_DATA,
+        )
+        assertTrue(
+            "layar blokir harus memakai task terpisah",
+            info.taskAffinity == "org.openparentalguard.agent.BLOCK",
+        )
+        assertTrue(
+            "layar blokir harus noHistory",
+            info.flags and ActivityInfo.FLAG_NO_HISTORY != 0,
+        )
+        assertTrue(
+            "layar blokir harus keluar dari recents",
+            info.flags and ActivityInfo.FLAG_EXCLUDE_FROM_RECENTS != 0,
+        )
+    }
+
+    @Test
+    fun back_sends_home_and_finishes_the_screen() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val monitor = Instrumentation.ActivityMonitor(
+            IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) },
+            null,
+            false,
+        )
+        instrumentation.addMonitor(monitor)
+        val scenario = launch()
+        var activity: BlockActivity? = null
+        try {
+            scenario.onActivity {
+                activity = it
+                it.onBackPressedDispatcher.onBackPressed()
             }
+            instrumentation.waitForIdleSync()
+            assertTrue("tombol Back harus membuka HOME", monitor.hits > 0)
+            assertTrue(
+                "layar blokir harus selesai setelah kembali",
+                activity!!.isFinishing || activity!!.isDestroyed || scenario.state != Lifecycle.State.RESUMED,
+            )
+        } finally {
+            scenario.close()
+            instrumentation.removeMonitor(monitor)
         }
     }
 }

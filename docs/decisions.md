@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-24 — Layar blokir fokus memakai task terpisah
+
+**WHY:** `BlockActivity` berbagi task dengan `MainActivity` dan tidak ditutup saat sesi fokus selesai. Layar lama muncul saat aplikasi dibuka dan baru hilang lewat Back.
+
+**Impact:** `BlockActivity` memakai `taskAffinity="org.openparentalguard.agent.BLOCK"`, `noHistory`, dan `excludeFromRecents`. Layar menutup sendiri saat sisa waktu fokus nol atau sesi dihapus/diganti. Penutupan otomatis hanya untuk alasan `focus`; alasan batas waktu, downtime, dan blokir paket tidak berubah. Back tetap menuju HOME.
+
+**Status:** active
+
 ## 2026-12-23 — TalkBack: uji runtime sebagian selesai
 
 **WHY:** Fitur 028 memakai TalkBack sistem, bukan fork. Emulator API 37 tersedia. Walkthrough dijalankan pada layar yang dapat dibuka. Blokir dan Pemindai QR tidak diekspor, jadi tidak dapat dibuka dari shell.

@@ -23,6 +23,7 @@ import org.openparentalguard.agent.report.LastErrorStore
 import org.openparentalguard.agent.service.AppMonitorAccessibilityService
 import org.openparentalguard.agent.service.SyncForegroundService
 import org.openparentalguard.agent.service.WebFilterService
+import org.openparentalguard.agent.ui.BlockActivity
 import uniffi.opg_core.ReleaseReason
 import uniffi.opg_core.ReleaseReport
 import uniffi.opg_core.focusAnchorOnReceipt
@@ -237,16 +238,20 @@ object SyncClient {
     private fun syncFocus(context: Context) {
         val prefs = FocusStore.android(context)
         val session = RulesStore.focus
+        val stored = FocusStore.load(prefs)
         if (session == null) {
-            if (FocusStore.load(prefs) != null) FocusStore.clear(prefs)
+            if (stored != null) {
+                FocusStore.clear(prefs)
+                BlockActivity.dismissActiveFocus()
+            }
             return
         }
-        val stored = FocusStore.load(prefs)
         if (stored == session) return
         val now = System.currentTimeMillis().toULong()
         // Sesi pertama yang tiba terlambat (ponsel offline saat mulai) dihitung dari waktu tiba.
         val effective = if (stored == null) focusAnchorOnReceipt(session, now) else session
         FocusStore.save(prefs, effective, SystemClock.elapsedRealtime())
+        if (stored != null) BlockActivity.dismissActiveFocus()
     }
 
     /**
@@ -562,6 +567,7 @@ object SyncClient {
         RemoteNode.clear(context)
         RemoteKeyStore.clear(context)
         FocusStore.clear(FocusStore.android(context))
+        BlockActivity.dismissActiveFocus()
         remote.reset()
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
         RulesStore.clear()
@@ -600,6 +606,7 @@ object SyncClient {
         ChatEvidenceStore.deleteBefore(context, RulesStore.chatEvidenceWipeBeforeMs)
         if (contentBefore && !RulesStore.messageContentConsent) NotificationContentStore.deleteAll(context)
         if (!wasLoaded || RulesStore.capabilities != before) SyncForegroundService.showNotice(context)
+        BlockActivity.recheckActiveFocus()
         return true
     }
 }

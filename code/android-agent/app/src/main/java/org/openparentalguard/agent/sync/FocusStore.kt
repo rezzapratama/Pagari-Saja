@@ -2,7 +2,12 @@ package org.openparentalguard.agent.sync
 
 import android.content.Context
 import org.json.JSONObject
+import uniffi.opg_core.AppAction
+import uniffi.opg_core.DecisionReason
 import uniffi.opg_core.FocusSession
+import uniffi.opg_core.focusEffectiveNow
+import uniffi.opg_core.focusRemainingMs
+import java.time.LocalDateTime
 
 /**
  * Penyimpanan kecil sesi Focus Mode. [FocusPrefs] memisahkan Android dari
@@ -87,5 +92,36 @@ object FocusStore {
         prefs.putLong(KEY_STARTED_ELAPSED, 0L)
         prefs.putBoolean(KEY_REMINDER, false)
         prefs.putString(KEY_STATUS, "")
+    }
+
+    /** Sisa waktu sesi fokus dalam milidetik; nol bila tidak ada sesi atau sudah habis. */
+    fun remainingMs(prefs: FocusPrefs, wallNowMs: ULong, elapsedNowMs: ULong): Long {
+        val session = load(prefs) ?: return 0L
+        val startedElapsed = startedElapsedMs(prefs).toULong()
+        val effectiveNow = focusEffectiveNow(session, wallNowMs, startedElapsed, elapsedNowMs)
+        return focusRemainingMs(session, effectiveNow, startedElapsed, elapsedNowMs).toLong()
+    }
+
+    /** Apakah kebijakan fokus masih menutup paket ini menurut mesin kebijakan bersama. */
+    fun focusBlocksPackage(
+        prefs: FocusPrefs,
+        packageName: String,
+        wallNowMs: ULong,
+        elapsedNowMs: ULong,
+        localNow: LocalDateTime,
+    ): Boolean {
+        val engine = RulesStore.policy ?: return false
+        val session = load(prefs) ?: return false
+        val startedElapsed = startedElapsedMs(prefs).toULong()
+        val effectiveNow = focusEffectiveNow(session, wallNowMs, startedElapsed, elapsedNowMs)
+        val decision = engine.decideAppAt(
+            packageName,
+            0uL,
+            (localNow.hour * 60 + localNow.minute).toUInt(),
+            weekdayOf(localNow.dayOfWeek),
+            elapsedNowMs,
+            effectiveNow,
+        )
+        return decision.action == AppAction.CLOSE && decision.reason == DecisionReason.FOCUS
     }
 }

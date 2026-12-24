@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
@@ -20,9 +22,12 @@ import androidx.core.content.ContextCompat
 import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.ExceptionRequests
 import org.openparentalguard.agent.sync.FocusStore
+import org.openparentalguard.agent.sync.RulesStore
 import uniffi.opg_core.focusEffectiveNow
 import uniffi.opg_core.focusRemainingMs
+import java.lang.ref.WeakReference
 import java.text.SimpleDateFormat
+import java.time.LocalDateTime
 import java.util.Date
 import java.util.Locale
 
@@ -31,11 +36,22 @@ import java.util.Locale
  * permintaan pengecualian yang dikirim ke orang tua lewat sync.
  */
 class BlockActivity : PagariActivity() {
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var focusReason = false
+    private var blockPackage = ""
+    private val focusCheck = Runnable { recheckFocus() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val reason = intent.getStringExtra(EXTRA_REASON).orEmpty()
         val packageName = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
         val language = LanguageStore.current(this)
+        focusReason = reason == "focus"
+        blockPackage = packageName
+        if (focusReason && !focusStillActive()) {
+            finishAndRemoveTask()
+            return
+        }
 
         val title = TextView(this).apply {
             text = getString(R.string.block_title)
@@ -75,15 +91,7 @@ class BlockActivity : PagariActivity() {
         val home = Button(this).apply {
             text = getString(R.string.block_home)
             minHeight = dp(48)
-            setOnClickListener {
-                startActivity(
-                    Intent(Intent.ACTION_MAIN)
-                        .addCategory(Intent.CATEGORY_HOME)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-                finish()
-                navigateFade()
-            }
+            setOnClickListener { leaveToHome() }
         }
         home.setBackgroundResource(R.drawable.bg_button_secondary)
         home.setTextColor(ContextCompat.getColor(this, R.color.pagari_ink))
@@ -123,15 +131,65 @@ class BlockActivity : PagariActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // Jangan biarkan tombol kembali membuka aplikasi yang diblokir di belakang.
-                startActivity(
-                    Intent(Intent.ACTION_MAIN)
-                        .addCategory(Intent.CATEGORY_HOME)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-                finish()
-                navigateFade()
+                leaveToHome()
             }
         })
+        if (focusReason) {
+            activeFocus = WeakReference(this)
+            recheckFocus()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (focusReason) recheckFocus()
+    }
+
+    override fun onDestroy() {
+        mainHandler.removeCallbacks(focusCheck)
+        if (activeFocus?.get() === this) activeFocus = null
+        super.onDestroy()
+    }
+
+    private fun focusStillActive(): Boolean {
+        val prefs = FocusStore.android(this)
+        val wall = System.currentTimeMillis().toULong()
+        val elapsed = SystemClock.elapsedRealtime().toULong()
+        if (FocusStore.remainingMs(prefs, wall, elapsed) <= 0L) return false
+        if (RulesStore.policy == null) return true
+        return FocusStore.focusBlocksPackage(prefs, blockPackage, wall, elapsed, LocalDateTime.now())
+    }
+
+    internal fun recheckFocus() {
+        if (!focusReason || isFinishing || isDestroyed) return
+        mainHandler.removeCallbacks(focusCheck)
+        val prefs = FocusStore.android(this)
+        val wall = System.currentTimeMillis().toULong()
+        val elapsed = SystemClock.elapsedRealtime().toULong()
+        val remaining = FocusStore.remainingMs(prefs, wall, elapsed)
+        val policyBlocks = RulesStore.policy == null ||
+            FocusStore.focusBlocksPackage(prefs, blockPackage, wall, elapsed, LocalDateTime.now())
+        if (remaining <= 0L || !policyBlocks) {
+            closeBlockScreen()
+            return
+        }
+        // Periksa ulang tiap detik agar perubahan jam perangkat tetap terdeteksi.
+        mainHandler.postDelayed(focusCheck, minOf(remaining, 1_000L))
+    }
+
+    private fun closeBlockScreen() {
+        mainHandler.removeCallbacks(focusCheck)
+        if (!isFinishing && !isDestroyed) finishAndRemoveTask()
+    }
+
+    private fun leaveToHome() {
+        startActivity(
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        closeBlockScreen()
+        navigateFade()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -139,6 +197,21 @@ class BlockActivity : PagariActivity() {
     companion object {
         const val EXTRA_REASON = "reason"
         const val EXTRA_PACKAGE = "package"
+        @Volatile private var activeFocus: WeakReference<BlockActivity>? = null
+
+        /** Tutup layar blokir fokus yang sedang tampil setelah sesi berubah atau berakhir. */
+        fun dismissActiveFocus() {
+            val activity = activeFocus?.get() ?: return
+            val close = { activity.closeBlockScreen() }
+            if (Looper.myLooper() == Looper.getMainLooper()) close() else Handler(Looper.getMainLooper()).post(close)
+        }
+
+        /** Periksa ulang layar fokus aktif setelah aturan berubah, tanpa menutup bila masih sah. */
+        fun recheckActiveFocus() {
+            val activity = activeFocus?.get() ?: return
+            val check = { activity.recheckFocus() }
+            if (Looper.myLooper() == Looper.getMainLooper()) check() else Handler(Looper.getMainLooper()).post(check)
+        }
 
         fun intent(context: Context, reason: String, packageName: String = ""): Intent =
             Intent(context, BlockActivity::class.java)
