@@ -1,10 +1,12 @@
 package org.openparentalguard.agent
 
+import android.Manifest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openparentalguard.agent.remote.AudioClip
@@ -13,6 +15,9 @@ import org.openparentalguard.agent.service.AppMonitorAccessibilityService
 /** Real microphone and screen paths, one short capture each. */
 @RunWith(AndroidJUnit4::class)
 class RemoteCaptureTest {
+    @Before
+    fun grantMicrophonePermission() = grantRuntimePermission(Manifest.permission.RECORD_AUDIO)
+
     @Test
     fun capturesShortWav() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

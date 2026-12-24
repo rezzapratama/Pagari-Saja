@@ -9,6 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openparentalguard.agent.MainActivity
+import org.openparentalguard.agent.R
 
 @RunWith(AndroidJUnit4::class)
 class PermissionActivityTest {
@@ -33,7 +34,19 @@ class PermissionActivityTest {
                     }
                 }
                 walk(activity.window.decorView)
-                org.junit.Assert.assertEquals(8, texts.count { it == "›" })
+                val capabilityTitles = listOf(
+                    R.string.perm_cap_accessibility,
+                    R.string.perm_cap_app_limit,
+                    R.string.perm_cap_usage_access,
+                    R.string.perm_cap_notification_access,
+                    R.string.perm_cap_location,
+                    R.string.perm_cap_social_detection,
+                    R.string.perm_cap_website_restriction,
+                    R.string.perm_cap_battery_optimization,
+                ).map { activity.getString(it) }
+                capabilityTitles.forEach { title ->
+                    org.junit.Assert.assertTrue("baris kapabilitas hilang: $title", texts.contains(title))
+                }
             }
         }
     }
