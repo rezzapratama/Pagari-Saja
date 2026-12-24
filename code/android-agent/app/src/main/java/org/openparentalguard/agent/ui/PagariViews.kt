@@ -89,6 +89,9 @@ object PagariViews {
             setTextColor(ContextCompat.getColor(context, R.color.pagari_text_mute))
             letterSpacing = 0.08f
             setPadding(dp(context, 4), dp(context, 20), 0, dp(context, 8))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ViewCompat.setAccessibilityHeading(this, true)
+            }
         }
 
     fun card(context: Context): LinearLayout =

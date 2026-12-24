@@ -57,8 +57,10 @@ fun Context.showPagariSheet(
         setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
     dialog.show()
-    column.translationY = PagariViews.dp(context, 200).toFloat()
-    column.animate().translationY(0f).setDuration(PagariMotion.NAV_FADE_MS).start()
+    if (context.animationsEnabled()) {
+        column.translationY = PagariViews.dp(context, 200).toFloat()
+        column.animate().translationY(0f).setDuration(PagariMotion.NAV_FADE_MS).start()
+    }
 }
 
 /** Sheet bahasa bersama untuk layar utama dan Tentang. */

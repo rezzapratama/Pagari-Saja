@@ -7,7 +7,13 @@
 
 # Pagari Saja
 
-<a href="https://github.com/sponsors/rezzapratama"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-donasi-yellow?logo=buymeacoffee&logoColor=white" alt="Buy Me a Coffee" height="32"></a>
+<p align="center">
+  <a href="https://github.com/sponsors/rezzapratama"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-donasi-yellow?logo=buymeacoffee&logoColor=white" alt="Buy Me a Coffee" height="32"></a>
+  <br>
+  <a href="https://github.com/sponsors/rezzapratama">
+    <img src="assets/brand/pagari-saja/mascot/bao.png" alt="Maskot Bao" width="96">
+  </a>
+</p>
 
 **Kontrol orang tua (parental control) gratis, open source, tanpa server berbayar.**
 Berjalan di Android dan desktop (Windows/macOS/Linux); agen iOS awal tersedia. Antarmuka utama bahasa Indonesia.
@@ -68,12 +74,16 @@ Yang sudah ada:
 | Dashboard desktop (Tauri) | tertaut ke `opg-core` dan `opg-net` |
 | Android agent | sedang berjalan |
 | iOS agent | agen awal: pairing, tarik aturan, evaluasi lokal; penegakan menunggu Family Controls |
-| Fitur produk (M5 lokasi/SOS, M6 filter web, ringkasan notifikasi) | dasar ada, belum lengkap |
+| Lokasi, geofence, SOS ([spec 004](specs/004-location-geofence-sos/spec.md)) | Implemented; validasi perangkat tertunda |
+| Filter web + riwayat domain ([spec 005](specs/005-web-filter-domain-history/spec.md)) | Implemented; validasi perangkat tertunda |
+| Focus Mode + pengingat ([spec 022](specs/022-focus-mode-pengingat/spec.md)) | Implemented |
+| PIN admin ([spec 023](specs/023-admin-pin/spec.md)) | Implemented |
+| Dukungan TalkBack ([spec 028](specs/028-talkback-aksesibilitas/spec.md)) | Implemented |
 | CLI `opg-cli` | `info`, `pair-code`, `keygen` |
 
 **Keterbatasan yang diketahui:**
 
-- **iOS** paling terbatas: banyak kemampuan dibatasi oleh aturan Apple (Family Controls), bukan oleh biaya. Fitur yang tidak mungkin di suatu platform dicatat terbuka di *Matriks Kesetaraan Fitur* beserta alasannya.
+- **iOS** paling terbatas: banyak kemampuan dibatasi oleh aturan Apple (Family Controls), bukan oleh biaya. Fitur yang tidak mungkin di suatu platform dicatat terbuka di [`docs/platform-notes.md`](docs/platform-notes.md) dan spec terkait beserta alasannya.
 - **Android 12+**: titik privasi kamera/mik dan indikator cast dipaksa OS dan tidak bisa ditekan aplikasi biasa.
 - **Transport**: LAN lebih dulu. Bila LAN gagal, agen Android dapat mencoba lewat tailnet Tailscale (opsional). Tanpa `controlURL` sendiri, jalur ini memakai server koordinasi Tailscale (pihak ketiga, bukan server developer). Jalur WAN tanpa pihak ketiga (WebRTC/Nostr/Tor) belum ada.
 - **Pairing pertama** mempercayai sertifikat dashboard yang pertama terlihat (*trust-on-first-use*). Lakukan pairing di jaringan yang dipercaya. SPAKE2 di `opg-core` dirancang menutup celah ini, tetapi belum dipakai alur aplikasi.

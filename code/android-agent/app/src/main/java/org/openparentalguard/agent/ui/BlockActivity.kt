@@ -64,9 +64,9 @@ class BlockActivity : PagariActivity() {
                 hint.text = getString(R.string.block_request_sent_hint)
             }
         }
+        if (packageName.isEmpty()) hint.visibility = View.GONE
         val home = Button(this).apply {
             text = getString(R.string.block_home)
-            contentDescription = getString(R.string.block_home)
             minHeight = dp(48)
             setOnClickListener {
                 startActivity(

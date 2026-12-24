@@ -13,6 +13,8 @@ import org.openparentalguard.agent.R
 import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
+import org.openparentalguard.agent.ui.enterContent
+import org.openparentalguard.agent.ui.navigateFade
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -65,15 +67,19 @@ class QrScannerActivity : PagariActivity() {
         message = TextView(this).apply {
             text = getString(R.string.qr_camera_hint)
             setTextAppearance(R.style.Pagari_Text_Hint)
-            setPadding(dp(24), dp(16), dp(24), dp(8))
+            val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
+            setPadding(padH, resources.getDimensionPixelSize(R.dimen.space_lg), padH, resources.getDimensionPixelSize(R.dimen.space_sm))
             accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         val manual = Button(this).apply {
             text = getString(R.string.qr_manual)
-            minHeight = dp(48)
+            minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
             setBackgroundResource(R.drawable.bg_button_secondary)
             setTextColor(ContextCompat.getColor(this@QrScannerActivity, R.color.pagari_ink))
-            setOnClickListener { finish() }
+            setOnClickListener {
+                finish()
+                navigateFade()
+            }
         }
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -81,16 +87,26 @@ class QrScannerActivity : PagariActivity() {
             addView(manual, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { setMargins(dp(24), 0, dp(24), dp(16)) })
+            ).apply {
+                val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
+                setMargins(padH, 0, padH, resources.getDimensionPixelSize(R.dimen.space_lg))
+            })
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(PagariViews.toolbar(this@QrScannerActivity, getString(R.string.pair_scan_qr)))
             addView(previewView)
-            addView(bottom)
+            addView(
+                PagariViews.cappedContentHost(this@QrScannerActivity, bottom),
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ),
+            )
         }
         setContentView(root)
         applyEdgeToEdgeInsets(root)
+        bottom.enterContent()
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
@@ -115,21 +131,24 @@ class QrScannerActivity : PagariActivity() {
         }
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
     private fun startCamera() {
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
-            provider = future.get()
-            val preview = Preview.Builder().build().also {
-                it.setSurfaceProvider(previewView.surfaceProvider)
+            try {
+                provider = future.get()
+                val preview = Preview.Builder().build().also {
+                    it.setSurfaceProvider(previewView.surfaceProvider)
+                }
+                val analysis = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build()
+                analysis.setAnalyzer(analysisExecutor, ::analyze)
+                provider.unbindAll()
+                provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+            } catch (_: Exception) {
+                // Kamera gagal dibuka: beri tahu dan pertahankan jalur isi manual.
+                message.text = getString(R.string.qr_camera_failed)
             }
-            val analysis = ImageAnalysis.Builder()
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .build()
-            analysis.setAnalyzer(analysisExecutor, ::analyze)
-            provider.unbindAll()
-            provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
         }, ContextCompat.getMainExecutor(this))
     }
 
