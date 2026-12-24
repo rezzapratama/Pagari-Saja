@@ -9,6 +9,14 @@ something that looks wrong — it may be intentional.**
 
 **Impact:** Label, fokus, live region, dan panduan diterapkan. Empat alur utama dan bottom sheet lulus. Blokir terblokir. Uji jebakan fokus dan skor audit Adaptivitas tetap menunggu sesi TalkBack interaktif atau keputusan peninjau. Rincian di `docs/ACCESSIBILITY.md`.
 
+**Status:** superseded
+
+## 2026-12-24 — TalkBack: aktivasi kontrol layar Blokir lulus
+
+**WHY:** Probe sementara membuka layar Blokir di emulator dengan TalkBack sistem aktif. `DPAD_DOWN` lalu `ENTER` mengaktifkan `REQUEST AN EXCEPTION`: label berubah menjadi `REQUEST SENT`, tombol nonaktif, dan permintaan `com.example.test` tersimpan di antrean. `DPAD_DOWN` lalu `ENTER` pada `BACK TO HOME` dan tombol BACK sistem sama-sama menutup layar ke launcher.
+
+**Impact:** Kriteria keempat rubrik Adaptivitas terpenuhi. Skor dimensi Adaptivitas menjadi 4/4. Bukti di `docs/ACCESSIBILITY.md`. Probe sementara dihapus dan tidak di-commit.
+
 **Status:** active
 
 ## 2026-12-23 — Presedensi sesi fokus saat tiba terlambat
