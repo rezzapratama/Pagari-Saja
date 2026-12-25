@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.text.format.DateUtils
 import org.openparentalguard.agent.R
 import org.openparentalguard.agent.ui.BlockActivity
+import org.openparentalguard.agent.ui.LanguageStore
 import uniffi.opg_core.focusRemainingMs
 import uniffi.opg_core.focusReminderDue
 
@@ -41,21 +42,22 @@ object FocusNotice {
             return
         }
         if (!manager.areNotificationsEnabled()) return
+        val strings = LanguageStore.wrap(context)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.focus_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL_ID, strings.getString(R.string.focus_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val remainingText = DateUtils.formatElapsedTime(remaining.toLong() / 1000)
         val ongoing = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle(context.getString(R.string.focus_notice_title))
-            .setContentText(context.getString(R.string.focus_notice_text, remainingText))
+            .setContentTitle(strings.getString(R.string.focus_notice_title))
+            .setContentText(strings.getString(R.string.focus_notice_text, remainingText))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()
         manager.notify(ONGOING_ID, ongoing)
         if (focusReminderDue(session, nowMs, startedElapsed, elapsedMs, FocusStore.reminderSent(prefs))) {
             val reminder = Notification.Builder(context, CHANNEL_ID)
-                .setContentTitle(context.getString(R.string.focus_reminder_title))
-                .setContentText(context.getString(R.string.focus_reminder_text))
+                .setContentTitle(strings.getString(R.string.focus_reminder_title))
+                .setContentText(strings.getString(R.string.focus_reminder_text))
                 .setSmallIcon(R.drawable.ic_notification)
                 .build()
             manager.notify(REMINDER_ID, reminder)

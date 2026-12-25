@@ -38,6 +38,7 @@ import org.openparentalguard.agent.sync.RulesStore
 import org.openparentalguard.agent.sync.SyncClient
 import org.openparentalguard.agent.sync.UsageLedger
 import org.openparentalguard.agent.sync.UsageStatsReader
+import org.openparentalguard.agent.ui.LanguageStore
 import org.openparentalguard.agent.sync.weekdayOf
 import org.openparentalguard.agent.ui.BlockActivity
 import uniffi.opg_core.AppAction
@@ -250,7 +251,7 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         if (last != null && now - last < WARN_INTERVAL_MS) return
         warnedAt[pkg] = now
         handler.post {
-            Toast.makeText(this, getString(R.string.app_limit_almost_up), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, LanguageStore.wrap(this).getString(R.string.app_limit_almost_up), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -346,10 +347,11 @@ class AppMonitorAccessibilityService : AccessibilityService() {
             performGlobalAction(GLOBAL_ACTION_BACK)
             val host = decision.matchedDomain ?: decision.host
             val category = decision.category
+            val strings = LanguageStore.wrap(this)
             val label = if (category.isNullOrEmpty()) {
-                "Site blocked by Parental Guard: $host"
+                strings.getString(R.string.site_blocked, host)
             } else {
-                "Site blocked by Parental Guard: $host ($category)"
+                strings.getString(R.string.site_blocked_category, host, category)
             }
             Toast.makeText(this, label, Toast.LENGTH_SHORT).show()
         }

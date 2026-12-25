@@ -49,14 +49,19 @@ class ConsentTest {
 
     @Test
     fun the_notice_lists_exactly_what_the_parent_can_see() {
-        assertEquals("Your parent can see: app use and screen time", Consent.notice(off))
+        assertEquals(listOf(Consent.Seen.APP_USE), Consent.seen(off))
         assertEquals(
-            "Your parent can see: app use and screen time, location, call & SMS log and contacts, keyword alerts",
-            Consent.notice(allOn),
+            listOf(
+                Consent.Seen.APP_USE,
+                Consent.Seen.LOCATION,
+                Consent.Seen.COMMS,
+                Consent.Seen.KEYWORDS,
+            ),
+            Consent.seen(allOn),
         )
         assertEquals(
-            "Your parent can see: app use and screen time, keyword alerts",
-            Consent.notice(Capabilities(keywords = true)),
+            listOf(Consent.Seen.APP_USE, Consent.Seen.KEYWORDS),
+            Consent.seen(Capabilities(keywords = true)),
         )
     }
 }

@@ -486,7 +486,7 @@ class MainActivity : PagariActivity() {
             .setPositiveButton(R.string.pair_guide_scan) { _, _ ->
                 startActivityForResult(Intent(this, QrScannerActivity::class.java), REQ_SCAN)
             }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
@@ -567,7 +567,7 @@ class MainActivity : PagariActivity() {
             .setTitle(R.string.perm_sos)
             .setMessage(R.string.sos_confirm)
             .setPositiveButton(R.string.sos_send) { _, _ -> sendSos() }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

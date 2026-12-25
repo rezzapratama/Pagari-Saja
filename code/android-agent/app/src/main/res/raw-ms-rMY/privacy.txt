@@ -1,0 +1,36 @@
+# Dasar Privasi
+
+**Versi:** 1
+**Tarikh berkuat kuasa:** 2026-12-23
+**Hubungan:** pagarisaja@gmail.com
+
+Pagari Saja ialah aplikasi kawalan ibu bapa yang dibina komuniti dan berjalan pada peranti keluarga. Dasar ini menerangkan data yang diproses dan ke mana data itu pergi.
+
+## 1. Data yang diproses
+Aplikasi boleh memproses data yang dihidupkan oleh ibu bapa: lokasi peranti anak, laporan penggunaan aplikasi, sejarah domain web, log panggilan dan SMS, ringkasan pemberitahuan, senarai aplikasi, potret kamera atau skrin hanya semasa sesi yang dibenarkan, dan teks sembang hanya apabila ibu bapa menghidupkan persetujuan.
+
+## 2. Di mana data disimpan
+Data disimpan pada peranti keluarga: telefon anak dan komputer ibu bapa. Data disulitkan semasa disimpan. Tiada sandaran awan automatik.
+
+## 3. Ke mana data dihantar
+Data dihantar hanya kepada peranti yang dipasangkan, melalui sambungan tersulit hujung ke hujung dengan sijil yang dipinkan. Tiada pelayan milik pembangun, tiada akaun pusat, dan tiada telemetri kepada pembangun.
+
+## 4. Perkhidmatan pihak ketiga
+Ciri teras berfungsi tanpa perkhidmatan pihak ketiga. Perkhidmatan pilihan yang dimatikan secara lalai boleh digunakan apabila ibu bapa menghidupkannya, contohnya pelayan penyelarasan Tailscale untuk akses jauh. Trafik itu tetap disulitkan kepada peranti yang dipasangkan. Dasar penyedia perkhidmatan itu terpakai pada lapisan rangkaian tersebut.
+
+## 5. Kebenaran Android
+Aplikasi meminta kebenaran yang diperlukan oleh ciri yang dipilih ibu bapa: kebolehcapaian, akses penggunaan, pemberitahuan, lokasi, mikrofon atau kamera untuk sesi, dan VPN untuk penapis web. Setiap kebenaran boleh ditarik balik dalam Tetapan Android, dan ciri berkaitan akan berhenti.
+
+## 6. Kanak-kanak dan ketelusan
+Penggunaan oleh anak kelihatan kepada ibu bapa yang memasangkan peranti. Penunjuk sistem untuk ciri pemantauan kekal kelihatan. Aplikasi tidak menyembunyikan sesi kamera, mikrofon atau skrin.
+
+## 7. Pautan
+- Kod: https://github.com/rezzapratama/Pagari-Saja
+- Pelaporan kelemahan: lihat `SECURITY.md`
+- Lesen: MPL-2.0
+
+## 8. Perubahan
+Versi baharu diterbitkan apabila dasar berubah. Nombor versi dan tarikh di atas dikemas kini.
+
+## 9. Had
+Dokumen ini bukan nasihat undang-undang.

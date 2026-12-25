@@ -307,7 +307,7 @@ class PermissionActivity : PagariActivity() {
             .setPositiveButton(R.string.perm_open_settings) { _, _ ->
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
