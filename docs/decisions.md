@@ -3,7 +3,13 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
-## 2026-12-25 — Blokir total menang atas pengecualian sementara
+## 2026-12-25 — Salt tetap CodeQL untuk kompatibilitas mundur database lama (#4 disengaja)
+
+**WHY:** CodeQL menandai `derive_data_key` di `crypto.rs:21` karena pakai salt tetap `opg-storage-salt-v1`. Ini sengaja: jalur kompatibilitas mundur untuk database lama yang tidak punya `kdf_salt` di `meta` (mod.rs:48-49). Database baru menyimpan salt per-database di `meta` dan memakai `derive_data_key_with_salt` (mod.rs:48), sehingga salt tetap hanya dipakai untuk membuka record lama.
+
+**Impact:** `derive_data_key` tetap tersedia sebagai fallback untuk database lama. Tidak ada perubahan konstanta kripto, salt, format penyimpanan, format kawat, atau antarmuka UniFFI. Temuan CodeQL #4 ditetapkan sebagai disengaja (warisan) oleh pemilik repo.
+
+**Status:** active
 
 **WHY:** Aturan inti sudah menutup paket blokir total, tetapi state dashboard masih menerima dan menyimpan pengecualian untuk paket itu. Permintaan persetujuan juga dapat mencoba menyimpannya, dan UI menawarkan kontrol yang tidak pernah berhasil.
 
