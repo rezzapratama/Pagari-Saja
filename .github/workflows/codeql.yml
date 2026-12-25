@@ -1,0 +1,71 @@
+name: CodeQL
+
+# Advanced setup. Menggantikan Default setup karena Kotlin wajib dibangun
+# (build-mode manual); `none` untuk java-kotlin hanya mendukung Java.
+# Cakupan sama dengan Default setup sebelumnya (Actions, Go, JS/TS, Python,
+# Rust, Swift) ditambah Kotlin. C sengaja tidak ada: satu-satunya berkasnya
+# adalah header hasil generate UniFFI (opg_coreFFI.h).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1" # tiap Senin 03:17 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: actions, build-mode: none, runner: ubuntu-latest }
+          - { language: go, build-mode: autobuild, runner: ubuntu-latest }
+          - { language: javascript-typescript, build-mode: none, runner: ubuntu-latest }
+          - { language: python, build-mode: none, runner: ubuntu-latest }
+          - { language: rust, build-mode: none, runner: ubuntu-latest }
+          # Swift tidak mendukung `none`; butuh macOS.
+          - { language: swift, build-mode: autobuild, runner: macos-latest }
+          - { language: java-kotlin, build-mode: manual, runner: ubuntu-latest }
+    steps:
+      - uses: actions/checkout@v4
+
+      # JDK harus terpasang SEBELUM init agar build Gradle ikut terlacak.
+      - uses: actions/setup-java@v4
+        if: matrix.language == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      # Hanya kompilasi Kotlin. Tidak perlu build Rust/NDK: libopg_core.so cuma
+      # dipaketkan saat assemble, sedangkan binding UniFFI dan tsnetshim.aar
+      # sudah ada di repo. --no-daemon dan --no-build-cache wajib agar task
+      # kompilasi benar-benar jalan dan terlacak CodeQL.
+      - name: Build Kotlin
+        if: matrix.build-mode == 'manual'
+        working-directory: code/android-agent
+        run: ./gradlew --no-daemon --no-build-cache compileDebugKotlin
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
