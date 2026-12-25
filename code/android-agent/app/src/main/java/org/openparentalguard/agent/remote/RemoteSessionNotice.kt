@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.util.Log
 import org.openparentalguard.agent.R
+import org.openparentalguard.agent.ui.LanguageStore
 
 /**
  * Shows the child that a remote camera session is running, and which camera.
@@ -23,8 +24,9 @@ object RemoteSessionNotice {
             Log.w(TAG, "Notifications disabled; refusing to run a hidden session")
             return false
         }
+        val strings = LanguageStore.wrap(context)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.remote_session_channel), NotificationManager.IMPORTANCE_HIGH),
+            NotificationChannel(CHANNEL_ID, strings.getString(R.string.remote_session_channel), NotificationManager.IMPORTANCE_HIGH),
         )
         // Pengguna bisa memblokir channel; areNotificationsEnabled() tetap true.
         val channel = manager.getNotificationChannel(CHANNEL_ID)
@@ -32,7 +34,7 @@ object RemoteSessionNotice {
             Log.w(TAG, "Remote session channel blocked; refusing to run a hidden session")
             return false
         }
-        val camera = context.getString(
+        val camera = strings.getString(
             when (kind) {
                 "camera_front" -> R.string.camera_front
                 "camera_back" -> R.string.camera_back
@@ -41,8 +43,8 @@ object RemoteSessionNotice {
             },
         )
         val notification = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle(context.getString(R.string.remote_session_title))
-            .setContentText(context.getString(R.string.remote_session_text, camera))
+            .setContentTitle(strings.getString(R.string.remote_session_title))
+            .setContentText(strings.getString(R.string.remote_session_text, camera))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()

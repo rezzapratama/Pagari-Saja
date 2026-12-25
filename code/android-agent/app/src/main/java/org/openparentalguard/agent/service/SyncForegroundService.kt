@@ -16,6 +16,7 @@ import org.openparentalguard.agent.R
 import org.openparentalguard.agent.sync.Consent
 import org.openparentalguard.agent.sync.RulesStore
 import org.openparentalguard.agent.sync.SyncClient
+import org.openparentalguard.agent.ui.LanguageStore
 
 /**
  * Foreground service wrapper so SyncClient's status/rules polling survives
@@ -89,14 +90,15 @@ class SyncForegroundService : Service() {
         }
 
         private fun buildNotification(context: Context): Notification {
+            val strings = LanguageStore.wrap(context)
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.deleteNotificationChannel(OLD_CHANNEL_ID)
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, context.getString(R.string.sync_notice_channel), NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, strings.getString(R.string.sync_notice_channel), NotificationManager.IMPORTANCE_LOW)
             )
-            val text = Consent.notice(RulesStore.capabilities)
+            val text = Consent.notice(strings, RulesStore.capabilities)
             return Notification.Builder(context, CHANNEL_ID)
-                .setContentTitle(context.getString(R.string.sync_notice_title))
+                .setContentTitle(strings.getString(R.string.sync_notice_title))
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
                 .setSmallIcon(R.drawable.ic_notification)

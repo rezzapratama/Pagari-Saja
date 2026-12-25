@@ -194,4 +194,26 @@
     <string name="perm_impact_battery_optimization">Stops the system from killing background services.</string>
     <string name="perm_accessibility_guide">1. Open Accessibility.\n2. Choose Pagari Saja.\n3. Turn the service on.</string>
     <string name="perm_open_settings">Open settings</string>
+    <string name="cancel">Cancel</string>
+    <string name="consent_notice">Your parent can see: %1$s</string>
+    <string name="consent_seen_app_use">app use and screen time</string>
+    <string name="consent_seen_location">location</string>
+    <string name="consent_seen_comms">call &amp; SMS log and contacts</string>
+    <string name="consent_seen_keywords">keyword alerts</string>
+    <string name="consent_seen_web">web filter</string>
+    <string name="consent_seen_notifications">notification summary</string>
+    <string name="device_owner_support_message">Paused by your parent with Pagari Saja.</string>
+    <string name="site_blocked">Site blocked by Pagari Saja: %1$s</string>
+    <string name="site_blocked_category">Site blocked by Pagari Saja: %1$s (%2$s)</string>
+    <string name="diag_service_accessibility">Accessibility</string>
+    <string name="diag_service_notifications">Notifications</string>
+    <string name="diag_on">on</string>
+    <string name="diag_off">off</string>
+    <string name="diag_perm_notification">Notification</string>
+    <string name="diag_perm_location">Location</string>
+    <string name="diag_perm_sms">SMS</string>
+    <string name="diag_perm_calls">Calls</string>
+    <string name="diag_perm_contacts">Contacts</string>
+    <string name="diag_perm_camera">Camera</string>
+    <string name="diag_perm_mic">Microphone</string>
 </resources>

@@ -22,7 +22,8 @@ import java.util.Locale
  */
 object Diagnostics {
     fun collect(context: Context): List<DiagnosticItem> = buildList {
-        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        val strings = LanguageStore.wrap(context)
+        val packageInfo = strings.packageManager.getPackageInfo(strings.packageName, 0)
         add(DiagnosticItem(DiagnosticKey.APP_VERSION, packageInfo.versionName ?: "?"))
         add(DiagnosticItem(DiagnosticKey.PLATFORM, "Android"))
         add(
@@ -32,31 +33,44 @@ object Diagnostics {
             ),
         )
         add(DiagnosticItem(DiagnosticKey.DEVICE_MODEL, "${Build.MANUFACTURER} ${Build.MODEL}".trim()))
+        val on = strings.getString(R.string.diag_on)
+        val off = strings.getString(R.string.diag_off)
         add(
             DiagnosticItem(
                 DiagnosticKey.SERVICE_STATUS,
-                "accessibility=${onOff(accessibilityEnabled(context))}; " +
-                    "notification=${onOff(notificationEnabled(context))}",
+                strings.getString(R.string.diag_service_accessibility) + "=" +
+                    (if (accessibilityEnabled(strings)) on else off) + "; " +
+                    strings.getString(R.string.diag_service_notifications) + "=" +
+                    (if (notificationEnabled(strings)) on else off),
             ),
         )
-        add(DiagnosticItem(DiagnosticKey.PERMISSION_STATUS, permissionStatus(context)))
+        add(DiagnosticItem(DiagnosticKey.PERMISSION_STATUS, permissionStatus(strings)))
         val rulesVersion = RulesStore.rulesVersion
         if (rulesVersion > 0uL) {
             add(DiagnosticItem(DiagnosticKey.RULES_VERSION, rulesVersion.toString()))
         }
         // Format waktu ikut bahasa antarmuka aktif, bukan bahasa sistem.
-        val stampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.forLanguageTag(LanguageStore.current(context)))
+        val stampFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.forLanguageTag(LanguageStore.current(strings)))
         LastErrorStore.read()?.let { (code, at) ->
             add(DiagnosticItem(DiagnosticKey.LAST_ERROR, "$code @ ${stampFormat.format(Date(at))}"))
         }
-        add(DiagnosticItem(DiagnosticKey.PAIRING_STATUS, pairingStatus(context)))
+        add(DiagnosticItem(DiagnosticKey.PAIRING_STATUS, pairingStatus(strings)))
         add(DiagnosticItem(DiagnosticKey.REPORT_TIME, stampFormat.format(Date())))
     }
 
-    private fun onOff(value: Boolean) = if (value) "on" else "off"
+    private fun permissionStatus(context: Context): String = listOf(
+        R.string.diag_perm_notification to granted(context, "android.permission.POST_NOTIFICATIONS"),
+        R.string.diag_perm_location to granted(context, "android.permission.ACCESS_FINE_LOCATION"),
+        R.string.diag_perm_sms to granted(context, "android.permission.READ_SMS"),
+        R.string.diag_perm_calls to granted(context, "android.permission.READ_CALL_LOG"),
+        R.string.diag_perm_contacts to granted(context, "android.permission.READ_CONTACTS"),
+        R.string.diag_perm_camera to granted(context, "android.permission.CAMERA"),
+        R.string.diag_perm_mic to granted(context, "android.permission.RECORD_AUDIO"),
+    ).joinToString("; ") { (labelRes, ok) ->
+        context.getString(labelRes) + "=" + context.getString(if (ok) R.string.diag_on else R.string.diag_off)
+    }
 
-    /** Label diagnostik dalam bahasa antarmuka aktif. */
-    fun label(context: Context, key: DiagnosticKey): String = context.getString(
+    fun label(context: Context, key: DiagnosticKey): String = LanguageStore.wrap(context).getString(
         when (key) {
             DiagnosticKey.APP_VERSION -> R.string.diag_label_app_version
             DiagnosticKey.PLATFORM -> R.string.diag_label_platform
@@ -90,16 +104,6 @@ object Diagnostics {
         val target = ComponentName(context, service)
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == target }
     }
-
-    private fun permissionStatus(context: Context): String = listOf(
-        "notification" to granted(context, "android.permission.POST_NOTIFICATIONS"),
-        "location" to granted(context, "android.permission.ACCESS_FINE_LOCATION"),
-        "sms" to granted(context, "android.permission.READ_SMS"),
-        "calls" to granted(context, "android.permission.READ_CALL_LOG"),
-        "contacts" to granted(context, "android.permission.READ_CONTACTS"),
-        "camera" to granted(context, "android.permission.CAMERA"),
-        "mic" to granted(context, "android.permission.RECORD_AUDIO"),
-    ).joinToString("; ") { (name, ok) -> "$name=${onOff(ok)}" }
 
     private fun granted(context: Context, permission: String): Boolean {
         if (permission == "android.permission.POST_NOTIFICATIONS" &&

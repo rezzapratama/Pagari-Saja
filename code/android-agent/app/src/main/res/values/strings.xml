@@ -194,4 +194,26 @@
     <string name="perm_impact_battery_optimization">Mencegah sistem menghentikan layanan latar belakang.</string>
     <string name="perm_accessibility_guide">1. Buka Aksesibilitas.\n2. Pilih Pagari Saja.\n3. Nyalakan layanannya.</string>
     <string name="perm_open_settings">Buka pengaturan</string>
+    <string name="cancel">Batal</string>
+    <string name="consent_notice">Orang tua dapat melihat: %1$s</string>
+    <string name="consent_seen_app_use">penggunaan aplikasi dan waktu layar</string>
+    <string name="consent_seen_location">lokasi</string>
+    <string name="consent_seen_comms">log panggilan &amp; SMS serta kontak</string>
+    <string name="consent_seen_keywords">peringatan kata kunci</string>
+    <string name="consent_seen_web">filter web</string>
+    <string name="consent_seen_notifications">ringkasan notifikasi</string>
+    <string name="device_owner_support_message">Dijeda oleh orang tua melalui Pagari Saja.</string>
+    <string name="site_blocked">Situs diblokir oleh Pagari Saja: %1$s</string>
+    <string name="site_blocked_category">Situs diblokir oleh Pagari Saja: %1$s (%2$s)</string>
+    <string name="diag_service_accessibility">Aksesibilitas</string>
+    <string name="diag_service_notifications">Notifikasi</string>
+    <string name="diag_on">aktif</string>
+    <string name="diag_off">nonaktif</string>
+    <string name="diag_perm_notification">Notifikasi</string>
+    <string name="diag_perm_location">Lokasi</string>
+    <string name="diag_perm_sms">SMS</string>
+    <string name="diag_perm_calls">Panggilan</string>
+    <string name="diag_perm_contacts">Kontak</string>
+    <string name="diag_perm_camera">Kamera</string>
+    <string name="diag_perm_mic">Mikrofon</string>
 </resources>

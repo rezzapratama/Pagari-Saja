@@ -193,4 +193,26 @@
     <string name="perm_impact_battery_optimization">Menghalang sistem daripada menghentikan perkhidmatan latar belakang.</string>
     <string name="perm_accessibility_guide">1. Buka Kebolehcapaian.\n2. Pilih Pagari Saja.\n3. Hidupkan perkhidmatannya.</string>
     <string name="perm_open_settings">Buka tetapan</string>
+    <string name="cancel">Batal</string>
+    <string name="consent_notice">Ibu bapa anda boleh melihat: %1$s</string>
+    <string name="consent_seen_app_use">penggunaan app dan masa skrin</string>
+    <string name="consent_seen_location">lokasi</string>
+    <string name="consent_seen_comms">log panggilan &amp; SMS serta kenalan</string>
+    <string name="consent_seen_keywords">isyarat kata kunci</string>
+    <string name="consent_seen_web">penapis web</string>
+    <string name="consent_seen_notifications">ringkasan pemberitahuan</string>
+    <string name="device_owner_support_message">Dijeda oleh ibu bapa melalui Pagari Saja.</string>
+    <string name="site_blocked">Laman disekat oleh Pagari Saja: %1$s</string>
+    <string name="site_blocked_category">Laman disekat oleh Pagari Saja: %1$s (%2$s)</string>
+    <string name="diag_service_accessibility">Kebolehcapaian</string>
+    <string name="diag_service_notifications">Pemberitahuan</string>
+    <string name="diag_on">hidup</string>
+    <string name="diag_off">mati</string>
+    <string name="diag_perm_notification">Pemberitahuan</string>
+    <string name="diag_perm_location">Lokasi</string>
+    <string name="diag_perm_sms">SMS</string>
+    <string name="diag_perm_calls">Panggilan</string>
+    <string name="diag_perm_contacts">Kenalan</string>
+    <string name="diag_perm_camera">Kamera</string>
+    <string name="diag_perm_mic">Mikrofon</string>
 </resources>

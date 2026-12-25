@@ -10,7 +10,9 @@ import android.os.SystemClock
 import android.os.UserManager
 import android.provider.Settings
 import java.time.LocalDateTime
+import org.openparentalguard.agent.R
 import org.openparentalguard.agent.service.AppMonitorAccessibilityService
+import org.openparentalguard.agent.ui.LanguageStore
 import org.openparentalguard.agent.service.GuardAdminReceiver
 import uniffi.opg_core.AppAction
 import uniffi.opg_core.DecisionReason
@@ -35,9 +37,6 @@ object DeviceOwnerTier {
 
     private const val PREFS = "device_owner"
     private const val KEY_PAUSED = "paused"
-
-    // Shown on the dialog a suspended app opens instead of itself.
-    private const val SUPPORT_MESSAGE = "Paused by your parent with Pagari Saja."
 
     private val RESTRICTIONS = buildList {
         add(UserManager.DISALLOW_SAFE_BOOT)
@@ -75,7 +74,8 @@ object DeviceOwnerTier {
             dpm.setGlobalSetting(admin, Settings.Global.AUTO_TIME_ZONE, "1")
         }
         RESTRICTIONS.forEach { dpm.addUserRestriction(admin, it) }
-        dpm.setShortSupportMessage(admin, SUPPORT_MESSAGE)
+        // Shown on the dialog a suspended app opens instead of itself.
+        dpm.setShortSupportMessage(admin, LanguageStore.wrap(context).getString(R.string.device_owner_support_message))
         return if (RulesStore.rulesLoaded) suspendApps(context, dpm, admin) else emptySet() // no rules yet must not lift any
     }
 

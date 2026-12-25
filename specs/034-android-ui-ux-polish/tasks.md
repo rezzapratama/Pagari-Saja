@@ -58,7 +58,7 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 - [x] T008 [US1] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/ReportActivity.kt`: simpan/pulihkan himpunan diagnostik yang dilepas dan batalkan pratinjau setelah rotasi.
 - [x] T009 [US1] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/BlockActivity.kt`: simpan referensi teks fokus dan perbarui teks pada setiap tick tanpa timer baru.
 - [x] T010 [US1] Perbarui `code/android-agent/app/src/main/res/values/themes.xml` dan `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/EdgeToEdge.kt`: atur tampilan ikon bilah navigasi untuk terang/gelap dengan API yang didukung.
-- [ ] T011 [US1] Verifikasi PR 1: jalankan gate, uji, build, screenshot, review, dan CI. Catat tahap `@impeccable` serta `@impeccable-design-polish`.
+- [x] T011 [US1] Verifikasi PR 1: jalankan gate, uji, build, screenshot, review, dan CI. Catat tahap `@impeccable` serta `@impeccable-design-polish`.
 
 ---
 
@@ -70,19 +70,19 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 
 ### Tests
 
-- [ ] T012 [P] [US2] Perbarui `code/android-agent/app/src/test/java/org/openparentalguard/agent/ConsentTest.kt`: uji daftar kapabilitas yang terlihat secara murni, tanpa teks Inggris tetap.
-- [ ] T013 [P] [US2] Tambah uji `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/LocalizationActivityTest.kt`: teks `Consent.notice`, nilai diagnostik, tombol batal, dan pesan blokir sesuai tiga locale.
-- [ ] T014 [P] [US2] Tambah pemeriksaan statis di uji atau skrip verifikasi bahwa kode UI pengguna tidak memuat "Parental Guard" dan string mentah `on/off` untuk diagnostik.
+- [x] T012 [P] [US2] Perbarui `code/android-agent/app/src/test/java/org/openparentalguard/agent/ConsentTest.kt`: uji daftar kapabilitas yang terlihat secara murni, tanpa teks Inggris tetap.
+- [x] T013 [P] [US2] Tambah uji `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/LocalizationActivityTest.kt`: teks `Consent.notice`, nilai diagnostik, tombol batal, dan pesan blokir sesuai tiga locale.
+- [x] T014 [P] [US2] Tambah uji statis `UiCopyHygieneTest` untuk nama lama dan `android.R.string.cancel`. Uji juga menolak literal diagnostik `accessibility=` dan `notification=`.
 
 ### Implementation
 
-- [ ] T015 [US2] Perbarui `code/android-agent/app/src/main/res/values/strings.xml`, `values-en/strings.xml`, dan `values-ms-rMY/strings.xml`: tambah string batal, consent, situs diblokir, dukungan Device Owner, status diagnostik, dan bantuan diagnostik.
-- [ ] T016 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/Consent.kt` dan `service/SyncForegroundService.kt`: bentuk teks notifikasi dari resource locale.
-- [ ] T017 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/DeviceOwnerTier.kt`: ambil pesan dukungan dari resource.
-- [ ] T018 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/AppMonitorAccessibilityService.kt`: pesan situs diblokir memakai resource dan "Pagari Saja".
-- [ ] T019 [US2] Ganti `android.R.string.cancel` di `MainActivity.kt` dan `permission/PermissionActivity.kt` dengan string aplikasi.
-- [ ] T020 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/report/Diagnostics.kt`: nilai layanan dan izin memakai nama serta status dari resource.
-- [ ] T021 [US2] Pisahkan dokumen privasi ke `res/raw/privacy.txt`, `res/raw-en/privacy.txt`, dan `res/raw-ms-rMY/privacy.txt`; pastikan `AboutActivity.kt` membaca resource yang sesuai.
+- [x] T015 [US2] Perbarui `code/android-agent/app/src/main/res/values/strings.xml`, `values-en/strings.xml`, dan `values-ms-rMY/strings.xml`: tambah string batal, consent, situs diblokir, dukungan Device Owner, status diagnostik, dan bantuan diagnostik.
+- [x] T016 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/Consent.kt` dan `service/SyncForegroundService.kt`: bentuk teks notifikasi dari resource locale.
+- [x] T017 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/DeviceOwnerTier.kt`: ambil pesan dukungan dari resource.
+- [x] T018 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/service/AppMonitorAccessibilityService.kt`: pesan situs diblokir memakai resource dan "Pagari Saja".
+- [x] T019 [US2] Ganti `android.R.string.cancel` di `MainActivity.kt` dan `permission/PermissionActivity.kt` dengan string aplikasi.
+- [x] T020 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/report/Diagnostics.kt`: nilai layanan dan izin memakai nama serta status dari resource.
+- [x] T021 [US2] Pisahkan dokumen privasi ke `res/raw/privacy.txt`, `res/raw-en/privacy.txt`, dan `res/raw-ms-rMY/privacy.txt`; pastikan `AboutActivity.kt` membaca resource yang sesuai.
 - [ ] T022 [US2] Verifikasi PR 2: jalankan `gate-implement`, paritas string, uji JVM, build, uji instrumen terarah, catat `@impeccable` harden/distill/polish dan design-polish Audit/Critique/Polish, lalu review dan CI.
 
 ---

@@ -11,6 +11,7 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import org.openparentalguard.agent.R
+import org.openparentalguard.agent.ui.LanguageStore
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.DatagramPacket
@@ -144,17 +145,18 @@ class WebFilterService : VpnService() {
     /** FR-002: notifikasi layanan depan selama VPN aktif. */
     private fun showNotice() {
         try {
+            val strings = LanguageStore.wrap(this)
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
                 NotificationChannel(
                     NOTICE_CHANNEL,
-                    getString(R.string.web_filter_channel),
+                    strings.getString(R.string.web_filter_channel),
                     NotificationManager.IMPORTANCE_LOW,
                 ),
             )
             val notice = Notification.Builder(this, NOTICE_CHANNEL)
-                .setContentTitle(getString(R.string.web_filter_notice_title))
-                .setContentText(getString(R.string.web_filter_notice_text))
+                .setContentTitle(strings.getString(R.string.web_filter_notice_title))
+                .setContentText(strings.getString(R.string.web_filter_notice_text))
                 .setSmallIcon(R.drawable.ic_notification)
                 .setOngoing(true)
                 .build()
