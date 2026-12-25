@@ -216,4 +216,6 @@
     <string name="diag_perm_contacts">Contacts</string>
     <string name="diag_perm_camera">Camera</string>
     <string name="diag_perm_mic">Microphone</string>
+    <string name="qr_camera_retry">Try camera again</string>
+    <string name="report_diagnostics_help">Uncheck data you do not want to attach.</string>
 </resources>

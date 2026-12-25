@@ -31,6 +31,7 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import org.openparentalguard.agent.pairing.DeviceIdentity
 import org.openparentalguard.agent.pairing.E2EPairing
 import org.openparentalguard.agent.pairing.PairingClient
@@ -132,6 +133,7 @@ class MainActivity : PagariActivity() {
             lanExpanded = savedInstanceState.getBoolean(KEY_LAN_EXPANDED, false)
         }
         statusView = TextView(this).apply {
+            id = R.id.pair_status
             setTextAppearance(R.style.Pagari_Text_Title)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         } // text set in onResume
@@ -152,22 +154,37 @@ class MainActivity : PagariActivity() {
                 val port = portInput.text.toString().trim()
                 val code = codeInput.text.toString().trim()
                 val deviceName = nameInput.text.toString().trim()
-                if (host.isEmpty() || port.isEmpty() || code.isEmpty()) {
-                    Toast.makeText(this@MainActivity, getString(R.string.pair_fill_all), Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
+                hostInput.error = null
+                portInput.error = null
+                codeInput.error = null
+                nameInput.error = null
+                var statusError: String? = null
+                fun fail(field: EditText, message: String, status: String = message) {
+                    field.error = message
+                    if (statusError == null) statusError = status
                 }
+                if (host.isEmpty()) fail(hostInput, getString(R.string.pair_fill_all))
                 val portNumber = port.toIntOrNull()
-                if (portNumber == null || portNumber !in 1..65535) {
-                    portInput.error = getString(R.string.pair_invalid_port)
-                    return@setOnClickListener
+                if (port.isEmpty()) {
+                    fail(portInput, getString(R.string.pair_fill_all))
+                } else if (portNumber == null || portNumber !in 1..65535) {
+                    fail(portInput, getString(R.string.pair_invalid_port))
                 }
-                if (code.length != 6) {
-                    codeInput.error = getString(R.string.pair_invalid_code_length)
-                    return@setOnClickListener
+                if (code.isEmpty()) {
+                    fail(codeInput, getString(R.string.pair_fill_all))
+                } else if (code.length != 6) {
+                    fail(codeInput, getString(R.string.pair_invalid_code_length))
                 }
                 if (deviceName.isEmpty() || deviceName.length > MAX_DEVICE_NAME) {
-                    nameInput.error = resources.getQuantityString(R.plurals.pair_name_length, MAX_DEVICE_NAME, MAX_DEVICE_NAME)
-                    renderPairState("!", getString(R.string.pair_check_name), R.color.pagari_negative_text)
+                    fail(
+                        nameInput,
+                        resources.getQuantityString(R.plurals.pair_name_length, MAX_DEVICE_NAME, MAX_DEVICE_NAME),
+                        getString(R.string.pair_check_name),
+                    )
+                }
+                val validationError = statusError
+                if (validationError != null) {
+                    renderPairState("!", validationError, R.color.pagari_negative_text)
                     return@setOnClickListener
                 }
                 pairButton.isEnabled = false
@@ -242,6 +259,7 @@ class MainActivity : PagariActivity() {
             input.setBackgroundResource(R.drawable.bg_input)
             input.setPadding(padH, padV, padH, padV)
             input.layoutParams = matchWidth().apply { bottomMargin = gap }
+            input.doAfterTextChanged { input.error = null }
         }
 
         scanButton.setBackgroundResource(R.drawable.bg_button_secondary)
@@ -395,9 +413,10 @@ class MainActivity : PagariActivity() {
     private fun renderPairState(symbol: String, text: String, colorRes: Int) {
         val next = if (symbol.isEmpty()) text else "$symbol $text"
         statusView.accessibilityLiveRegion =
-            if (statusGate.take(next) != null) View.ACCESSIBILITY_LIVE_REGION_POLITE
+            if (statusGate.take(text) != null) View.ACCESSIBILITY_LIVE_REGION_POLITE
             else View.ACCESSIBILITY_LIVE_REGION_NONE
         statusView.text = next
+        statusView.contentDescription = text
         statusView.setTextColor(ContextCompat.getColor(this, colorRes))
         if (animationsEnabled()) {
             statusView.alpha = 0.4f

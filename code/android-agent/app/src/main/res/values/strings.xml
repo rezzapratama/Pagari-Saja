@@ -216,4 +216,6 @@
     <string name="diag_perm_contacts">Kontak</string>
     <string name="diag_perm_camera">Kamera</string>
     <string name="diag_perm_mic">Mikrofon</string>
+    <string name="qr_camera_retry">Coba kamera lagi</string>
+    <string name="report_diagnostics_help">Hilangkan centang data yang tidak ingin dilampirkan.</string>
 </resources>

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
@@ -32,6 +33,7 @@ class PermissionActivity : PagariActivity() {
     private lateinit var list: LinearLayout
     private lateinit var banner: TextView
     private lateinit var done: Button
+    private lateinit var skip: Button
     private lateinit var catalog: PermissionCatalog
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +53,7 @@ class PermissionActivity : PagariActivity() {
         }
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         done = Button(this).apply {
+            id = R.id.perm_done
             text = getString(R.string.perm_done)
             setBackgroundResource(R.drawable.bg_button_primary)
             setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_on_primary))
@@ -63,16 +66,18 @@ class PermissionActivity : PagariActivity() {
             done,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) },
         )
+        skip = Button(this).apply {
+            id = R.id.perm_skip
+            text = getString(R.string.perm_skip)
+            setBackgroundResource(R.drawable.bg_button_secondary)
+            setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_ink))
+            setOnClickListener {
+                finishOnboarding()
+                finish()
+            }
+        }
         buttons.addView(
-            Button(this).apply {
-                text = getString(R.string.perm_skip)
-                setBackgroundResource(R.drawable.bg_button_secondary)
-                setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_ink))
-                setOnClickListener {
-                    finishOnboarding()
-                    finish()
-                }
-            },
+            skip,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
         )
         actions.addView(buttons)
@@ -106,17 +111,14 @@ class PermissionActivity : PagariActivity() {
         val states = catalog.states()
         val overall = opgOverall(states)
         val firstRun = shouldShow(this)
+        skip.visibility = if (firstRun) View.VISIBLE else View.GONE
         list.removeAllViews()
         list.addView(title(getString(if (firstRun) R.string.perm_first_run_title else R.string.perm_health)))
         if (firstRun) list.addView(body(getString(R.string.perm_first_run_body)))
         val byId = states.associateBy { it.capabilityId }
         // Yang belum aktif tampil lebih dulu; yang tidak didukung paling bawah.
         val ordered = opgCapabilities().sortedBy {
-            when (byId[it.id]?.status) {
-                PermissionStatus.ACTIVE -> 2
-                PermissionStatus.UNSUPPORTED -> 1
-                else -> 0
-            }
+            statusPriority(byId[it.id]?.status ?: PermissionStatus.INACTIVE)
         }
         banner = body(
             inactiveCoreCapabilities(states)
@@ -136,6 +138,7 @@ class PermissionActivity : PagariActivity() {
         if (next != null && nextLabel != null) {
             list.addView(
                 Button(this).apply {
+                    id = R.id.perm_next
                     text = getString(R.string.perm_next, nextLabel)
                     setBackgroundResource(R.drawable.bg_button_primary)
                     setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_on_primary))
@@ -318,6 +321,7 @@ class PermissionActivity : PagariActivity() {
             PackageManager.PERMISSION_GRANTED
 
     private fun title(text: String) = TextView(this).apply {
+        id = R.id.perm_title
         this.text = text
         setTextAppearance(R.style.Pagari_Text_Title)
         setTextColor(ContextCompat.getColor(context, R.color.pagari_text))
@@ -389,6 +393,12 @@ class PermissionActivity : PagariActivity() {
             Manifest.permission.READ_SMS,
             Manifest.permission.READ_CONTACTS,
         )
+
+        internal fun statusPriority(status: PermissionStatus): Int = when (status) {
+            PermissionStatus.INACTIVE -> 0
+            PermissionStatus.ACTIVE -> 1
+            PermissionStatus.UNSUPPORTED -> 2
+        }
 
         /** True bila checklist belum pernah diselesaikan atau dilewati. */
         fun shouldShow(context: Context): Boolean =
