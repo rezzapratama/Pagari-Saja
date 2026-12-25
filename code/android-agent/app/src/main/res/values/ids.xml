@@ -5,6 +5,11 @@
     <item name="report_observed" type="id" />
     <item name="report_expected" type="id" />
     <item name="report_steps" type="id" />
+    <item name="report_preview" type="id" />
+    <item name="report_preview_text" type="id" />
+    <item name="report_send" type="id" />
+    <item name="report_copy" type="id" />
+    <item name="report_diagnostics" type="id" />
     <item name="status_dot" type="id" />
     <item name="status_summary" type="id" />
     <item name="row_chevron" type="id" />
