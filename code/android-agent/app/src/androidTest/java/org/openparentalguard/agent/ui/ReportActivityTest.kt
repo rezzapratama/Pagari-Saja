@@ -1,0 +1,106 @@
+package org.openparentalguard.agent.ui
+
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.TextView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.openparentalguard.agent.R
+import org.openparentalguard.agent.report.Diagnostics
+import uniffi.opg_core.DiagnosticKey
+
+@RunWith(AndroidJUnit4::class)
+class ReportActivityTest {
+    private fun launchReport(): ActivityScenario<ReportActivity> =
+        ActivityScenario.launch(ReportActivity::class.java)
+
+    private fun findCheckBox(root: View, text: String): CheckBox? {
+        if (root is CheckBox && root.text.toString() == text) return root
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                findCheckBox(root.getChildAt(index), text)?.let { return it }
+            }
+        }
+        return null
+    }
+
+    @Test
+    fun unchecking_diagnostic_after_preview_invalidates_stale_report() {
+        launchReport().use { scenario ->
+            scenario.onActivity { activity ->
+                val observed = activity.findViewById<EditText>(R.id.report_observed)
+                val expected = activity.findViewById<EditText>(R.id.report_expected)
+                val preview = activity.findViewById<Button>(R.id.report_preview)
+                val previewText = activity.findViewById<TextView>(R.id.report_preview_text)
+                val send = activity.findViewById<Button>(R.id.report_send)
+                val copy = activity.findViewById<Button>(R.id.report_copy)
+
+                observed.setText("Aplikasi macet saat dibuka")
+                expected.setText("Aplikasi terbuka normal")
+                preview.performClick()
+                assertTrue(previewText.isShown)
+                assertTrue(send.isEnabled)
+                assertTrue(copy.isEnabled)
+
+                val item = Diagnostics.collect(activity).first { it.key == DiagnosticKey.DEVICE_MODEL }
+                assertTrue(previewText.text.contains(item.value))
+                val box = findCheckBox(
+                    activity.window.decorView,
+                    "${Diagnostics.label(activity, item.key)}: ${item.value}",
+                )
+                assertNotNull("checkbox diagnostik model perangkat harus ada", box)
+                box!!.performClick()
+
+                assertFalse("kirim harus nonaktif setelah diagnostik berubah", send.isEnabled)
+                assertFalse("salin harus nonaktif setelah diagnostik berubah", copy.isEnabled)
+                assertEquals(View.GONE, previewText.visibility)
+
+                preview.performClick()
+                assertTrue(previewText.isShown)
+                assertFalse(
+                    "diagnostik yang dihapus tidak boleh ada di pratinjau baru",
+                    previewText.text.contains(item.value),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun editing_after_preview_error_clears_stale_error() {
+        launchReport().use { scenario ->
+            scenario.onActivity { activity ->
+                val observed = activity.findViewById<EditText>(R.id.report_observed)
+                val expected = activity.findViewById<EditText>(R.id.report_expected)
+                val preview = activity.findViewById<Button>(R.id.report_preview)
+                val previewText = activity.findViewById<TextView>(R.id.report_preview_text)
+
+                preview.performClick()
+                assertTrue(previewText.isShown)
+                assertNotNull(observed.error)
+
+                observed.setText("Aplikasi macet")
+                assertEquals(View.GONE, previewText.visibility)
+                assertNull(observed.error)
+
+                preview.performClick()
+                assertTrue(previewText.isShown)
+                assertNotNull(expected.error)
+
+                expected.setText("Aplikasi terbuka normal")
+                assertEquals(View.GONE, previewText.visibility)
+                assertNull(expected.error)
+                assertFalse(activity.findViewById<Button>(R.id.report_send).isEnabled)
+            }
+        }
+    }
+}

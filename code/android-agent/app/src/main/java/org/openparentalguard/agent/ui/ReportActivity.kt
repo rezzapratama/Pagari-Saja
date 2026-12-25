@@ -117,6 +117,7 @@ class ReportActivity : PagariActivity() {
 
         column.addView(
             Button(this).apply {
+                id = R.id.report_preview
                 text = getString(R.string.report_preview)
                 setBackgroundResource(R.drawable.bg_button_secondary)
                 setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_ink))
@@ -127,6 +128,7 @@ class ReportActivity : PagariActivity() {
         )
 
         previewText = TextView(this).apply {
+            id = R.id.report_preview_text
             setPadding(0, gap, 0, gap)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             visibility = View.GONE
@@ -134,7 +136,10 @@ class ReportActivity : PagariActivity() {
         column.addView(previewText)
 
         column.addView(PagariViews.section(this, getString(R.string.report_diagnostics)))
-        diagnosticsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        diagnosticsBox = LinearLayout(this).apply {
+            id = R.id.report_diagnostics
+            orientation = LinearLayout.VERTICAL
+        }
         column.addView(PagariViews.card(this).apply {
             setPadding(padH, padV, padH, padV)
             addView(diagnosticsBox, matchWidth())
@@ -150,6 +155,7 @@ class ReportActivity : PagariActivity() {
         )
 
         sendButton = Button(this).apply {
+            id = R.id.report_send
             text = getString(R.string.report_send)
             isEnabled = false
             alpha = 0.4f
@@ -161,6 +167,7 @@ class ReportActivity : PagariActivity() {
         column.addView(sendButton, matchWidth().apply { topMargin = gap })
 
         copyButton = Button(this).apply {
+            id = R.id.report_copy
             text = getString(R.string.help_copy)
             isEnabled = false
             alpha = 0.4f
@@ -213,9 +220,10 @@ class ReportActivity : PagariActivity() {
     }
 
     private fun invalidatePreview() {
-        if (rendered == null) return
         rendered = null
         previewText.visibility = View.GONE
+        observedInput.error = null
+        expectedInput.error = null
         sendButton.isEnabled = false
         sendButton.alpha = 0.4f
         copyButton.isEnabled = false
@@ -265,6 +273,7 @@ class ReportActivity : PagariActivity() {
                 isChecked = key !in excluded
                 setOnCheckedChangeListener { _, checked ->
                     if (checked) excluded.remove(key) else excluded.add(key)
+                    invalidatePreview()
                 }
             }
             diagnosticsBox.addView(box)
