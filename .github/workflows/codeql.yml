@@ -40,7 +40,8 @@ jobs:
           - { language: python, build-mode: none, runner: ubuntu-latest }
           - { language: rust, build-mode: none, runner: ubuntu-latest }
           # Swift tidak mendukung `none`; butuh macOS.
-          - { language: swift, build-mode: autobuild, runner: macos-latest }
+          # Runner Intel menghindari antrean kapasitas macOS arm64.
+          - { language: swift, build-mode: autobuild, runner: macos-15-intel }
           - { language: java-kotlin, build-mode: manual, runner: ubuntu-latest }
     steps:
       - uses: actions/checkout@v4
