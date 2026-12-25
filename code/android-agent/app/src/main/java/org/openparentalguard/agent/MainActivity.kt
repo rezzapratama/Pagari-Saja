@@ -66,6 +66,11 @@ private const val REQ_NOTICE = 4
 private const val REQ_SMS = 5
 private const val REQ_SCAN = 8
 private const val MAX_DEVICE_NAME = 64
+private const val KEY_HOST = "ui_pair_host"
+private const val KEY_PORT = "ui_pair_port"
+private const val KEY_CODE = "ui_pair_code"
+private const val KEY_NAME = "ui_pair_name"
+private const val KEY_LAN_EXPANDED = "ui_pair_lan_expanded"
 
 /**
  * Pairing/status screen: scan the dashboard QR, or enter its LAN address
@@ -76,9 +81,13 @@ class MainActivity : PagariActivity() {
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
     private lateinit var codeInput: EditText
+    private lateinit var nameInput: EditText
+    private lateinit var advancedRow: LinearLayout
+    private lateinit var lanFields: LinearLayout
     private lateinit var permissionSummary: LinearLayout
     private val statusGate = AnnouncementGate()
     private var heroAnimator: ObjectAnimator? = null
+    private var lanExpanded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,28 +103,40 @@ class MainActivity : PagariActivity() {
         }
 
         hostInput = EditText(this).apply {
+            id = R.id.pair_host
             hint = getString(R.string.pair_host_hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             imeOptions = EditorInfo.IME_ACTION_NEXT
         }
         portInput = EditText(this).apply {
+            id = R.id.pair_port
             hint = getString(R.string.pair_port_hint)
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_NEXT
         }
         codeInput = EditText(this).apply {
+            id = R.id.pair_code
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_DONE
             filters = arrayOf(InputFilter.LengthFilter(6))
         }
-        val nameInput = EditText(this).apply {
+        nameInput = EditText(this).apply {
+            id = R.id.pair_name
             setText(Build.MODEL)
+        }
+        if (savedInstanceState != null) {
+            hostInput.setText(savedInstanceState.getString(KEY_HOST).orEmpty())
+            portInput.setText(savedInstanceState.getString(KEY_PORT).orEmpty())
+            codeInput.setText(savedInstanceState.getString(KEY_CODE).orEmpty())
+            nameInput.setText(savedInstanceState.getString(KEY_NAME) ?: Build.MODEL)
+            lanExpanded = savedInstanceState.getBoolean(KEY_LAN_EXPANDED, false)
         }
         statusView = TextView(this).apply {
             setTextAppearance(R.style.Pagari_Text_Title)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         } // text set in onResume
         val scanButton = Button(this).apply {
+            id = R.id.pair_scan
             text = getString(R.string.pair_scan_qr)
             setOnClickListener {
                 startActivityForResult(Intent(this@MainActivity, QrScannerActivity::class.java), REQ_SCAN)
@@ -124,6 +145,7 @@ class MainActivity : PagariActivity() {
         }
         val pairButton = Button(this)
         pairButton.apply {
+            id = R.id.pair_submit
             text = getString(R.string.pair_submit)
             setOnClickListener {
                 val host = hostInput.text.toString().trim()
@@ -258,9 +280,10 @@ class MainActivity : PagariActivity() {
             ))
         }
 
-        val lanFields = LinearLayout(this).apply {
+        lanFields = LinearLayout(this).apply {
+            id = R.id.pair_lan_fields
             orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
+            visibility = if (lanExpanded) View.VISIBLE else View.GONE
             addView(hostInput)
             addView(portInput)
         }
@@ -280,16 +303,14 @@ class MainActivity : PagariActivity() {
                     addView(codeInput)
                     addView(fieldLabel(getString(R.string.pair_device_name_hint), nameInput))
                     addView(nameInput)
-                    lateinit var advancedRow: LinearLayout
                     advancedRow = PagariViews.row(this@MainActivity, getString(R.string.pair_advanced)) {
-                        val show = lanFields.visibility == View.GONE
-                        lanFields.visibility = if (show) View.VISIBLE else View.GONE
-                        advancedRow.findViewById<ImageView>(R.id.row_chevron)?.rotation =
-                            if (show) 90f else 0f
-                        if (show) hostInput.requestFocus()
+                        applyLanPanel(!lanExpanded)
+                        if (lanExpanded) hostInput.requestFocus()
                     }
+                    advancedRow.id = R.id.pair_advanced
                     addView(advancedRow)
                     addView(lanFields)
+                    applyLanPanel(lanExpanded)
                     addView(scanButton, matchWidth().apply { topMargin = gap })
                     addView(pairButton, matchWidth().apply { topMargin = gap; bottomMargin = gap })
                     addView(PagariViews.divider(this@MainActivity))
@@ -329,9 +350,32 @@ class MainActivity : PagariActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(KEY_HOST, hostInput.text.toString())
+        outState.putString(KEY_PORT, portInput.text.toString())
+        outState.putString(KEY_CODE, codeInput.text.toString())
+        outState.putString(KEY_NAME, nameInput.text.toString())
+        outState.putBoolean(KEY_LAN_EXPANDED, lanExpanded)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onDestroy() {
         heroAnimator?.cancel()
         super.onDestroy()
+    }
+
+    private fun applyLanPanel(expanded: Boolean) {
+        lanExpanded = expanded
+        lanFields.visibility = if (expanded) View.VISIBLE else View.GONE
+        advancedRow.findViewById<ImageView>(R.id.row_chevron)?.rotation =
+            if (expanded) 90f else 0f
+        androidx.core.view.ViewCompat.setStateDescription(
+            advancedRow,
+            getString(
+                if (expanded) R.string.pair_advanced_expanded
+                else R.string.pair_advanced_collapsed,
+            ),
+        )
     }
 
     override fun onResume() {

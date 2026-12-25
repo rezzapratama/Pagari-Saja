@@ -39,6 +39,8 @@ class BlockActivity : PagariActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var focusReason = false
     private var blockPackage = ""
+    private lateinit var messageView: TextView
+    private var focusLanguage = LanguageStore.DEFAULT
     private val focusCheck = Runnable { recheckFocus() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +49,7 @@ class BlockActivity : PagariActivity() {
         val packageName = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
         val language = LanguageStore.current(this)
         focusReason = reason == "focus"
+        focusLanguage = language
         blockPackage = packageName
         val requestOffered = packageName.isNotEmpty() && offersExceptionRequest(reason)
         if (focusReason && !focusStillActive()) {
@@ -62,7 +65,8 @@ class BlockActivity : PagariActivity() {
                 androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
             }
         }
-        val message = TextView(this).apply {
+        messageView = TextView(this).apply {
+            id = R.id.block_message
             text = when {
                 reason == "focus" -> focusMessage(this@BlockActivity, language)
                 reason == "blocked_package" -> getString(R.string.block_reason_blocked_package)
@@ -117,7 +121,7 @@ class BlockActivity : PagariActivity() {
                 gravity = Gravity.CENTER_HORIZONTAL
             })
             addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-            addView(message, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
+            addView(messageView, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
             addView(hint, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
             addView(request, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 topMargin = dp(24)
@@ -178,6 +182,7 @@ class BlockActivity : PagariActivity() {
             closeBlockScreen()
             return
         }
+        messageView.text = focusMessage(this, focusLanguage)
         // Periksa ulang tiap detik agar perubahan jam perangkat tetap terdeteksi.
         mainHandler.postDelayed(focusCheck, minOf(remaining, 1_000L))
     }

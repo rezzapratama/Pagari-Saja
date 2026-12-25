@@ -13,4 +13,13 @@
     <item name="status_dot" type="id" />
     <item name="status_summary" type="id" />
     <item name="row_chevron" type="id" />
+    <item name="pair_host" type="id" />
+    <item name="pair_port" type="id" />
+    <item name="pair_code" type="id" />
+    <item name="pair_name" type="id" />
+    <item name="pair_scan" type="id" />
+    <item name="pair_submit" type="id" />
+    <item name="pair_advanced" type="id" />
+    <item name="pair_lan_fields" type="id" />
+    <item name="block_message" type="id" />
 </resources>

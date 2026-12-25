@@ -152,6 +152,8 @@
     <string name="section_actions">Actions</string>
     <string name="section_special_access">Special access</string>
     <string name="pair_advanced">Advanced LAN connection</string>
+    <string name="pair_advanced_expanded">Advanced LAN connection, expanded</string>
+    <string name="pair_advanced_collapsed">Advanced LAN connection, collapsed</string>
     <string name="pair_guide_title">Where is the pairing code?</string>
     <string name="pair_guide_body">1. Open the Pagari Saja dashboard on the parent device.\n2. Show the pairing QR.\n3. Scan the QR, or enter host, port, and code manually.</string>
     <string name="pair_guide_scan">Scan QR</string>
