@@ -11,6 +11,8 @@ something that looks wrong — it may be intentional.**
 
 **Status:** active
 
+## 2026-12-25 — Blokir total menang atas pengecualian sementara
+
 **WHY:** Aturan inti sudah menutup paket blokir total, tetapi state dashboard masih menerima dan menyimpan pengecualian untuk paket itu. Permintaan persetujuan juga dapat mencoba menyimpannya, dan UI menawarkan kontrol yang tidak pernah berhasil.
 
 **Impact:** `SyncState::grant_app_exception` menolak paket di `blocked_packages` dengan galat `Aplikasi ini diblokir total dan tidak dapat diberi pengecualian sementara.` tanpa mengubah state atau penyimpanan. `decide_exception_request` meneruskan galat, mempertahankan permintaan tertunda, dan tidak mencatat persetujuan. Pengecualian sementara hanya membuka `TimeLimitExceeded` dan `Downtime`; fokus dan `BlockedPackage` tetap menang. Perubahan ini tidak mengubah `PolicyEngine::grant_exception`; pengecualian yang tersimpan tetap tidak membuka paket blokir total. Format JSON, protokol, storage, dan UniFFI tidak berubah. Sesi UI/UX terpisah mengerjakan dashboard dan layar Android.
