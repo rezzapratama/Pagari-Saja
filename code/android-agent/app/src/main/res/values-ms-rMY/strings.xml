@@ -20,6 +20,7 @@
     <string name="pair_submit">Pasangkan</string>
     <string name="pair_fill_all">Isi semua ruangan</string>
     <string name="pair_invalid_port">Port mesti nombor 1 hingga 65535</string>
+    <string name="pair_invalid_code_length">Kod pasangan mesti 6 digit</string>
     <plurals name="pair_name_length">
         <item quantity="other">Nama mesti 1 hingga %1$d aksara</item>
     </plurals>
@@ -168,6 +169,7 @@
     <string name="perm_limited_banner_named">Mod terhad. Belum aktif: %1$s.</string>
     <string name="perm_done">Selesai</string>
     <string name="perm_skip">Langkau</string>
+    <string name="perm_next">Aktifkan seterusnya: %1$s</string>
     <string name="perm_status_active">Aktif</string>
     <string name="perm_status_inactive">Tidak aktif</string>
     <string name="perm_status_unsupported">Tidak disokong</string>
@@ -176,9 +178,9 @@
     <string name="perm_cap_usage_access">Akses data penggunaan (masa guna aplikasi)</string>
     <string name="perm_cap_notification_access">Akses pemberitahuan (ringkasan mesej masuk)</string>
     <string name="perm_cap_location">Lokasi</string>
-    <string name="perm_cap_social_detection">Pengesanan kandungan sosial</string>
+    <string name="perm_cap_social_detection">Pengesanan kandungan sosial (imbas kata kunci)</string>
     <string name="perm_cap_website_restriction">Sekatan laman web (penapis web)</string>
-    <string name="perm_cap_battery_optimization">Pengoptimuman bateri</string>
+    <string name="perm_cap_battery_optimization">Pengoptimuman bateri (perkhidmatan kekal berjalan)</string>
     <string name="perm_impact_accessibility">Digunakan untuk had aplikasi, pengesanan kandungan dan sekatan laman web.</string>
     <string name="perm_impact_app_limit">Menjeda aplikasi yang melebihi had masa.</string>
     <string name="perm_impact_usage_access">Membaca masa penggunaan aplikasi.</string>

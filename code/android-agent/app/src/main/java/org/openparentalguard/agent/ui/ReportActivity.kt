@@ -85,14 +85,17 @@ class ReportActivity : PagariActivity() {
             addView(kindSpinner, matchWidth())
         })
 
-        observedInput = field(getString(R.string.report_observed)).apply { id = R.id.report_observed }
-        expectedInput = field(getString(R.string.report_expected)).apply { id = R.id.report_expected }
-        stepsInput = field(getString(R.string.report_steps)).apply { id = R.id.report_steps }
+        observedInput = field().apply { id = R.id.report_observed }
+        expectedInput = field().apply { id = R.id.report_expected }
+        stepsInput = field().apply { id = R.id.report_steps }
         column.addView(PagariViews.section(this, getString(R.string.report_detail)))
         column.addView(PagariViews.card(this).apply {
             setPadding(padH, padV, padH, padV)
+            addView(labelFor(getString(R.string.report_observed), observedInput))
             addView(observedInput, matchWidth().apply { bottomMargin = gap })
+            addView(labelFor(getString(R.string.report_expected), expectedInput))
             addView(expectedInput, matchWidth().apply { bottomMargin = gap })
+            addView(labelFor(getString(R.string.report_steps), stepsInput))
             addView(stepsInput, matchWidth())
         })
         column.addView(TextView(this).apply {
@@ -224,9 +227,7 @@ class ReportActivity : PagariActivity() {
         ViewGroup.LayoutParams.WRAP_CONTENT,
     )
 
-    private fun field(hintText: String) = EditText(this).apply {
-        hint = hintText
-        contentDescription = hintText
+    private fun field() = EditText(this).apply {
         // Batas inti laporan 4000 karakter. Cegah input lewat batas.
         filters = arrayOf(android.text.InputFilter.LengthFilter(4000))
         minLines = 2
@@ -236,6 +237,14 @@ class ReportActivity : PagariActivity() {
         setBackgroundResource(R.drawable.bg_input)
         val inset = resources.getDimensionPixelSize(R.dimen.space_md)
         setPadding(inset, inset, inset, inset)
+    }
+
+    /** Label tetap di atas field, agar tujuan input terbaca juga saat teks sudah terisi. */
+    private fun labelFor(text: String, field: EditText) = TextView(this).apply {
+        this.text = text
+        setTextAppearance(R.style.Pagari_Text_Hint)
+        labelFor = field.id
+        setPadding(0, 0, 0, resources.getDimensionPixelSize(R.dimen.space_sm) / 2)
     }
 
     private fun spinner(labels: List<String>) = Spinner(this).apply {

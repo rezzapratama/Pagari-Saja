@@ -7,4 +7,5 @@
     <item name="report_steps" type="id" />
     <item name="status_dot" type="id" />
     <item name="status_summary" type="id" />
+    <item name="row_chevron" type="id" />
 </resources>

@@ -20,6 +20,7 @@
     <string name="pair_submit">Pasangkan</string>
     <string name="pair_fill_all">Isi semua kolom</string>
     <string name="pair_invalid_port">Port harus angka 1 sampai 65535</string>
+    <string name="pair_invalid_code_length">Kode pairing harus 6 digit</string>
     <plurals name="pair_name_length">
         <item quantity="other">Nama harus 1 sampai %1$d karakter</item>
     </plurals>
@@ -169,6 +170,7 @@
     <string name="perm_limited_banner_named">Mode terbatas. Belum aktif: %1$s.</string>
     <string name="perm_done">Selesai</string>
     <string name="perm_skip">Lewati</string>
+    <string name="perm_next">Aktifkan berikutnya: %1$s</string>
     <string name="perm_status_active">Aktif</string>
     <string name="perm_status_inactive">Tidak aktif</string>
     <string name="perm_status_unsupported">Tidak didukung</string>
@@ -177,9 +179,9 @@
     <string name="perm_cap_usage_access">Akses data pemakaian (waktu pakai aplikasi)</string>
     <string name="perm_cap_notification_access">Akses notifikasi (ringkasan pesan masuk)</string>
     <string name="perm_cap_location">Lokasi</string>
-    <string name="perm_cap_social_detection">Deteksi konten sosial</string>
+    <string name="perm_cap_social_detection">Deteksi konten sosial (pindai kata kunci)</string>
     <string name="perm_cap_website_restriction">Pembatasan situs (filter web)</string>
-    <string name="perm_cap_battery_optimization">Optimasi baterai</string>
+    <string name="perm_cap_battery_optimization">Optimasi baterai (layanan tetap berjalan)</string>
     <string name="perm_impact_accessibility">Dipakai untuk batas aplikasi, deteksi konten, dan pembatasan situs.</string>
     <string name="perm_impact_app_limit">Menjeda aplikasi yang melewati batas waktu.</string>
     <string name="perm_impact_usage_access">Membaca waktu pemakaian aplikasi.</string>

@@ -46,9 +46,10 @@ class PermissionActivity : PagariActivity() {
         scroll.addView(list)
 
         val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(20))
         }
+        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         done = Button(this).apply {
             text = getString(R.string.perm_done)
             setBackgroundResource(R.drawable.bg_button_primary)
@@ -58,11 +59,11 @@ class PermissionActivity : PagariActivity() {
                 finish()
             }
         }
-        actions.addView(
+        buttons.addView(
             done,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) },
         )
-        actions.addView(
+        buttons.addView(
             Button(this).apply {
                 text = getString(R.string.perm_skip)
                 setBackgroundResource(R.drawable.bg_button_secondary)
@@ -74,6 +75,7 @@ class PermissionActivity : PagariActivity() {
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
         )
+        actions.addView(buttons)
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -107,8 +109,15 @@ class PermissionActivity : PagariActivity() {
         list.removeAllViews()
         list.addView(title(getString(if (firstRun) R.string.perm_first_run_title else R.string.perm_health)))
         if (firstRun) list.addView(body(getString(R.string.perm_first_run_body)))
-        val activeCount = states.count { it.status == PermissionStatus.ACTIVE }
-        list.addView(body(getString(R.string.perm_progress, activeCount, states.size)))
+        val byId = states.associateBy { it.capabilityId }
+        // Yang belum aktif tampil lebih dulu; yang tidak didukung paling bawah.
+        val ordered = opgCapabilities().sortedBy {
+            when (byId[it.id]?.status) {
+                PermissionStatus.ACTIVE -> 2
+                PermissionStatus.UNSUPPORTED -> 1
+                else -> 0
+            }
+        }
         banner = body(
             inactiveCoreCapabilities(states)
                 .mapNotNull { titleRes(it)?.let(::getString) }
@@ -121,14 +130,23 @@ class PermissionActivity : PagariActivity() {
             visibility = if (overall == HealthOverall.COMPLETE) TextView.GONE else TextView.VISIBLE
         }
         list.addView(banner)
-        val byId = states.associateBy { it.capabilityId }
-        // Yang belum aktif tampil lebih dulu; yang tidak didukung paling bawah.
-        val ordered = opgCapabilities().sortedBy {
-            when (byId[it.id]?.status) {
-                PermissionStatus.ACTIVE -> 2
-                PermissionStatus.UNSUPPORTED -> 1
-                else -> 0
-            }
+        // Satu langkah terpandu: buka kapabilitas pertama yang belum aktif.
+        val next = ordered.firstOrNull { byId[it.id]?.status == PermissionStatus.INACTIVE }
+        val nextLabel = next?.let { cap -> titleRes(cap.id)?.let(::getString) }
+        if (next != null && nextLabel != null) {
+            list.addView(
+                Button(this).apply {
+                    text = getString(R.string.perm_next, nextLabel)
+                    setBackgroundResource(R.drawable.bg_button_primary)
+                    setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_on_primary))
+                    minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+                    setOnClickListener { openScreen(next.id) }
+                },
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(8); bottomMargin = dp(8) },
+            )
         }
         for (cap in ordered) {
             val title = titleRes(cap.id) ?: continue
@@ -155,8 +173,6 @@ class PermissionActivity : PagariActivity() {
             addView(PagariViews.divider(this@PermissionActivity))
             addView(deviceRow(R.string.perm_media, mediaGranted(), ::requestMediaAccess))
         })
-        done.isEnabled = overall == HealthOverall.COMPLETE
-        done.alpha = if (done.isEnabled) 1f else 0.4f
     }
 
     private fun deviceRow(titleRes: Int, granted: Boolean?, action: () -> Unit): LinearLayout {

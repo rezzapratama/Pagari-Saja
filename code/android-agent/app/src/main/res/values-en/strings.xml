@@ -20,6 +20,7 @@
     <string name="pair_submit">Pair</string>
     <string name="pair_fill_all">Fill in all fields</string>
     <string name="pair_invalid_port">Port must be a number from 1 to 65535</string>
+    <string name="pair_invalid_code_length">The pairing code must be 6 digits</string>
     <plurals name="pair_name_length">
         <item quantity="one">Name must be 1 to %1$d character</item>
         <item quantity="other">Name must be 1 to %1$d characters</item>
@@ -169,6 +170,7 @@
     <string name="perm_limited_banner_named">Limited mode. Not active: %1$s.</string>
     <string name="perm_done">Done</string>
     <string name="perm_skip">Skip</string>
+    <string name="perm_next">Activate next: %1$s</string>
     <string name="perm_status_active">Active</string>
     <string name="perm_status_inactive">Not active</string>
     <string name="perm_status_unsupported">Not supported</string>
@@ -177,9 +179,9 @@
     <string name="perm_cap_usage_access">Usage access (app usage time)</string>
     <string name="perm_cap_notification_access">Notification access (incoming message summaries)</string>
     <string name="perm_cap_location">Location</string>
-    <string name="perm_cap_social_detection">Social content detection</string>
+    <string name="perm_cap_social_detection">Social content detection (keyword scan)</string>
     <string name="perm_cap_website_restriction">Website restriction (web filter)</string>
-    <string name="perm_cap_battery_optimization">Battery optimization</string>
+    <string name="perm_cap_battery_optimization">Battery optimization (keep services running)</string>
     <string name="perm_impact_accessibility">Used for app limits, content detection and website restriction.</string>
     <string name="perm_impact_app_limit">Pauses apps that pass their time limit.</string>
     <string name="perm_impact_usage_access">Reads app usage time.</string>
