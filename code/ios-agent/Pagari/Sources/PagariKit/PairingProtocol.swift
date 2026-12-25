@@ -21,7 +21,7 @@ public struct PairingRequest: Encodable, Equatable {
 }
 
 /// Answer to `POST /pair`. Unknown fields are ignored.
-public struct PairingResponse: Decodable, Equatable {
+public struct PairingResponse: Decodable, Equatable, Sendable {
     public let status: String
     public let token: String?
     public let releaseCode: String?
