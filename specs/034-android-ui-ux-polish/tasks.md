@@ -129,7 +129,7 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 - [x] T037 [US4] Hapus string yatim dari tiga locale setelah pemakaian final; jangan hapus string yang dirujuk manifest atau XML.
 - [x] T038 [US4] Jalankan verifikasi perangkat/emulator: mode terang/gelap, font 1,3 dan lebih besar, kurangi animasi, screenshot semua layar, catat PASS/PARTIAL/BLOCKED per perangkat.
 - [x] T039 [US4] Perbarui `local/design/android-ui-ux-package.md` (tim tidak meng-commit berkas ini) dengan bukti tiap PR, skor critique kedua, hasil Live, dan status perangkat aktual.
-- [ ] T040 [US4] Verifikasi PR 4: jalankan `gate-implement`, gerbang Android penuh, paritas string, uji instrumen, catat `@impeccable` adapt/polish/critique dan design-polish Animate/Live/Harden/QA akhir, lalu review dan CI.
+- [x] T040 [US4] Verifikasi PR 4: jalankan `gate-implement`, gerbang Android penuh, paritas string, uji instrumen, catat `@impeccable` adapt/polish/critique dan design-polish Animate/Live/Harden/QA akhir, lalu review dan CI.
 
 ---
 
