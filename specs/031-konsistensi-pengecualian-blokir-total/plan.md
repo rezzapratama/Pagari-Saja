@@ -128,7 +128,7 @@ Setiap jalur backend mengembalikan galat `Aplikasi ini diblokir total dan tidak 
 
 ### SC-005: Regresi Aksesibilitas
 
-- Backend: gerbang Rust di `opg-core` dan `desktop-dashboard/src-tauri` (T006/T007).
+- Backend: gerbang Rust di `opg-core` dan `desktop-dashboard/src-tauri` (T011/T012).
 - UI/UX: uji Android, termasuk `BlockActivityAccessibilityTest`, dan uji dashboard dijalankan di sesi `impeccable`; perintah ada di [quickstart.md](quickstart.md).
 
 ### Fixture Pengecualian Lama
