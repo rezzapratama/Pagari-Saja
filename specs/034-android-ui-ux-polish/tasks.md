@@ -83,7 +83,7 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 - [x] T019 [US2] Ganti `android.R.string.cancel` di `MainActivity.kt` dan `permission/PermissionActivity.kt` dengan string aplikasi.
 - [x] T020 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/report/Diagnostics.kt`: nilai layanan dan izin memakai nama serta status dari resource.
 - [x] T021 [US2] Pisahkan dokumen privasi ke `res/raw/privacy.txt`, `res/raw-en/privacy.txt`, dan `res/raw-ms-rMY/privacy.txt`; pastikan `AboutActivity.kt` membaca resource yang sesuai.
-- [ ] T022 [US2] Verifikasi PR 2: jalankan `gate-implement`, paritas string, uji JVM, build, uji instrumen terarah, catat `@impeccable` harden/distill/polish dan design-polish Audit/Critique/Polish, lalu review dan CI.
+- [x] T022 [US2] Verifikasi PR 2: jalankan `gate-implement`, paritas string, uji JVM, build, uji instrumen terarah, catat `@impeccable` harden/distill/polish dan design-polish Audit/Critique/Polish, lalu review dan CI.
 
 ---
 
