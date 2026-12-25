@@ -105,7 +105,7 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 - [x] T027 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/QrScannerActivity.kt`: tambah tombol coba lagi yang hanya tampil saat ditolak/gagal, pertahankan isi manual, dan umumkan pesan.
 - [x] T028 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`: urutkan INACTIVE → ACTIVE → UNSUPPORTED, tampilkan Lewati hanya pada onboarding, beri ID stabil, dan pertahankan satu aksi utama.
 - [x] T029 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/ReportActivity.kt`: tampilkan bantuan diagnostik, target sentuh 48 dp, dan jarak baris yang terbaca.
-- [ ] T030 [US3] Verifikasi PR 3: jalankan `gate-implement`, uji JVM, build, uji instrumen terarah, catat `@impeccable` critique/audit/distill dan design-polish Audit/Critique/Polish/Harden, lalu review dan CI.
+- [x] T030 [US3] Verifikasi PR 3: jalankan `gate-implement`, uji JVM, build, uji instrumen terarah, catat `@impeccable` critique/audit/distill dan design-polish Audit/Critique/Polish/Harden, lalu review dan CI.
 
 ---
 
@@ -117,19 +117,19 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 
 ### Tests
 
-- [ ] T031 [P] [US4] Tambah `code/android-agent/app/src/test/java/org/openparentalguard/agent/ui/PagariViewsTest.kt`: lebar efektif 360 → 360, 640 → 640, 800 → 640.
+- [x] T031 [P] [US4] Tambah `code/android-agent/app/src/test/java/org/openparentalguard/agent/ui/PagariViewsTest.kt`: lebar efektif 360 → 360, 640 → 640, 800 → 640.
 
 ### Implementation
 
-- [ ] T032 [US4] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariViews.kt`: helper lebar murni, host toolbar maksimal 640 dp, dan hapus pemotongan agresif pada baris.
-- [ ] T033 [US4] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariBottomSheet.kt`: batasi lebar 640 dp, pusatkan di bawah, dan terapkan inset sistem serta IME.
-- [ ] T034 [US4] Terapkan host toolbar terbatas di `AboutActivity.kt`, `ReportActivity.kt`, `QrScannerActivity.kt`, dan toolbar kustom `MainActivity.kt`.
-- [ ] T035 [US4] Hapus animasi logo berulang di `MainActivity.kt` dan pastikan `reduce motion` tetap mematikan transisi.
-- [ ] T036 [US4] Samakan pemanggilan `navigateFade()` pada pembukaan/penutupan layar sekunder, termasuk `PermissionActivity.kt` dan jalur pemulihan QR.
-- [ ] T037 [US4] Hapus string yatim dari tiga locale setelah pemakaian final; jangan hapus string yang dirujuk manifest atau XML.
-- [ ] T038 [US4] Jalankan verifikasi perangkat/emulator: mode terang/gelap, font 1,3 dan lebih besar, kurangi animasi, screenshot semua layar, catat PASS/PARTIAL/BLOCKED per perangkat.
-- [ ] T039 [US4] Perbarui `local/design/android-ui-ux-package.md` (tim tidak meng-commit berkas ini) dengan bukti tiap PR, skor critique kedua, hasil Live, dan status perangkat aktual.
-- [ ] T040 [US4] Verifikasi PR 4: jalankan `gate-implement`, gerbang Android penuh, paritas string, uji instrumen, catat `@impeccable` adapt/polish/critique dan design-polish Animate/Live/Harden/QA akhir, lalu review dan CI.
+- [x] T032 [US4] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariViews.kt`: helper lebar murni, host toolbar maksimal 640 dp, dan hapus pemotongan agresif pada baris.
+- [x] T033 [US4] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariBottomSheet.kt`: batasi lebar 640 dp, pusatkan di bawah, dan terapkan inset sistem serta IME.
+- [x] T034 [US4] Terapkan host toolbar terbatas di `AboutActivity.kt`, `ReportActivity.kt`, `QrScannerActivity.kt`, dan toolbar kustom `MainActivity.kt`.
+- [x] T035 [US4] Hapus animasi logo berulang di `MainActivity.kt` dan pastikan `reduce motion` tetap mematikan transisi.
+- [x] T036 [US4] Samakan pemanggilan `navigateFade()` pada pembukaan/penutupan layar sekunder, termasuk `PermissionActivity.kt` dan jalur pemulihan QR.
+- [x] T037 [US4] Hapus string yatim dari tiga locale setelah pemakaian final; jangan hapus string yang dirujuk manifest atau XML.
+- [x] T038 [US4] Jalankan verifikasi perangkat/emulator: mode terang/gelap, font 1,3 dan lebih besar, kurangi animasi, screenshot semua layar, catat PASS/PARTIAL/BLOCKED per perangkat.
+- [x] T039 [US4] Perbarui `local/design/android-ui-ux-package.md` (tim tidak meng-commit berkas ini) dengan bukti tiap PR, skor critique kedua, hasil Live, dan status perangkat aktual.
+- [x] T040 [US4] Verifikasi PR 4: jalankan `gate-implement`, gerbang Android penuh, paritas string, uji instrumen, catat `@impeccable` adapt/polish/critique dan design-polish Animate/Live/Harden/QA akhir, lalu review dan CI.
 
 ---
 

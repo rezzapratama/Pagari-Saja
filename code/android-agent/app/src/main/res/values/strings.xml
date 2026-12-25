@@ -47,19 +47,15 @@
     <string name="qr_broken">QR rusak. Coba lagi atau isi manual.</string>
     <string name="qr_camera_failed">Kamera tidak dapat dibuka. Isi alamat dan kode secara manual.</string>
 
-    <string name="perm_location">Izinkan lokasi (sepanjang waktu)</string>
     <string name="perm_comms">Bagikan log panggilan, log SMS, dan kontak (tanpa isi pesan)</string>
     <string name="perm_calls">Izinkan aturan panggilan orang tua memblokir panggilan masuk</string>
     <string name="perm_media">Izinkan kamera untuk sesi yang diminta orang tua</string>
     <string name="perm_sos">Kirim SOS ke orang tua</string>
-    <string name="perm_web">Nyalakan filter web</string>
-    <string name="perm_notifications">Nyalakan metadata notifikasi</string>
     <string name="perm_media_ok">Kamera dan mikrofon diizinkan untuk sesi yang diminta orang tua</string>
     <string name="perm_comms_ok">Log panggilan, log SMS, dan kontak dibagikan</string>
     <string name="perm_calls_unsupported">Ponsel ini tidak mendukung app penyaring panggilan</string>
     <string name="perm_calls_active">Aturan panggilan aktif</string>
     <string name="perm_calls_needs_10">Pemblokiran panggilan butuh Android 10 atau lebih baru</string>
-    <string name="perm_location_ok">Lokasi diizinkan sepanjang waktu</string>
     <string name="sos_queued">SOS dikirim ke orang tua</string>
     <string name="sos_confirm">Kirim SOS ke orang tua?</string>
     <string name="sos_send">Kirim</string>
@@ -151,7 +147,6 @@
     <string name="section_pairing">Pairing</string>
     <string name="section_permissions">Izin</string>
     <string name="section_device_permissions">Izin perangkat</string>
-    <string name="section_special_access">Akses khusus</string>
     <string name="section_actions">Tindakan</string>
     <string name="section_help">Bantuan</string>
     <string name="section_app">Aplikasi</string>
@@ -161,8 +156,6 @@
     <string name="pair_guide_title">Di mana kode ikat?</string>
     <string name="pair_guide_body">1. Buka dasbor Pagari Saja di perangkat orang tua.\n2. Tampilkan QR pairing.\n3. Pindai QR, atau masukkan host, port, dan kode secara manual.</string>
     <string name="pair_guide_scan">Pindai QR</string>
-    <string name="permission_active">Aktif</string>
-    <string name="permission_inactive">Belum aktif</string>
     <string name="perm_health">Kesehatan izin</string>
     <string name="perm_limited_summary">Mode terbatas · %1$d dari %2$d aktif</string>
     <string name="perm_first_run_title">Lengkapi izin perlindungan</string>

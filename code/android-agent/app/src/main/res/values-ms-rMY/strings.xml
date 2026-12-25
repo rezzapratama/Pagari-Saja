@@ -42,19 +42,15 @@
     <string name="qr_broken">QR rosak. Cuba lagi atau isi manual.</string>
     <string name="qr_camera_failed">Kamera tidak dapat dibuka. Isi alamat dan kod secara manual.</string>
 
-    <string name="perm_location">Benarkan lokasi (sepanjang masa)</string>
     <string name="perm_comms">Kongsi log panggilan, log SMS dan kenalan (tanpa isi mesej)</string>
     <string name="perm_calls">Benarkan peraturan panggilan ibu bapa menyekat panggilan masuk</string>
     <string name="perm_media">Benarkan kamera untuk sesi yang diminta ibu bapa</string>
     <string name="perm_sos">Hantar SOS kepada ibu bapa</string>
-    <string name="perm_web">Hidupkan penapis web</string>
-    <string name="perm_notifications">Hidupkan metadata pemberitahuan</string>
     <string name="perm_media_ok">Kamera dan mikrofon dibenarkan untuk sesi yang diminta ibu bapa</string>
     <string name="perm_comms_ok">Log panggilan, log SMS dan kenalan dikongsi</string>
     <string name="perm_calls_unsupported">Telefon ini tidak menyokong app penyaring panggilan</string>
     <string name="perm_calls_active">Peraturan panggilan aktif</string>
     <string name="perm_calls_needs_10">Penyekatan panggilan memerlukan Android 10 atau lebih baharu</string>
-    <string name="perm_location_ok">Lokasi dibenarkan sepanjang masa</string>
     <string name="sos_queued">SOS dihantar kepada ibu bapa</string>
     <string name="sos_confirm">Hantar SOS kepada ibu bapa?</string>
     <string name="sos_send">Hantar</string>
@@ -149,7 +145,6 @@
     <string name="pair_consent_approve">Setuju</string>
     <string name="pair_consent_reject">Batal</string>
     <string name="pair_cancelled">Pemasangan dibatalkan.</string>
-    <string name="section_special_access">Akses khas</string>
     <string name="pair_advanced">Sambungan LAN lanjutan</string>
     <string name="pair_advanced_expanded">Sambungan LAN lanjutan, dibuka</string>
     <string name="pair_advanced_collapsed">Sambungan LAN lanjutan, ditutup</string>
@@ -160,8 +155,6 @@
     <string name="report_detail">Butiran</string>
     <string name="section_help">Bantuan</string>
     <string name="section_app">Aplikasi</string>
-    <string name="permission_active">Aktif</string>
-    <string name="permission_inactive">Belum aktif</string>
     <string name="perm_health">Kesihatan kebenaran</string>
     <string name="perm_limited_summary">Mod terhad · %1$d daripada %2$d aktif</string>
     <string name="perm_first_run_title">Lengkapkan kebenaran perlindungan</string>

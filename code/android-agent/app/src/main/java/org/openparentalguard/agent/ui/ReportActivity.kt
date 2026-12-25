@@ -203,7 +203,7 @@ class ReportActivity : PagariActivity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(toolbar)
+            addView(PagariViews.cappedBar(this@ReportActivity, toolbar))
             addView(
                 PagariViews.cappedContentHost(this@ReportActivity, content),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
@@ -384,6 +384,7 @@ class ReportActivity : PagariActivity() {
         }
         try {
             startActivity(Intent.createChooser(intent, getString(R.string.report_send)))
+            navigateFade()
         } catch (_: android.content.ActivityNotFoundException) {
             Toast.makeText(this, getString(R.string.report_no_email), Toast.LENGTH_LONG).show()
             copy()

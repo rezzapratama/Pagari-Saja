@@ -12,13 +12,10 @@ import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.animation.ObjectAnimator
-import android.animation.PropertyValuesHolder
 import android.text.InputFilter
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -87,7 +84,6 @@ class MainActivity : PagariActivity() {
     private lateinit var lanFields: LinearLayout
     private lateinit var permissionSummary: LinearLayout
     private val statusGate = AnnouncementGate()
-    private var heroAnimator: ObjectAnimator? = null
     private var lanExpanded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -234,24 +230,6 @@ class MainActivity : PagariActivity() {
             setImageResource(R.drawable.ic_pagari_symbol)
             contentDescription = null // Decorative: the status text follows it.
         }
-        // AirDroid's home illustration loops for about six seconds; mirror that cadence.
-        // Skip it when the system asks for reduced motion.
-        heroAnimator = if (animationsEnabled()) {
-            ObjectAnimator.ofPropertyValuesHolder(
-                headerIcon,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.04f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.04f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 1f),
-            ).apply {
-                duration = 6000L
-                repeatCount = ObjectAnimator.INFINITE
-                repeatMode = ObjectAnimator.REVERSE
-                interpolator = AccelerateDecelerateInterpolator()
-                start()
-            }
-        } else {
-            null
-        }
         val iconSize = resources.getDimensionPixelSize(R.dimen.space_2xl)
         listOf(hostInput, portInput, codeInput, nameInput).forEach { input ->
             input.setTextColor(ContextCompat.getColor(this, R.color.pagari_text))
@@ -354,7 +332,7 @@ class MainActivity : PagariActivity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(toolbar)
+            addView(PagariViews.cappedBar(this@MainActivity, toolbar))
             addView(
                 PagariViews.cappedContentHost(this@MainActivity, content),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
@@ -365,6 +343,7 @@ class MainActivity : PagariActivity() {
         applyEdgeToEdgeInsets(root)
         if (savedInstanceState == null && PermissionActivity.shouldShow(this)) {
             startActivity(Intent(this, PermissionActivity::class.java))
+            navigateFade()
         }
     }
 
@@ -375,11 +354,6 @@ class MainActivity : PagariActivity() {
         outState.putString(KEY_NAME, nameInput.text.toString())
         outState.putBoolean(KEY_LAN_EXPANDED, lanExpanded)
         super.onSaveInstanceState(outState)
-    }
-
-    override fun onDestroy() {
-        heroAnimator?.cancel()
-        super.onDestroy()
     }
 
     private fun applyLanPanel(expanded: Boolean) {
@@ -504,6 +478,7 @@ class MainActivity : PagariActivity() {
             .setMessage(R.string.pair_guide_body)
             .setPositiveButton(R.string.pair_guide_scan) { _, _ ->
                 startActivityForResult(Intent(this, QrScannerActivity::class.java), REQ_SCAN)
+                navigateFade()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -527,7 +502,10 @@ class MainActivity : PagariActivity() {
                     states.size,
                 ),
                 statusColorRes = if (limited) R.color.pagari_negative else R.color.pagari_positive_deep,
-                onClick = { startActivity(Intent(this, PermissionActivity::class.java)) },
+                onClick = {
+                    startActivity(Intent(this, PermissionActivity::class.java))
+                    navigateFade()
+                },
             ),
         )
     }

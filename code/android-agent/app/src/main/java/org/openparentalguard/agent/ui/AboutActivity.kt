@@ -83,7 +83,7 @@ class AboutActivity : PagariActivity() {
         val content = ScrollView(this).apply { addView(column) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(toolbar)
+            addView(PagariViews.cappedBar(this@AboutActivity, toolbar))
             addView(
                 PagariViews.cappedContentHost(this@AboutActivity, content),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
@@ -116,13 +116,34 @@ class AboutActivity : PagariActivity() {
     /** Kebijakan selalu terbaca dari salinan lokal, juga tanpa jaringan. */
     private fun showPrivacy() {
         val pad = resources.getDimensionPixelSize(R.dimen.space_lg)
-        val text = resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() }
-        val view = ScrollView(this).apply {
-            addView(TextView(this@AboutActivity).apply {
-                setText(text)
-                setPadding(pad, pad, pad, pad)
-            })
+        val raw = resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() }
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
         }
+        val blocks = privacyBlocks(raw)
+        blocks.forEachIndexed { index, block ->
+            column.addView(
+                TextView(this@AboutActivity).apply {
+                    text = block.text
+                    setTextAppearance(R.style.Pagari_Text_Body)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            this@AboutActivity,
+                            if (block.kind == PrivacyBlockKind.SECTION) R.color.pagari_text
+                            else R.color.pagari_text_secondary,
+                        ),
+                    )
+                    if (block.kind == PrivacyBlockKind.SECTION) {
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    }
+                    if (index > 0) {
+                        setPadding(0, resources.getDimensionPixelSize(R.dimen.space_sm), 0, 0)
+                    }
+                },
+            )
+        }
+        val view = ScrollView(this).apply { addView(column) }
         AlertDialog.Builder(this)
             .setTitle(R.string.help_privacy)
             .setView(view)

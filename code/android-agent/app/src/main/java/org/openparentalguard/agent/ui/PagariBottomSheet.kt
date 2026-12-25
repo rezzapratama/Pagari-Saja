@@ -11,6 +11,9 @@ import android.view.Window
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import org.openparentalguard.agent.R
 
 /** Single-choice bottom sheet in the AirDroid grammar: title, preference rows, check dot. */
@@ -52,9 +55,37 @@ fun Context.showPagariSheet(
     }
     dialog.setContentView(column)
     dialog.window?.apply {
-        setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        setGravity(Gravity.BOTTOM)
+        setLayout(PagariViews.cappedContentWidth(context, 640), ViewGroup.LayoutParams.WRAP_CONTENT)
+        setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
         setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        WindowCompat.setDecorFitsSystemWindows(this, false)
+    }
+    val baseLeft = column.paddingLeft
+    val baseTop = column.paddingTop
+    val baseRight = column.paddingRight
+    val baseBottom = column.paddingBottom
+    ViewCompat.setOnApplyWindowInsetsListener(column) { view, insets ->
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime(),
+        )
+        view.updatePadding(
+            left = baseLeft + bars.left,
+            top = baseTop + bars.top,
+            right = baseRight + bars.right,
+            bottom = baseBottom + bars.bottom,
+        )
+        insets
+    }
+    ViewCompat.requestApplyInsets(column)
+    dialog.setOnShowListener {
+        val decorWidth = dialog.window?.decorView?.width ?: 0
+        if (decorWidth > 0) {
+            dialog.window?.setLayout(
+                PagariViews.cappedWidthPx(decorWidth, PagariViews.cappedContentWidth(context, 640)),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            ViewCompat.requestApplyInsets(column)
+        }
     }
     dialog.show()
     if (context.animationsEnabled()) {
