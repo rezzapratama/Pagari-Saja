@@ -1521,6 +1521,127 @@ mod tests {
     }
 
     #[test]
+    fn blocked_package_exception_requests_are_refused_over_ipc() {
+        let mut suffix = [0u8; 8];
+        getrandom::fill(&mut suffix).expect("OS RNG unavailable");
+        let tag: String = suffix.iter().map(|byte| format!("{byte:02x}")).collect();
+        let dir = std::env::temp_dir().join(format!(
+            "opg-ipc-exception-blocked-{}-{tag}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        let mut sync_state = sync::load_or_init(&dir);
+        sync_state
+            .set_blocked_packages(vec!["com.block".into()])
+            .unwrap();
+        sync_state.record_exception_requests(
+            "tok",
+            vec![
+                ExceptionRequest {
+                    token: String::new(),
+                    id: "req-block".into(),
+                    package: "com.block".into(),
+                    reason: "blocked_package".into(),
+                    time_ms: 100,
+                },
+                ExceptionRequest {
+                    token: String::new(),
+                    id: "req-game".into(),
+                    package: "com.game".into(),
+                    reason: "time_limit_exceeded".into(),
+                    time_ms: 200,
+                },
+            ],
+        );
+        let app = with_commands(mock_builder())
+            .build(mock_context(noop_assets()))
+            .unwrap();
+        app.manage(Mutex::new(DashboardLock::load(
+            dir.join("dashboard-lock.json"),
+        )));
+        app.manage(Arc::new(SharedPairingState::new(
+            pairing::load_or_init_state(dir.join("paired-devices.json")),
+        )));
+        app.manage(Arc::new(SharedSyncState::new(sync_state)));
+        app.manage(Arc::new(Mutex::new(opg_core::roles::Role::Owner)));
+        let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .unwrap();
+        assert!(call(
+            &webview,
+            "create_passphrase",
+            json!({ "passphrase": "correct horse" })
+        )
+        .is_ok());
+        assert!(call(
+            &webview,
+            "reauth_dashboard",
+            json!({ "passphrase": "correct horse" })
+        )
+        .is_ok());
+
+        let rejection =
+            json!("Aplikasi ini diblokir total dan tidak dapat diberi pengecualian sementara.");
+        assert_eq!(
+            call(
+                &webview,
+                "grant_app_exception",
+                json!({ "package": "com.block", "minutes": 15 })
+            ),
+            Err(rejection.clone())
+        );
+        assert_eq!(
+            call(&webview, "get_app_exceptions", json!({})),
+            Ok(json!([]))
+        );
+
+        assert_eq!(
+            call(
+                &webview,
+                "decide_exception_request",
+                json!({ "id": "req-block", "approve": true, "minutes": 15 })
+            ),
+            Err(rejection)
+        );
+        let pending = call(&webview, "get_exception_requests", json!({})).unwrap();
+        assert!(pending
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|request| request["id"] == "req-block"));
+        assert_eq!(
+            call(&webview, "get_app_exceptions", json!({})),
+            Ok(json!([]))
+        );
+
+        assert!(call(
+            &webview,
+            "decide_exception_request",
+            json!({ "id": "req-block", "approve": false, "minutes": 0 })
+        )
+        .is_ok());
+        let pending = call(&webview, "get_exception_requests", json!({})).unwrap();
+        assert!(!pending
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|request| request["id"] == "req-block"));
+
+        assert!(call(
+            &webview,
+            "decide_exception_request",
+            json!({ "id": "req-game", "approve": true, "minutes": 15 })
+        )
+        .is_ok());
+        let exceptions = call(&webview, "get_app_exceptions", json!({})).unwrap();
+        let exceptions = exceptions.as_array().unwrap();
+        assert_eq!(exceptions.len(), 1);
+        assert_eq!(exceptions[0]["package"], "com.game");
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn pairing_info_reports_the_remote_key_without_exposing_it() {
         let dir = std::env::temp_dir().join(format!("opg-pairing-info-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

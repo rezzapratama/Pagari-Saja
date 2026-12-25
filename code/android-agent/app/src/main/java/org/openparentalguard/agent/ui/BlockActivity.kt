@@ -48,6 +48,7 @@ class BlockActivity : PagariActivity() {
         val language = LanguageStore.current(this)
         focusReason = reason == "focus"
         blockPackage = packageName
+        val requestOffered = packageName.isNotEmpty() && offersExceptionRequest(reason)
         if (focusReason && !focusStillActive()) {
             finishAndRemoveTask()
             return
@@ -62,7 +63,11 @@ class BlockActivity : PagariActivity() {
             }
         }
         val message = TextView(this).apply {
-            text = if (reason == "focus") focusMessage(this@BlockActivity, language) else messageFor(reason, language)
+            text = when {
+                reason == "focus" -> focusMessage(this@BlockActivity, language)
+                reason == "blocked_package" -> getString(R.string.block_reason_blocked_package)
+                else -> messageFor(reason, language)
+            }
             setTextAppearance(R.style.Pagari_Text_Subtitle)
             gravity = Gravity.CENTER
         }
@@ -78,7 +83,7 @@ class BlockActivity : PagariActivity() {
             minHeight = dp(48)
             setBackgroundResource(R.drawable.bg_button_primary)
             setTextColor(ContextCompat.getColor(this@BlockActivity, R.color.pagari_on_primary))
-            if (packageName.isEmpty()) visibility = View.GONE
+            if (!requestOffered) visibility = View.GONE
             setOnClickListener {
                 ExceptionRequests.add(this@BlockActivity, packageName, reason)
                 text = getString(R.string.block_request_sent)
@@ -87,7 +92,7 @@ class BlockActivity : PagariActivity() {
                 hint.text = getString(R.string.block_request_sent_hint)
             }
         }
-        if (packageName.isEmpty()) hint.visibility = View.GONE
+        if (!requestOffered) hint.visibility = View.GONE
         val home = Button(this).apply {
             text = getString(R.string.block_home)
             minHeight = dp(48)
@@ -246,24 +251,27 @@ class BlockActivity : PagariActivity() {
         fun messageFor(reason: String, english: Boolean): String =
             messageFor(reason, if (english) "en" else LanguageStore.DEFAULT)
 
+        /** Blokir total tidak dapat dikecualikan; kontrol permintaan tidak ditawarkan. */
+        fun offersExceptionRequest(reason: String): Boolean = reason != "blocked_package"
+
         /** Pesan mengikuti bahasa pilihan pengguna, bukan bahasa sistem. */
         fun messageFor(reason: String, language: String): String = when (language) {
             "en" -> when (reason) {
                 "time_limit_exceeded" -> "This app's time for today is used up."
                 "downtime" -> "This app is outside the allowed hours."
-                "blocked_package" -> "A parent blocked this app."
+                "blocked_package" -> "This app is fully blocked by a parent and cannot be excluded."
                 else -> "A parent limits this access."
             }
             "ms-MY" -> when (reason) {
                 "time_limit_exceeded" -> "Masa penggunaan app ini hari ini sudah habis."
                 "downtime" -> "App ini di luar waktu penggunaan."
-                "blocked_package" -> "App ini disekat oleh ibu bapa."
+                "blocked_package" -> "App ini disekat sepenuhnya oleh ibu bapa dan tidak boleh dikecualikan."
                 else -> "Akses ini dihadkan oleh ibu bapa."
             }
             else -> when (reason) {
                 "time_limit_exceeded" -> "Waktu pemakaian aplikasi ini hari ini sudah habis."
                 "downtime" -> "Aplikasi ini sedang di luar jam pemakaian."
-                "blocked_package" -> "Aplikasi ini diblokir oleh orang tua."
+                "blocked_package" -> "Aplikasi ini diblokir total oleh orang tua dan tidak dapat dikecualikan."
                 else -> "Akses ini dibatasi oleh orang tua."
             }
         }

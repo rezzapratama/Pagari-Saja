@@ -27,10 +27,10 @@ import org.openparentalguard.agent.R
 /** Menguji properti aksesibilitas layar blokir yang dibaca TalkBack. */
 @RunWith(AndroidJUnit4::class)
 class BlockActivityAccessibilityTest {
-    private fun launch(): ActivityScenario<BlockActivity> {
+    private fun launch(reason: String = "blocked_package"): ActivityScenario<BlockActivity> {
         val context = ApplicationProvider.getApplicationContext<Context>()
         return ActivityScenario.launch(
-            BlockActivity.intent(context, "blocked_package", "com.example.test"),
+            BlockActivity.intent(context, reason, "com.example.test"),
         )
     }
 
@@ -87,6 +87,46 @@ class BlockActivityAccessibilityTest {
                             ((view as? TextView)?.text?.toString().orEmpty())
                         ).lowercase()
                     assertFalse("kontrol hentikan: $label", label.contains("hentikan") || label.contains("stop"))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun blocked_package_offers_no_exception_request_and_explains_it() {
+        launch("blocked_package").use { scenario ->
+            scenario.onActivity { activity ->
+                val requestLabel = activity.getString(R.string.block_request_exception)
+                val requestDescription = activity.getString(R.string.block_request_exception_description)
+                val expectedMessage = BlockActivity.messageFor("blocked_package", LanguageStore.current(activity))
+                var foundMessage = false
+                walk(activity.window.decorView) { view ->
+                    if (!view.isShown) return@walk
+                    val label = view.contentDescription?.toString().orEmpty()
+                    val text = (view as? TextView)?.text?.toString().orEmpty()
+                    assertFalse(
+                        "kontrol minta pengecualian tidak boleh tampil untuk blokir total",
+                        label == requestDescription || text == requestLabel || text == activity.getString(R.string.block_request_sent),
+                    )
+                    if (text == expectedMessage) foundMessage = true
+                }
+                assertTrue("alasan blokir total harus terbaca", foundMessage)
+            }
+        }
+    }
+
+    @Test
+    fun time_limit_and_downtime_still_offer_exception_request() {
+        for (reason in listOf("time_limit_exceeded", "downtime")) {
+            launch(reason).use { scenario ->
+                scenario.onActivity { activity ->
+                    val requestLabel = activity.getString(R.string.block_request_exception)
+                    var found: TextView? = null
+                    walk(activity.window.decorView) { view ->
+                        if (view is TextView && view.text.toString() == requestLabel) found = view
+                    }
+                    assertNotNull("tombol minta pengecualian harus ada untuk $reason", found)
+                    assertTrue("tombol minta pengecualian harus dapat diklik untuk $reason", found!!.isClickable)
                 }
             }
         }

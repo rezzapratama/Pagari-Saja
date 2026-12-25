@@ -1,6 +1,7 @@
 package org.openparentalguard.agent.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,6 +16,38 @@ class BlockActivityTest {
             assertTrue("pesan $reason harus bahasa Indonesia", message.contains("ini") || message.contains("orang tua") || message.contains("Waktu"))
         }
         assertNotEquals(BlockActivity.messageFor("downtime"), BlockActivity.messageFor("time_limit_exceeded"))
+    }
+
+    @Test
+    fun blockedPackageOffersNoExceptionRequest() {
+        assertFalse(BlockActivity.offersExceptionRequest("blocked_package"))
+    }
+
+    @Test
+    fun timeLimitAndDowntimeStillOfferExceptionRequest() {
+        assertTrue(BlockActivity.offersExceptionRequest("time_limit_exceeded"))
+        assertTrue(BlockActivity.offersExceptionRequest("downtime"))
+    }
+
+    @Test
+    fun blockedPackageMessageSaysItCannotBeExcludedInThreeLanguages() {
+        for (language in listOf("id", "en", "ms-MY")) {
+            val message = BlockActivity.messageFor("blocked_package", language)
+            assertTrue("alasan blokir total harus tersedia dalam $language", message.isNotBlank())
+        }
+        assertTrue(BlockActivity.messageFor("blocked_package", "id").contains("tidak dapat dikecualikan"))
+        assertTrue(BlockActivity.messageFor("blocked_package", "en").contains("cannot be excluded"))
+        assertTrue(BlockActivity.messageFor("blocked_package", "ms-MY").contains("tidak boleh dikecualikan"))
+    }
+
+    @Test
+    fun everyBlockReasonIsLocalizedInThreeLanguages() {
+        val reasons = listOf("time_limit_exceeded", "downtime", "blocked_package")
+        for (reason in reasons) {
+            val messages = listOf("id", "en", "ms-MY").map { BlockActivity.messageFor(reason, it) }
+            assertTrue("alasan $reason harus tersedia di tiga bahasa", messages.all { it.isNotBlank() })
+            assertEquals("alasan $reason harus diterjemahkan per bahasa", 3, messages.toSet().size)
+        }
     }
 
     @Test

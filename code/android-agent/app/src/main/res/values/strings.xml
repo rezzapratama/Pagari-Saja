@@ -4,6 +4,7 @@
     <string name="accessibility_service_description">Memungkinkan Pagari Saja melihat app yang terbuka dan membaca teks di layar, untuk menegakkan batas app dan blokir situs dari orang tua, serta memberi tahu orang tua saat kata yang dipilih mereka diketik atau tampil. Hanya kata, app, dan waktu yang dikirim ke orang tua, bukan teksnya.</string>
 
     <string name="block_title">Akses dibatasi</string>
+    <string name="block_reason_blocked_package">Aplikasi ini diblokir total oleh orang tua dan tidak dapat dikecualikan.</string>
     <string name="block_hint">Minta orang tua memberi izin tambahan bila diperlukan.</string>
     <string name="block_request_exception">Minta pengecualian</string>
     <string name="block_request_exception_description">Kirim permintaan pengecualian kepada orang tua</string>
