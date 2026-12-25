@@ -4,6 +4,11 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { open as openFile, save as saveFile } from "@tauri-apps/plugin-dialog";
 import { PRIVACY_URL, SUPPORT_EMAIL } from "./config.ts";
 import { applyTextLanguage, watchTextLanguage } from "./dom-i18n.ts";
+import {
+  TOTAL_BLOCK_REASON,
+  canApproveExceptionRequest,
+  canGrantException,
+} from "./exception-controls.ts";
 import { isFormValid, mailtoUrl, reportBlob, type ReportReply } from "./help-report.ts";
 import { formatDateTime, formatTime, loadLanguage, saveLanguage, t, type LanguageCode } from "./i18n.ts";
 
@@ -1619,10 +1624,18 @@ async function refreshAuditLog() {
   renderAuditLog();
 }
 
+function setExceptionStatus(text: string) {
+  const el = document.querySelector("#exception-requests-status");
+  if (el) el.textContent = text;
+}
+
 async function refreshExceptionRequests() {
-  const requests = await invoke<
-    { id: string; package: string; reason: string; time_ms: number; token: string }[]
-  >("get_exception_requests");
+  const [requests, blocked] = await Promise.all([
+    invoke<{ id: string; package: string; reason: string; time_ms: number; token: string }[]>(
+      "get_exception_requests",
+    ),
+    invoke<string[]>("get_blocked_apps"),
+  ]);
   const listEl = document.querySelector("#exception-requests-list");
   if (!listEl) return;
   listEl.replaceChildren();
@@ -1638,20 +1651,6 @@ async function refreshExceptionRequests() {
       const label = `${request.package || "unknown app"} · ${request.reason} · ${formatDateTime(
         request.time_ms,
         uiLanguage)} `;
-      const approve = document.createElement("button");
-      approve.textContent = "Izinkan 15 mnt";
-      approve.addEventListener("click", async () => {
-        try {
-          await invoke("decide_exception_request", {
-            id: request.id,
-            approve: true,
-            minutes: 15,
-          });
-        } finally {
-          refreshExceptionRequests();
-          refreshBlockedApps();
-        }
-      });
       const reject = document.createElement("button");
       reject.textContent = "Tolak";
       reject.addEventListener("click", async () => {
@@ -1661,12 +1660,38 @@ async function refreshExceptionRequests() {
             approve: false,
             minutes: 0,
           });
+        } catch (e) {
+          setExceptionStatus(fail("Menolak permintaan pengecualian", e));
         } finally {
           refreshExceptionRequests();
         }
       });
       li.textContent = label;
-      li.append(approve, reject);
+      if (canApproveExceptionRequest(request, blocked)) {
+        const approve = document.createElement("button");
+        approve.textContent = "Izinkan 15 mnt";
+        approve.addEventListener("click", async () => {
+          try {
+            await invoke("decide_exception_request", {
+              id: request.id,
+              approve: true,
+              minutes: 15,
+            });
+          } catch (e) {
+            setExceptionStatus(fail("Menyetujui permintaan pengecualian", e));
+          } finally {
+            refreshExceptionRequests();
+            refreshBlockedApps();
+          }
+        });
+        li.append(approve);
+      } else {
+        const reason = document.createElement("span");
+        reason.className = "hint";
+        reason.textContent = TOTAL_BLOCK_REASON;
+        li.append(reason);
+      }
+      li.append(reject);
       return li;
     }),
   );
@@ -1674,32 +1699,36 @@ async function refreshExceptionRequests() {
 
 async function refreshBlockedApps() {
   const packages = await invoke<string[]>("get_blocked_apps");
-  const exceptions = await invoke<{ package: string; expires_at_ms: number }[]>(
-    "get_app_exceptions",
-  );
   const listEl = document.querySelector("#blocked-apps-list");
   if (!listEl) return;
   listEl.replaceChildren();
   listEl.append(
     ...packages.map((pkg) => {
       const li = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = `${pkg} `;
       const removeBtn = document.createElement("button");
       removeBtn.textContent = "Hapus";
       removeBtn.addEventListener("click", async () => {
         await invokeSensitive("set_blocked_apps", { packages: packages.filter((p) => p !== pkg) });
         refreshBlockedApps();
       });
-      const allowBtn = document.createElement("button");
-      allowBtn.textContent = "Izinkan 15 mnt";
-      allowBtn.addEventListener("click", async () => {
-        await invoke("grant_app_exception", { package: pkg, minutes: 15 });
-        refreshBlockedApps();
-      });
-      const active = exceptions.find((e) => e.package === pkg && e.expires_at_ms > Date.now());
-      li.textContent = active
-        ? `${pkg} (diizinkan sampai ${formatDateTime(active.expires_at_ms, uiLanguage)}) `
-        : `${pkg} `;
-      li.append(allowBtn, removeBtn);
+      li.append(name);
+      if (canGrantException(pkg, packages)) {
+        const allowBtn = document.createElement("button");
+        allowBtn.textContent = "Izinkan 15 mnt";
+        allowBtn.addEventListener("click", async () => {
+          await invoke("grant_app_exception", { package: pkg, minutes: 15 });
+          refreshBlockedApps();
+        });
+        li.append(allowBtn);
+      } else {
+        const reason = document.createElement("span");
+        reason.className = "hint";
+        reason.textContent = TOTAL_BLOCK_REASON;
+        li.append(reason, " ");
+      }
+      li.append(removeBtn);
       return li;
     }),
   );

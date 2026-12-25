@@ -78,6 +78,12 @@ const en: Table = {
   "Simpan": "Save",
   "Permintaan dari ponsel anak. Menyetujui butuh dasbor ini terbuka.":
     "Requests from the child phone. Approving needs this dashboard open.",
+  "Permintaan untuk paket yang diblokir total tidak dapat disetujui.":
+    "Requests for fully blocked packages cannot be approved.",
+  "Aplikasi ini diblokir total dan tidak dapat dikecualikan.":
+    "This app is fully blocked and cannot be excluded.",
+  "Aplikasi di daftar ini diblokir total dan tidak dapat diberi pengecualian sementara.":
+    "Apps in this list are fully blocked and cannot receive a temporary exception.",
   "Aturan per perangkat": "Per-device rules",
   "Pilih perangkat, lalu sunting payload aturannya. Aturan ini hanya berlaku untuk perangkat itu. Perangkat tanpa aturan khusus mengikuti aturan bawaan di bawah.":
     "Pick a device, then edit its rules payload. These rules apply only to that device. A device without custom rules follows the default rules below.",
@@ -449,6 +455,12 @@ const ms: Table = {
   "Simpan": "Simpan",
   "Permintaan dari ponsel anak. Menyetujui butuh dasbor ini terbuka.":
     "Permintaan dari telefon anak. Kelulusan memerlukan papan pemuka ini terbuka.",
+  "Permintaan untuk paket yang diblokir total tidak dapat disetujui.":
+    "Permintaan untuk pakej yang disekat sepenuhnya tidak boleh diluluskan.",
+  "Aplikasi ini diblokir total dan tidak dapat dikecualikan.":
+    "App ini disekat sepenuhnya dan tidak boleh dikecualikan.",
+  "Aplikasi di daftar ini diblokir total dan tidak dapat diberi pengecualian sementara.":
+    "App dalam senarai ini disekat sepenuhnya dan tidak boleh diberi pengecualian sementara.",
   "Aturan per perangkat": "Peraturan setiap peranti",
   "Pilih perangkat, lalu sunting payload aturannya. Aturan ini hanya berlaku untuk perangkat itu. Perangkat tanpa aturan khusus mengikuti aturan bawaan di bawah.":
     "Pilih peranti, kemudian sunting muatan peraturannya. Peraturan ini hanya terpakai pada peranti itu. Peranti tanpa peraturan khas mengikut peraturan lalai di bawah.",

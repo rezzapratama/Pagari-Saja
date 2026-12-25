@@ -1218,6 +1218,11 @@ impl SyncState {
 
     /// Beri pengecualian sementara (maksimal 60 menit) untuk satu aplikasi.
     pub fn grant_app_exception(&mut self, package: String, minutes: u64) -> Result<(), String> {
+        if self.blocked_packages.contains(&package) {
+            return Err(
+                "Aplikasi ini diblokir total dan tidak dapat diberi pengecualian sementara.".into(),
+            );
+        }
         let now = now_ms();
         let exception = opg_core::policy::exception::TemporaryException::grant(
             &package,
@@ -3636,6 +3641,15 @@ mod tests {
         (load_or_init(&dir), dir)
     }
 
+    fn owned_state(name: &str) -> (SyncState, PathBuf) {
+        let mut suffix = [0u8; 8];
+        getrandom::fill(&mut suffix).expect("OS RNG unavailable");
+        let tag: String = suffix.iter().map(|byte| format!("{byte:02x}")).collect();
+        let dir = std::env::temp_dir().join(format!("opg-{name}-{}-{tag}", std::process::id()));
+        fs::create_dir(&dir).expect("unique test dir");
+        (load_or_init(&dir), dir)
+    }
+
     /// Every byte of the encrypted database and its WAL, for "nothing readable
     /// reached the disk" assertions.
     fn store_bytes(dir: &Path) -> Vec<u8> {
@@ -4493,6 +4507,67 @@ mod tests {
         s.clear_app_exceptions().unwrap();
         assert!(s.app_exceptions.is_empty());
         assert!(load_or_init(&dir).app_exceptions.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn grant_app_exception_rejects_total_blocked_package_without_mutation() {
+        let (mut s, dir) = owned_state("exception-blocked");
+        s.set_blocked_packages(vec!["com.block".into()]).unwrap();
+        s.grant_app_exception("com.game".into(), 15).unwrap();
+        let before = s.app_exceptions.clone();
+
+        let err = s.grant_app_exception("com.block".into(), 15).unwrap_err();
+        assert_eq!(
+            err,
+            "Aplikasi ini diblokir total dan tidak dapat diberi pengecualian sementara."
+        );
+        assert_eq!(s.app_exceptions, before);
+        let saved = load_or_init(&dir);
+        assert_eq!(saved.app_exceptions, before);
+
+        s.set_blocked_packages(Vec::new()).unwrap();
+        s.grant_app_exception("com.block".into(), 15).unwrap();
+        assert_eq!(s.app_exceptions.len(), 2);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn legacy_exception_payload_cannot_open_total_blocked_package() {
+        use opg_core::policy::model::{AppAction, DecisionReason, Weekday};
+
+        let (mut s, dir) = owned_state("legacy-blocked-exception");
+        s.set_blocked_packages(vec!["com.block".into()]).unwrap();
+        let mut limits = HashMap::new();
+        limits.insert("com.game".into(), 1);
+        s.set_time_limits(limits).unwrap();
+        s.set_downtime(vec![DowntimeSchedule {
+            active: true,
+            days: vec![Weekday::Mon],
+            start_minute: 0,
+            end_minute: 1439,
+        }])
+        .unwrap();
+        s.app_exceptions = vec![
+            opg_core::policy::exception::TemporaryException::grant("com.block", 1_000, 60_000)
+                .unwrap(),
+            opg_core::policy::exception::TemporaryException::grant("com.game", 1_000, 60_000)
+                .unwrap(),
+        ];
+
+        let payload = rules_json(&s);
+        let engine = opg_core::policy::PolicyEngine::new();
+        engine.replace_rules_json(payload).unwrap();
+
+        let blocked = engine.decide_app_at("com.block".into(), 0, 600, Weekday::Mon, 0, 2_000);
+        assert_eq!(blocked.action, AppAction::Close);
+        assert_eq!(blocked.reason, DecisionReason::BlockedPackage);
+
+        let limited = engine.decide_app_at("com.game".into(), 60_000, 600, Weekday::Mon, 0, 2_000);
+        assert_eq!(limited.action, AppAction::Allow);
+        let downtime = engine.decide_app_at("com.game".into(), 0, 600, Weekday::Mon, 0, 2_000);
+        assert_eq!(downtime.action, AppAction::Allow);
+
         let _ = fs::remove_dir_all(&dir);
     }
 

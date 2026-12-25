@@ -184,6 +184,8 @@
         <summary>Permintaan <span class="stamp" data-stamp="queue"></span></summary>
       <h2>Permintaan pengecualian</h2>
       <p>Permintaan dari ponsel anak. Menyetujui butuh dasbor ini terbuka.</p>
+      <p class="hint">Permintaan untuk paket yang diblokir total tidak dapat disetujui.</p>
+      <p id="exception-requests-status" class="hint" role="status"></p>
       <ul id="exception-requests-list"></ul>
 
       </details>
@@ -242,6 +244,7 @@
       <p id="call-allowed-warning" hidden>Belum ada nomor yang diizinkan: semua panggilan masuk ditolak.</p>
 
       <h2>Aplikasi diblokir</h2>
+      <p class="hint">Aplikasi di daftar ini diblokir total dan tidak dapat diberi pengecualian sementara.</p>
       <p>
         <input id="block-app-input" type="text" placeholder="mis. com.example.app" aria-label="Package aplikasi yang diblokir" />
         <button id="block-app-add-btn">Blokir</button>

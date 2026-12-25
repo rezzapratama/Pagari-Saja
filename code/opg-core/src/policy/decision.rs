@@ -256,6 +256,81 @@ mod tests {
     }
 
     #[test]
+    fn exception_allows_downtime() {
+        let e = engine(
+            r#"{"downtime":[{"active":true,"days":["mon"],"start_minute":1320,"end_minute":1380}]}"#,
+        );
+        let blocked = app_at(&e, "com.game", 0, 1330, Weekday::Mon, 0, 1_000);
+        assert_eq!(blocked.action, AppAction::Close);
+        assert_eq!(blocked.reason, DecisionReason::Downtime);
+        e.grant_exception("com.game".into(), 1_000, 60_000).unwrap();
+        assert_eq!(
+            app_at(&e, "com.game", 0, 1330, Weekday::Mon, 0, 2_000).action,
+            AppAction::Allow
+        );
+    }
+
+    #[test]
+    fn blocked_package_added_after_active_exception_still_closes() {
+        let e = engine(r#"{"time_limits":{"com.game":1}}"#);
+        e.grant_exception("com.game".into(), 1_000, 60_000).unwrap();
+        assert_eq!(
+            app_at(&e, "com.game", 60_000, 0, Weekday::Mon, 0, 2_000).action,
+            AppAction::Allow
+        );
+        e.replace_rules_json(
+            r#"{"blocked_packages":["com.game"],"time_limits":{"com.game":1}}"#.into(),
+        )
+        .unwrap();
+        assert!(e.has_exception("com.game".into(), 2_000));
+        let blocked = app_at(&e, "com.game", 60_000, 0, Weekday::Mon, 0, 2_000);
+        assert_eq!(blocked.action, AppAction::Close);
+        assert_eq!(blocked.reason, DecisionReason::BlockedPackage);
+    }
+
+    #[test]
+    fn sc001_blocked_packages_stay_closed_for_every_exception_state() {
+        let base = r#"{"blocked_packages":["com.block.a","com.block.b"],"time_limits":{"com.block.a":1,"com.block.b":1},"downtime":[{"active":true,"days":["mon"],"start_minute":0,"end_minute":1439}]"#;
+        for package in ["com.block.a", "com.block.b"] {
+            let e = engine(&format!("{base}}}"));
+            let d = app_at(&e, package, 60_000, 600, Weekday::Mon, 0, 2_000);
+            assert_eq!(
+                (d.action, d.reason),
+                (AppAction::Close, DecisionReason::BlockedPackage)
+            );
+
+            let e = engine(&format!("{base}}}"));
+            e.grant_exception(package.into(), 1_000, 60_000).unwrap();
+            assert!(e.has_exception(package.into(), 2_000));
+            let d = app_at(&e, package, 60_000, 600, Weekday::Mon, 0, 2_000);
+            assert_eq!(
+                (d.action, d.reason),
+                (AppAction::Close, DecisionReason::BlockedPackage)
+            );
+
+            let e = engine(&format!("{base}}}"));
+            e.grant_exception(package.into(), 1_000, 60_000).unwrap();
+            assert!(!e.has_exception(package.into(), 62_000));
+            let d = app_at(&e, package, 60_000, 600, Weekday::Mon, 0, 62_000);
+            assert_eq!(
+                (d.action, d.reason),
+                (AppAction::Close, DecisionReason::BlockedPackage)
+            );
+
+            let rules = format!(
+                r#"{base},"app_exceptions":[{{"package":"{package}","granted_at_ms":1000,"expires_at_ms":61000}}]}}"#
+            );
+            let e = engine(&rules);
+            assert!(e.has_exception(package.into(), 2_000));
+            let d = app_at(&e, package, 60_000, 600, Weekday::Mon, 0, 2_000);
+            assert_eq!(
+                (d.action, d.reason),
+                (AppAction::Close, DecisionReason::BlockedPackage)
+            );
+        }
+    }
+
+    #[test]
     fn exception_expires_and_bad_duration_is_rejected() {
         let e = engine(r#"{"time_limits":{"com.game":1}}"#);
         assert_eq!(

@@ -4,6 +4,7 @@
     <string name="accessibility_service_description">Membolehkan Pagari Saja melihat app yang dibuka dan membaca teks pada skrin, untuk melaksanakan had app dan sekatan laman yang ditetapkan ibu bapa, serta memberitahu ibu bapa apabila perkataan pilihan mereka ditaip atau dipaparkan. Hanya perkataan, app dan masa sampai kepada ibu bapa, bukan teksnya.</string>
 
     <string name="block_title">Akses terhad</string>
+    <string name="block_reason_blocked_package">App ini disekat sepenuhnya oleh ibu bapa dan tidak boleh dikecualikan.</string>
     <string name="block_hint">Minta ibu bapa memberi kebenaran tambahan jika perlu.</string>
     <string name="block_request_exception">Minta pengecualian</string>
     <string name="block_request_exception_description">Hantar permintaan pengecualian kepada ibu bapa</string>

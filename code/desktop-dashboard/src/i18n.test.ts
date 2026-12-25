@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { DICTIONARY, LANGUAGES, formatDateTime, loadLanguage, normalizeLanguage, resolveLanguage, saveLanguage, t } from "./i18n.ts";
 import { normalizeText, translateText } from "./dom-i18n.ts";
+import { TOTAL_BLOCK_REASON } from "./exception-controls.ts";
 
 test("bahasa lain dipetakan ke tag yang didukung", () => {
   assert.equal(normalizeLanguage("en-US"), "en");
@@ -61,4 +62,35 @@ test("teks dashboard diterjemahkan dengan fallback Indonesia", () => {
   assert.equal(translateText("12 mnt", "ms-MY"), "12 minit");
   assert.equal(translateText("Hapus nomor 6281?", "en"), "Delete number 6281?");
   assert.equal(translateText("(3 pengecualian)", "en"), "(3 exceptions)");
+});
+
+test("alasan blokir total tersedia di tiga bahasa", () => {
+  assert.equal(TOTAL_BLOCK_REASON, "Aplikasi ini diblokir total dan tidak dapat dikecualikan.");
+  assert.equal(translateText(TOTAL_BLOCK_REASON, "en"), "This app is fully blocked and cannot be excluded.");
+  assert.equal(
+    translateText(TOTAL_BLOCK_REASON, "ms-MY"),
+    "App ini disekat sepenuhnya dan tidak boleh dikecualikan.",
+  );
+});
+
+test("keterangan daftar blokir total tersedia di tiga bahasa", () => {
+  const appsHint =
+    "Aplikasi di daftar ini diblokir total dan tidak dapat diberi pengecualian sementara.";
+  assert.equal(
+    translateText(appsHint, "en"),
+    "Apps in this list are fully blocked and cannot receive a temporary exception.",
+  );
+  assert.equal(
+    translateText(appsHint, "ms-MY"),
+    "App dalam senarai ini disekat sepenuhnya dan tidak boleh diberi pengecualian sementara.",
+  );
+  const requestsHint = "Permintaan untuk paket yang diblokir total tidak dapat disetujui.";
+  assert.equal(
+    translateText(requestsHint, "en"),
+    "Requests for fully blocked packages cannot be approved.",
+  );
+  assert.equal(
+    translateText(requestsHint, "ms-MY"),
+    "Permintaan untuk pakej yang disekat sepenuhnya tidak boleh diluluskan.",
+  );
 });
