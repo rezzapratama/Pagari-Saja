@@ -13,6 +13,8 @@ Karena itu `build` **tidak** diwajibkan. Bila build ingin diwajibkan, tambah job
 
 `Security` (`.github/workflows/security.yml`: gitleaks dan cargo-deny) juga sengaja **tidak** diwajibkan. Hasilnya peringatan: status merah terlihat di PR, tetapi tidak menghalangi merge. Daftarkan sebagai required bila gerbang ini sudah stabil dan maintainer ingin memblokir. Baseline advisory yang ditunda dijelaskan di `deny.toml` dan `docs/decisions.md`.
 
+CodeQL (`.github/workflows/codeql.yml`) memakai advanced setup dan juga sengaja tidak diwajibkan: hasilnya peringatan, bukan penghalang merge. Cakupan: Actions, Go, JS/TS, Python, Rust, Swift, dan Kotlin. Kotlin harus dibangun (build-mode: manual, `./gradlew compileDebugKotlin` di `code/android-agent`) karena `none` untuk java-kotlin hanya menganalisis Java. Bila build Android berubah (versi AGP, modul baru, task generate binding), perbarui langkah itu. Bahasa baru tidak terdeteksi otomatis: tambahkan baris di matriks. C sengaja tidak dipindai karena satu-satunya berkasnya header hasil generate UniFFI. Spec: `specs/032-codeql-advanced-setup/`.
+
 ## Setelan proteksi `main` (referensi)
 
 **Settings → Branches / Rulesets**, target `main`:
