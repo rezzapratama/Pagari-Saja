@@ -48,6 +48,10 @@ class ReportActivity : PagariActivity() {
     private val excluded = mutableSetOf<String>()
     private var rendered: RenderedReport? = null
 
+    companion object {
+        private const val KEY_EXCLUDED = "report_excluded_diagnostics"
+    }
+
     private val kinds = listOf(
         ReportKind.BUG to R.string.report_kind_bug,
         ReportKind.FEATURE to R.string.report_kind_feature,
@@ -63,6 +67,10 @@ class ReportActivity : PagariActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         diagnostics += Diagnostics.collect(this)
+        if (savedInstanceState != null) {
+            excluded += savedInstanceState.getStringArrayList(KEY_EXCLUDED).orEmpty()
+        }
+        excluded.retainAll(diagnostics.map { it.key.name }.toSet())
 
         val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
         val padV = resources.getDimensionPixelSize(R.dimen.space_md)
@@ -217,6 +225,11 @@ class ReportActivity : PagariActivity() {
         }
         kindSpinner.onItemSelectedListener = onSelect
         impactSpinner.onItemSelectedListener = onSelect
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putStringArrayList(KEY_EXCLUDED, ArrayList(excluded))
+        super.onSaveInstanceState(outState)
     }
 
     private fun invalidatePreview() {

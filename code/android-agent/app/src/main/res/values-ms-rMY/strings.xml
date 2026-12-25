@@ -151,6 +151,8 @@
     <string name="pair_cancelled">Pemasangan dibatalkan.</string>
     <string name="section_special_access">Akses khas</string>
     <string name="pair_advanced">Sambungan LAN lanjutan</string>
+    <string name="pair_advanced_expanded">Sambungan LAN lanjutan, dibuka</string>
+    <string name="pair_advanced_collapsed">Sambungan LAN lanjutan, ditutup</string>
     <string name="pair_guide_title">Di mana kod pasangan?</string>
     <string name="pair_guide_body">1. Buka papan pemuka Pagari Saja di peranti ibu bapa.\n2. Tunjukkan QR pasangan.\n3. Imbas QR, atau masukkan hos, port, dan kod secara manual.</string>
     <string name="pair_guide_scan">Imbas QR</string>

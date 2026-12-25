@@ -76,6 +76,46 @@ class ReportActivityTest {
     }
 
     @Test
+    fun rotation_keeps_unchecked_diagnostic_and_invalidates_preview() {
+        launchReport().use { scenario ->
+            scenario.onActivity { activity ->
+                val observed = activity.findViewById<EditText>(R.id.report_observed)
+                val expected = activity.findViewById<EditText>(R.id.report_expected)
+                observed.setText("Aplikasi macet saat dibuka")
+                expected.setText("Aplikasi terbuka normal")
+                activity.findViewById<Button>(R.id.report_preview).performClick()
+                assertTrue(activity.findViewById<TextView>(R.id.report_preview_text).isShown)
+
+                val item = Diagnostics.collect(activity).first { it.key == DiagnosticKey.DEVICE_MODEL }
+                val box = findCheckBox(
+                    activity.window.decorView,
+                    "${Diagnostics.label(activity, item.key)}: ${item.value}",
+                )
+                assertNotNull(box)
+                box!!.performClick()
+                assertFalse(box.isChecked)
+            }
+
+            scenario.recreate()
+
+            scenario.onActivity { activity ->
+                val item = Diagnostics.collect(activity).first { it.key == DiagnosticKey.DEVICE_MODEL }
+                val box = findCheckBox(
+                    activity.window.decorView,
+                    "${Diagnostics.label(activity, item.key)}: ${item.value}",
+                )
+                assertNotNull("checkbox diagnostik harus ada setelah rotasi", box)
+                assertFalse("diagnostik yang dilepas harus tetap dilepas", box!!.isChecked)
+                assertEquals(
+                    "pratinjau lama harus hilang setelah rotasi",
+                    View.GONE,
+                    activity.findViewById<TextView>(R.id.report_preview_text).visibility,
+                )
+            }
+        }
+    }
+
+    @Test
     fun editing_after_preview_error_clears_stale_error() {
         launchReport().use { scenario ->
             scenario.onActivity { activity ->
