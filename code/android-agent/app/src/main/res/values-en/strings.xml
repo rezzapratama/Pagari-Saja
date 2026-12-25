@@ -48,19 +48,15 @@
     <string name="qr_broken">Broken QR. Try again or fill manually.</string>
     <string name="qr_camera_failed">The camera could not open. Fill in the address and code manually.</string>
 
-    <string name="perm_location">Grant location (all the time)</string>
     <string name="perm_comms">Share call log, SMS log and contacts (never message text)</string>
     <string name="perm_calls">Let parent call rules block incoming calls</string>
     <string name="perm_media">Allow camera for parent-requested sessions</string>
     <string name="perm_sos">Send SOS to the parent</string>
-    <string name="perm_web">Turn on web filter</string>
-    <string name="perm_notifications">Turn on notification metadata</string>
     <string name="perm_media_ok">Camera and microphone are allowed for parent-requested sessions</string>
     <string name="perm_comms_ok">Call log, SMS log and contacts are shared</string>
     <string name="perm_calls_unsupported">This phone does not support call screening apps</string>
     <string name="perm_calls_active">Call rules are active</string>
     <string name="perm_calls_needs_10">Call blocking needs Android 10 or later</string>
-    <string name="perm_location_ok">Location is allowed all the time</string>
     <string name="sos_queued">SOS queued for the parent</string>
     <string name="sos_confirm">Send SOS to the parent?</string>
     <string name="sos_send">Send</string>
@@ -150,7 +146,6 @@
     <string name="section_permissions">Permissions</string>
     <string name="section_device_permissions">Device permissions</string>
     <string name="section_actions">Actions</string>
-    <string name="section_special_access">Special access</string>
     <string name="pair_advanced">Advanced LAN connection</string>
     <string name="pair_advanced_expanded">Advanced LAN connection, expanded</string>
     <string name="pair_advanced_collapsed">Advanced LAN connection, collapsed</string>
@@ -161,8 +156,6 @@
     <string name="report_detail">Details</string>
     <string name="section_help">Help</string>
     <string name="section_app">App</string>
-    <string name="permission_active">Active</string>
-    <string name="permission_inactive">Not active</string>
     <string name="perm_health">Permission health</string>
     <string name="perm_limited_summary">Limited mode · %1$d of %2$d active</string>
     <string name="perm_first_run_title">Complete protection permissions</string>

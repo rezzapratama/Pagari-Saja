@@ -113,7 +113,12 @@ class QrScannerActivity : PagariActivity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(PagariViews.toolbar(this@QrScannerActivity, getString(R.string.pair_scan_qr)))
+            addView(
+                PagariViews.cappedBar(
+                    this@QrScannerActivity,
+                    PagariViews.toolbar(this@QrScannerActivity, getString(R.string.pair_scan_qr)),
+                ),
+            )
             addView(previewView)
             addView(
                 PagariViews.cappedContentHost(this@QrScannerActivity, bottom),
@@ -221,6 +226,7 @@ class QrScannerActivity : PagariActivity() {
                 runOnUiThread {
                     setResult(RESULT_OK, Intent().putExtra(EXTRA_URI, text))
                     finish()
+                    navigateFade()
                 }
             }
         } finally {

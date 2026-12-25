@@ -22,23 +22,40 @@ object PagariViews {
     fun dp(context: Context, value: Int): Int =
         (value * context.resources.displayMetrics.density).toInt()
 
+    fun cappedDp(screenDp: Int, maxDp: Int = 640): Int = minOf(screenDp, maxDp)
+
+    fun cappedWidthPx(availablePx: Int, maxPx: Int): Int = minOf(availablePx.coerceAtLeast(0), maxPx)
+
     /**
      * Reading width for content. Fills phones, caps at [maxDp] on tablets so text lines
      * stay readable instead of stretching edge to edge.
      */
     fun cappedContentWidth(context: Context, maxDp: Int = 640): Int {
         val screenDp = context.resources.configuration.screenWidthDp
-        return (minOf(screenDp, maxDp) * context.resources.displayMetrics.density).toInt()
+        return (cappedDp(screenDp, maxDp) * context.resources.displayMetrics.density).toInt()
     }
 
-    /** Centers [content] in a column capped at [maxDp]. Phones stay full width. */
+    /** Centers [content] in a parent-aware column capped at [maxDp]. Phones stay full width. */
     fun cappedContentHost(context: Context, content: View, maxDp: Int = 640): FrameLayout =
-        FrameLayout(context).apply {
+        CappedHost(context, cappedContentWidth(context, maxDp)).apply {
             addView(
                 content,
                 FrameLayout.LayoutParams(
-                    cappedContentWidth(context, maxDp),
-                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    Gravity.CENTER_HORIZONTAL,
+                ),
+            )
+        }
+
+    /** Centers a toolbar or top bar at the reading width on tablets. */
+    fun cappedBar(context: Context, bar: View, maxDp: Int = 640): FrameLayout =
+        CappedHost(context, cappedContentWidth(context, maxDp)).apply {
+            addView(
+                bar,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
                     Gravity.CENTER_HORIZONTAL,
                 ),
             )
@@ -130,8 +147,6 @@ object PagariViews {
                 text = title
                 setTextAppearance(R.style.Pagari_Text_Body)
                 setTextColor(ContextCompat.getColor(context, R.color.pagari_text))
-                maxLines = 3
-                ellipsize = TextUtils.TruncateAt.END
             })
             if (summary != null) {
                 labels.addView(TextView(context).apply {
@@ -139,7 +154,6 @@ object PagariViews {
                     text = summary
                     setTextAppearance(R.style.Pagari_Text_Hint)
                     setTextColor(ContextCompat.getColor(context, R.color.pagari_text_mute))
-                    maxLines = 2
                     setPadding(0, dp(context, 2), 0, 0)
                 })
             }
@@ -178,4 +192,39 @@ object PagariViews {
                 setOnClickListener { onClick() }
             }
         }
+}
+
+/** Measures its child at the smaller of available width and the reading cap. */
+private class CappedHost(context: Context, private val maxWidthPx: Int) : FrameLayout(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val widthSize = MeasureSpec.getSize(widthMeasureSpec)
+        val availableWidth = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+            maxWidthPx
+        } else {
+            widthSize - paddingLeft - paddingRight
+        }
+        val targetWidth = PagariViews.cappedWidthPx(availableWidth, maxWidthPx)
+        var maxHeight = 0
+        for (index in 0 until childCount) {
+            val child = getChildAt(index)
+            val params = child.layoutParams
+            val childWidth = MeasureSpec.makeMeasureSpec(targetWidth, MeasureSpec.EXACTLY)
+            val heightLimit = if (params.height >= 0) {
+                params.height
+            } else {
+                (MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom).coerceAtLeast(0)
+            }
+            val heightMode = if (params.height == LayoutParams.WRAP_CONTENT) {
+                MeasureSpec.AT_MOST
+            } else {
+                MeasureSpec.EXACTLY
+            }
+            child.measure(childWidth, MeasureSpec.makeMeasureSpec(heightLimit, heightMode))
+            maxHeight = maxOf(maxHeight, child.measuredHeight)
+        }
+        setMeasuredDimension(
+            resolveSize(targetWidth + paddingLeft + paddingRight, widthMeasureSpec),
+            resolveSize(maxHeight + paddingTop + paddingBottom, heightMeasureSpec),
+        )
+    }
 }

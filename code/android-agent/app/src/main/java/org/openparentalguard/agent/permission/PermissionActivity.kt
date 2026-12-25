@@ -20,6 +20,7 @@ import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
 import org.openparentalguard.agent.ui.enterContent
+import org.openparentalguard.agent.ui.navigateFade
 import uniffi.opg_core.HealthOverall
 import uniffi.opg_core.PermissionStatus
 import uniffi.opg_core.capabilities as opgCapabilities
@@ -60,6 +61,7 @@ class PermissionActivity : PagariActivity() {
             setOnClickListener {
                 finishOnboarding()
                 finish()
+                navigateFade()
             }
         }
         buttons.addView(
@@ -74,6 +76,7 @@ class PermissionActivity : PagariActivity() {
             setOnClickListener {
                 finishOnboarding()
                 finish()
+                navigateFade()
             }
         }
         buttons.addView(
@@ -243,10 +246,13 @@ class PermissionActivity : PagariActivity() {
                 android.widget.Toast.makeText(this, getString(R.string.perm_calls_unsupported), android.widget.Toast.LENGTH_LONG).show()
             roles.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING) ->
                 android.widget.Toast.makeText(this, getString(R.string.perm_calls_active), android.widget.Toast.LENGTH_SHORT).show()
-            else -> startActivityForResult(
-                roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_CALL_SCREENING),
-                REQ_CALL_SCREENING,
-            )
+            else -> {
+                startActivityForResult(
+                    roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_CALL_SCREENING),
+                    REQ_CALL_SCREENING,
+                )
+                navigateFade()
+            }
         }
     }
 
@@ -259,14 +265,21 @@ class PermissionActivity : PagariActivity() {
                         Uri.parse("package:$packageName"),
                     ),
                 )
+                navigateFade()
             } else {
                 showAccessibilityGuide()
             }
-            "usage_access" -> startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-            "notification_access" ->
+            "usage_access" -> {
+                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                navigateFade()
+            }
+            "notification_access" -> {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                navigateFade()
+            }
             "location" -> if (hasLocation()) {
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                navigateFade()
             } else {
                 requestPermissions(
                     arrayOf(
@@ -276,8 +289,10 @@ class PermissionActivity : PagariActivity() {
                     REQ_LOCATION,
                 )
             }
-            "battery_optimization" ->
+            "battery_optimization" -> {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                navigateFade()
+            }
             "website_restriction" ->
                 if (AndroidPermissionStatusReader(this).read("accessibility") == PermissionStatus.ACTIVE) {
                     requestWebFilter()
@@ -294,6 +309,7 @@ class PermissionActivity : PagariActivity() {
             WebFilterService.start(this)
         } else {
             startActivityForResult(consent, REQ_VPN)
+            navigateFade()
         }
     }
 
@@ -309,6 +325,7 @@ class PermissionActivity : PagariActivity() {
             .setMessage(R.string.perm_accessibility_guide)
             .setPositiveButton(R.string.perm_open_settings) { _, _ ->
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                navigateFade()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
