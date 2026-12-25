@@ -116,6 +116,31 @@ class ReportActivityTest {
     }
 
     @Test
+    fun diagnostics_help_is_visible_and_checkboxes_have_touch_target() {
+        launchReport().use { scenario ->
+            scenario.onActivity { activity ->
+                val help = activity.findViewById<TextView>(R.id.report_diagnostics_help)
+                assertNotNull("bantuan diagnostik harus ada", help)
+                assertTrue("bantuan diagnostik harus terlihat", help.isShown)
+                assertEquals(
+                    activity.getString(R.string.report_diagnostics_help),
+                    help.text.toString(),
+                )
+                val item = Diagnostics.collect(activity).first { it.key == DiagnosticKey.DEVICE_MODEL }
+                val box = findCheckBox(
+                    activity.window.decorView,
+                    "${Diagnostics.label(activity, item.key)}: ${item.value}",
+                )
+                assertNotNull(box)
+                assertTrue(
+                    "target sentuh checkbox minimal 48 dp",
+                    box!!.minHeight >= activity.resources.getDimensionPixelSize(R.dimen.touch_target),
+                )
+            }
+        }
+    }
+
+    @Test
     fun editing_after_preview_error_clears_stale_error() {
         launchReport().use { scenario ->
             scenario.onActivity { activity ->

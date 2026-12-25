@@ -1,15 +1,23 @@
 package org.openparentalguard.agent.permission
 
+import android.content.Context
 import android.content.Intent
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openparentalguard.agent.MainActivity
 import org.openparentalguard.agent.R
+import uniffi.opg_core.PermissionStatus
 
 @RunWith(AndroidJUnit4::class)
 class PermissionActivityTest {
@@ -59,6 +67,60 @@ class PermissionActivityTest {
         context.getSharedPreferences("permission_onboarding", 0)
             .edit().putBoolean("seen", true).commit()
         assertFalse(PermissionActivity.shouldShow(context))
+    }
+
+    @Test
+    fun first_run_shows_title_done_and_skip() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("permission_onboarding", Context.MODE_PRIVATE)
+        val previous = if (prefs.contains("seen")) prefs.getBoolean("seen", false) else null
+        prefs.edit().remove("seen").commit()
+        try {
+            ActivityScenario.launch(PermissionActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    val title = activity.findViewById<TextView>(R.id.perm_title)
+                    assertNotNull(title)
+                    assertTrue("judul izin harus heading", ViewCompat.isAccessibilityHeading(title))
+                    assertTrue(activity.findViewById<Button>(R.id.perm_done).isShown)
+                    assertTrue(activity.findViewById<Button>(R.id.perm_skip).isShown)
+                }
+            }
+        } finally {
+            prefs.edit().apply {
+                if (previous == null) remove("seen") else putBoolean("seen", previous)
+            }.commit()
+        }
+    }
+
+    @Test
+    fun returning_visit_hides_skip_and_keeps_done() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("permission_onboarding", Context.MODE_PRIVATE)
+        val previous = if (prefs.contains("seen")) prefs.getBoolean("seen", false) else null
+        prefs.edit().putBoolean("seen", true).commit()
+        try {
+            ActivityScenario.launch(PermissionActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    assertTrue(activity.findViewById<Button>(R.id.perm_done).isShown)
+                    assertEquals(
+                        "tombol Lewati hanya untuk kunjungan pertama",
+                        View.GONE,
+                        activity.findViewById<Button>(R.id.perm_skip).visibility,
+                    )
+                }
+            }
+        } finally {
+            prefs.edit().apply {
+                if (previous == null) remove("seen") else putBoolean("seen", previous)
+            }.commit()
+        }
+    }
+
+    @Test
+    fun capability_priority_places_unsupported_last() {
+        assertEquals(0, PermissionActivity.statusPriority(PermissionStatus.INACTIVE))
+        assertEquals(1, PermissionActivity.statusPriority(PermissionStatus.ACTIVE))
+        assertEquals(2, PermissionActivity.statusPriority(PermissionStatus.UNSUPPORTED))
     }
 
     @Test

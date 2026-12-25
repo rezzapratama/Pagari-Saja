@@ -215,4 +215,6 @@
     <string name="diag_perm_contacts">Kenalan</string>
     <string name="diag_perm_camera">Kamera</string>
     <string name="diag_perm_mic">Mikrofon</string>
+    <string name="qr_camera_retry">Cuba kamera lagi</string>
+    <string name="report_diagnostics_help">Hilangkan tanda pada data yang tidak mahu dilampirkan.</string>
 </resources>

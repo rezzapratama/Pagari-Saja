@@ -22,4 +22,13 @@
     <item name="pair_advanced" type="id" />
     <item name="pair_lan_fields" type="id" />
     <item name="block_message" type="id" />
+    <item name="pair_status" type="id" />
+    <item name="perm_title" type="id" />
+    <item name="perm_done" type="id" />
+    <item name="perm_skip" type="id" />
+    <item name="perm_next" type="id" />
+    <item name="qr_message" type="id" />
+    <item name="qr_retry" type="id" />
+    <item name="qr_manual" type="id" />
+    <item name="report_diagnostics_help" type="id" />
 </resources>

@@ -41,11 +41,12 @@ class QrScannerActivity : PagariActivity() {
 
     companion object {
         const val EXTRA_URI = "pairing_uri"
-        private const val REQUEST_CAMERA = 7
+        internal const val REQUEST_CAMERA = 7
     }
 
     private lateinit var previewView: PreviewView
     private lateinit var message: TextView
+    private lateinit var retry: Button
     private lateinit var provider: ProcessCameraProvider
     private val analysisExecutor = Executors.newSingleThreadExecutor()
     private val reader = MultiFormatReader().apply {
@@ -65,6 +66,7 @@ class QrScannerActivity : PagariActivity() {
             importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         message = TextView(this).apply {
+            id = R.id.qr_message
             text = getString(R.string.qr_camera_hint)
             setTextAppearance(R.style.Pagari_Text_Hint)
             val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
@@ -72,6 +74,7 @@ class QrScannerActivity : PagariActivity() {
             accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         val manual = Button(this).apply {
+            id = R.id.qr_manual
             text = getString(R.string.qr_manual)
             minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
             setBackgroundResource(R.drawable.bg_button_secondary)
@@ -81,9 +84,25 @@ class QrScannerActivity : PagariActivity() {
                 navigateFade()
             }
         }
+        retry = Button(this).apply {
+            id = R.id.qr_retry
+            text = getString(R.string.qr_camera_retry)
+            visibility = android.view.View.GONE
+            minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+            setBackgroundResource(R.drawable.bg_button_primary)
+            setTextColor(ContextCompat.getColor(this@QrScannerActivity, R.color.pagari_on_primary))
+            setOnClickListener { retryCamera() }
+        }
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(message)
+            addView(retry, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
+                setMargins(padH, 0, padH, resources.getDimensionPixelSize(R.dimen.space_sm))
+            })
             addView(manual, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -125,13 +144,33 @@ class QrScannerActivity : PagariActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQUEST_CAMERA) return
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            retry.visibility = android.view.View.GONE
             startCamera()
         } else {
-            message.text = getString(R.string.qr_camera_denied)
+            showCameraError(getString(R.string.qr_camera_denied))
+        }
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun showCameraError(text: String) {
+        message.text = text
+        retry.visibility = android.view.View.VISIBLE
+    }
+
+    private fun retryCamera() {
+        message.text = getString(R.string.qr_camera_hint)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            retry.visibility = android.view.View.GONE
+            startCamera()
+        } else {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
         }
     }
 
     private fun startCamera() {
+        message.text = getString(R.string.qr_camera_hint)
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
             try {
@@ -147,7 +186,7 @@ class QrScannerActivity : PagariActivity() {
                 provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             } catch (_: Exception) {
                 // Kamera gagal dibuka: beri tahu dan pertahankan jalur isi manual.
-                message.text = getString(R.string.qr_camera_failed)
+                showCameraError(getString(R.string.qr_camera_failed))
             }
         }, ContextCompat.getMainExecutor(this))
     }

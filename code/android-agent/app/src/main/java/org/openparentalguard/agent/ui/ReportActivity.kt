@@ -144,6 +144,15 @@ class ReportActivity : PagariActivity() {
         column.addView(previewText)
 
         column.addView(PagariViews.section(this, getString(R.string.report_diagnostics)))
+        column.addView(
+            TextView(this).apply {
+                id = R.id.report_diagnostics_help
+                text = getString(R.string.report_diagnostics_help)
+                setTextAppearance(R.style.Pagari_Text_Hint)
+                setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_text_mute))
+                setPadding(0, 0, 0, gap)
+            },
+        )
         diagnosticsBox = LinearLayout(this).apply {
             id = R.id.report_diagnostics
             orientation = LinearLayout.VERTICAL
@@ -279,10 +288,15 @@ class ReportActivity : PagariActivity() {
             diagnosticsBox.addView(TextView(this).apply { text = getString(R.string.report_empty_diagnostics) })
             return
         }
+        val rowPad = resources.getDimensionPixelSize(R.dimen.space_sm) / 2
         for (item in diagnostics) {
             val key = item.key.name
             val box = CheckBox(this).apply {
                 text = "${Diagnostics.label(this@ReportActivity, item.key)}: ${item.value}"
+                setTextAppearance(R.style.Pagari_Text_Body)
+                setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_text))
+                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+                setPadding(0, rowPad, 0, rowPad)
                 isChecked = key !in excluded
                 setOnCheckedChangeListener { _, checked ->
                     if (checked) excluded.remove(key) else excluded.add(key)

@@ -83,7 +83,7 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 - [x] T019 [US2] Ganti `android.R.string.cancel` di `MainActivity.kt` dan `permission/PermissionActivity.kt` dengan string aplikasi.
 - [x] T020 [US2] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/report/Diagnostics.kt`: nilai layanan dan izin memakai nama serta status dari resource.
 - [x] T021 [US2] Pisahkan dokumen privasi ke `res/raw/privacy.txt`, `res/raw-en/privacy.txt`, dan `res/raw-ms-rMY/privacy.txt`; pastikan `AboutActivity.kt` membaca resource yang sesuai.
-- [ ] T022 [US2] Verifikasi PR 2: jalankan `gate-implement`, paritas string, uji JVM, build, uji instrumen terarah, catat `@impeccable` harden/distill/polish dan design-polish Audit/Critique/Polish, lalu review dan CI.
+- [x] T022 [US2] Verifikasi PR 2: jalankan `gate-implement`, paritas string, uji JVM, build, uji instrumen terarah, catat `@impeccable` harden/distill/polish dan design-polish Audit/Critique/Polish, lalu review dan CI.
 
 ---
 
@@ -95,16 +95,16 @@ description: "Task list for Polish UI/UX Android Pagari Saja"
 
 ### Tests
 
-- [ ] T023 [P] [US3] Tambah `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/pairing/QrScannerActivityTest.kt`: penolakan izin/kegagalan menampilkan aksi coba lagi dan isi manual serta pesan live region.
-- [ ] T024 [P] [US3] Perbarui `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/permission/PermissionActivityTest.kt`: urutan kapabilitas, satu judul, Selesai selalu ada, Lewati hanya kunjungan pertama.
-- [ ] T025 [P] [US3] Tambah `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/PairingValidationTest.kt`: kolom kosong/tidak valid ditandai dan status terbaca; `contentDescription` status tanpa glyph.
+- [x] T023 [P] [US3] Tambah `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/pairing/QrScannerActivityTest.kt`: penolakan izin/kegagalan menampilkan aksi coba lagi dan isi manual serta pesan live region.
+- [x] T024 [P] [US3] Perbarui `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/permission/PermissionActivityTest.kt`: urutan kapabilitas, satu judul, Selesai selalu ada, Lewati hanya kunjungan pertama.
+- [x] T025 [P] [US3] Tambah `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/PairingValidationTest.kt`: kolom kosong/tidak valid ditandai dan status terbaca; `contentDescription` status tanpa glyph.
 
 ### Implementation
 
-- [ ] T026 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt`: validasi field terpadu, status tanpa Toast satu-satunya, dan `contentDescription` status tanpa simbol dekoratif.
-- [ ] T027 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/QrScannerActivity.kt`: tambah tombol coba lagi yang hanya tampil saat ditolak/gagal, pertahankan isi manual, dan umumkan pesan.
-- [ ] T028 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`: urutkan INACTIVE → ACTIVE → UNSUPPORTED, tampilkan Lewati hanya pada onboarding, beri ID stabil, dan pertahankan satu aksi utama.
-- [ ] T029 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/ReportActivity.kt`: tampilkan bantuan diagnostik, target sentuh 48 dp, dan jarak baris yang terbaca.
+- [x] T026 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt`: validasi field terpadu, status tanpa Toast satu-satunya, dan `contentDescription` status tanpa simbol dekoratif.
+- [x] T027 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/QrScannerActivity.kt`: tambah tombol coba lagi yang hanya tampil saat ditolak/gagal, pertahankan isi manual, dan umumkan pesan.
+- [x] T028 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/permission/PermissionActivity.kt`: urutkan INACTIVE → ACTIVE → UNSUPPORTED, tampilkan Lewati hanya pada onboarding, beri ID stabil, dan pertahankan satu aksi utama.
+- [x] T029 [US3] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/ReportActivity.kt`: tampilkan bantuan diagnostik, target sentuh 48 dp, dan jarak baris yang terbaca.
 - [ ] T030 [US3] Verifikasi PR 3: jalankan `gate-implement`, uji JVM, build, uji instrumen terarah, catat `@impeccable` critique/audit/distill dan design-polish Audit/Critique/Polish/Harden, lalu review dan CI.
 
 ---
