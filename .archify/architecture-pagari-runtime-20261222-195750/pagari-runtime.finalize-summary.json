@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "/Users/mac/open-parental-guard/.archify/architecture-pagari-runtime-20261222-195750/candidate.json",
-    "sha256": "95cce60c2f5605ac648d520f84a8db5708ae6dcbf9d01e444865f340571a3b1b",
-    "bytes": 16076
+    "sha256": "710a95f985e96225232e646ba347fada7610efb4c6b6007f2f174c5dc2b38368",
+    "bytes": 16592
   },
   "artifact": {
     "path": "/Users/mac/open-parental-guard/.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html",
-    "sha256": "e863c73f16d445a16779640bfd1a23dec00c0902d3b33fb3a57f61a782b3ffef",
-    "bytes": 1258911
+    "sha256": "704bc20668aa3e062fe74bc0c0aed0b9823701378c9cebc32bcc10331185a1a7",
+    "bytes": 1259540
   },
   "gates": {
     "validate": "pass",
@@ -63,8 +63,8 @@
   },
   "repositoryReferences": {
     "status": "verified",
-    "revision": "a42f8dff67e47c6bdf7dda4e04538847ff2abaf3",
-    "count": 64
+    "revision": "99a30635c8fe692478a49a835341638fabb68f62",
+    "count": 65
   },
   "codeAnalysisOffer": {
     "action": "offer-code-analysis",
@@ -92,13 +92,13 @@
     "installedVersion": "3.4.0",
     "availableVersion": "3.4.0",
     "releaseNotes": null,
-    "checkedAt": "2026-12-24T17:02:04.287Z",
+    "checkedAt": "2026-12-26T10:08:47.713Z",
     "source": "cache",
     "noticeRequired": false,
     "noticeText": null
   },
   "visualReview": "not-requested",
-  "durationMs": 2994,
+  "durationMs": 3096,
   "browserCheck": {
     "requested": true,
     "ran": true

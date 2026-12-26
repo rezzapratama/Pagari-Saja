@@ -2,7 +2,7 @@
   "meta": {
     "repository": {
       "url": "https://github.com/rezzapratama/Pagari-Saja",
-      "revision": "a42f8dff67e47c6bdf7dda4e04538847ff2abaf3"
+      "revision": "99a30635c8fe692478a49a835341638fabb68f62"
     },
     "locale": "id",
     "output": ".archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html",
@@ -19,13 +19,18 @@
       "sources": [
         {
           "path": "code/desktop-dashboard/src/main.ts",
-          "line": 463,
+          "line": 469,
           "end_line": 479
         },
         {
           "path": "code/desktop-dashboard/src/main.ts",
-          "line": 2133,
-          "end_line": 2182
+          "line": 2159,
+          "end_line": 2237
+        },
+        {
+          "path": "code/desktop-dashboard/src/exception-controls.ts",
+          "line": 1,
+          "end_line": 27
         }
       ]
     },
@@ -47,8 +52,8 @@
         },
         {
           "path": "code/desktop-dashboard/src-tauri/src/lib.rs",
-          "line": 1228,
-          "end_line": 1245
+          "line": 1242,
+          "end_line": 1264
         }
       ]
     },
@@ -106,7 +111,7 @@
       "sources": [
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
-          "line": 52
+          "line": 53
         },
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/CallGuardService.kt",
@@ -161,8 +166,8 @@
         },
         {
           "path": "code/opg-core/src/policy/decision.rs",
-          "line": 9,
-          "end_line": 17
+          "line": 42,
+          "end_line": 65
         }
       ]
     },
@@ -201,14 +206,14 @@
           "end_line": 31
         },
         {
-          "path": "code/opg-core/src/storage/schema.rs",
-          "line": 11,
-          "end_line": 15
-        },
-        {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RulesStore.kt",
           "line": 134,
           "end_line": 150
+        },
+        {
+          "path": "code/opg-core/src/storage/records.rs",
+          "line": 220,
+          "end_line": 227
         }
       ]
     },
@@ -309,7 +314,7 @@
       "citations": [
         {
           "path": "code/desktop-dashboard/src/main.ts",
-          "line": 463,
+          "line": 469,
           "end_line": 479
         },
         {
@@ -376,13 +381,13 @@
       "citations": [
         {
           "path": "code/desktop-dashboard/src-tauri/src/lib.rs",
-          "line": 1228,
-          "end_line": 1245
+          "line": 1242,
+          "end_line": 1264
         },
         {
-          "path": "code/desktop-dashboard/src-tauri/src/parent.rs",
-          "line": 10,
-          "end_line": 12
+          "path": "code/desktop-dashboard/src-tauri/src/lib.rs",
+          "line": 1191,
+          "end_line": 1194
         },
         {
           "path": "code/desktop-dashboard/src-tauri/src/cert.rs",
@@ -399,8 +404,8 @@
       "citations": [
         {
           "path": "code/desktop-dashboard/src-tauri/src/sync.rs",
-          "line": 772,
-          "end_line": 787
+          "line": 773,
+          "end_line": 788
         },
         {
           "path": "code/desktop-dashboard/src-tauri/src/sync.rs",
@@ -424,13 +429,13 @@
       "citations": [
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/AppMonitorAccessibilityService.kt",
-          "line": 205,
-          "end_line": 239
+          "line": 204,
+          "end_line": 243
         },
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
-          "line": 209,
-          "end_line": 211
+          "line": 211,
+          "end_line": 218
         },
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/CallGuardService.kt",
@@ -447,11 +452,13 @@
       "citations": [
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
-          "line": 202
+          "line": 201,
+          "end_line": 208
         },
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/service/WebFilterService.kt",
-          "line": 214
+          "line": 210,
+          "end_line": 220
         },
         {
           "path": "code/android-agent/app/src/main/java/org/openparentalguard/agent/detect/ImageDetection.kt",
@@ -566,7 +573,9 @@
       "title": "Alur aplikasi saat ini",
       "items": [
         "Pairing dan sinkronisasi berjalan lewat HTTPS LAN; sertifikat dashboard di-pin dan token dikirim di header.",
-        "Dashboard dapat memulai Focus Mode; agen menyimpan sesi dan memblokir paket lewat layar blokir."
+        "Dashboard dapat memulai Focus Mode; agen menyimpan sesi dan memblokir paket lewat layar blokir.",
+        "Paket yang diblokir total tidak dapat diberi atau menyetujui pengecualian; sesi fokus mengalahkan pengecualian.",
+        "Mengunci dashboard membuang permintaan dan hasil konten yang belum diambil."
       ]
     },
     {
@@ -574,6 +583,7 @@
       "title": "Inti Rust bersama",
       "items": [
         "opg-core menangani kebijakan (termasuk sesi fokus), deteksi, filter web, dan penyimpanan.",
+        "Hanya rekaman notifikasi yang boleh menyimpan field body di level atas; kunci konten lain ditolak.",
         "SPAKE2, sesi E2E, dan opg-net baru dipakai self-test dashboard."
       ]
     },
