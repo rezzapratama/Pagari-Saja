@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pagari Saja: Dasbor</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F6F9FC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
+    <script type="module" src="/src/dev/preview.ts"></script>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+  <a id="skip-link" class="skip-link" href="#main-content">Lewati ke konten</a>
+    <section id="lock-screen" class="container" hidden>
+      <div class="lock-card">
+      <img class="brand-mark" src="/pagari-symbol.svg" alt="" width="40" height="40" />
+      <h1>Pagari Saja</h1>
+      <form id="lock-form">
+        <p id="lock-prompt"></p>
+        <p>
+          <input id="lock-passphrase" type="password" autocomplete="current-password" placeholder="PIN atau frasa sandi" aria-label="PIN atau frasa sandi" aria-describedby="lock-error" />
+          <input id="lock-confirm" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi" aria-label="Ulangi frasa sandi" aria-describedby="lock-error" hidden />
+          <label><input id="lock-reveal" type="checkbox" /> Tampilkan</label>
+          <button id="lock-submit" class="primary" type="submit">Buka kunci</button>
+        </p>
+        <p id="lock-caps" class="hint" hidden>Huruf besar aktif.</p>
+      </form>
+      <p id="lock-error" role="alert"></p>
+      <p id="lock-sos" class="sos-banner" hidden></p>
+      <p class="hint">Lupa? Frasa sandi tidak bisa dipulihkan tanpa kode pemulihan. Tanpa keduanya, data anak tidak bisa dibuka.</p>
+      <details id="lock-recovery-panel" hidden>
+        <summary>Pulihkan dengan kode pemulihan</summary>
+        <p>
+          <input id="lock-recovery-code" type="text" placeholder="kode pemulihan" aria-label="Kode pemulihan" autocomplete="off" />
+          <input id="lock-recovery-new" type="password" autocomplete="new-password" placeholder="frasa sandi baru" aria-label="Frasa sandi baru" />
+          <button id="lock-recovery-btn" type="button">Pulihkan</button>
+        </p>
+        <p id="lock-recovery-error" role="alert"></p>
+      </details>
+      </div>
+    </section>
+
+    <main id="main-content" class="app-shell" hidden>
+      <aside class="app-sidebar" aria-label="Navigasi dasbor">
+        <a class="sidebar-brand" href="#main-content" aria-label="Pagari Saja">
+          <img class="brand-mark" src="/pagari-symbol.svg" alt="Simbol Pagari Saja: bunga tumbuh di balik pagar" width="32" height="32" />
+        </a>
+        <nav class="section-index sidebar-nav" aria-label="Bagian dasbor">
+          <a class="active" aria-current="location" href="#group-status"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><line x1="11" y1="17.5" x2="13" y2="17.5"/></svg><span>Perangkat</span></a>
+          <a href="#group-connection"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 1 0-6l2-2a4 4 0 0 1 6 6l-1 1"/><path d="M14 11a4 4 0 0 1 0 6l-2 2a4 4 0 0 1-6-6l1-1"/></svg><span>Koneksi</span></a>
+          <a href="#group-queue"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13"/><path d="M4 13v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5h-5a3 3 0 0 1-6 0H4z"/></svg><span>Permintaan</span></a>
+          <a href="#group-rules"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Aturan</span></a>
+          <a href="#group-activity"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 5 14L17 12h4"/></svg><span>Aktivitas</span></a>
+          <a href="#group-settings"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="14" y2="7"/><circle cx="16" cy="7" r="2"/><line x1="10" y1="17" x2="20" y2="17"/><circle cx="8" cy="17" r="2"/></svg><span>Pengaturan</span></a>
+          <a href="#group-help"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.8.6-1.5 1.1-1.5 2"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg><span data-i18n="help.group">Bantuan</span></a>
+        </nav>
+        <div class="sidebar-footer">
+          <label class="sidebar-filter">
+            <span class="hint">Saring perangkat</span>
+            <select id="global-device" aria-label="Saring tampilan per perangkat">
+              <option value="">Semua perangkat</option>
+            </select>
+          </label>
+          <span id="last-updated" class="hint" role="status"></span>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <div id="sos-banner" class="sos-banner" role="alert" hidden>
+          <strong class="sos-title"><svg class="banner-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 21 19H3z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="16.5" r=".7" fill="currentColor" stroke="none"/></svg>SOS dari ponsel anak</strong>
+          <ul id="sos-list"></ul>
+          <button id="sos-dismiss-all" type="button">Tutup semua</button>
+        </div>
+        <header class="app-topbar">
+          <div class="topbar-heading">
+            <h1>Pagari Saja</h1>
+          </div>
+          <div class="topbar-actions">
+            <button id="refresh-btn" type="button">Muat ulang</button>
+            <button id="lock-btn" type="button">Kunci</button>
+            <button id="settings-btn" type="button" aria-haspopup="dialog" aria-controls="preferences-dialog" aria-label="Buka preferensi">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </header>
+        <p id="save-error" role="alert" hidden>
+          <span id="save-error-text"></span>
+          <button id="save-error-retry" type="button">Coba lagi</button>
+          <button id="save-error-close" type="button">Tutup</button>
+        </p>
+        <section class="hero-card" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <h2 id="hero-title">Status anak</h2>
+            <p class="privacy-line">Local-first: data anak diproses di perangkat Anda, bukan di server developer. Kunci E2E tidak pernah meninggalkan perangkat.</p>
+            <button id="hero-help-btn" type="button" class="link-button">Pusat Bantuan</button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <img src="/pagari-symbol.svg" alt="" width="132" height="132" />
+          </div>
+        </section>
+        <section class="status-summary" aria-label="Status anak">
+          <button class="status-card" type="button" data-target="group-status"><span class="status-label">Perangkat</span><strong id="summary-devices">...</strong></button>
+          <button class="status-card" type="button" data-target="group-activity"><span class="status-label">Waktu layar hari ini</span><strong id="summary-usage">...</strong></button>
+          <button class="status-card" type="button" data-target="group-queue"><span class="status-label">Permintaan pengecualian</span><strong id="summary-exceptions">...</strong></button>
+          <button class="status-card" type="button" data-target="group-status"><span class="status-label">Kesehatan agen</span><strong id="summary-agent">...</strong></button>
+          <button class="status-card" type="button" data-target="group-status"><span class="status-label">SOS</span><strong id="summary-sos">...</strong></button>
+        </section>
+
+      <details class="group" id="group-status" open>
+        <summary>Perangkat &amp; koneksi <span class="stamp" data-stamp="status"></span></summary>
+      <h2>Perangkat terpasang</h2>
+      <ul id="device-list"></ul>
+      <p>
+        Mode Device Owner opsional membuat agen tidak bisa dicopot atau dihentikan paksa di ponsel anak. Mode ini butuh ponsel yang baru di-reset pabrik dan penyiapan lewat adb. Melepas pasangan ponsel akan membebaskannya.
+      </p>
+      <details id="device-owner-guide-details">
+        <summary>Panduan Device Owner</summary>
+        <div class="wizard" data-wizard="device-owner">
+          <ol class="wizard-dots" aria-label="Langkah Device Owner">
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 1: Reset pabrik ponsel anak"><span class="wizard-dot-num" aria-hidden="true">1</span><span class="wizard-dot-label">Reset pabrik</span></button></li>
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 2: Aktifkan USB debugging"><span class="wizard-dot-num" aria-hidden="true">2</span><span class="wizard-dot-label">USB debugging</span></button></li>
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 3: Jadikan Device Owner"><span class="wizard-dot-num" aria-hidden="true">3</span><span class="wizard-dot-label">Device Owner</span></button></li>
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 4: Pasangkan dan siap"><span class="wizard-dot-num" aria-hidden="true">4</span><span class="wizard-dot-label">Pasangkan</span></button></li>
+          </ol>
+          <section class="wizard-panel" data-wizard-panel>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 1 dari 4</p>
+              <h3>Reset pabrik ponsel anak</h3>
+              <p>Device Owner hanya bisa dipasang di ponsel tanpa akun. Lewati penambahan akun Google saat penyiapan awal.</p>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <g>
+                  <path class="art-line-primary" d="M40 90 A 80 80 0 0 1 200 90"/>
+                  <path class="art-line-primary" d="M200 90 A 80 80 0 0 1 40 90"/>
+                  <path class="art-primary" d="M200 90 l-10 -6 v12 z"/>
+                  <path class="art-primary" d="M40 90 l10 -6 v12 z"/>
+                </g>
+                <rect class="art-surface art-line" x="88" y="46" width="64" height="88" rx="12"/>
+                <rect class="art-line" x="96" y="58" width="48" height="52" rx="5"/>
+                <line class="art-line" x1="112" y1="122" x2="128" y2="122"/>
+                <path class="art-line" d="M108 80 a12 12 0 1 1 12 12"/>
+                <path class="art-line" d="M108 84 l-4 -4 l-4 4"/>
+              </svg>
+            </div>
+          </section>
+          <section class="wizard-panel" data-wizard-panel hidden>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 2 dari 4</p>
+              <h3>Aktifkan USB debugging</h3>
+              <p>Aktifkan Opsi pengembang dan USB debugging. Hubungkan ponsel ke komputer dengan kabel USB.</p>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <rect class="art-surface art-line" x="18" y="46" width="80" height="54" rx="6"/>
+                <rect class="art-muted" x="28" y="58" width="28" height="5" rx="2.5"/>
+                <rect class="art-muted" x="28" y="68" width="42" height="5" rx="2.5"/>
+                <rect class="art-primary-pale" x="28" y="80" width="34" height="10" rx="5"/>
+                <rect class="art-surface art-line" x="10" y="104" width="96" height="8" rx="4"/>
+                <rect class="art-surface art-line" x="164" y="42" width="48" height="100" rx="11"/>
+                <rect class="art-line" x="172" y="58" width="32" height="68" rx="4"/>
+                <path class="art-line" d="M106 112 C 130 112 136 118 150 118 H 164"/>
+                <path class="art-line-primary" d="M106 112 C 130 112 136 118 150 118 H 164"/>
+                <rect class="art-primary" x="150" y="112" width="14" height="12" rx="3"/>
+              </svg>
+            </div>
+          </section>
+          <section class="wizard-panel" data-wizard-panel hidden>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 3 dari 4</p>
+              <h3>Jadikan Device Owner</h3>
+              <p>Pasang agen di ponsel, lalu jalankan perintah adb ini di komputer:</p>
+              <code class="wizard-code">adb install app-debug.apk</code>
+              <code class="wizard-code">adb shell dpm set-device-owner org.openparentalguard.agent/.service.GuardAdminReceiver</code>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <rect class="art-surface art-line" x="18" y="30" width="204" height="120" rx="12"/>
+                <line class="art-line" x1="18" y1="54" x2="222" y2="54"/>
+                <circle class="art-terracotta" cx="34" cy="42" r="4"/>
+                <circle class="art-marigold" cx="48" cy="42" r="4"/>
+                <circle class="art-positive" cx="62" cy="42" r="4"/>
+                <text class="art-code" x="32" y="80">$ adb shell dpm</text>
+                <text class="art-code" x="32" y="98">set-device-owner</text>
+                <text class="art-code" x="32" y="116">org.openparentalguard.agent/</text>
+                <text class="art-code" x="32" y="134">.service.GuardAdminReceiver</text>
+                <rect class="art-primary" x="32" y="142" width="8" height="3" rx="1"/>
+              </svg>
+            </div>
+          </section>
+          <section class="wizard-panel" data-wizard-panel hidden>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 4 dari 4</p>
+              <h3>Pasangkan dan siap</h3>
+              <p>Pasangkan ponsel dengan dasbor, beri izin di aplikasi agen, lalu tambahkan akun Google dan matikan USB debugging.</p>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <rect class="art-surface art-line" x="84" y="16" width="72" height="148" rx="14"/>
+                <rect class="art-line" x="92" y="32" width="56" height="110" rx="5"/>
+                <line class="art-line" x1="112" y1="150" x2="128" y2="150"/>
+                <rect class="art-green" x="104" y="100" width="32" height="5" rx="2.5"/>
+                <rect class="art-green" x="102" y="90" width="5" height="22" rx="2.5"/>
+                <rect class="art-green" x="133" y="90" width="5" height="22" rx="2.5"/>
+                <rect class="art-green" x="118" y="88" width="4" height="18" rx="2"/>
+                <circle class="art-terracotta" cx="114" cy="74" r="5"/>
+                <circle class="art-terracotta" cx="126" cy="74" r="5"/>
+                <circle class="art-terracotta" cx="120" cy="66" r="5"/>
+                <circle class="art-marigold" cx="120" cy="72" r="4"/>
+                <circle class="art-positive" cx="150" cy="38" r="13"/>
+                <path class="art-check" d="M144 38 l4 4 l8 -8"/>
+                              </svg>
+            </div>
+          </section>
+          <div class="wizard-actions">
+            <button type="button" data-wizard-prev>Kembali</button>
+            <button type="button" data-wizard-next>Lanjut</button>
+          </div>
+        </div>
+      </details>
+
+      <h2>Fitur pemantauan</h2>
+      <p>
+        Lokasi, log panggilan &amp; SMS, dan peringatan kata kunci tetap mati sampai Anda menyalakannya di sini. Ponsel anak selalu menampilkan pemberitahuan yang mencantumkan fitur yang aktif.
+      </p>
+      <ul id="capabilities-list"></ul>
+      <dialog id="disclosure-dialog" aria-labelledby="disclosure-title">
+        <form method="dialog">
+          <h2 id="disclosure-title"></h2>
+          <p><strong>Yang dikumpulkan:</strong> <span id="disclosure-collects"></span></p>
+          <p><strong>Yang dilihat anak:</strong> <span id="disclosure-child"></span></p>
+          <p>
+            <button value="cancel">Batal</button>
+            <button id="disclosure-confirm" value="confirm">Nyalakan</button>
+          </p>
+        </form>
+      </dialog>
+
+      <dialog id="unpair-dialog" aria-labelledby="unpair-title">
+        <form method="dialog">
+          <h2 id="unpair-title"></h2>
+          <p id="unpair-text"></p>
+          <p>
+            <button value="cancel">Batal</button>
+            <button value="confirm">Lepas pasangan</button>
+          </p>
+        </form>
+      </dialog>
+
+      </details>
+      <details class="group" id="group-connection" open>
+        <summary>Koneksi <span class="stamp" data-stamp="connection"></span></summary>
+        <p class="hint">Alamat dan kode untuk memasangkan ponsel anak. Path jarak jauh hanya perlu bila dasbor dihubungkan lewat Tailscale.</p>
+      <details id="pairing-details" open>
+        <summary>Pasangkan perangkat</summary>
+        <div class="pairing-rows">
+          <p class="pairing-row">
+            <span class="pairing-label">Alamat:</span>
+            <strong id="pairing-address">...</strong>
+            <button id="copy-address-btn" type="button">Salin</button>
+          </p>
+          <p class="pairing-row">
+            <span class="pairing-label">Kode:</span>
+            <strong id="pairing-code">...</strong>
+            <button id="copy-code-btn" type="button">Salin</button>
+          </p>
+        </div>
+        <div id="pairing-qr" class="pairing-qr" role="img" aria-label="Kode QR berisi alamat, kode, dan tujuan pairing"></div>
+        <p id="pairing-expiry" class="hint" role="status">Kedaluwarsa dalam 10:00</p>
+        <button id="new-code-btn" type="button" hidden>Kode baru</button>
+        <figure class="pairing-figure">
+          <svg viewBox="0 0 240 180" aria-hidden="true" focusable="false">
+            <rect class="art-surface art-line" x="74" y="14" width="92" height="152" rx="16"/>
+            <rect class="art-line" x="84" y="32" width="72" height="108" rx="6"/>
+            <line class="art-line" x1="106" y1="151" x2="134" y2="151"/>
+            <rect class="art-surface art-line" x="100" y="50" width="40" height="40" rx="4"/>
+            <rect class="art-ink" x="106" y="56" width="10" height="10" rx="1"/>
+            <rect class="art-ink" x="124" y="56" width="10" height="10" rx="1"/>
+            <rect class="art-ink" x="106" y="74" width="10" height="10" rx="1"/>
+            <rect class="art-primary" x="124" y="74" width="10" height="10" rx="2"/>
+            <rect class="art-primary" x="118" y="62" width="6" height="6" rx="1"/>
+                      </svg>
+          <figcaption class="hint">Menunggu pindai dari ponsel anak.</figcaption>
+        </figure>
+      </details>
+      <details id="pairing-guide-details">
+        <summary>Panduan langkah memasangkan</summary>
+        <div class="wizard" data-wizard="pairing">
+          <ol class="wizard-dots" aria-label="Langkah pemasangan">
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 1: Pasang aplikasi agen"><span class="wizard-dot-num" aria-hidden="true">1</span><span class="wizard-dot-label">Pasang agen</span></button></li>
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 2: Pindai kode QR"><span class="wizard-dot-num" aria-hidden="true">2</span><span class="wizard-dot-label">Pindai QR</span></button></li>
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 3: Setujui pemasangan"><span class="wizard-dot-num" aria-hidden="true">3</span><span class="wizard-dot-label">Setujui</span></button></li>
+            <li><button type="button" class="wizard-dot" data-wizard-dot aria-label="Langkah 4: Perangkat terhubung"><span class="wizard-dot-num" aria-hidden="true">4</span><span class="wizard-dot-label">Terhubung</span></button></li>
+          </ol>
+          <section class="wizard-panel" data-wizard-panel>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 1 dari 4</p>
+              <h3>Pasang aplikasi agen</h3>
+              <p>Pasang aplikasi Pagari Saja di ponsel anak. Aplikasi agen berjalan di ponsel anak, bukan di komputer ini.</p>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <rect class="art-surface art-line" x="88" y="16" width="64" height="148" rx="14"/>
+                <rect class="art-line" x="96" y="32" width="48" height="108" rx="5"/>
+                <line class="art-line" x1="112" y1="152" x2="128" y2="152"/>
+                <path class="art-line" d="M120 42 v16 m-6 -5 l6 6 l6 -6"/>
+                <g>
+                  <rect class="art-primary-pale" x="102" y="70" width="36" height="36" rx="10"/>
+                  <circle class="art-terracotta" cx="114" cy="82" r="4.5"/>
+                  <circle class="art-terracotta" cx="126" cy="82" r="4.5"/>
+                  <circle class="art-terracotta" cx="120" cy="76" r="4.5"/>
+                  <circle class="art-marigold" cx="120" cy="82" r="3.4"/>
+                  <rect class="art-green" x="108" y="96" width="24" height="4" rx="2"/>
+                  <rect class="art-green" x="110" y="92" width="3.5" height="9" rx="1.7"/>
+                  <rect class="art-green" x="126.5" y="92" width="3.5" height="9" rx="1.7"/>
+                </g>
+              </svg>
+            </div>
+          </section>
+          <section class="wizard-panel" data-wizard-panel hidden>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 2 dari 4</p>
+              <h3>Pindai kode QR</h3>
+              <p>Buka aplikasi agen di ponsel anak. Pindai kode QR di atas, atau masukkan alamat dan kode pairing.</p>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <rect class="art-surface art-line" x="74" y="14" width="92" height="152" rx="16"/>
+                <rect class="art-line" x="84" y="32" width="72" height="108" rx="6"/>
+                <line class="art-line" x1="106" y1="151" x2="134" y2="151"/>
+                <rect class="art-surface art-line" x="100" y="50" width="40" height="40" rx="4"/>
+                <rect class="art-ink" x="106" y="56" width="10" height="10" rx="1"/>
+                <rect class="art-ink" x="124" y="56" width="10" height="10" rx="1"/>
+                <rect class="art-ink" x="106" y="74" width="10" height="10" rx="1"/>
+                <rect class="art-primary" x="124" y="74" width="10" height="10" rx="2"/>
+                <rect class="art-primary" x="118" y="62" width="6" height="6" rx="1"/>
+                              </svg>
+            </div>
+          </section>
+          <section class="wizard-panel" data-wizard-panel hidden>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 3 dari 4</p>
+              <h3>Setujui pemasangan</h3>
+              <p>Setujui permintaan pemasangan di ponsel anak. Aplikasi mem-pin sertifikat dasbor ini saat pairing pertama.</p>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <rect class="art-surface art-line" x="76" y="10" width="64" height="140" rx="14"/>
+                <rect class="art-line" x="84" y="26" width="48" height="100" rx="5"/>
+                <rect class="art-surface art-line" x="58" y="72" width="108" height="66" rx="12"/>
+                <circle class="art-primary-pale" cx="78" cy="92" r="9"/>
+                <rect class="art-muted" x="94" y="86" width="46" height="6" rx="3"/>
+                <rect class="art-muted" x="94" y="98" width="32" height="6" rx="3"/>
+                <rect class="art-primary" x="96" y="112" width="46" height="16" rx="8"/>
+                <circle class="art-positive" cx="166" cy="72" r="14"/>
+                <path class="art-check" d="M159 72 l5 5 l9 -10"/>
+                              </svg>
+            </div>
+          </section>
+          <section class="wizard-panel" data-wizard-panel hidden>
+            <div class="wizard-copy">
+              <p class="wizard-count">Langkah 4 dari 4</p>
+              <h3>Perangkat terhubung</h3>
+              <p>Perangkat tampil di daftar Perangkat terpasang. Sinkronisasi berjalan sekitar 30 detik. Atur izin di aplikasi agen.</p>
+            </div>
+            <div class="wizard-art" aria-hidden="true">
+              <svg viewBox="0 0 240 180" focusable="false">
+                <rect class="art-surface art-line" x="20" y="36" width="86" height="60" rx="8"/>
+                <rect class="art-muted" x="32" y="50" width="44" height="6" rx="3"/>
+                <rect class="art-muted" x="32" y="62" width="32" height="6" rx="3"/>
+                <rect class="art-primary-pale" x="32" y="76" width="36" height="10" rx="5"/>
+                <path class="art-line" d="M52 96 v14 h22 v-14"/>
+                <line class="art-line" x1="38" y1="110" x2="88" y2="110"/>
+                <rect class="art-surface art-line" x="150" y="38" width="52" height="104" rx="12"/>
+                <rect class="art-line" x="158" y="54" width="36" height="72" rx="4"/>
+                <path class="art-line" d="M106 74 C 126 74 130 84 150 88"/>
+                <circle class="art-positive" cx="182" cy="52" r="12"/>
+                <path class="art-check" d="M176 52 l4 4 l8 -8"/>
+                              </svg>
+            </div>
+          </section>
+          <div class="wizard-actions">
+            <button type="button" data-wizard-prev>Kembali</button>
+            <button type="button" data-wizard-next>Lanjut</button>
+          </div>
+        </div>
+      </details>
+      <details id="parent-invite-details">
+        <summary>Undang orang tua lain</summary>
+        <p class="hint">Pilih perangkat anak dan peran. QR memakai tiket di atas, jadi hanya berlaku selama tiket itu berlaku.</p>
+        <p>
+          <select id="parent-invite-child" aria-label="Perangkat anak"></select>
+          <select id="parent-invite-role" aria-label="Peran perangkat orang tua">
+            <option value="viewer">Penonton</option>
+            <option value="admin">Admin</option>
+            <option value="owner">Pemilik</option>
+          </select>
+          <button id="parent-invite-btn" type="button">Tampilkan QR undangan</button>
+        </p>
+        <div id="parent-invite-qr" class="pairing-qr" role="img" aria-label="Kode QR undangan perangkat orang tua"></div>
+        <p id="parent-invite-status" class="hint" role="status"></p>
+        <h3>Perangkat orang tua</h3>
+        <ul id="parent-grant-list"></ul>
+        <p id="parent-grant-status" class="hint" role="status"></p>
+        <h3>Terima undangan</h3>
+        <p>
+          <input id="invite-uri" placeholder="Tempel URI undangan" aria-label="URI undangan" />
+          <button id="invite-accept-uri" type="button">Terima URI</button>
+        </p>
+        <p>
+          <input id="invite-host" placeholder="host" aria-label="Host dashboard" />
+          <input id="invite-port" placeholder="port" aria-label="Port" inputmode="numeric" />
+          <input id="invite-code" placeholder="kode 6 digit" aria-label="Kode pairing" inputmode="numeric" />
+          <button id="invite-accept-manual" type="button">Terima manual</button>
+        </p>
+        <button id="invite-connect" type="button">Hubungkan ke dashboard pemilik</button>
+        <p id="invite-status" class="hint" role="status"></p>
+      </details>
+      <div id="remote-section" hidden>
+      <p>
+        Path jarak jauh (opsional):
+        <input id="remote-host" placeholder="alamat dasbor (LAN atau Tailscale)" aria-label="Host jarak jauh" size="24" />
+        <input id="remote-key" type="password" placeholder="kunci auth" aria-label="Kunci auth jarak jauh" autocomplete="off" />
+        <button id="remote-save">Simpan</button>
+        <span id="remote-status" role="status"></span>
+      </p>
+      </div>
+      </details>
+
+      <details class="group" id="group-queue">
+        <summary>Permintaan <span class="stamp" data-stamp="queue"></span></summary>
+      <h2>Permintaan pengecualian</h2>
+      <p>Permintaan dari ponsel anak. Menyetujui butuh dasbor ini terbuka.</p>
+      <p class="hint">Permintaan untuk paket yang diblokir total tidak dapat disetujui.</p>
+      <p id="exception-requests-status" class="hint" role="status"></p>
+      <ul id="exception-requests-list"></ul>
+
+      </details>
+      <details class="group" id="group-rules">
+        <summary>Aturan <span class="stamp" data-stamp="rules"></span></summary>
+        <details id="device-policy-details">
+          <summary>Aturan per perangkat</summary>
+          <p class="hint">Pilih perangkat, lalu sunting payload aturannya. Aturan ini hanya berlaku untuk perangkat itu. Perangkat tanpa aturan khusus mengikuti aturan bawaan di bawah.</p>
+          <label>Perangkat
+            <select id="device-policy-select"></select>
+          </label>
+          <textarea id="device-policy-json" rows="10" spellcheck="false" aria-label="Payload aturan JSON perangkat"></textarea>
+          <button id="device-policy-load" type="button">Muat</button>
+          <button id="device-policy-apply" type="button">Terapkan</button>
+          <p id="device-policy-status" class="hint" role="status"></p>
+          <div id="device-policy-conflict" hidden>
+            <p id="device-policy-conflict-text" class="hint" role="alert"></p>
+            <button id="device-policy-reload" type="button">Muat ulang</button>
+            <button id="device-policy-resend" type="button">Kirim ulang</button>
+          </div>
+        </details>
+        <p class="hint">Aturan bawaan berlaku untuk perangkat yang belum punya aturan khusus.</p>
+        <p class="hint">Tiga sumber aturan: daftar langsung (package/domain spesifik), katalog aplikasi (domain aplikasi), dan daftar filter (domain eksternal). Periksa ketiganya sebelum menambah aturan ganda.</p>
+      <h2>Peringatan kata kunci</h2>
+      <p>
+        Dapatkan peringatan saat salah satu kata atau frasa ini diketik, tampil di layar, atau ada di SMS di ponsel anak. Dicocokkan di ponsel: hanya kata, aplikasi atau nomor SMS, dan waktu yang datang ke sini, bukan teksnya. Hanya kata utuh; huruf besar-kecil dan aksen diabaikan. SMS butuh izin SMS dari agen.
+      </p>
+      <p>
+        <input id="keyword-input" type="text" placeholder="mis. judi online" aria-label="Kata kunci atau frasa yang dipantau" />
+        <button id="keyword-add-btn">Pantau</button>
+      </p>
+      <ul id="keywords-list"></ul>
+      <h3>Peringatan terbaru</h3>
+      <ul id="keyword-alerts-list"></ul>
+
+      <h2>Panggilan masuk</h2>
+      <p>
+        Tolak panggilan dari nomor tertentu, atau biarkan hanya nomor terdaftar yang berdering. Diterapkan di ponsel setelah aplikasi agen diizinkan menyaring panggilan (tombol di aplikasi agen). Panggilan yang ditolak tampil sebagai "diblokir" di log panggilan. Panggilan keluar, termasuk darurat, tidak pernah disentuh.
+      </p>
+      <p>
+        <input id="call-blocked-input" type="tel" placeholder="mis. +62 812 3456 7890" aria-label="Nomor telepon yang diblokir" />
+        <button id="call-block-btn">Blokir</button>
+      </p>
+      <ul id="call-blocked-list"></ul>
+      <fieldset class="segmented">
+        <legend>Mode panggilan masuk</legend>
+        <label><input type="radio" name="call-mode" value="block" /> Blokir nomor di daftar</label>
+        <label><input type="radio" name="call-mode" value="allow" /> Hanya izinkan nomor di daftar</label>
+      </fieldset>
+      <p id="call-mode-hint" class="hint"></p>
+      <p>
+        <input id="call-allowed-input" type="tel" placeholder="mis. +62 812 3456 7890" aria-label="Nomor telepon yang diizinkan" />
+        <button id="call-allow-btn">Izinkan</button>
+      </p>
+      <ul id="call-allowed-list"></ul>
+      <p id="call-allowed-warning" hidden>Belum ada nomor yang diizinkan: semua panggilan masuk ditolak.</p>
+
+      <h2>Aplikasi diblokir</h2>
+      <p class="hint">Aplikasi di daftar ini diblokir total dan tidak dapat diberi pengecualian sementara.</p>
+      <p>
+        <input id="block-app-input" type="text" placeholder="mis. com.example.app" aria-label="Package aplikasi yang diblokir" />
+        <button id="block-app-add-btn">Blokir</button>
+      </p>
+      <ul id="blocked-apps-list"></ul>
+
+      <h2>Situs web diblokir</h2>
+      <p>
+        <input id="block-domain-input" type="text" placeholder="mis. example.com" aria-label="Domain yang diblokir" />
+        <button id="block-domain-add-btn">Blokir</button>
+      </p>
+      <ul id="blocked-domains-list"></ul>
+
+      <h2>Katalog aplikasi</h2>
+      <p>
+        Blokir satu aplikasi atau kategori utuh. Domainnya ditambahkan ke daftar blokir ponsel saat aturan disinkronkan. Aplikasi kustom hanya tersimpan di dasbor ini sampai Anda mengekspornya.
+      </p>
+      <input id="catalog-search" type="search" placeholder="Cari aplikasi" aria-label="Cari aplikasi di katalog" />
+      <div id="app-category-toggles"></div>
+      <ul id="app-catalog-list"></ul>
+      <p>
+        <input id="custom-app-id" placeholder="id (mis. aplikasi-saya)" aria-label="ID aplikasi kustom" />
+        <input id="custom-app-name" placeholder="Nama" aria-label="Nama aplikasi kustom" />
+        <select id="custom-app-category" aria-label="Kategori aplikasi"></select>
+        <input id="custom-app-domains" placeholder="example.com, cdn.example.com" size="32" aria-label="Domain aplikasi kustom" />
+        <button id="custom-app-save-btn">Simpan aplikasi</button>
+      </p>
+      <details class="advanced">
+        <summary>JSON lanjutan</summary>
+        <p>
+          <button id="app-catalog-export-btn">Ekspor katalog</button>
+          <button id="app-catalog-import-btn">Impor katalog</button>
+        </p>
+        <textarea id="app-catalog-json" rows="5" cols="80" placeholder="JSON katalog untuk ekspor atau impor" aria-label="JSON katalog"></textarea>
+      </details>
+      <p id="app-catalog-status" role="status"></p>
+
+      <h2>Daftar filter</h2>
+      <p>
+        Impor daftar domain lokal bergaya hosts atau AdGuard. Hanya aturan domain pemblokiran yang disimpan; baris yang tidak didukung dihitung di pratinjau.
+      </p>
+      <div class="row">
+        <input id="filter-path" placeholder="/path/ke/daftar.txt" size="40" aria-label="Path file daftar filter" />
+        <input id="filter-name" placeholder="Nama" size="16" aria-label="Nama daftar filter" />
+        <input id="filter-category" placeholder="Kategori (mis. adult)" size="14" aria-label="Kategori daftar filter" />
+        <button id="filter-preview-btn">Pratinjau</button>
+        <button id="filter-apply-btn">Impor</button>
+      </div>
+      <p id="filter-status" role="status"></p>
+      <p id="rules-size" class="hint"></p>
+      <div id="filter-preview"></div>
+      <ul id="filter-list"></ul>
+
+      <h2>Jam blokir</h2>
+      <p>
+        Blokir sebagian besar aplikasi selama jam ini. Aplikasi yang selalu diizinkan tetap berjalan. Waktu memakai jam ponsel anak; rentang yang melewati tengah malam berakhir besoknya.
+      </p>
+      <p>
+        <input id="downtime-start" type="time" aria-label="Waktu mulai jam blokir" />
+        sampai
+        <input id="downtime-end" type="time" aria-label="Waktu selesai jam blokir" />
+        <label><input id="downtime-active" type="checkbox" checked /> Aktif</label>
+      </p>
+      <p id="downtime-days">
+        <label><input type="checkbox" value="mon" checked /> Sen</label>
+        <label><input type="checkbox" value="tue" /> Sel</label>
+        <label><input type="checkbox" value="wed" /> Rab</label>
+        <label><input type="checkbox" value="thu" /> Kam</label>
+        <label><input type="checkbox" value="fri" /> Jum</label>
+        <label><input type="checkbox" value="sat" /> Sab</label>
+        <label><input type="checkbox" value="sun" /> Min</label>
+      </p>
+      <p><button id="downtime-add-btn">Tambah jam blokir</button></p>
+      <ul id="downtime-list"></ul>
+
+      <h2>Mode fokus</h2>
+      <p>
+        Sesi sementara: aplikasi yang dipilih diblokir sampai waktu habis. Ponsel menampilkan sisa waktu dan satu pengingat lima menit sebelum selesai.
+      </p>
+      <p>
+        <select id="focus-device" aria-label="Perangkat untuk mode fokus"></select>
+        <input id="focus-minutes" type="number" min="5" max="120" value="25" aria-label="Durasi mode fokus (menit)" />
+        menit
+      </p>
+      <p>
+        <input id="focus-apps" type="text" size="50" placeholder="mis. com.instagram.android, com.google.android.youtube" aria-label="Aplikasi yang diblokir saat mode fokus" />
+      </p>
+      <p>
+        <button id="focus-start-btn">Mulai fokus</button>
+        <button id="focus-stop-btn">Hentikan</button>
+      </p>
+      <p id="focus-status" class="hint" role="status"></p>
+      <p>
+        <input id="always-allowed-input" type="text" placeholder="mis. com.android.dialer" aria-label="Package aplikasi yang selalu diizinkan" />
+        <button id="always-allowed-btn">Selalu izinkan</button>
+      </p>
+      <ul id="always-allowed-list"></ul>
+
+      <h2>Batas waktu harian</h2>
+      <p>
+        <input id="time-limit-pkg-input" type="text" placeholder="mis. com.instagram.android" aria-label="Package aplikasi untuk batas waktu" />
+        <input id="time-limit-min-input" type="number" min="0" max="1440" step="1" placeholder="menit/hari" aria-label="Batas menit harian" />
+        <button id="time-limit-add-btn">Atur batas</button>
+      </p>
+      <ul id="time-limits-list"></ul>
+
+      <h2>Zona lokasi</h2>
+      <div class="row">
+        <input id="zone-name-input" type="text" placeholder="nama (mis. Sekolah)" aria-label="Nama zona" />
+        <input id="zone-lat-input" type="number" step="any" placeholder="mis. -6.2000" aria-label="Lintang zona" />
+        <input id="zone-lon-input" type="number" step="any" placeholder="mis. 106.8167" aria-label="Bujur zona" />
+        <input id="zone-radius-input" type="number" min="1" placeholder="radius (m)" aria-label="Radius zona dalam meter" />
+        <button id="zone-use-last-btn" type="button">Isi dari lokasi terakhir</button>
+        <button id="zone-add-btn">Tambah zona</button>
+      </div>
+      <ul id="zones-list"></ul>
+
+      </details>
+      <details class="group" id="group-activity">
+        <summary>Aktivitas <span class="stamp" data-stamp="activity"></span></summary>
+        <p class="hint">Bagian dengan pemilih perangkat berlaku untuk perangkat itu; sisanya menggabungkan semua perangkat.</p>
+      <h2>Peristiwa zona</h2>
+      <ul id="geofence-events-list"></ul>
+
+      <h2>Riwayat web</h2>
+      <p><button id="domain-history-clear">Hapus semua riwayat web</button></p>
+      <ul id="domain-history-list"></ul>
+
+      <h2>Laporan</h2>
+      <p><select id="report-device" aria-label="Perangkat untuk laporan"></select></p>
+      <h3>Pemakaian aplikasi minggu ini</h3>
+      <ul id="report-usage"></ul>
+      <h3>Pemakaian data hari ini</h3>
+      <ul id="report-data-usage"></ul>
+      <h3>Blokir per kategori</h3>
+      <ul id="report-categories"></ul>
+      <h3>Peringatan</h3>
+      <ul id="report-alerts"></ul>
+
+      <h2>Peta lokasi</h2>
+      <p>
+        <select id="map-device" aria-label="Perangkat"><option value="">Semua perangkat</option></select>
+        <span id="map-permission"></span>
+        <button id="map-clear-history">Hapus riwayat</button>
+      </p>
+      <svg id="location-map" viewBox="0 0 400 260" width="400" height="260" role="img" aria-label="Peta lokasi terakhir anak dan zona aman"></svg>
+      <ul class="map-legend">
+        <li><span class="legend-dot legend-last"></span> Lokasi terakhir</li>
+        <li><span class="legend-dot legend-sample"></span> Sampel riwayat</li>
+        <li><span class="legend-dot legend-untrusted"></span> Tidak tepercaya</li>
+        <li><span class="legend-dot legend-ring"></span> Zona aman</li>
+      </ul>
+      <p id="map-detail" class="hint" role="status">Pilih titik di peta untuk melihat detailnya.</p>
+      <p class="hint">Skema posisi relatif, bukan peta jalan.</p>
+
+      <h2>Log audit</h2>
+      <input id="audit-filter" type="search" placeholder="Saring log audit" aria-label="Saring log audit" />
+      <ul id="audit-log-list"></ul>
+
+      <h2>Notifikasi</h2>
+      <ul id="notification-list"></ul>
+
+      <h2>Aktivitas mingguan</h2>
+      <div id="weekly-report"></div>
+
+      <h2>Panggilan, SMS, dan kontak</h2>
+      <p>Hanya siapa dan kapan. Isi pesan hanya dikirim saat Anda memintanya lewat Akses isi pesan.</p>
+      <div id="comms-report"></div>
+
+      </details>
+      <details class="group" id="group-settings">
+        <summary>Pengaturan <span class="stamp" data-stamp="settings"></span></summary>
+      <h2>Cadangan</h2>
+      <div class="row">
+        <input id="backup-passphrase" type="password" placeholder="frasa sandi cadangan" autocomplete="off" aria-label="Frasa sandi cadangan" />
+        <button id="backup-export">Ekspor</button>
+        <button id="backup-import">Impor</button>
+        <span id="backup-status" role="status"></span>
+      </div>
+
+      <h2>Mode senyap</h2>
+      <p>Menyembunyikan indikator Pagari Saja. Indikator sistem Android tetap terlihat.</p>
+      <p><button id="silent-mode-btn">Nyalakan</button> <span id="silent-mode-status"></span></p>
+
+      <h2>Bukti chat AI</h2>
+      <p>Tangkapan layar hanya disimpan saat kata yang dipantau muncul di aplikasi chat AI, dan hanya dengan persetujuan.</p>
+      <p><button id="chat-evidence-btn">Nyalakan</button> <span id="chat-evidence-status"></span></p>
+
+      <h2>Akses isi pesan</h2>
+      <p>Opsional. Satu pesan per permintaan, maksimum 5 menit. Isi pesan tidak disimpan setelah ditutup.</p>
+      <p><button id="content-access-btn">Nyalakan</button> <span id="content-access-status"></span></p>
+      <div id="content-result" hidden>
+        <h3>Isi pesan</h3>
+        <pre id="content-result-text"></pre>
+        <button id="content-result-close">Tutup</button>
+      </div>
+
+      <h2>Sesi jarak jauh</h2>
+      <p>Opsional. Satu potret kamera per permintaan, maksimum 5 menit. Anak melihat pemberitahuan saat sesi aktif.</p>
+      <p><button id="remote-consent-btn">Nyalakan</button> <span id="remote-consent-status"></span></p>
+      <div id="remote-controls" hidden>
+        <div class="row">
+          <select id="remote-device" aria-label="Perangkat untuk sesi"></select>
+          <select id="remote-camera" aria-label="Jenis sesi">
+            <option value="camera_front">Kamera depan</option>
+            <option value="camera_back">Kamera belakang</option>
+            <option value="microphone">Mikrofon (3 detik)</option>
+            <option value="screen">Layar (satu potret)</option>
+          </select>
+          <button id="remote-start">Mulai sesi</button>
+          <button id="remote-stop" class="danger" disabled>Hentikan</button>
+        </div>
+        <p id="remote-session-status" role="status"></p>
+        <figure id="remote-result" hidden>
+          <!-- Transparent placeholder: the capture stream fills src at runtime. -->
+          <img
+            id="remote-image"
+            alt="Potret dari kamera perangkat anak"
+            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          />
+          <audio id="remote-audio" controls hidden></audio>
+          <figcaption id="remote-caption"></figcaption>
+        </figure>
+      </div>
+
+      <h2>Retensi data</h2>
+      <div class="row">
+        <select id="retention-kind" aria-label="Jenis catatan">
+          <option value="event">Peristiwa</option>
+          <option value="domain">Riwayat situs web</option>
+          <option value="keyword">Kecocokan kata kunci</option>
+          <option value="location">Riwayat lokasi</option>
+          <option value="notification_record">Metadata notifikasi</option>
+          <option value="data_usage_record">Pemakaian data</option>
+        </select>
+        <input id="retention-days" type="number" min="1" max="3650" value="30" aria-label="Hari retensi" />
+        <button id="retention-save">Simpan</button>
+        <button id="retention-prune">Pangkas sekarang</button>
+        <span id="retention-status" role="status"></span>
+      </div>
+      <div class="danger-zone">
+        <h3>Zona bahaya</h3>
+        <p>Menghapus semua data anak tidak bisa dibatalkan.</p>
+        <button id="delete-all-records" class="danger">Hapus semua data anak</button>
+      </div>
+
+      <h2>Nomor SMS darurat</h2>
+      <p>
+        <input id="emergency-contact" type="tel" placeholder="+62 812 3456 7890" aria-label="Nomor SMS darurat" />
+        <button id="emergency-contact-save">Simpan</button>
+      </p>
+      <p class="hint">Ponsel anak mengirim SMS ke nomor ini saat SOS tidak bisa menjangkau dasbor.</p>
+
+      <h2>Frasa sandi dasbor</h2>
+      <p>Ditanyakan setiap kali dasbor dibuka dan setelah 5 menit tanpa penggunaan.</p>
+      <p>
+        <input id="passphrase-current" type="password" autocomplete="current-password" placeholder="frasa sandi saat ini" aria-label="Frasa sandi saat ini" />
+        <input id="passphrase-new" type="password" autocomplete="new-password" placeholder="frasa sandi baru" aria-label="Frasa sandi baru" />
+        <input id="passphrase-repeat" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi baru" aria-label="Ulangi frasa sandi baru" />
+        <label><input id="passphrase-reveal" type="checkbox" /> Tampilkan</label>
+        <button id="passphrase-change-btn">Ubah</button>
+      </p>
+      <p id="passphrase-change-result" role="status"></p>
+      <p>
+        <button id="recovery-create-btn" type="button">Buat kode pemulihan</button>
+        <span id="recovery-create-result" role="status"></span>
+      </p>
+      <p class="hint">Kode pemulihan dipakai sekali jika frasa sandi lupa. Simpan di tempat aman.</p>
+      </details>
+
+      <details class="group" id="group-help">
+        <summary><span data-i18n="help.group">Bantuan</span> <span class="stamp" data-stamp="help"></span></summary>
+
+        <h2 data-i18n="help.reportTitle">Laporkan masalah</h2>
+        <div class="row">
+          <select id="report-kind" data-i18n-aria="help.kind">
+            <option value="bug" data-i18n="help.kind.bug">Bug</option>
+            <option value="feature" data-i18n="help.kind.feature">Saran fitur</option>
+            <option value="data" data-i18n="help.kind.data">Data salah</option>
+            <option value="other" data-i18n="help.kind.other">Lainnya</option>
+          </select>
+          <select id="report-impact" data-i18n-aria="help.impact">
+            <option value="annoying" data-i18n="help.impact.annoying">Mengganggu</option>
+            <option value="blocked" data-i18n="help.impact.blocked">Tidak bisa dipakai</option>
+            <option value="minor" data-i18n="help.impact.minor">Kecil</option>
+          </select>
+        </div>
+        <p>
+          <label for="report-observed" data-i18n="help.observed">Apa terjadi</label>
+          <textarea id="report-observed" rows="3"></textarea>
+        </p>
+        <p>
+          <label for="report-expected" data-i18n="help.expected">Apa diharapkan</label>
+          <textarea id="report-expected" rows="3"></textarea>
+        </p>
+        <p>
+          <label for="report-steps" data-i18n="help.steps">Langkah reproduksi (opsional)</label>
+          <textarea id="report-steps" rows="2"></textarea>
+        </p>
+        <p>
+          <button id="report-preview" type="button" data-i18n="help.preview">Pratinjau</button>
+          <button id="report-send" type="button" disabled data-i18n="help.send">Kirim</button>
+          <button id="report-copy" type="button" disabled data-i18n="help.copy">Salin laporan</button>
+          <button id="report-download" type="button" disabled data-i18n="help.download">Unduh laporan</button>
+        </p>
+        <p id="report-error" role="alert" hidden></p>
+        <p class="hint" data-i18n="help.warning">Email dikirim dari akun email Anda sendiri. Periksa isi sebelum kirim.</p>
+        <div id="report-preview-box" hidden>
+          <h3 data-i18n="help.diagnostics">Diagnostik</h3>
+          <div id="report-diagnostics"></div>
+          <pre id="report-preview-text"></pre>
+        </div>
+
+        <h2 data-i18n="help.donation">Donasi</h2>
+        <p class="hint" data-i18n="help.donationHint">Sukarela. Semua fitur tetap tersedia tanpa donasi.</p>
+        <p>
+          <a href="https://m.dana.id/n/link/minta?full_url=https://qr.dana.id/v1/281012012020070891395810" target="_blank" rel="noopener noreferrer">DANA</a>
+          <a href="https://www.paypal.com/ncp/payment/WRXSP6NTTDZX6" target="_blank" rel="noopener noreferrer">PayPal</a>
+        </p>
+
+      </details>
+      </div>
+
+      <!-- impeccable-disable-next-line cramped-padding: split-panel dialog pads its own sidebar and panel -->
+      <dialog id="preferences-dialog" class="prefs-dialog" aria-labelledby="prefs-settings-title">
+        <div class="prefs-layout">
+          <div class="prefs-sidebar">
+            <div class="prefs-tabs" role="tablist" aria-label="Preferensi dan tentang">
+              <button
+                type="button"
+                class="prefs-tab is-active"
+                id="prefs-tab-settings"
+                role="tab"
+                aria-selected="true"
+                aria-controls="prefs-panel-settings"
+                data-prefs-tab="settings"
+              >
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="14" y2="7"/><circle cx="16" cy="7" r="2"/><line x1="10" y1="17" x2="20" y2="17"/><circle cx="8" cy="17" r="2"/></svg>
+                <span>Preferensi</span>
+              </button>
+              <button
+                type="button"
+                class="prefs-tab"
+                id="prefs-tab-about"
+                role="tab"
+                aria-selected="false"
+                aria-controls="prefs-panel-about"
+                data-prefs-tab="about"
+                tabindex="-1"
+              >
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".6" fill="currentColor" stroke="none"/></svg>
+                <span>Tentang</span>
+              </button>
+            </div>
+          </div>
+          <div class="prefs-panels">
+            <section
+              class="prefs-panel"
+              id="prefs-panel-settings"
+              role="tabpanel"
+              aria-labelledby="prefs-tab-settings"
+              data-prefs-panel="settings"
+            >
+              <div class="prefs-head">
+                <h2 id="prefs-settings-title">Preferensi</h2>
+                <button type="button" class="prefs-close" data-prefs-close aria-label="Tutup dialog">Tutup</button>
+              </div>
+              <hr class="prefs-divider" />
+              <h3 data-i18n="help.language">Bahasa</h3>
+              <p class="hint" data-i18n="help.languageHint">Bahasa antarmuka</p>
+              <p>
+                <select id="ui-language" aria-label="Bahasa antarmuka">
+                  <option value="id">Indonesia</option>
+                  <option value="en">English</option>
+                  <option value="ms-MY">Bahasa Melayu</option>
+                </select>
+              </p>
+            </section>
+            <section
+              class="prefs-panel"
+              id="prefs-panel-about"
+              role="tabpanel"
+              aria-labelledby="prefs-tab-about"
+              data-prefs-panel="about"
+              hidden
+            >
+              <div class="prefs-head">
+                <h2 id="prefs-about-title">Tentang</h2>
+                <button type="button" class="prefs-close" data-prefs-close aria-label="Tutup dialog">Tutup</button>
+              </div>
+              <hr class="prefs-divider" />
+              <h3>Pusat Bantuan</h3>
+              <p>
+                <span data-i18n="help.support">Email dukungan</span>:
+                <a id="about-support" href="#"></a>
+              </p>
+              <h3 data-i18n="help.about">Tentang</h3>
+              <p><strong>Pagari Saja</strong></p>
+              <p><span data-i18n="help.version">Versi</span> <span id="about-version"></span></p>
+              <p><button id="privacy-link" type="button" class="link-button">Kebijakan privasi</button></p>
+              <p class="hint prefs-footnote">Pagari Saja · MPL-2.0</p>
+            </section>
+          </div>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>
