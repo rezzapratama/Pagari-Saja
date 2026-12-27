@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-27 — `.archify/` hanya melacak diagram final terbaru
+
+**WHY:** Folder `.archify/` menyimpan hasil generate berulang (21 file, 3,7 MB). Repositori hanya perlu gambar dan diagram interaktif terbaru untuk tautan README; Prinsip XIII menuntut berkas kerja tidak masuk repo.
+
+**Impact:** `.archify/` masuk `.gitignore`. Hanya `.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.png` dan `.html` yang dilacak lewat `git add -f`. Tautan README tidak berubah. Berkas usang dan folder `architecture-yfKlze/` tetap di disk lokal tanpa dilacak. Refresh diagram berikutnya wajib memperbarui path README dan menjalankan `git add -f` untuk dua berkas baru. Riwayat git lama tidak ditulis ulang.
+
+**Status:** active
+
 ## 2026-12-25 — Salt tetap CodeQL untuk kompatibilitas mundur database lama (#4 disengaja)
 
 **WHY:** CodeQL menandai `derive_data_key` di `crypto.rs:21` karena pakai salt tetap `opg-storage-salt-v1`. Ini sengaja: jalur kompatibilitas mundur untuk database lama yang tidak punya `kdf_salt` di `meta` (mod.rs:48-49). Database baru menyimpan salt per-database di `meta` dan memakai `derive_data_key_with_salt` (mod.rs:48), sehingga salt tetap hanya dipakai untuk membuka record lama.
