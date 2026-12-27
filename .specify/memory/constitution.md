@@ -1,13 +1,19 @@
 <!--
 Sync Impact Report
-Version change: 1.5.1 → 1.5.2
+Version change: 1.5.2 → 1.6.0
 Modified principles: tidak ada
 Added principles: tidak ada
-Added sections: tidak ada
+Added sections:
+- Alur SpecKit* (Wajib): urutan tahap, artefak minimum, gate antar-tahap, stamp, pengecualian
 Removed sections: tidak ada
 Modified sections:
-- Path referensi: modul kode ke `code/`, berkas agen ke `local/`
-Follow-up TODOs: tidak ada
+- Governance: baris Version dan Last Amended
+Templates requiring updates:
+- ⚠ .github/pull_request_template.md: tambah kolom spec dan status gate (PR terpisah)
+- ⚠ .specify/templates/plan-template.md: daftarkan Prinsip I–XIII di Constitution Check (PR terpisah)
+- ⚠ .governance/docs-map.json: kunci "agents" menunjuk ke bagian baru ini (PR terpisah)
+Follow-up TODOs:
+- Pasang pemeriksaan serupa di CI agar gate tidak hanya bergantung pada kepatuhan agen
 -->
 
 # Pagari Saja (Open Parental Guard) Constitution
@@ -192,6 +198,54 @@ Rationale: repositori publik yang bersih menjaga keamanan, auditabilitas, dan ke
 - Berkas lokal agen dan alat (`.claude/`, `.enola/`, `AGENTS.md`, `graphify-out/`, `local/ai/memory/`, `local/ai/handoff/`, dan sejenisnya) tidak dimasukkan ke PR.
 - Pengecualian: `.specify/memory/constitution.md` dibagi lewat repo karena menjadi acuan kontributor.
 
+## Alur SpecKit* (Wajib)
+
+Setiap perubahan perilaku, kontrak publik (Prinsip X), atau arsitektur dasar (Prinsip XI) pada `code/` wajib melewati alur SpecKit* di `specs/<nomor>-<fitur>/`. Kode untuk perubahan itu tidak boleh diedit sebelum tahap implement.
+
+- Cakupan tidak mencakup perubahan dokumentasi saja, konfigurasi CI tanpa efek perilaku, dan perbaikan salah ketik.
+- Perbaikan bug kecil tanpa perubahan kontrak boleh lewat `speckit.bug.*`. Prinsip VI tetap berlaku dan PR menyebut jalur itu.
+- Aturan ini berlaku sama untuk setiap agen dan kontributor, apa pun alat yang dipakai.
+
+### Urutan tahap dan artefak minimum
+
+| # | Tahap | Artefak minimum sebelum tahap berikutnya |
+|---|-------|------------------------------------------|
+| 1 | specify | `spec.md` dan `checklists/requirements.md` |
+| 2 | clarify | `spec.md` tanpa `[NEEDS CLARIFICATION`, bagian Clarifications terisi, stamp clarify |
+| 3 | plan | `plan.md` tanpa placeholder dan Constitution Check terisi |
+| 4 | tasks | `tasks.md` tanpa placeholder, berisi tugas berkotak centang yang menyebut berkas sasaran |
+| 5 | analyze | laporan asli `speckit.analyze` tanpa temuan CRITICAL dan stamp analyze |
+| 6 | implement | kode dan uji sesuai `tasks.md`, semua `checklists/*.md` tercentang oleh peninjau, gerbang Prinsip VI hijau |
+| 7 | review | hasil tinjauan read-only atas perubahan; tinjauan gagal, dilewati, atau tidak lengkap bukan hasil bersih |
+
+- Tahap checklist boleh dijalankan kapan saja setelah specify. `checklists/requirements.md` wajib ada sebelum plan.
+- Constitution Check pada `plan.md` memuat Prinsip I sampai XIII. Setiap prinsip ditandai lulus, atau pelanggarannya dicatat di Complexity Tracking beserta alasan dan alternatif yang ditolak.
+- Converge setelah implement hanya bila ada selisih. Perubahan pada `tasks.md` menggugurkan stamp analyze, sehingga analyze diulang sebelum implement dilanjutkan.
+- Amandemen konstitusi saat fitur berjalan mewajibkan plan diperiksa ulang dan analyze diulang untuk fitur itu.
+
+### Gate antar-tahap
+
+- Tahap berikutnya tidak boleh dimulai sebelum artefak minimum tahap sebelumnya ada dan lulus gate.
+- Gate dijalankan sebelum plan, tasks, analyze, dan implement.
+- Gate FAIL berarti berhenti. Perbaiki artefak penyebabnya, lalu jalankan gate lagi.
+- Bypass "proceed anyway" tidak berlaku. Jawaban "yes" pada prompt checklist, pengecualian "exploratory spike", dan alasan waktu tidak melewati gate.
+- Gate yang tidak bisa dijalankan dihitung FAIL, bukan dilewati. Contohnya `.specify/extensions.yml` hilang atau YAML-nya rusak, skrip gate tidak ada, atau agen tidak punya perintah gate. Agen berhenti dan melapor.
+- Agen tanpa gerbang terpasang menjalankan pemeriksaan setara secara manual dan berhenti bila tidak bisa.
+- Artefak yang berubah setelah stamp direkam membuat stamp tidak berlaku, dan tahap itu diulang.
+
+### Stamp sebagai bukti urutan
+
+- Stamp clarify dan analyze direkam dengan perintah guard resmi, segera setelah tahapnya selesai dan sebelum tahap berikutnya dimulai.
+- Stamp tidak boleh ditulis atau disunting tangan, dan tidak boleh direkam mundur setelah tahap berikutnya berjalan.
+- Stamp analyze hanya boleh direkam dari laporan asli `speckit.analyze` yang dibaca penuh. Laporan ringkasan atau karangan dilarang.
+- Urutan harus dapat dibuktikan dari riwayat git: commit `spec.md`, `plan.md`, dan `tasks.md` mendahului commit kode pertama fitur.
+- PR yang mengubah `code/` menyebut `specs/<nomor>-<fitur>/` dan hasil gate, atau alasan perubahan tidak perlu spec.
+
+### Pengecualian
+
+- Hanya maintainer yang boleh mengecualikan satu tahap atau gate. Agen tidak boleh mengecualikan sendiri.
+- Pengecualian berlaku untuk satu fitur, dicatat di Complexity Tracking dan di deskripsi PR beserta alasannya.
+
 ## Governance
 
 Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
@@ -203,4 +257,4 @@ Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
 - Perubahan arsitektur tanpa persetujuan maintainer adalah pelanggaran konstitusi.
 - Berkas ini dibagi lewat repo sebagai acuan kontributor. Amendemen masuk PR tersendiri yang hanya berisi perubahan konstitusi dan Sync Impact Report.
 
-**Version**: 1.5.2 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-19
+**Version**: 1.6.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-27
