@@ -217,3 +217,25 @@ description: "Task list for Rapikan Tampilan Dashboard dan Wizard"
 - Nomor baris di `styles.css` dan `index.html` sudah diverifikasi terhadap repo pada 2026-12-28, tetapi tetap dicek sebelum diubah
 - Hindari mengubah `main.ts` dan `dist/`
 - Implementasi tidak boleh dimulai sebelum C1 dijawab
+
+## Draf tugas perluasan (belum dijadwalkan, menunggu gate)
+
+Nomor mulai dari T036. Tugas ini hanya dikerjakan setelah `record-clarify`, `gate-plan`, `gate-tasks`, dan analisis bersih.
+
+- [ ] T036 [US1] Ukur target sentuh checkbox dan radio di render (1280 dan 960 px) sebagai dasar FR-013 di `code/desktop-dashboard/src/styles.css`
+- [ ] T037 [P] [US1] Tulis uji yang gagal untuk target sentuh 24 px di `code/desktop-dashboard/src/control-border.test.ts` atau berkas uji baru
+- [ ] T038 [US1] Perbesar checkbox dan radio atau perluas area klik label di `code/desktop-dashboard/src/styles.css` (FR-013, SC-007)
+- [ ] T039 [US2] Ukur kotak ringkasan di 960 px dan catat susunan sekarang di `code/desktop-dashboard/src/styles.css`
+- [ ] T040 [US2] Susun ulang kotak ringkasan supaya tidak ada kotak sendirian di baris kedua di `code/desktop-dashboard/src/styles.css` (FR-014, SC-008)
+- [ ] T041 [P] [US2] Ukur ruang kosong di bawah judul "Perangkat & koneksi" di `code/desktop-dashboard/src/styles.css`
+- [ ] T042 [US2] Kurangi ruang kosong itu di `code/desktop-dashboard/src/styles.css` (FR-015, SC-008)
+- [ ] T043 [US3] Gelapkan panel ilustrasi di tema gelap tanpa mengganti gambar aset di `code/desktop-dashboard/src/styles.css` (FR-016)
+- [ ] T044 [US3] Ukur kontras teks tombol "Kembali" di tema gelap, lalu ubah ke token gelap di `code/desktop-dashboard/src/styles.css` (FR-017, SC-009)
+- [ ] T045 [P] Tulis uji kontras atau token untuk FR-016 dan FR-017 di `code/desktop-dashboard/src/control-border.test.ts`
+- [ ] T046 Perbarui `DESIGN.md` di root untuk token baru (panel gelap, teks sekunder gelap, target sentuh), dalam PR yang sama (FR-007)
+- [ ] T047 Ukur ulang semua kriteria SC-007 sampai SC-010 di render terang dan gelap, lalu kirim tangkapan layar ke Rezza
+- [ ] T048 Jalankan `npm test`, `npx tsc --noEmit`, dan `npm run build` ke folder sementara. Jangan hapus `dist/`
+- [ ] T049 [US2] Ukur daftar fitur (`#capabilities-list`) di render 1280 dan 960 px: posisi tombol zigzag dan jarak antarbaris sekarang, di `code/desktop-dashboard/src/styles.css`
+- [ ] T050 [P] [US2] Cari daftar lain dengan pola teks lalu tombol (`li.textContent` diikuti `append(button)` di `code/desktop-dashboard/src/main.ts`) dan catat daftarnya, tanpa mengubah `main.ts`
+- [ ] T051 [US2] Terapkan satu aturan CSS untuk `li` yang memuat tombol (`li:has(> button)`): baris rata antara teks dan tombol, tombol rata kanan, jarak antarbaris, lebar dibatasi, di `code/desktop-dashboard/src/styles.css` (FR-019, SC-011)
+- [ ] T052 Ukur ulang SC-011 di 1280 dan 960 px, terang dan gelap, lalu kirim tangkapan layar ke Rezza

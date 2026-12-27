@@ -139,3 +139,20 @@ Keadaan sekarang: 36 perubahan belum di-commit ada di `main` pada folder kerja. 
 | Kode sudah diedit sebelum spec 035 (36 berkas) | Pekerjaan visual dimulai sebelum alur SpecKit* diterapkan untuk fitur ini | Membuang perubahan (ditolak: karya Rezza, belum disetujui). Menunda spec (ditolak: spec sudah ada). |
 
 **Status pengecualian (C1)**: Rezza, sebagai pemilik repo, memberi pengecualian sekali untuk fitur ini lewat kartu keputusan di obrolan proyek, pukul 2026-12-27 18:09 UTC, dengan pilihan "Ya, lanjut perbaiki kode". Pengecualian ini wajib dicatat di deskripsi PR. Kode baru dikerjakan setelah analisis bersih, dan 36 perubahan sudah dicadangkan sebelum kode disentuh.
+
+## Draf perluasan cakupan (2026-12-28, belum melewati gate)
+
+Draf ini menambah pendekatan untuk FR-013 sampai FR-018. Belum boleh dijalankan sebelum `record-clarify`, `gate-plan`, `gate-tasks`, dan analisis bersih.
+
+| FR | Pendekatan | Berkas sasaran (code/desktop-dashboard/) |
+|----|-----------|-------------------------------------------|
+| FR-013 | Perbesar checkbox dan radio ke minimal 24 px, atau perluas area klik `label` tanpa mengubah ukuran visual | `src/styles.css` (aturan `input[type="checkbox"]`, `input[type="radio"]`, `label:has(...)`) |
+| FR-014 | Susun ulang kotak ringkasan 4+1 supaya tidak ada kotak sendirian di 960 px, misalnya dengan kolom `auto-fit` yang lebar minimumnya dihitung | `src/styles.css` (`.summary-grid` atau sejenisnya) |
+| FR-015 | Kurangi `padding` atas grup "Perangkat & koneksi" dan margin judul agar isi langsung mengikuti judul | `src/styles.css` (`.device-head`, ringkasan grup) |
+| FR-016 | Panel ilustrasi di tema gelap memakai latar token gelap (bukan krem), gambar aset tetap | `src/styles.css` (`.hero-art`, blok token gelap) |
+| FR-017 | Teks tombol "Kembali" di tema gelap memakai token teks sekunder gelap (`#A6A6A6`, rasio sekitar 5,8:1 terhadap `#2A2A2A`) | `src/styles.css` (blok token gelap, aturan `button`) |
+| FR-018 | Data contoh di mock pratinjau dilengkapi (sudah selesai, hanya `src/dev/mock-invoke.ts`) | `src/dev/mock-invoke.ts` |
+
+**Cakupan klarifikasi**: lima keputusan baru sudah tercatat di spec. Dua hal sisa adalah detail desain, bukan ambiguitas yang menggeser tugas: seberapa gelap panel ilustrasi, dan bentuk susunan kotak ringkasan. Keduanya ditetapkan di tahap ini dengan skill impeccable dan diukur dari render.
+
+**Constitution Check (draf)**: perubahan token ke `DESIGN.md` wajib di PR yang sama (AGENTS.md). Tidak ada perubahan perilaku, sehingga FR-006 tetap berlaku. Pengecualian konstitusi untuk 36 perubahan lama tetap dicatat di Complexity Tracking.

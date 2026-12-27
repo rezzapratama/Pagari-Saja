@@ -21,6 +21,18 @@
 - Q: Apakah layar kunci frasa sandi ikut dirapikan? -> A: Ya. Gambar logo di bagian atas layar kunci juga diperbesar agar lebih jelas. Ini ukuran tampilan, bukan penggantian berkas ikon.
 - Q: Apakah halaman pratinjau khusus pengembangan di localhost:1420 masuk rencana? -> A: Ya. Halaman menampilkan dashboard dan wizard dengan data contoh, hanya aktif saat pengembangan, dan tidak ikut build rilis. Layar kunci asli tidak berubah.
 
+### Session 2026-12-28 (perluasan cakupan dari audit)
+
+- Q: Apakah checkbox dan radio diperbesar atau area kliknya diperluas? -> A: Ya. Target sentuh minimal 24 px. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:54 UTC.
+- Q: Apakah kotak "SOS" yang sendirian di baris kedua pada lebar 960 px dirapikan? -> A: Ya. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:54 UTC.
+- Q: Apakah ruang kosong di bawah judul "Perangkat & koneksi" dirapikan? -> A: Ya. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:54 UTC.
+- Q: Apakah panel ilustrasi di tema gelap digelapkan tanpa mengubah gambarnya? -> A: Ya. Gambar aset tidak diganti. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:54 UTC.
+- Q: Apakah kontras teks tombol "Kembali" di tema gelap dinaikkan? -> A: Ya. Rasio sekarang 4,16:1, minimal 4,5:1 untuk teks normal. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:54 UTC.
+- Q: Apakah grup yang tertutup saat navigasi, "tidak tersedia" tanpa penjelasan, jam tanpa keterangan, dan pesan galat yang ramah masuk spec ini? -> A: Tidak. Masuk spec baru sesudah 035. Di 035 hanya dicatat sebagai di luar cakupan.
+- Q: Apakah daftar fitur dengan tombol Matikan/Nyalakan dirapikan (satu baris per fitur, tombol rata kanan, jarak antarbaris jelas, lebar dibatasi)? -> A: Ya, lewat CSS saja untuk semua daftar yang memakai pola teks lalu tombol. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:56 UTC.
+- Q: Apakah status "aktif" dipisah dari nama fitur? -> A: Diusulkan, belum diputuskan. Perlu perubahan markup di `refreshCapabilities` (`main.ts`), jadi dilaporkan dulu. Tidak dikerjakan di tahap ini.
+- Q: Apakah pesan galat pratinjau (data contoh) dilengkapi? -> A: Ya. Hanya `src/dev/mock-invoke.ts`. Aplikasi sungguhan tidak berubah.
+
 ## Inventaris Komponen Awal
 
 Spec ini dimulai dari 36 perubahan yang sudah ada di folder kerja. Komponen yang sudah baik dipertahankan. Hanya bagian yang belum baik yang diperbaiki.
@@ -139,6 +151,13 @@ Pengembang membuka halaman pratinjau lokal saat sesi pengembangan. Dashboard dan
 - **FR-010**: Layar kunci frasa sandi asli MUST tetap memakai mekanisme kunci yang sama. Perubahan hanya tampilan.
 - **FR-011**: Halaman pratinjau khusus pengembangan MUST tersedia di localhost saat pengembangan, berisi dashboard dan wizard dengan data contoh, dan MUST tidak ikut dalam build rilis.
 - **FR-012**: Ikon dan aset (22 berkas) berada di luar cakupan spec ini dan MUST dibahas dalam spec terpisah.
+- **FR-013**: Checkbox dan radio MUST memiliki target sentuh minimal 24 px, baik lewat ukuran kontrol maupun perluasan area klik label. Perubahan ini tidak mengubah perilaku.
+- **FR-014**: Kotak "SOS" di baris kedua tampilan ringkasan pada lebar 960 px MUST tidak tampil sendirian. Susunan kotak ringkasan disesuaikan tanpa mengubah isinya.
+- **FR-015**: Ruang kosong di bawah judul "Perangkat & koneksi" MUST dikurangi sehingga isi grup langsung mengikuti judul.
+- **FR-016**: Panel ilustrasi di tema gelap MUST digelapkan atau dibuat transparan. Berkas gambar aset MUST tidak diganti. Perubahan ini memakai token dan MUST diperbarui di `DESIGN.md`.
+- **FR-017**: Teks tombol "Kembali" di tema gelap MUST memiliki kontras minimal 4,5:1 terhadap latar, dan MUST diperbarui di `DESIGN.md` bila memakai token.
+- **FR-019**: Daftar yang berisi teks status lalu tombol (misalnya daftar fitur Matikan/Nyalakan) MUST tampil satu baris per item, tombol rata kanan dalam satu kolom, jarak antarbaris jelas, dan lebar daftar dibatasi. Pola yang sama MUST dipakai di semua daftar serupa. Fungsi tombol tidak berubah.
+- **FR-018**: Pesan galat di pratinjau pengembangan MUST tidak tampil sebagai teks teknis karena data contoh yang kurang. Ini hanya berlaku untuk berkas mock pratinjau.
 
 ### Key Entities
 
@@ -154,6 +173,20 @@ Tidak ada. Perubahan ini hanya menyentuh tampilan.
 - **SC-004**: Seluruh pengujian otomatis yang sudah ada untuk dashboard dan wizard tetap lulus tanpa perubahan perilaku.
 - **SC-005**: Pada tinjauan visual, logo di layar kunci tampil lebih besar dibanding sebelum perubahan. Ukuran target final ditetapkan di tahap plan.
 - **SC-006**: Pemeriksaan build rilis menunjukkan halaman pratinjau pengembangan tidak ikut terbawa.
+- **SC-007**: Target sentuh checkbox dan radio minimal 24 px pada pengukuran render.
+- **SC-008**: Tidak ada kotak ringkasan yang tampil sendirian di baris kedua pada lebar 960 px, dan tidak ada ruang kosong berlebih di bawah judul "Perangkat & koneksi".
+- **SC-009**: Kontras teks tombol "Kembali" di tema gelap minimal 4,5:1 pada pengukuran render.
+- **SC-011**: Pada render 1280 dan 960 px, tombol di daftar fitur sejajar di kolom kanan dan tidak menempel pada teks.
+- **SC-010**: Pratinjau pengembangan memuat bagian Permintaan, Aturan, Aktivitas, dan Pengaturan tanpa baris galat yang terlihat.
+
+## Di Luar Cakupan 035 (dicatat untuk spec berikutnya)
+
+- Grup yang tertutup saat navigasi sidebar hanya menampilkan judul.
+- Teks "tidak tersedia" pada kartu status tanpa penjelasan.
+- Stempel waktu di judul grup tanpa keterangan.
+- Pesan galat teknis berbahasa Inggris ditampilkan apa adanya di aplikasi sungguhan (`main.ts`, `fail()`). Diusulkan pesan yang ramah. Perubahan ini mengubah teks, jadi masuk spec baru.
+- Kartu status (5) dan kapsul langkah wizard (9) dibiarkan.
+- Textarea multi-baris tetap lebih tinggi karena isinya teks panjang.
 
 ## Assumptions
 
