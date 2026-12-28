@@ -71,3 +71,16 @@ test("FR-026: tiga menu lipat Koneksi memakai ketebalan 600 dan jarak 0.5rem", (
   assert.ok(css.includes("#group-connection > details > summary {\n  font-weight: 600;\n  padding-block: 0.5rem;"));
   assert.ok(css.includes("#group-connection > details {\n  margin: 0;"));
 });
+
+test("tinjauan CodeRabbit 9606528: setiap opsi nama perangkat lewat helper deviceOption (translate=no)", () => {
+  const main = readFileSync(new URL("./main.ts", import.meta.url), "utf8");
+  assert.ok(main.includes("function deviceOption("));
+  assert.equal(main.includes("new Option(d.device_name") || main.includes("new Option(device.device_name"), false);
+});
+
+test("tinjauan CodeRabbit 9606528: quickstart tidak mengulang cd dan memindai data contoh di build rilis", () => {
+  const quickstart = readFileSync(new URL("../../../specs/035-dashboard-wizard-polish/quickstart.md", import.meta.url), "utf8");
+  assert.equal(quickstart.includes("\ncd code/desktop-dashboard\n"), false);
+  assert.ok(quickstart.includes("preview-device-1"));
+  assert.ok(quickstart.includes("Ponsel Ani"));
+});

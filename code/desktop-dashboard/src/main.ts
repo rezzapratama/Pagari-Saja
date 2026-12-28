@@ -885,7 +885,7 @@ async function refreshReport() {
   if (!select) return;
   const devices = await invoke<PairedDevice[]>("list_paired_devices");
   const chosen = select.value;
-  select.replaceChildren(...devices.map((d) => new Option(d.device_name, d.token)));
+  select.replaceChildren(...devices.map((d) => deviceOption(d.device_name, d.token)));
   select.value = devices.some((d) => d.token === chosen) ? chosen : (devices[0]?.token ?? "");
   const token = select.value;
   if (!token) {
@@ -965,7 +965,7 @@ async function refreshLocationMap() {
   const chosen = select.value;
   select.replaceChildren(
     new Option("Semua perangkat", ""),
-    ...devices.map((d) => new Option(d.device_name, d.token)),
+    ...devices.map((d) => deviceOption(d.device_name, d.token)),
   );
   select.value = devices.some((d) => d.token === chosen) ? chosen : "";
   const token = select.value || null;
@@ -1075,6 +1075,13 @@ async function refreshLocationMap() {
   }
 }
 
+// Nama perangkat dari pengguna tidak boleh diterjemahkan oleh observer DOM.
+function deviceOption(name: string, token: string): HTMLOptionElement {
+  const option = new Option(name, token);
+  option.setAttribute("translate", "no");
+  return option;
+}
+
 async function refreshGlobalDeviceFilter() {
   const select = document.querySelector<HTMLSelectElement>("#global-device");
   if (!select) return;
@@ -1082,7 +1089,7 @@ async function refreshGlobalDeviceFilter() {
   const chosen = select.value;
   select.replaceChildren(
     new Option("Semua perangkat", ""),
-    ...devices.map((device) => new Option(device.device_name, device.token)),
+    ...devices.map((device) => deviceOption(device.device_name, device.token)),
   );
   select.value = devices.some((device) => device.token === chosen) ? chosen : "";
 }
@@ -1551,7 +1558,7 @@ async function refreshRemoteDevices() {
   if (!select) return;
   const current = select.value;
   const devices = await invoke<PairedDevice[]>("list_paired_devices");
-  select.replaceChildren(...devices.map((d) => new Option(d.device_name, d.token)));
+  select.replaceChildren(...devices.map((d) => deviceOption(d.device_name, d.token)));
   if (devices.some((d) => d.token === current)) select.value = current;
 }
 

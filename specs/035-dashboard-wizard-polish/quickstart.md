@@ -9,10 +9,9 @@ Panduan ini membuktikan bahwa fitur bekerja dari ujung ke ujung. Detail implemen
 
 ## 1. Uji otomatis
 
-Semua perintah di bawah dijalankan dari folder `code/desktop-dashboard/`.
+Semua perintah di bawah dijalankan dari folder `code/desktop-dashboard/`. Jika Anda masih di root repositori, jalankan `cd code/desktop-dashboard` lebih dulu.
 
 ```bash
-cd code/desktop-dashboard
 npm test
 npm run build -- --outDir "$(mktemp -d)"
 ```
@@ -48,7 +47,7 @@ OUT="$(mktemp -d)"
 npm run build -- --outDir "$OUT"
 test -f "$OUT/index.html" || { echo "GAGAL: index.html tidak ada"; exit 1; }
 test ! -e "$OUT/preview.html" || { echo "GAGAL: preview.html ikut rilis"; exit 1; }
-rc=0; grep -rlE "src/dev|mock-invoke|sampleReplies" "$OUT" || rc=$?
+rc=0; grep -rlE "src/dev|mock-invoke|sampleReplies|preview-device-1|Ponsel Ani" "$OUT" || rc=$?
 case $rc in 0) echo "GAGAL: rujukan data contoh"; exit 1;; 1) echo "bersih";; *) echo "GAGAL: grep error"; exit 1;; esac
 ```
 
