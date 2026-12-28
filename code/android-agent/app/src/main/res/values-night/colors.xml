@@ -17,4 +17,7 @@
     <color name="pagari_negative">#FF9AA5</color>
     <color name="pagari_negative_deep">#A72027</color>
     <color name="pagari_negative_text">#FFB4AB</color>
+    <color name="pagari_icon_active">#7EE2A0</color>
+    <color name="pagari_icon_rejected">#FF9AA5</color>
+    <color name="pagari_icon_inactive">#8F8F8F</color>
 </resources>

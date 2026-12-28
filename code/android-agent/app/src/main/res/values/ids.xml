@@ -10,6 +10,8 @@
     <item name="report_send" type="id" />
     <item name="report_copy" type="id" />
     <item name="report_diagnostics" type="id" />
+    <item name="skeleton_box" type="id" />
+    <item name="permission_summary_error" type="id" />
     <item name="status_dot" type="id" />
     <item name="status_summary" type="id" />
     <item name="row_chevron" type="id" />
@@ -31,4 +33,6 @@
     <item name="qr_retry" type="id" />
     <item name="qr_manual" type="id" />
     <item name="report_diagnostics_help" type="id" />
+    <item name="skeleton_shimmer" type="id" />
+    <item name="skeleton_timeout" type="id" />
 </resources>

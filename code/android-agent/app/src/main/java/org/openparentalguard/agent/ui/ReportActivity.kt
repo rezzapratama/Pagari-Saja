@@ -40,6 +40,7 @@ class ReportActivity : PagariActivity() {
     private lateinit var kindSpinner: Spinner
     private lateinit var impactSpinner: Spinner
     private lateinit var previewText: TextView
+    private lateinit var skeletonBox: LinearLayout
     private lateinit var diagnosticsBox: LinearLayout
     private lateinit var sendButton: Button
     private lateinit var copyButton: Button
@@ -47,6 +48,8 @@ class ReportActivity : PagariActivity() {
     private val diagnostics = mutableListOf<DiagnosticItem>()
     private val excluded = mutableSetOf<String>()
     private var rendered: RenderedReport? = null
+    private var diagnosticsFailed = false
+    private var diagnosticsTimedOut = false
 
     companion object {
         private const val KEY_EXCLUDED = "report_excluded_diagnostics"
@@ -66,11 +69,9 @@ class ReportActivity : PagariActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        diagnostics += Diagnostics.collect(this)
         if (savedInstanceState != null) {
             excluded += savedInstanceState.getStringArrayList(KEY_EXCLUDED).orEmpty()
         }
-        excluded.retainAll(diagnostics.map { it.key.name }.toSet())
 
         val padH = resources.getDimensionPixelSize(R.dimen.space_lg)
         val padV = resources.getDimensionPixelSize(R.dimen.space_md)
@@ -156,9 +157,18 @@ class ReportActivity : PagariActivity() {
         diagnosticsBox = LinearLayout(this).apply {
             id = R.id.report_diagnostics
             orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        skeletonBox = LinearLayout(this).apply {
+            id = R.id.skeleton_box
+            orientation = LinearLayout.VERTICAL
+            for (i in 0 until 6) {
+                addView(PagariSkeleton.row(this@ReportActivity))
+            }
         }
         column.addView(PagariViews.card(this).apply {
             setPadding(padH, padV, padH, padV)
+            addView(skeletonBox, matchWidth())
             addView(diagnosticsBox, matchWidth())
         })
 
@@ -234,6 +244,38 @@ class ReportActivity : PagariActivity() {
         }
         kindSpinner.onItemSelectedListener = onSelect
         impactSpinner.onItemSelectedListener = onSelect
+        loadDiagnostics()
+    }
+
+    private fun loadDiagnostics() {
+        PagariSkeleton.withTimeout(skeletonBox) {
+            if (isFinishing || isDestroyed) return@withTimeout
+            diagnosticsTimedOut = true
+            diagnosticsFailed = true
+            renderDiagnosticChoices()
+            diagnosticsBox.visibility = View.VISIBLE
+        }
+        Thread {
+            val result = runCatching { Diagnostics.collect(this) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed || diagnosticsTimedOut) return@runOnUiThread
+                diagnostics.clear()
+                diagnostics += result.getOrDefault(emptyList())
+                diagnosticsFailed = result.isFailure
+                if (result.isSuccess) {
+                    excluded.retainAll(diagnostics.map { it.key.name }.toSet())
+                }
+                invalidatePreview()
+                renderDiagnosticChoices()
+                PagariSkeleton.hide(skeletonBox)
+                diagnosticsBox.visibility = View.VISIBLE
+            }
+        }.start()
+    }
+
+    override fun onDestroy() {
+        if (::skeletonBox.isInitialized) PagariSkeleton.hide(skeletonBox)
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -284,6 +326,13 @@ class ReportActivity : PagariActivity() {
 
     private fun renderDiagnosticChoices() {
         diagnosticsBox.removeAllViews()
+        if (diagnosticsFailed) {
+            diagnosticsBox.addView(TextView(this).apply {
+                text = getString(R.string.report_diagnostics_failed)
+                setTextColor(ContextCompat.getColor(this@ReportActivity, R.color.pagari_negative_text))
+            })
+            return
+        }
         if (diagnostics.isEmpty()) {
             diagnosticsBox.addView(TextView(this).apply { text = getString(R.string.report_empty_diagnostics) })
             return
