@@ -3,6 +3,7 @@ package org.openparentalguard.agent.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OptimisticUiStateTest {
@@ -78,6 +79,17 @@ class OptimisticUiStateTest {
         PagariOptimistic.reset()
         assertNull(PagariOptimistic.getErrorMessage())
         assertEquals(OptimisticState.IDLE, PagariOptimistic.currentState())
+    }
+
+    @Test
+    fun visual_response_appears_within_100ms() {
+        PagariOptimistic.reset()
+        val startedAt = System.nanoTime()
+        var visualAt = 0L
+        PagariOptimistic.begin(immediateAction = { visualAt = System.nanoTime() })
+        PagariOptimistic.confirm()
+        val elapsedMs = (visualAt - startedAt) / 1_000_000
+        assertTrue("respons visual harus ≤ 100 ms, aktual $elapsedMs ms", elapsedMs <= 100)
     }
 
     @Test

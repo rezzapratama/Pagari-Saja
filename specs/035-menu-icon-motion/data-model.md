@@ -14,7 +14,7 @@ Tidak ada model data persisten baru. Semua entitas berikut adalah state sementar
 | SkeletonScreen | rowCount, layoutSlots, visible, errorMessage | Konfigurasi layar pemuatan | Tampil instan saat pemuatan mulai. Tata letak meniru konten asli (6 baris diagnostik, 2 baris ringkasan izin). Hilang saat konten siap atau gagal (FR-007 s.d. FR-010). |
 | OptimisticUiState | actionId, previousState, pendingVisual, startedAt, status | Aksi tombol utama | Respons visual tampil maksimal 100 ms. `FAILED` memicu rollback dan pesan kesalahan (FR-011 s.d. FR-013). |
 | ConflictHandler | localValue, incomingValue, resolution, pendingChoice | Data optimistic dan pembaruan latar belakang | Tidak boleh kehilangan data. `CONFIRM` menampilkan pilihan pengguna (FR-014). |
-| MotionTransition | fromScreen, toScreen, kind, durationMs, easing, enabled | Navigasi antar layar | `kind` adalah `FADE`, `SLIDE`, atau `SCALE`. Durasi maksimal 300 ms. Easing `ease-out`. `enabled=false` saat kurangi animasi aktif (FR-017, FR-018). |
+| MotionTransition | fromScreen, toScreen, kind, durationMs, easing, enabled | Navigasi antar layar | `kind` adalah `FADE` atau `SLIDE`. Durasi maksimal 300 ms. Easing `ease-out`. `enabled=false` saat kurangi animasi aktif (FR-017, FR-018). |
 | EnterExitMotion | screen, enterKind, exitKind, durationMs, enabled | Siklus hidup layar | Animasi masuk saat layar tampil dan animasi keluar saat layar ditutup. `enabled=false` saat kurangi animasi aktif (FR-015, FR-016, FR-018). |
 | CombinedLoadingState | skeletonRegions, optimisticAction | Layar dengan aksi dan pemuatan bersamaan | Skeleton mengisi area data yang memuat. Optimistic UI hanya mengubah area aksi. Keduanya tidak bentrok (FR-019). |
 

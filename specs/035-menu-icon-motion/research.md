@@ -16,13 +16,13 @@
 
 ## R-003: Sumber ikon menu
 
-- **Decision**: Custom drawable XML di `res/drawable/`, tidak ada dependensi eksternal.
-- **Rationale**: Konsisten dengan struktur Pagari yang sudah ada (ic_arrow_back, ic_chevron_right, ic_pagari_symbol semuanya custom drawable XML). Tidak menambah dependensi eksternal seperti Iconify yang terutama difokuskan pada web/JavaScript dan memerlukan konversi manual ke VectorDrawable Android. Sesuai Konstitusi: tidak menambah dependensi yang menuntut developer server atau akun berbayar.
-- **Alternatives considered**: Iconify library (300k+ ikon, tapi JavaScript-only, perlu konversi manual ke VectorDrawable Android), PNG asset dari desainer (tidak vektor, tidak skala dengan layar berbeda).
+- **Decision**: VectorDrawable XML lokal di `res/drawable/`; path ikon Lucide (lisensi ISC) diambil dari Iconify API saat authoring lalu dikonversi offline ke XML. Tidak ada dependensi runtime.
+- **Rationale**: Konsisten dengan struktur Pagari yang sudah ada (ic_arrow_back, ic_chevron_right, ic_pagari_symbol semuanya drawable XML lokal). Ikon garis minimalis dan konsisten tanpa menambah library atau dependensi eksternal.
+- **Alternatives considered**: Library Iconify runtime (ditolak karena JavaScript-only dan menambah dependensi), ikon tulis tangan (kualitas tidak konsisten), PNG asset dari desainer (tidak vektor, tidak skala dengan layar berbeda).
 
 ## R-004: Status ikon dinamis
 
-- **Decision**: Ikon berubah warna sesuai status (hijau aktif, merah ditolak, abu-abu nonaktif).
+- **Decision**: Ikon berubah warna sesuai status (`ACTIVE` hijau, `INACTIVE` merah, `UNSUPPORTED` abu-abu).
 - **Rationale**: Ikon statis tanpa informasi status membuat pengguna buka layar detail hanya untuk mengecek apakah fitur aktif atau tidak. Ikon dinamis memberikan informasi status sekilas, mengurangi kognitif beban.
 - **Alternatives considered**: Ikon statis tunggal (kurang informatif), teks status tambahan (menambah kebisingan visual).
 
@@ -34,7 +34,7 @@
 
 ## R-006: Skeleton screen meniru tata letak asli
 
-- **Decision**: Skeleton screen meniru tata letak konten asli (jumlah baris, posisi elemen).
+- **Decision**: Skeleton screen meniru tata letak konten asli dengan jumlah baris tetap per layar (6 baris diagnostik, 2 baris ringkasan izin) dan posisi elemen yang sama.
 - **Rationale**: Skeleton acak membuat perpindahan ke konten asli terasa kekakuan dan mengganggu. Skeleton yang meniru tata letak asli memberikan pengalaman muatan yang natural.
 - **Alternatives considered**: Skeleton acak/garis sembarangan (kurang natural), tidak ada skeleton (layar kosong saat memuat, terasa beku).
 
@@ -46,7 +46,7 @@
 
 ## R-008: Motion enter dan exit layar
 
-- **Decision**: Setiap layar memiliki animasi masuk (enter) saat pertama kali ditampilkan dan animasi keluar (exit) saat ditutup.
+- **Decision**: Setiap layar memiliki animasi masuk (enter) saat pertama kali ditampilkan dan animasi keluar (exit) saat ditutup lewat kontrol dalam aplikasi.
 - **Rationale**: Layar yang muncul atau hilang tiba-tiba tanpa animasi membuat aplikasi terasa kasar. Animasi enter/exit memberikan kesan aplikasi yang premium dan terpadu.
 - **Alternatives considered**: Hanya transisi antar layar tanpa enter/exit (layar muncul tiba-tiba), tidak ada animasi sama sekali (terasa kasar).
 

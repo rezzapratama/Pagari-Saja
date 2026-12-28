@@ -32,7 +32,7 @@
 ## Notes
 
 - Ikon menu ditambahkan untuk layar utama, izin, dan tentang (FR-001 s.d. FR-004).
-- Ikon status dinamis: warna berubah sesuai status (hijau aktif, merah ditolak, abu-abu nonaktif) (FR-005).
+- Ikon status dinamis: warna berubah sesuai status (`ACTIVE` hijau, `INACTIVE` merah, `UNSUPPORTED` abu-abu) (FR-005).
 - Ikon aksesibilitas: contentDescription untuk TalkBack (FR-006).
 - Skeleton screen meniru tata letak konten asli (FR-007 s.d. FR-010).
 - Optimistic UI dengan penanganan conflict data (FR-011 s.d. FR-014).

@@ -6,7 +6,7 @@
 
 ## Summary
 
-Tambah ikon visual 24 dp di setiap baris menu layar utama, izin, dan tentang, seperti aplikasi kontrol orang tua AirDroid. Sertakan skeleton screen saat memuat data, optimistic UI untuk respons segera pada aksi utama, motion transisi halus antar layar (fade/slide/scale), dan animasi enter/exit layar. Setiap ikon berwarna sesuai status (hijau/merah/abu-abu) dan memiliki contentDescription untuk TalkBack. Ikon sumber dari custom drawable XML di `res/drawable/` tanpa dependensi baru. Warna dan logo terkunci sesuai keputusan fitur 034.
+Tambah ikon visual 24 dp di setiap baris menu layar utama, izin, dan tentang, seperti aplikasi kontrol orang tua AirDroid. Sertakan skeleton screen saat memuat data, optimistic UI untuk respons segera pada aksi utama, motion transisi halus antar layar (fade/slide), dan animasi enter/exit layar. Setiap ikon berwarna sesuai status (hijau/merah/abu-abu) dan memiliki contentDescription untuk TalkBack. Ikon berupa VectorDrawable XML lokal di `res/drawable/` (path Lucide ISC, tanpa dependensi baru). Warna dan logo terkunci sesuai keputusan fitur 034.
 
 ## Technical Context
 
@@ -34,16 +34,16 @@ Tambah ikon visual 24 dp di setiap baris menu layar utama, izin, dan tentang, se
 
 | Prinsip | Status | Bukti / catatan |
 |---|---|---|
-| I. Inti Bersama, Shim Tipis | PASS | Logika fokus dan diagnostik tetap di inti Rust. Perubahan hanya pada binding, tampilan, dan resource Android. Ikon custom drawable tidak menyentuh inti. |
+| I. Inti Bersama, Shim Tipis | PASS | Logika fokus dan diagnostik tetap di inti Rust. Perubahan hanya pada binding, tampilan, dan resource Android. Ikon drawable XML lokal tidak menyentuh inti. |
 | II. Tanpa Server Developer | PASS | Tidak ada backend, akun, atau telemetri baru. |
 | III. Local-First | PASS | State baru hanya sementara di memori atau `savedInstanceState`. |
 | IV. Enkripsi End-to-End | PASS | Tidak menyentuh transport, kunci, atau pairing protokol. |
 | V. Terbuka dan Dapat Diaudit | PASS | Tim mencatat perubahan di spec, plan, tasks, dan paket UI/UX lokal. |
 | VI. Test-First untuk Logika Inti | PASS | Perbaikan perilaku disertai uji regresi JVM atau instrumentasi. Setiap FR punya acceptance scenario yang teruji. |
-| VII. Tanpa Rahasia di Repositori | PASS | Tidak ada rahasia atau data pribadi baru. Ikon custom drawable tidak berisi rahasia. |
+| VII. Tanpa Rahasia di Repositori | PASS | Tidak ada rahasia atau data pribadi baru. Ikon drawable XML lokal tidak berisi rahasia. |
 | VIII. Kode Rapi dan Modular | PASS | Kode memakai ulang helper tampilan bersama (`PagariViews`, `PagariMotion`). Tidak ada abstraksi baru tanpa pemakai. |
 | IX. Penanganan Galat Konsisten | PASS | Optimistic UI gagal menyediakan rollback ke state sebelumnya dengan pesan kesalahan. |
-| X. Kompatibilitas Terjaga | PASS | Tidak ada perubahan wire, storage, JSON kebijakan, atau UniFFI. Ikon custom drawable aditif. |
+| X. Kompatibilitas Terjaga | PASS | Tidak ada perubahan wire, storage, JSON kebijakan, atau UniFFI. Ikon drawable XML lokal aditif. |
 | XI. Arsitektur Beku Tanpa Persetujuan | PASS | Tidak mengubah batas crate, model transport, atau penyimpanan. |
 | XII. Pemisahan Folder Bertanggung Jawab | PASS | Kode di `code/android-agent`; artefak di `specs/035-menu-icon-motion`. |
 | XIII. Kebersihan Repositori | PASS | Tim menyimpan bukti lokal di `local/`; tim tidak meng-commit berkas sementara. |
@@ -109,7 +109,7 @@ code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/
 └── ui, permission tests
 ```
 
-**Structure Decision**: Semua perubahan berada di agen Android dan spesifikasi fitur. Logika kebijakan tetap di inti Rust. Helper UI bersama tinggal di `PagariViews`, `PagariMotion`, `PagariBottomSheet`, dan `EdgeToEdge`. Ikon custom drawable ditempatkan di `res/drawable/`. Animasi baru ditempatkan di `res/anim/`.
+**Structure Decision**: Semua perubahan berada di agen Android dan spesifikasi fitur. Logika kebijakan tetap di inti Rust. Helper UI bersama tinggal di `PagariViews`, `PagariMotion`, `PagariBottomSheet`, dan `EdgeToEdge`. Ikon drawable XML lokal ditempatkan di `res/drawable/`. Animasi baru ditempatkan di `res/anim/`.
 
 ## Design Decisions
 
@@ -119,9 +119,9 @@ Rincian di [research.md](research.md). Ringkas:
 - Ease-out easing curve untuk animasi motion.
 - Respons visual optimistic UI maksimal 100 ms.
 - Skeleton screen meniru tata letak konten asli (jumlah baris, posisi elemen).
-- Animasi enter/exit pada setiap layar.
+- Animasi enter/exit pada setiap layar yang ditutup lewat kontrol dalam aplikasi.
 - Setiap ikon memiliki contentDescription untuk TalkBack.
-- Ikon berwarna sesuai status (hijau aktif, merah ditolak, abu-abu nonaktif).
+- Ikon berwarna sesuai status (`ACTIVE` hijau, `INACTIVE` merah, `UNSUPPORTED` abu-abu).
 - Skeleton dan optimistic UI bekerja bersama tanpa bentrokan.
 
 ## Phase 0: Research

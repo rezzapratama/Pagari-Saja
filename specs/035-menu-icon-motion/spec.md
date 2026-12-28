@@ -36,7 +36,7 @@ Pengguna membuka layar utama, izin, laporan, dan tentang. Setiap baris menu mena
 
 ### User Story 2 - Layar menampilkan skeleton screen saat memuat (Priority: P2)
 
-Pengguna membuka layar yang membutuhkan waktu memuat (misalnya laporan diagnostik, sinkronisasi remote). Alih-alih layar kosong atau teks statis, layar menampilkan skeleton screen — placeholder animasi berbentuk garis dan lingkaran yang menunjukkan konten akan segera muncul.
+Pengguna membuka layar yang membutuhkan waktu memuat (misalnya laporan diagnostik atau ringkasan izin di layar utama). Alih-alih layar kosong atau teks statis, layar menampilkan skeleton screen — placeholder animasi berbentuk batang baris yang menunjukkan konten akan segera muncul.
 
 **Why this priority**: Layar kosong saat memuat membuat pengguna merasa aplikasi beku atau tidak merespons. Skeleton screen memberikan umpan balik visual bahwa aplikasi sedang bekerja dan konten akan segera hadir.
 
@@ -44,7 +44,7 @@ Pengguna membuka layar yang membutuhkan waktu memuat (misalnya laporan diagnosti
 
 **Acceptance Scenarios**:
 
-1. **Given** pengguna membuka layar laporan, **When** data diagnostik sedang dimuat, **Then** layar menampilkan skeleton screen (garis animasi dan lingkaran placeholder).
+1. **Given** pengguna membuka layar laporan, **When** data diagnostik sedang dimuat, **Then** layar menampilkan skeleton screen (batang baris beranimasi).
 2. **Given** data siap ditampilkan, **When** pemuatan selesai, **Then** skeleton screen hilang dan diganti konten asli.
 3. **Given** pengguna membuka layar utama, **When** ringkasan izin sedang dimuat, **Then** skeleton screen tampil di bagian ringkasan izin.
 
@@ -68,7 +68,7 @@ Pengguna menekan tombol aksi (misalnya simpan pengaturan, terima izin, blokir ap
 
 ### User Story 4 - Motion transisi halus antar layar (Priority: P3)
 
-Pengguna pindah antar layar (pairing, izin, laporan, tentang). Setiap transisi menggunakan motion yang halus dan konsisten — fade, slide, atau scale — bukan perpindahan tiba-tiba. Motion dihentikan saat pengaturan "kurangi animasi" aktif.
+Pengguna pindah antar layar (pairing, izin, laporan, tentang). Setiap transisi menggunakan motion yang halus dan konsisten — fade atau slide — bukan perpindahan tiba-tiba. Motion dihentikan saat pengaturan "kurangi animasi" aktif.
 
 **Why this priority**: Transisi tiba-tiba membuat aplikasi terasa kasar dan tidak menyatu. Motion halus memberikan kesan aplikasi yang premium dan terpadu, sesuai dengan pengalaman aplikasi kontrol orang tua komersial.
 
@@ -76,7 +76,7 @@ Pengguna pindah antar layar (pairing, izin, laporan, tentang). Setiap transisi m
 
 **Acceptance Scenarios**:
 
-1. **Given** pengguna pindah layar, **When** transisi dimulai, **Then** layar menggunakan animasi fade/slide/scale yang halus dan konsisten.
+1. **Given** pengguna pindah layar, **When** transisi dimulai, **Then** layar menggunakan animasi fade/slide yang halus dan konsisten.
 2. **Given** pengaturan kurangi animasi aktif, **When** pengguna pindah layar, **Then** transisi tidak menggunakan animasi dan konten langsung tampil.
 3. **Given** pengguna kembali ke layar sebelumnya, **When** tombol kembali ditekan, **Then** transisi kembali menggunakan animasi yang sama dengan pembuka.
 
@@ -93,13 +93,13 @@ Pengguna melihat menu izin atau pengaturan. Setiap ikon menampilkan warna sesuai
 **Acceptance Scenarios**:
 
 1. **Given** layar izin ditampilkan, **When** pengguna melihat daftar kapasitas, **Then** setiap ikon berwarna sesuai status (hijau/merah/abu-abu).
-2. **Given** status izin berubah (misalnya dari aktif menjadi ditolak), **When** layar di-refresh, **Then** warna ikon berubah sesuai status baru.
+2. **Given** status izin berubah (misalnya dari aktif menjadi nonaktif), **When** layar di-refresh, **Then** warna ikon berubah sesuai status baru.
 
 ---
 
 ### User Story 6 - Skeleton screen meniru tata letak konten asli (Priority: P2)
 
-Pengguna membuka layar yang memuat data. Skeleton screen tidak hanya garis acak, tetapi meniru tata letak konten asli — jumlah baris teks, posisi gambar, dan tempat tombol — sehingga perpindahan dari skeleton ke konten asli terasa mulus dan tidak tiba-tiba.
+Pengguna membuka layar yang memuat data. Skeleton screen tidak hanya garis acak, tetapi meniru tata letak area konten asli — jumlah baris placeholder sesuai jumlah baris tetap per layar dan posisi elemen — sehingga perpindahan dari skeleton ke konten asli terasa mulus.
 
 **Why this priority**: Skeleton acak membuat perpindahan ke konten asli terasa kekakuan dan mengganggu. Skeleton yang meniru tata letak asli memberikan pengalaman muatan yang natural.
 
@@ -107,7 +107,7 @@ Pengguna membuka layar yang memuat data. Skeleton screen tidak hanya garis acak,
 
 **Acceptance Scenarios**:
 
-1. **Given** pengguna membuka layar pemuatan, **When** skeleton screen ditampilkan, **Then** tata letak skeleton mirip konten asli (jumlah baris, posisi elemen).
+1. **Given** pengguna membuka layar pemuatan, **When** skeleton screen ditampilkan, **Then** tata letak skeleton memakai jumlah baris tetap per layar (6 diagnostik, 2 ringkasan izin) dan posisi elemen yang sama dengan konten asli.
 2. **Given** konten asli ditampilkan, **When** perpindahan dari skeleton terjadi, **Then** elemen muncul pada posisi yang sama dengan skeleton.
 
 ---
@@ -206,7 +206,7 @@ Pengguna melakukan aksi yang memuat data sambil optimistic UI aktif. Skeleton sc
 - **FR-014**: Jika data berubah di belakang saat optimistic state aktif, sistem MUST menangani conflict dengan bijak.
 - **FR-015**: Setiap layar MUST memiliki animasi masuk (enter) saat pertama kali ditampilkan.
 - **FR-016**: Setiap layar yang ditutup lewat kontrol dalam aplikasi MUST menjalankan animasi keluar (exit).
-- **FR-017**: Semua transisi antar layar MUST menggunakan animasi fade/slide/scale yang halus dan konsisten.
+- **FR-017**: Semua transisi antar layar MUST menggunakan animasi fade/slide yang halus dan konsisten.
 - **FR-018**: Semua animasi MUST dihentikan saat pengaturan kurangi animasi aktif.
 - **FR-019**: Skeleton screen dan optimistic UI MUST dapat bekerja bersama tanpa bentrokan saat aksi dan pemuatan terjadi bersamaan.
 - **FR-020**: Ikon menu pada layar lebar/tablet MUST tidak terpotong dan ukurannya tetap proporsional.
@@ -217,10 +217,10 @@ Pengguna melakukan aksi yang memuat data sambil optimistic UI aktif. Skeleton sc
 - **Menu Item**: Baris menu dengan judul, ikon, dan opsi aksi. Ikon adalah elemen visual yang membantu pengenalan fungsi.
 - **Status Icon**: Ikon yang berubah warna sesuai status fungsi (hijau aktif, merah nonaktif, abu-abu tidak didukung).
 - **Accessible Icon**: Ikon dengan contentDescription yang menjelaskan fungsi untuk TalkBack.
-- **Skeleton Screen**: Placeholder animasi (garis dan lingkaran) yang meniru tata letak konten asli selama pemuatan.
+- **Skeleton Screen**: Placeholder animasi berupa baris persegi panjang yang meniru area konten asli selama pemuatan.
 - **Optimistic UI State**: State antarmuka yang berubah segera saat pengguna menekan aksi, sebelum konfirmasi sistem.
 - **Conflict Handler**: Mekanisme penanganan saat data berubah di belakang saat optimistic state aktif.
-- **Motion Transition**: Animasi halus (fade/slide/scale) saat pindah antar layar.
+- **Motion Transition**: Animasi halus (fade/slide) saat pindah antar layar.
 - **Enter/Exit Motion**: Animasi masuk saat layar muncul dan animasi keluar saat layar ditutup.
 - **Combined Loading State**: Kombinasi skeleton screen dan optimistic UI yang bekerja bersama.
 

@@ -7,7 +7,7 @@
 | Item | Status | Bukti |
 |---|---|---|
 | T001 baseline JVM tests | PASS | `files=31 tests=186 failures=0 errors=0 skipped=0` sebelum implementasi |
-| T044 test JVM final | PASS | `./gradlew testDebugUnitTest --console=plain` → `files=34 tests=199 failures=0 errors=0 skipped=0` |
+| T044 test JVM final | PASS | `./gradlew testDebugUnitTest --console=plain` → `files=34 tests=201 failures=0 errors=0 skipped=0` (termasuk uji waktu respons ≤ 100 ms) |
 | T044 assembleDebug | PASS | `./gradlew assembleDebug --console=plain` → `BUILD SUCCESSFUL` |
 | T044 string parity | PASS | `bash ../scripts/check-strings-parity.sh` → `OK: semua bahasa memuat kunci yang sama` |
 | T045 install APK API 37 | PASS | `adb install -r app-debug.apk` → `Success` |
@@ -17,7 +17,7 @@
 | T045 screenshot tablet | PASS | `screenshots/main-tablet.png` (override `wm size 1600x2560`, `density 240`) |
 | Perangkat fisik vivo, Tecno, tablet nyata | BLOCKED | Tidak tersedia di lingkungan ini; bukti emulator API 37 tidak membuktikan perilaku API 26/28 |
 | TalkBack manual | BLOCKED | Belum diuji dengan TalkBack aktif; contentDescription & fallback diverifikasi lewat test |
-| `./gradlew lint` | BLOCKED | Lingkungan lokal hanya punya JDK 25.0.4.1 (Android Studio JBR); `AndroidLintWorkAction` gagal `25.0.4.1` sebelum menganalisis. CI memakai Temurin 17. |
+| `./gradlew lint` | PASS | `JAVA_HOME=/tmp/jdk17/Contents/Home ./gradlew lint` dengan Temurin 17.0.21.1 → `BUILD SUCCESSFUL` (hanya peringatan deprecation lama). CI GitHub belum dijalankan. |
 
 ## Catatan review `after_implement`
 
@@ -32,7 +32,7 @@
   - `PagariViews.toolbar`: animasi exit dipakai sebelum `finish()`.
   - Conflict handler dipakai di `MainActivity` saat ringkasan izin berubah; pesan dialog dipindah ke string resource 3 locale.
 - Minor yang diperbaiki: interpolator fade menjadi decelerate; ikon baris perangkat memakai `ic_perm_comms`, `ic_perm_calls`, `ic_perm_media`; ikon SOS dekoratif; test optimistic diperbarui; nama test drawable dan typo spec diperbaiki.
-- Minor yang ditunda: test khusus reduced-motion/`exitContent()` belum ditambahkan; verifikasi TalkBack manual dan perangkat fisik tetap BLOCKED.
+- Minor yang ditunda: uji langsung `exitContent()` dengan pengaturan kurangi animasi belum ditambahkan (reduced-motion diuji lewat `PagariMotion.animatedDuration`); verifikasi TalkBack manual dan perangkat fisik tetap BLOCKED.
 
 ## Catatan cakupan
 
@@ -42,7 +42,7 @@
 - Skeleton: `PagariSkeleton` dipakai di `ReportActivity` (area diagnostik). T023 diarahkan ke permukaan pemuatan yang ada sesuai keputusan analisis F1; `SyncForegroundService` tidak diubah.
 - Skeleton juga dipakai di ringkasan izin `MainActivity` (2 baris, batas 5 detik) sesuai R-012.
 - Optimistic UI: helper `PagariOptimistic` + integrasi pada SOS `MainActivity`, tombol next `PermissionActivity`, dan permintaan pengecualian `BlockActivity`.
-- Motion: `PagariMotion` dengan ease-out, durasi ≤ 300 ms, `animationsEnabled()` guard, `navigateFadeDebounced`, serta animasi XML fade/slide/scale.
+- Motion: `PagariMotion` dengan ease-out, durasi ≤ 300 ms, `animationsEnabled()` guard, `navigateSlideDebounced`, serta animasi XML fade/slide.
 - `PermissionStatus` hanya memiliki `ACTIVE`, `INACTIVE`, `UNSUPPORTED`; pemetaan memakai `statusTintRes`.
 
 
@@ -54,3 +54,5 @@
 - G3: `PagariSkeleton.withTimeout` dipakai di `ReportActivity` dan ringkasan izin `MainActivity`.
 - G4: uji fallback `contentDescription` dan ikon dekoratif ditambah di `MenuIconTest`.
 - G5: animasi exit dipakai pada tombol kembali utama dan `BlockActivity` (tombol beranda dan back).
+
+- V2: uji `visual_response_appears_within_100ms` ditambahkan di `OptimisticUiStateTest.kt`; total 201 test JVM lulus.

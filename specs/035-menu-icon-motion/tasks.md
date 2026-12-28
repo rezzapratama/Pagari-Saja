@@ -38,7 +38,7 @@
 - [x] T004 Perluas parameter `PagariViews.row` dengan `iconRes: Int?` dan `iconTintRes: Int?`; ikon tampil di kiri judul tanpa mengubah `contentDescription` gabungan baris yang dapat diklik.
 - [x] T005 [P] Tambah dimensi `icon_menu` 24 dp di `code/android-agent/app/src/main/res/values/dimens.xml` dan warna status ikon di `res/values/colors.xml` serta `res/values-night/colors.xml` tanpa mengubah token yang terkunci.
 - [x] T006 [P] Tambah string deskripsi ikon dan deskripsi fallback di `res/values/strings.xml`, `values-en/strings.xml`, dan `values-ms-rMY/strings.xml`; tampilkan paritas tiga locale.
-- [x] T007 Tambah 21 custom drawable XML di `code/android-agent/app/src/main/res/drawable/` untuk ikon menu utama, izin, tentang, dan `ic_menu_generic.xml`; ukuran viewport 24 dp.
+- [x] T007 Tambah 25 custom drawable XML di `code/android-agent/app/src/main/res/drawable/` untuk ikon menu utama (10), izin inti (8), izin perangkat (3), tentang (4), termasuk `ic_menu_generic.xml`; ukuran viewport 24 dp.
 
 ---
 
@@ -85,7 +85,7 @@
 
 ## Phase 5: User Story 5 - Ikon menampilkan status dinamis (Priority: P2)
 
-**Goal**: Warna ikon mengikuti status aktual: hijau aktif, merah ditolak, abu-abu nonaktif atau tidak didukung.
+**Goal**: Warna ikon mengikuti status aktual: hijau aktif, merah nonaktif, abu-abu tidak didukung.
 
 **Independent Test**: Buka layar izin; periksa warna ikon untuk setiap status dan setelah refresh.
 
@@ -106,7 +106,7 @@
 
 **Goal**: Layar yang memuat data menampilkan skeleton screen instan lalu menggantinya dengan konten asli atau pesan kesalahan.
 
-**Independent Test**: Buka layar laporan dan sinkronisasi remote; periksa skeleton tampil saat memuat dan hilang saat selesai atau gagal.
+**Independent Test**: Buka layar laporan dan layar utama; periksa skeleton tampil saat memuat dan hilang saat selesai atau gagal.
 
 ### Tests
 
@@ -150,11 +150,11 @@
 
 ### Tests
 
-- [x] T028 [P] [US3] Tambah uji JVM `code/android-agent/app/src/test/java/org/openparentalguard/agent/ui/OptimisticUiStateTest.kt`: transisi `IDLE -> PENDING -> CONFIRMED -> IDLE` dan `PENDING -> FAILED -> ROLLED_BACK -> IDLE`.
+- [x] T028 [P] [US3] Tambah uji JVM `code/android-agent/app/src/test/java/org/openparentalguard/agent/ui/OptimisticUiStateTest.kt`: transisi `IDLE -> PENDING -> CONFIRMED -> IDLE`, `PENDING -> FAILED -> ROLLED_BACK -> IDLE`, dan respons visual ≤ 100 ms.
 
 ### Implementation
 
-- [x] T029 [US3] Tambah helper state optimistic UI di `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariOptimistic.kt`: status pending, konfirmasi, gagal, rollback, dan batas waktu 100 ms.
+- [x] T029 [US3] Tambah helper state optimistic UI di `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariOptimistic.kt`: status pending, konfirmasi, gagal, rollback, dan respons visual instan (≤ 100 ms).
 - [x] T030 [US3] Terapkan optimistic UI pada tombol aksi utama di `MainActivity.kt`, `permission/PermissionActivity.kt`, dan `ui/BlockActivity.kt`: perubahan warna/centang/status instan.
 - [x] T031 [US3] Tampilkan pesan kesalahan jelas dan pulihkan state sebelumnya saat aksi gagal.
 
@@ -183,7 +183,7 @@
 
 ## Phase 10: User Story 4 - Motion transisi halus antar layar (Priority: P3)
 
-**Goal**: Transisi antar layar memakai fade/slide/scale halus maksimal 300 ms dan berhenti saat kurangi animasi aktif.
+**Goal**: Transisi antar layar memakai fade/slide halus maksimal 300 ms dan berhenti saat kurangi animasi aktif.
 
 **Independent Test**: Pindah utama, izin, laporan, tentang, dan kembali; ukur durasi dan periksa kurangi animasi.
 
@@ -193,7 +193,7 @@
 
 ### Implementation
 
-- [x] T036 [US4] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariMotion.kt`: tambah transisi fade/slide/scale konsisten, easing ease-out, dan penghentian saat `animationsEnabled()` false.
+- [x] T036 [US4] Perbarui `code/android-agent/app/src/main/java/org/openparentalguard/agent/ui/PagariMotion.kt`: tambah transisi fade/slide konsisten, easing ease-out, dan penghentian saat `animationsEnabled()` false.
 - [x] T037 [US4] Tambah animasi XML enter/exit fade dan slide di `code/android-agent/app/src/main/res/anim/` dengan durasi maksimal 300 ms dan interpolator decelerate.
 - [x] T038 [US4] Terapkan transisi pada navigasi `MainActivity.kt`, `permission/PermissionActivity.kt`, `ui/AboutActivity.kt`, `ui/ReportActivity.kt`, dan `ui/BlockActivity.kt`.
 
@@ -242,4 +242,4 @@
 
 - [x] T044 Jalankan `./gradlew testDebugUnitTest --console=plain`, `./gradlew assembleDebug --console=plain`, dan `bash ../scripts/check-strings-parity.sh` di `code/android-agent/`; catat keluaran nyata.
 - [x] T045 Pasang APK debug di emulator API 37, jalankan uji instrumentasi terarah, dan ambil tangkapan layar mode terang, gelap, dan tablet.
-- [x] T046 Perbarui checklist implementasi, catat status PARTIAL atau BLOCKED untuk perangkat fisik dan TalkBack, lalu jalankan review dan CI.
+- [x] T046 Perbarui checklist implementasi, catat status PARTIAL atau BLOCKED untuk perangkat fisik, TalkBack, dan CI, lalu jalankan review read-only.

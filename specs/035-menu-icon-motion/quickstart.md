@@ -4,8 +4,7 @@
 
 ## Prasyarat
 
-- JDK 17 dari Android Studio:
-  `export JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home'`
+- JDK 17 (mis. Temurin 17): `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"` atau path JDK 17 Anda. Android Studio JBR dapat memakai versi lain; bila `java -version` bukan 17, lint dicatat BLOCKED.
 - Emulator atau perangkat Android terhubung: `adb devices -l`
 - Emulator API 37 berjalan dengan `ANDROID_I_WANT_MY_TCG=yes`.
 - Direktori kerja perintah Gradle: `code/android-agent`
@@ -14,7 +13,7 @@
 
 ```bash
 # Contoh macOS; gunakan JDK 17 sesuai host Anda.
-export JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home'
+export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 cd code/android-agent
 ./gradlew testDebugUnitTest --console=plain
 ./gradlew assembleDebug --console=plain
@@ -37,7 +36,7 @@ Catat status lint lokal sebagai PARTIAL atau BLOCKED jika perkakas host gagal. J
 
 ## Skenario 2: Status Ikon dan TalkBack
 
-1. Buka layar izin. Periksa ikon hijau untuk kapabilitas aktif, merah untuk ditolak, dan abu-abu untuk nonaktif atau tidak didukung (FR-005, SC-008).
+1. Buka layar izin. Periksa ikon hijau untuk kapabilitas aktif, merah untuk nonaktif, dan abu-abu untuk tidak didukung (FR-005, SC-008).
 2. Ubah status izin lalu kembali ke layar izin. Periksa warna ikon mengikuti status baru.
 3. Aktifkan TalkBack. Fokus pada setiap ikon menu. Periksa TalkBack membaca deskripsi fungsi, bukan nama ikon (FR-006, SC-002).
 4. Uji string kosong. Periksa ikon memakai deskripsi fallback yang bermakna.
@@ -45,14 +44,14 @@ Catat status lint lokal sebagai PARTIAL atau BLOCKED jika perkakas host gagal. J
 ## Skenario 3: Skeleton Screen
 
 1. Buka layar laporan diagnostik dengan kondisi pemuatan lambat. Periksa skeleton tampil instan (FR-007, SC-003).
-2. Periksa jumlah baris dan posisi elemen skeleton sama dengan konten asli (FR-008, SC-004).
+2. Periksa jumlah baris tetap (6 baris diagnostik, 2 baris ringkasan izin) dan posisi elemen skeleton sesuai area konten asli (FR-008, SC-004).
 3. Tunggu konten siap. Periksa skeleton hilang maksimal 5 detik dan konten tampil (FR-009).
 4. Paksa pemuatan gagal. Periksa skeleton berhenti dan pesan kesalahan tampil (FR-010).
-5. Buka layar sinkronisasi remote. Periksa skeleton hanya tampil di bagian yang memuat.
+5. Buka layar utama. Periksa skeleton ringkasan izin hanya tampil di bagian yang memuat.
 
 ## Skenario 4: Optimistic UI dan Conflict
 
-1. Tekan tombol aksi utama (simpan, terima izin, atau blokir aplikasi). Periksa perubahan visual tampil maksimal 100 ms (FR-011, FR-012, SC-005).
+1. Tekan tombol aksi utama (SOS, aktifkan berikutnya, atau minta pengecualian). Periksa perubahan visual tampil maksimal 100 ms (FR-011, FR-012, SC-005).
 2. Tunggu konfirmasi sistem. Periksa visual tetap dan konten diperbarui.
 3. Paksa aksi gagal. Periksa layar kembali ke state sebelumnya dengan pesan kesalahan jelas (FR-013).
 4. Aktifkan optimistic state lalu ubah data di latar belakang. Periksa conflict ditangani tanpa kehilangan data (FR-014, SC-009).
@@ -60,7 +59,7 @@ Catat status lint lokal sebagai PARTIAL atau BLOCKED jika perkakas host gagal. J
 
 ## Skenario 5: Motion dan Kurangi Animasi
 
-1. Pindah antar layar: utama, izin, laporan, tentang. Periksa transisi halus dan konsisten (FR-017, SC-006).
+1. Pindah antar layar: utama, izin, laporan, tentang. Periksa transisi fade/slide halus dan konsisten (FR-017, SC-006).
 2. Ukur durasi animasi. Periksa selesai maksimal 300 ms dengan easing ease-out.
 3. Buka dan tutup layar izin. Periksa animasi masuk dan keluar tampil (FR-015, FR-016).
 4. Aktifkan kurangi animasi di pengaturan sistem. Ulangi langkah 1 dan 3. Periksa tidak ada animasi (FR-018).
