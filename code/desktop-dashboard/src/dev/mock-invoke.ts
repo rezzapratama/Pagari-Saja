@@ -4,6 +4,10 @@
 const SAMPLE_PORT = 7443;
 const SAMPLE_CODE_SECONDS = 240;
 const SAMPLE_PAIRED_AT_MS = 1767000000000;
+const SAMPLE_INSTAGRAM_MS = 5400000;
+const SAMPLE_YOUTUBE_MS = 3600000;
+const SAMPLE_PAYLOAD_BYTES = 2048;
+const SAMPLE_TIME_LIMIT_MIN = 90;
 
 // Perintah yang diharapkan berupa daftar. Diisi kosong supaya layar menampilkan keadaan kosong.
 const EMPTY_LIST_COMMANDS = [
@@ -13,6 +17,7 @@ const EMPTY_LIST_COMMANDS = [
   "get_blocked_domains",
   "get_data_usage",
   "get_downtime",
+  "get_exception_requests",
   "get_geofence_events",
   "get_keyword_alerts",
   "get_keywords",
@@ -64,6 +69,25 @@ const sampleReplies: Record<string, unknown> = {
   get_notifications: [],
   list_apps: [],
   get_comms: { calls: [], sms: [], contacts: [], blocked_attempts: [] },
+  get_call_rules: { blocked: [], allowed: [], allowed_only: false },
+  get_app_selection: { blocked_apps: [], blocked_categories: [] },
+  get_time_limits: { "com.google.android.youtube": SAMPLE_TIME_LIMIT_MIN },
+  rules_payload_size: SAMPLE_PAYLOAD_BYTES,
+  get_focus_session: null,
+  get_blocked_categories: {},
+  get_weekly_report: {
+    "com.instagram.android": SAMPLE_INSTAGRAM_MS,
+    "com.google.android.youtube": SAMPLE_YOUTUBE_MS,
+  },
+  get_capabilities: {
+    location: true,
+    comms: true,
+    keywords: true,
+    web: true,
+    web_history: false,
+    notifications: true,
+    data_usage: true,
+  },
 };
 
 export interface MockInternals {
@@ -74,10 +98,15 @@ export interface MockInternals {
 }
 
 // Mengembalikan objek internals; pemanggil yang menugaskannya ke window.__TAURI_INTERNALS__.
-export function createMockInternals(): MockInternals {
+// locked: mulai dalam keadaan terkunci, untuk melihat layar kunci di pratinjau.
+export function createMockInternals(locked = false): MockInternals {
   return {
-    invoke: async (command) =>
-      command in sampleReplies ? structuredClone(sampleReplies[command]) : null,
+    invoke: async (command) => {
+      if (command === "lock_status") {
+        return { configured: true, unlocked: !locked, retry_after_secs: 0 };
+      }
+      return command in sampleReplies ? structuredClone(sampleReplies[command]) : null;
+    },
     transformCallback: () => 0,
     unregisterCallback: () => {},
     convertFileSrc: (path) => path,

@@ -8,7 +8,7 @@ Catatan: angka baris di bawah sudah diverifikasi terhadap `code/desktop-dashboar
 
 - **Decision**: Satu token bersama `--color-control-border` untuk semua garis tepi kontrol (input, textarea, select, button). Nilai awal terang `#7B8FA6`, gelap diukur saat tugas T003.
 - **Rationale**: Garis tepi kontrol saat ini memakai `--color-text` di `src/styles.css` baris 747 (`input, select, textarea`) dan baris 760 (`button`). Kelompok checklist `.group` memakai `--color-border-soft` (baris 397). Tiga sumber berbeda membuat tepi tidak seragam. `#7B8FA6` sudah ada di `DESIGN.md` sebagai `border`.
-- **Kontras (perkiraan)**: `#7B8FA6` di atas putih sekitar 3,3:1, memenuhi acuan 3:1 untuk elemen non-teks. Nilai tema gelap harus diukur terhadap latar gelap yang sebenarnya (T003).
+- **Kontras terukur (T003, rumus WCAG)**: `#7B8FA6` di atas `#FFFFFF` = 3,32:1. Gelap `#8A8A8A` di atas permukaan gelap `#1F1F1F` = 4,77:1. Keduanya memenuhi acuan 3:1 untuk elemen non-teks. Kandidat gelap `#6B6B6B` hanya 3,09:1 dan `#777777` 3,68:1, sehingga nilai `#8A8A8A` dipertahankan.
 - **Alternatives considered**: Tetap memakai tiga variabel dan menyelaraskannya satu per satu. Ditolak karena rawan berulang setiap ada kontrol baru.
 
 ## 2. Sudut dan tinggi kontrol

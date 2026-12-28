@@ -13,7 +13,7 @@ type Dictionary = Record<string, string>;
 const id: Dictionary = {
   "help.group": "Bantuan",
   "help.language": "Bahasa",
-  "help.languageHint": "Bahasa untuk bagian Bantuan dan laporan.",
+  "help.languageHint": "Bahasa antarmuka",
   "help.reportTitle": "Laporkan masalah",
   "help.kind": "Jenis laporan",
   "help.kind.bug": "Bug",
@@ -48,7 +48,7 @@ const id: Dictionary = {
 const en: Dictionary = {
   "help.group": "Help",
   "help.language": "Language",
-  "help.languageHint": "Language of the Help section and reports.",
+  "help.languageHint": "Interface language",
   "help.reportTitle": "Report a problem",
   "help.kind": "Report type",
   "help.kind.bug": "Bug",
@@ -83,7 +83,7 @@ const en: Dictionary = {
 const ms: Dictionary = {
   "help.group": "Bantuan",
   "help.language": "Bahasa",
-  "help.languageHint": "Bahasa untuk bahagian Bantuan dan laporan.",
+  "help.languageHint": "Bahasa antara muka",
   "help.reportTitle": "Laporkan masalah",
   "help.kind": "Jenis laporan",
   "help.kind.bug": "Pepijat",

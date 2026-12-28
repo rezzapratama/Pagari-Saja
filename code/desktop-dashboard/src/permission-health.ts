@@ -40,7 +40,7 @@ function label(id: string): string {
 }
 
 function mark(status: PermissionStatus): string {
-  return status === "active" ? "✓" : status === "unsupported" ? "–" : "✗";
+  return status === "active" ? "aktif" : status === "unsupported" ? "tidak didukung" : "nonaktif";
 }
 
 /** Baris bermasalah lebih dulu, lalu tidak didukung, lalu aktif. */
@@ -73,10 +73,9 @@ export function ageLabel(generatedAtMs: number, nowMs: number = Date.now()): str
 export function healthLine(health: PermissionHealth | null | undefined): string {
   if (!health || !Array.isArray(health.states) || typeof health.overall !== "string") return "";
   const rows = sortRows(health.states);
-  const icon = health.overall === "complete" ? "🛡️" : "⚠️";
-  const parts = rows.map((s) => `${label(s.capability_id)} ${mark(s.status)}`);
+  const parts = rows.map((s) => `${label(s.capability_id)}: ${mark(s.status)}`);
   const age = ageLabel(health.generated_at_ms);
-  return `${icon} izin (${health.overall}): ${parts.join(" · ")}${age ? ` · ${age}` : ""}`;
+  return `izin (${health.overall}): ${parts.join(" · ")}${age ? ` · ${age}` : ""}`;
 }
 
 /** Perubahan yang dicabut, atau string kosong. */
@@ -86,5 +85,5 @@ export function alertLine(alert: PermissionAlert | null | undefined): string {
     .filter((c) => c && typeof c.capability_id === "string")
     .map((c) => label(c.capability_id))
     .join(", ");
-  return ids ? `⚠️ izin dicabut: ${ids}` : "";
+  return ids ? `izin dicabut: ${ids}` : "";
 }

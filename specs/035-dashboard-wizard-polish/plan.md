@@ -132,6 +132,19 @@ Keadaan sekarang: 36 perubahan belum di-commit ada di `main` pada folder kerja. 
 - Pengecualian C1 sudah diberikan Rezza sebagai pemilik repo (kartu keputusan 2026-12-27 18:09 UTC). Repo ini milik `rezzapratama`.
 - Branch `035-dashboard-wizard-polish` sudah dibuat dari `main`. Langkah 1 sampai 2 sudah selesai.
 
+## Cakupan FR-041 sampai FR-049
+
+- **FR-041** (label PIN dan warna galat): `index.html`, `preview.html`, `styles.css` (`#lock-error`, `#lock-recovery-error`).
+- **FR-042** ("Belum ada data." generik): `styles.css` (`ul:empty::after`), `main.ts` (`fillReportList`).
+- **FR-043** (baris Salin tiga kolom, batas select, chip wizard satu baris): `styles.css` (`.pairing-rows`, `.wizard-dots`).
+- **FR-044** (label select perangkat aturan dan jarak jauh): `index.html`, `preview.html`.
+- **FR-045** (baris rata bawah dan celah sama): `styles.css` (`.row`, `p:has(...)`, `#filter-path`, `#filter-category`).
+- **FR-046** (ringkasan "JSON lanjutan"): `styles.css` (`.advanced > summary`).
+- **FR-047** ("Belum ada perangkat" pada select fokus): `main.ts` (`refreshFocus`, hanya tampilan).
+- **FR-048** (lebar label batas waktu): `styles.css` (`#time-limit-pkg-input`).
+- **FR-049** (label tanpa titik dua): `index.html`, `preview.html`, `dom-i18n.ts`, `audit-035-fixes.test.ts`.
+- Android dan ikon tidak termasuk dalam rencana ini.
+
 ## Complexity Tracking
 
 | Pelanggaran | Mengapa perlu | Alternatif yang ditolak |

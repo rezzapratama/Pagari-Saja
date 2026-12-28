@@ -11,6 +11,7 @@ import {
 } from "./exception-controls.ts";
 import { isFormValid, mailtoUrl, reportBlob, type ReportReply } from "./help-report.ts";
 import { formatDateTime, formatTime, loadLanguage, saveLanguage, t, type LanguageCode } from "./i18n.ts";
+import { clampStep, stepState } from "./wizard.ts";
 
 // Bahasa aktif untuk format tanggal di seluruh dashboard.
 let uiLanguage: LanguageCode = loadLanguage(localStorage, navigator.language);
@@ -88,7 +89,7 @@ interface DeviceStatus {
 
 // docs/device-owner.md; "accessibility" (the standard setup) and older agents' "" show nothing.
 const TIER_LABELS: Record<string, string> = {
-  device_owner: "🔒 Device Owner",
+  device_owner: "Device Owner",
   device_owner_inactive: "Device Owner tidak aktif: lepas pasangan lalu pasangkan ulang",
 };
 
@@ -536,7 +537,7 @@ async function showLockScreen() {
     const alerts = await invoke<SosAlert[]>("get_sos_alerts");
     lockSos.hidden = alerts.length === 0;
     lockSos.textContent =
-      alerts.length === 0 ? "" : `⚠️ ${alerts.length} SOS dari ponsel anak menunggu. Buka kunci untuk menindaklanjuti.`;
+      alerts.length === 0 ? "" : `${alerts.length} SOS dari ponsel anak menunggu. Buka kunci untuk menindaklanjuti.`;
   } catch {
     lockSos.hidden = true;
   }
@@ -693,7 +694,12 @@ async function refreshCapabilities() {
     ...CAPABILITIES.map((c) => {
       const on = caps[c.id];
       const li = document.createElement("li");
-      li.textContent = `${c.name}: ${on ? "aktif" : "mati"} `;
+      const name = document.createElement("span");
+      name.className = "cap-name";
+      name.textContent = c.name;
+      const status = document.createElement("span");
+      status.className = "cap-status";
+      status.textContent = on ? "aktif" : "mati";
       const button = document.createElement("button");
       button.textContent = on ? "Matikan" : "Nyalakan…";
       button.addEventListener("click", async () => {
@@ -702,7 +708,7 @@ async function refreshCapabilities() {
         await invoke("set_capability", { name: c.id, enabled: !on });
         refreshCapabilities();
       });
-      li.append(button);
+      li.append(name, status, button);
       return li;
     }),
   );
@@ -790,54 +796,72 @@ async function recoverDashboard() {
   showDashboard();
 }
 
-function statusParts(status: DeviceStatus | undefined): string[] {
+interface StatusPart {
+  text: string;
+  warn?: boolean;
+}
+
+function statusParts(status: DeviceStatus | undefined): StatusPart[] {
   if (!status) return [];
   const usageMin = Math.round(status.usage_today_ms / MS_PER_MINUTE);
   const ageSec = Math.max(0, Math.round(Date.now() / MS_PER_SECOND - status.timestamp));
   const loc = status.location;
   const zones = status.zones ?? [];
+  const info = (text: string): StatusPart => ({ text });
+  const warn = (text: string): StatusPart => ({ text, warn: true });
   const locationNote =
     status.location_status === "no_permission"
-      ? "⚠️ izin lokasi ditolak"
+      ? warn("izin lokasi ditolak")
       : status.location_status === "disabled"
-        ? "⚠️ lokasi mati"
-        : "";
+        ? warn("lokasi mati")
+        : null;
   const webNote =
     status.web_status === "consent_revoked"
-      ? "⚠️ persetujuan filter web dicabut"
+      ? warn("persetujuan filter web dicabut")
       : status.web_status === "paused_other_vpn"
-        ? "⚠️ filter web dijeda (VPN lain)"
+        ? warn("filter web dijeda (VPN lain)")
         : status.web_status === "active"
-          ? "🛡️ filter web aktif"
-          : "";
-  return [
-    status.foreground_package,
-    `${usageMin} mnt dipakai hari ini`,
+          ? info("filter web aktif")
+          : null;
+  const health = status.permission_health ? healthLine(status.permission_health) : "";
+  const alert = alertLine(status.permission_alert);
+  const tier = TIER_LABELS[status.enforcement_tier ?? ""];
+  const parts: Array<StatusPart | null> = [
+    info(status.foreground_package),
+    info(`${usageMin} mnt dipakai hari ini`),
     loc
-      ? `📍 ${loc.lat.toFixed(COORD_DECIMALS)}, ${loc.lon.toFixed(COORD_DECIMALS)} (±${Math.round(loc.accuracy_m)} m)`
-      : "",
-    loc && loc.trusted === false ? "⚠️ lokasi palsu" : "",
+      ? info(`lokasi ${loc.lat.toFixed(COORD_DECIMALS)}, ${loc.lon.toFixed(COORD_DECIMALS)} (±${Math.round(loc.accuracy_m)} m)`)
+      : null,
+    loc && loc.trusted === false ? warn("lokasi palsu") : null,
     locationNote,
     webNote,
-    zones.length > 0 ? `di ${zones.join(", ")}` : "",
-    TIER_LABELS[status.enforcement_tier ?? ""] ?? "",
+    zones.length > 0 ? info(`di ${zones.join(", ")}`) : null,
+    tier ? info(tier) : null,
     status.accessibility_on === false
-      ? status.enforcement_tier === "device_owner"
-        ? "⚠️ Aksesibilitas mati: aplikasi dengan batas waktu dijeda, situs web tidak diblokir"
-        : "⚠️ Aksesibilitas mati: pemblokiran aplikasi, batas waktu, dan pemblokiran situs web nonaktif"
-      : "",
-    (status.paused_packages ?? []).length > 0 ? `⏸ dijeda: ${(status.paused_packages ?? []).join(", ")}` : "",
+      ? warn(
+          status.enforcement_tier === "device_owner"
+            ? "Aksesibilitas mati: aplikasi dengan batas waktu dijeda, situs web tidak diblokir"
+            : "Aksesibilitas mati: pemblokiran aplikasi, batas waktu, dan pemblokiran situs web nonaktif",
+        )
+      : null,
+    (status.paused_packages ?? []).length > 0
+      ? warn(`dijeda: ${(status.paused_packages ?? []).join(", ")}`)
+      : null,
     (status.enforcement_failures ?? []).length > 0
-      ? `⚠️ gagal: ${(status.enforcement_failures ?? [])
-          .map((failure) => (failure.package ? `${failure.code} (${failure.package})` : failure.code))
-          .join(", ")}`
-      : "",
-    status.permission_health ? healthLine(status.permission_health) : "",
-    alertLine(status.permission_alert),
-    ageSec > OFFLINE_AFTER_SEC ? `⚠️ offline, sinkronisasi terakhir ${formatAge(ageSec)} lalu` : `diperbarui ${ageSec} detik lalu`,
-  ].filter((part) => part !== "");
+      ? warn(
+          `gagal: ${(status.enforcement_failures ?? [])
+            .map((failure) => (failure.package ? `${failure.code} (${failure.package})` : failure.code))
+            .join(", ")}`,
+        )
+      : null,
+    health ? info(health) : null,
+    alert ? warn(alert) : null,
+    ageSec > OFFLINE_AFTER_SEC
+      ? warn(`offline, sinkronisasi terakhir ${formatAge(ageSec)} lalu`)
+      : info(`diperbarui ${ageSec} detik lalu`),
+  ];
+  return parts.filter((part): part is StatusPart => part !== null && part.text !== "");
 }
-
 function isStatusOnline(status: DeviceStatus | undefined): boolean {
   if (!status) return false;
   return Math.max(0, Date.now() / MS_PER_SECOND - status.timestamp) <= OFFLINE_AFTER_SEC;
@@ -846,8 +870,9 @@ function isStatusOnline(status: DeviceStatus | undefined): boolean {
 function fillReportList(selector: string, lines: string[]) {
   const listEl = document.querySelector(selector);
   if (!listEl) return;
+  // Daftar kosong dibiarkan tanpa anak: ul:empty::after menampilkan "Belum ada data." dalam bahasa aktif.
   listEl.replaceChildren(
-    ...(lines.length ? lines : ["Belum ada."]).map((line) => {
+    ...lines.map((line) => {
       const li = document.createElement("li");
       li.textContent = line;
       return li;
@@ -952,9 +977,9 @@ async function refreshLocationMap() {
   const denied = shown.filter((s) => s.location_status === "no_permission");
   const off = shown.filter((s) => s.location_status === "disabled");
   note.textContent = denied.length
-    ? "⚠️ izin lokasi ditolak"
+    ? "izin lokasi ditolak"
     : off.length
-      ? "⚠️ lokasi mati"
+      ? "lokasi mati"
       : history.length
         ? `${history.length} sampel tersimpan`
         : "Belum ada sampel lokasi";
@@ -965,13 +990,18 @@ async function refreshLocationMap() {
     .concat(shown.flatMap((s) => (s.location ? [{ lat: s.location.lat, lon: s.location.lon }] : [])));
   svg.replaceChildren();
   if (points.length === 0) {
+    // Peta kosong hanya setinggi satu baris teks, bukan kotak 260 px (FR-037).
+    svg.setAttribute("viewBox", "0 0 400 40");
+    svg.setAttribute("height", "40");
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("x", "20");
-    text.setAttribute("y", "30");
+    text.setAttribute("x", "0");
+    text.setAttribute("y", "24");
     text.textContent = "Belum ada yang ditampilkan di peta.";
     svg.appendChild(text);
     return;
   }
+  svg.setAttribute("viewBox", "0 0 400 260");
+  svg.setAttribute("height", "260");
   const view = mapView(points);
   if (!view) return;
   const { x, y } = view;
@@ -1158,7 +1188,7 @@ async function refreshParentGrants() {
   list.replaceChildren(
     ...grants.map((grant) => {
       const item = document.createElement("li");
-      const label = `${grant.parent_name} — ${grant.role}${grant.revoked_at_ms ? " (dicabut)" : ""}`;
+      const label = `${grant.parent_name}: ${grant.role}${grant.revoked_at_ms ? " (dicabut)" : ""}`;
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = "Cabut";
@@ -1303,6 +1333,7 @@ async function refreshDeviceList() {
   if (devices.length === 0) {
     const li = document.createElement("li");
     li.textContent = "Belum ada perangkat terpasang";
+    li.className = "empty";
     listEl.appendChild(li);
     return;
   }
@@ -1324,13 +1355,16 @@ async function refreshDeviceList() {
       head.append(name, " ", badge);
       li.append(head);
       const parts = statusParts(status);
-      for (const warning of parts.filter((part) => /^(⚠️|⏸)/.test(part))) {
+      for (const warning of parts.filter((part) => part.warn)) {
         const chip = document.createElement("span");
         chip.className = "badge badge-warn";
-        chip.textContent = warning.replace(/^(⚠️|⏸)\s*/, "");
+        chip.textContent = warning.text;
         li.append(chip);
       }
-      const detail = parts.filter((part) => !/^(⚠️|⏸)/.test(part)).join(" · ");
+      const detail = parts
+        .filter((part) => !part.warn)
+        .map((part) => part.text)
+        .join(" · ");
       if (detail) {
         const p = document.createElement("p");
         p.className = "device-detail";
@@ -1467,7 +1501,7 @@ let remotePoll: number | undefined;
 let remoteGeneration = 0;
 
 function setRemoteStatus(text: string) {
-  const status = document.querySelector("#remote-status");
+  const status = document.querySelector("#remote-session-status");
   if (status) status.textContent = text;
 }
 
@@ -1642,6 +1676,7 @@ async function refreshExceptionRequests() {
   if (requests.length === 0) {
     const li = document.createElement("li");
     li.textContent = "Tidak ada permintaan tertunda.";
+    li.className = "empty";
     listEl.appendChild(li);
     return;
   }
@@ -2170,14 +2205,19 @@ async function refreshFocus() {
   const status = document.querySelector("#focus-status");
   if (!select) return;
   const current = select.value;
-  select.replaceChildren(
-    ...pairedDevices.map((device) => {
-      const option = document.createElement("option");
-      option.value = device.token;
-      option.textContent = device.device_name;
-      return option;
-    }),
-  );
+  const options = pairedDevices.map((device) => {
+    const option = document.createElement("option");
+    option.value = device.token;
+    option.textContent = device.device_name;
+    return option;
+  });
+  // keadaan kosong: tampilkan teks, bukan select tanpa isi
+  if (options.length === 0) {
+    const none = new Option("Belum ada perangkat", "", true, true);
+    none.disabled = true;
+    options.push(none);
+  }
+  select.replaceChildren(...options);
   if (current && pairedDevices.some((device) => device.token === current)) select.value = current;
   if (!select.value) {
     if (status) status.textContent = "Belum ada perangkat terpasang.";
@@ -2299,7 +2339,7 @@ function describeKeywordAlert(a: KeywordAlert, who: string): string {
         return `${word} (${a.kind})`;
     }
   })();
-  return `${formatDateTime(a.time_ms, uiLanguage)} — ${who} ${what}`;
+  return `${formatDateTime(a.time_ms, uiLanguage)}: ${who} ${what}`;
 }
 
 async function refreshKeywordAlerts() {
@@ -2320,6 +2360,7 @@ async function refreshKeywordAlerts() {
     ...lines.map((line) => {
       const li = document.createElement("li");
       li.textContent = line;
+      if (recent.length === 0) li.className = "empty";
       return li;
     }),
   );
@@ -2333,7 +2374,7 @@ async function refreshTimeLimits() {
   listEl.append(
     ...Object.entries(limits).map(([pkg, minutes]) => {
       const li = document.createElement("li");
-      li.textContent = `${pkg} — ${minutes} mnt/hari `;
+      li.textContent = `${pkg}: ${minutes} mnt/hari `;
       const removeBtn = document.createElement("button");
       removeBtn.textContent = "Hapus";
       removeBtn.addEventListener("click", async () => {
@@ -2357,7 +2398,7 @@ async function refreshZones() {
   listEl.append(
     ...zones.map((zone) => {
       const li = document.createElement("li");
-      li.textContent = `${zone.name} — ${zone.lat.toFixed(COORD_DECIMALS)}, ${zone.lon.toFixed(COORD_DECIMALS)}, radius ${zone.radius_m} m `;
+      li.textContent = `${zone.name}: ${zone.lat.toFixed(COORD_DECIMALS)}, ${zone.lon.toFixed(COORD_DECIMALS)}, radius ${zone.radius_m} m `;
       const removeBtn = document.createElement("button");
       removeBtn.textContent = "Hapus";
       removeBtn.addEventListener("click", async () => {
@@ -2384,6 +2425,7 @@ async function refreshGeofenceEvents() {
   if (recent.length === 0) {
     const li = document.createElement("li");
     li.textContent = "Belum ada peristiwa zona";
+    li.className = "empty";
     listEl.appendChild(li);
     return;
   }
@@ -2392,7 +2434,7 @@ async function refreshGeofenceEvents() {
       const li = document.createElement("li");
       const when = formatDateTime(e.timestamp * MS_PER_SECOND, uiLanguage) + impossibleTime(e.timestamp * MS_PER_SECOND);
       const who = names.get(e.token) ?? "perangkat tidak terpasang";
-      li.textContent = `${when} — ${who} ${e.entered ? "masuk" : "keluar"} ${e.zone}`;
+      li.textContent = `${when}: ${who} ${e.entered ? "masuk" : "keluar"} ${e.zone}`;
       return li;
     }),
   );
@@ -2425,7 +2467,7 @@ function renderDeviceReport(name: string, weekly: WeeklyUsage): HTMLElement[] {
   list.append(
     ...apps.map(([pkg, ms]) => {
       const li = document.createElement("li");
-      li.textContent = `${pkg} — ${formatHm(ms)}`;
+      li.textContent = `${pkg}: ${formatHm(ms)}`;
       return li;
     }),
   );
@@ -2466,7 +2508,7 @@ async function refreshSos() {
         alert.lat !== null && alert.lon !== null
           ? ` at ${alert.lat.toFixed(COORD_DECIMALS)}, ${alert.lon.toFixed(COORD_DECIMALS)}`
           : "";
-      li.textContent = `${when} — ${names.get(alert.token) ?? "perangkat tidak terpasang"}${where} `;
+      li.textContent = `${when}: ${names.get(alert.token) ?? "perangkat tidak terpasang"}${where} `;
       const dismissBtn = document.createElement("button");
       dismissBtn.textContent = "Tutup";
       dismissBtn.setAttribute(
@@ -2496,7 +2538,7 @@ async function refreshSos() {
 function setSummarySos(count: number) {
   const value = document.querySelector("#summary-sos");
   const card = value?.closest(".status-card");
-  if (value) value.textContent = count === 0 ? "Tidak ada" : `⚠ SOS aktif (${count})`;
+  if (value) value.textContent = count === 0 ? "Tidak ada" : `SOS aktif (${count})`;
   card?.classList.toggle("is-alert", count > 0);
 }
 
@@ -2553,7 +2595,7 @@ async function refreshNotifications() {
     ...entries.slice(0, 100).map((entry) => {
       const li = document.createElement("li");
       const when = formatDateTime(entry.time, uiLanguage);
-      li.textContent = `${when} — ${names.get(entry.package) ?? entry.package} ×${entry.count}${entry.muted ? " (dibisukan)" : ""}`;
+      li.textContent = `${when}: ${names.get(entry.package) ?? entry.package} ×${entry.count}${entry.muted ? " (dibisukan)" : ""}`;
       if (contentAccessActive && entry.token) {
         const button = document.createElement("button");
         button.textContent = "Minta isi";
@@ -2569,7 +2611,7 @@ async function refreshNotifications() {
 
 /** Waktu record bisa mustahil bila jam perangkat salah: tandai, jangan diamkan. */
 function impossibleTime(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0 || ms > Date.now()) return " ⚠ waktu tidak valid";
+  if (!Number.isFinite(ms) || ms <= 0 || ms > Date.now()) return " waktu tidak valid";
   return "";
 }
 
@@ -2589,7 +2631,7 @@ async function refreshDomainHistory() {
       const when = formatDateTime(entry.time, uiLanguage) + impossibleTime(entry.time);
       const app = appForDomain(entry.domain, appByDomain);
       const appLabel = app ? ` [${app.name}]` : "";
-      li.textContent = `${when} — ${names.get(entry.token) ?? "perangkat tidak terpasang"} — ${entry.domain}${appLabel} ×${entry.count} `;
+      li.textContent = `${when}: ${names.get(entry.token) ?? "perangkat tidak terpasang"}, ${entry.domain}${appLabel} ×${entry.count} `;
       const deleteBtn = document.createElement("button");
       deleteBtn.textContent = "Hapus";
       deleteBtn.addEventListener("click", async () => {
@@ -2651,13 +2693,13 @@ function describeCall(c: CallEntry): string {
   const who = c.name ? `${c.name} ${c.number}` : c.number || "nomor tak dikenal";
   const minutes = Math.floor(c.duration_s / SECONDS_PER_MINUTE);
   const length = c.duration_s > 0 ? `, ${minutes}m ${c.duration_s % SECONDS_PER_MINUTE}s` : "";
-  return `${formatDateTime(c.time_ms, uiLanguage)} — ${c.kind} ${who}${length}`;
+  return `${formatDateTime(c.time_ms, uiLanguage)}: ${c.kind} ${who}${length}`;
 }
 
 function describeSms(s: SmsEntry): string {
   const direction = s.kind === "sent" ? "ke" : "dari";
   const blocked = s.blocked ? " (nomor diblokir)" : "";
-  return `${formatDateTime(s.time_ms, uiLanguage)} — ${s.kind} ${direction} ${s.address}${blocked}`;
+  return `${formatDateTime(s.time_ms, uiLanguage)}: ${s.kind} ${direction} ${s.address}${blocked}`;
 }
 
 /** Collapsed by default, so a long log or contact list doesn't bury the page. */
@@ -2704,12 +2746,12 @@ function renderComms(name: string, comms: Comms, token: string): HTMLElement[] {
     heading,
     detailsList("Panggilan", comms.calls.map(describeCall)),
     smsList(comms.sms, token),
-    detailsList("Kontak", comms.contacts.map((c) => `${c.name} — ${c.number}`)),
+    detailsList("Kontak", comms.contacts.map((c) => `${c.name}: ${c.number}`)),
     detailsList(
       "Upaya diblokir",
       comms.blocked_attempts.map(
         (a) =>
-          `${formatDateTime(a.time_ms, uiLanguage)} — ${a.kind} ${a.number} (${a.action === "blocked" ? "diblokir" : "tidak dapat diblokir"})`,
+          `${formatDateTime(a.time_ms, uiLanguage)}: ${a.kind} ${a.number} (${a.action === "blocked" ? "diblokir" : "tidak dapat diblokir"})`,
       ),
     ),
   ];
@@ -2834,7 +2876,96 @@ window.addEventListener("unhandledrejection", (e) => {
   byId("save-error").hidden = false;
 });
 
+function setupWizards(): void {
+  for (const wizard of document.querySelectorAll<HTMLElement>("[data-wizard]")) {
+    const dots = [...wizard.querySelectorAll<HTMLButtonElement>("[data-wizard-dot]")];
+    const panels = [...wizard.querySelectorAll<HTMLElement>("[data-wizard-panel]")];
+    if (panels.length === 0) continue;
+    const prev = wizard.querySelector<HTMLButtonElement>("[data-wizard-prev]");
+    const next = wizard.querySelector<HTMLButtonElement>("[data-wizard-next]");
+    let current = 0;
+    const show = (index: number): void => {
+      current = clampStep(index, panels.length);
+      dots.forEach((dot, i) => {
+        const state = stepState(i, current);
+        dot.classList.toggle("is-active", state === "active");
+        dot.classList.toggle("is-done", state === "done");
+        if (state === "active") dot.setAttribute("aria-current", "step");
+        else dot.removeAttribute("aria-current");
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== current;
+      });
+      if (prev) {
+        const atStart = current === 0;
+        const hadFocus = document.activeElement === prev;
+        prev.disabled = atStart;
+        if (atStart && hadFocus) dots[0]?.focus();
+      }
+      if (next) {
+        const atEnd = current === panels.length - 1;
+        const hadFocus = document.activeElement === next;
+        next.hidden = atEnd;
+        if (atEnd && hadFocus) dots[current]?.focus();
+      }
+    };
+    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+    prev?.addEventListener("click", () => show(current - 1));
+    next?.addEventListener("click", () => show(current + 1));
+    show(0);
+  }
+}
+
+function setupPreferences(): void {
+  const dialog = byId<HTMLDialogElement>("preferences-dialog");
+  const settingsButton = byId<HTMLButtonElement>("settings-btn");
+  const tabs = Array.from(dialog.querySelectorAll<HTMLButtonElement>(".prefs-tab"));
+  const panels = Array.from(dialog.querySelectorAll<HTMLElement>(".prefs-panel"));
+  const openTab = (name: string): void => {
+    for (const tab of tabs) {
+      const active = tab.dataset.prefsTab === name;
+      tab.setAttribute("aria-selected", String(active));
+      tab.classList.toggle("is-active", active);
+      tab.tabIndex = active ? 0 : -1;
+    }
+    for (const panel of panels) panel.hidden = panel.dataset.prefsPanel !== name;
+    const title = panels.find((panel) => !panel.hidden)?.querySelector("h2");
+    if (title?.id) dialog.setAttribute("aria-labelledby", title.id);
+  };
+  const open = (name: string): void => {
+    openTab(name);
+    if (!dialog.open) dialog.showModal();
+  };
+  settingsButton.addEventListener("click", () => open("settings"));
+  document.querySelector<HTMLButtonElement>("#hero-help-btn")?.addEventListener("click", () => open("about"));
+  for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener("click", () => openTab(tab.dataset.prefsTab ?? "settings"));
+    tab.addEventListener("keydown", (event) => {
+      if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const next =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? tabs.length - 1
+            : (index + (event.key === "ArrowUp" ? -1 : 1) + tabs.length) % tabs.length;
+      const target = tabs[next];
+      target.focus();
+      openTab(target.dataset.prefsTab ?? "settings");
+    });
+  }
+  for (const button of dialog.querySelectorAll<HTMLButtonElement>("[data-prefs-close]")) {
+    button.addEventListener("click", () => dialog.close());
+  }
+  // A click on the backdrop is dispatched to the dialog element itself.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
 window.addEventListener("DOMContentLoaded", () => {
+  setupPreferences();
+  setupWizards();
   byId("save-error-close").addEventListener("click", () => {
     byId("save-error").hidden = true;
   });
@@ -2877,7 +3008,12 @@ window.addEventListener("DOMContentLoaded", () => {
     link.addEventListener("click", () => {
       const target = document.querySelector<HTMLDetailsElement>(link.getAttribute("href") ?? "");
       if (target) target.open = true;
-      document.querySelectorAll(".section-index a").forEach((a) => a.classList.toggle("active", a === link));
+      document.querySelectorAll<HTMLAnchorElement>(".section-index a").forEach((a) => {
+        const active = a === link;
+        a.classList.toggle("active", active);
+        if (active) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      });
     });
   });
   document.querySelectorAll<HTMLButtonElement>(".status-card[data-target]").forEach((card) => {

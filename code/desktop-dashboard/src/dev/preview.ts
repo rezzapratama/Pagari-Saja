@@ -5,7 +5,8 @@ import { createMockInternals } from "./mock-invoke";
 const env = (import.meta as { env?: { DEV?: boolean } }).env;
 
 if (env?.DEV && !("__TAURI_INTERNALS__" in window)) {
-  Object.assign(window, { __TAURI_INTERNALS__: createMockInternals() });
+  const startLocked = new URLSearchParams(window.location.search).get("layar") === "kunci";
+  Object.assign(window, { __TAURI_INTERNALS__: createMockInternals(startLocked) });
   const banner = document.createElement("div");
   banner.className = "dev-preview-banner";
   banner.textContent = "Pratinjau pengembangan dengan data contoh. Tidak tersambung ke agen.";

@@ -66,14 +66,14 @@ description: "Task list for Rapikan Tampilan Dashboard dan Wizard"
 
 > **NOTE: Tulis uji ini lebih dulu dan pastikan gagal sebelum T008 sampai T010**
 
-- [ ] T006 [US1] Tulis uji `code/desktop-dashboard/src/control-border.test.ts` yang membaca `src/styles.css` dan memastikan `input`, `select`, `textarea`, dan `button` memakai `var(--color-control-border)` untuk garis tepi. Uji juga memastikan aturan `:focus-visible` (sekitar baris 140) dan `button:disabled` (sekitar baris 313) masih ada
+- [ ] T006 [US1] (FR-002, FR-003, FR-004, FR-005) Tulis uji `code/desktop-dashboard/src/control-border.test.ts` yang membaca `src/styles.css` dan memastikan `input`, `select`, `textarea`, dan `button` memakai `var(--color-control-border)` untuk garis tepi. Uji juga memastikan aturan `:focus-visible` (sekitar baris 140) dan `button:disabled` (sekitar baris 313) masih ada
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Tambahkan token `--color-control-border` di `:root` dan di ketiga blok tema gelap pada `code/desktop-dashboard/src/styles.css`, dengan nilai dari `research.md`
-- [ ] T008 [US1] Ganti `border: 1px solid var(--color-text)` pada aturan `input, select, textarea` (sekitar baris 747) menjadi `var(--color-control-border)` di `code/desktop-dashboard/src/styles.css`
-- [ ] T009 [US1] Ganti `border: 1px solid var(--color-text)` pada aturan `button` (sekitar baris 760) menjadi `var(--color-control-border)` di `code/desktop-dashboard/src/styles.css`. Periksa juga `border-color: var(--color-border)` sekitar baris 948 dan samakan bila itu garis tepi kontrol
-- [ ] T010 [US1] Jalankan `npm test` di `code/desktop-dashboard/` dan pastikan `control-border.test.ts` lulus
+- [ ] T007 [US1] (FR-002, FR-003, FR-004, FR-005) Tambahkan token `--color-control-border` di `:root` dan di ketiga blok tema gelap pada `code/desktop-dashboard/src/styles.css`, dengan nilai dari `research.md`
+- [ ] T008 [US1] (FR-002, FR-003, FR-004, FR-005) Ganti `border: 1px solid var(--color-text)` pada aturan `input, select, textarea` (sekitar baris 747) menjadi `var(--color-control-border)` di `code/desktop-dashboard/src/styles.css`
+- [ ] T009 [US1] (FR-002, FR-003, FR-004, FR-005) Ganti `border: 1px solid var(--color-text)` pada aturan `button` (sekitar baris 760) menjadi `var(--color-control-border)` di `code/desktop-dashboard/src/styles.css`. Periksa juga `border-color: var(--color-border)` sekitar baris 948 dan samakan bila itu garis tepi kontrol
+- [ ] T010 [US1] (FR-002, FR-003, FR-004, FR-005) Jalankan `npm test` di `code/desktop-dashboard/` dan pastikan `control-border.test.ts` lulus
 
 **Checkpoint**: US1 selesai dan bisa diuji sendiri. Ini adalah MVP.
 
@@ -239,3 +239,43 @@ Nomor mulai dari T036. Tugas ini hanya dikerjakan setelah `record-clarify`, `gat
 - [ ] T050 [P] [US2] Cari daftar lain dengan pola teks lalu tombol (`li.textContent` diikuti `append(button)` di `code/desktop-dashboard/src/main.ts`) dan catat daftarnya, tanpa mengubah `main.ts`
 - [ ] T051 [US2] Terapkan satu aturan CSS untuk `li` yang memuat tombol (`li:has(> button)`): baris rata antara teks dan tombol, tombol rata kanan, jarak antarbaris, lebar dibatasi, di `code/desktop-dashboard/src/styles.css` (FR-019, SC-011)
 - [ ] T052 Ukur ulang SC-011 di 1280 dan 960 px, terang dan gelap, lalu kirim tangkapan layar ke Rezza
+- [ ] T053 [US1] Satukan garis kontrol biasa (input, select, tombol biasa, chip) ke `--color-control-border` di `code/desktop-dashboard/src/styles.css` (FR-020)
+- [ ] T054 [US3] Naikkan kontras garis kartu status di tema gelap ke minimal 3:1, bentuk kartu tetap, di `code/desktop-dashboard/src/styles.css` (FR-021)
+- [ ] T055 [US2] Beri jarak 12 px antara "alamat dasbor" dan "kunci auth", dan 8 px antarkontrol yang sebaris, di `code/desktop-dashboard/src/styles.css` (FR-022)
+- [ ] T056 [US2] Tambah label di atas kolom "kunci auth" sejajar kiri dengan label "Path jarak jauh (opsional)" di `code/desktop-dashboard/index.html` (FR-023)
+- [ ] T057 [US3] Bedakan tombol konfirmasi dialog "Lepas pasangan" dari "Batal", kontras minimal 3:1, di `code/desktop-dashboard/index.html` dan `code/desktop-dashboard/src/styles.css` (FR-024)
+- [ ] T058 [US2] Lebarkan daftar fitur (`#capabilities-list`) ke lebar penuh kotak grup, ukur di 960 dan 1280 px di `code/desktop-dashboard/src/styles.css` (FR-025)
+- [ ] T059 [US2] Samakan ketebalan judul tiga menu lipat di Koneksi dan rapatkan jarak teks ke teks di `code/desktop-dashboard/src/styles.css` (FR-026)
+- [ ] T060 [P] Tulis uji sumber untuk FR-020 sampai FR-026 di `code/desktop-dashboard/src/control-border.test.ts`
+- [ ] T061 Perbarui `DESIGN.md` di root untuk token garis kontrol dan tombol bahaya, dalam PR yang sama (FR-007)
+- [ ] T062 [P] Pastikan pesan galat pratinjau tidak tampil sebagai teks teknis di `code/desktop-dashboard/src/dev/mock-invoke.ts` dan tercakup uji mock (FR-018, SC-010)
+- [ ] T063 [US1] Beri tinggi dasar 72 px untuk semua textarea di `code/desktop-dashboard/src/styles.css`, editor JSON tetap lebih tinggi lewat rows (FR-029)
+- [ ] T064 [US2] Ganti aturan jarak sebaris menjadi satu pola `:is(input, select, button)` di `code/desktop-dashboard/src/styles.css`, lalu ukur pasangan di bawah 8 px sampai nol (FR-022)
+- [ ] T065 [US2] Tambah garis pemisah antarbaris di `#capabilities-list li + li` dan ukur jarak teks nama ke tombol di 960, 1280, dan 1440 px (FR-025)
+- [ ] T066 [P] [US2] Uji sumber untuk FR-027 (kotak 32 px, area klik 44 px) dan FR-028 (kolom Fitur, Status, Tindakan) di `code/desktop-dashboard/src/capabilities-list.test.ts`
+- [ ] T067 [US2] Ganti aturan margin per kontrol (`:is(input, select, button) + ...`) dengan flex wrap dan gap 12 px antarbaris dan 8 px sebaris pada formulir di `code/desktop-dashboard/src/styles.css` (FR-030)
+- [ ] T068 [US2] Beri label terlihat di atas setiap kontrol formulir katalog aplikasi kustom (ID, Nama, Kategori, Domain) di `code/desktop-dashboard/index.html` dan `code/desktop-dashboard/preview.html` (FR-031)
+- [ ] T069 [US2] Rapikan ringkasan "JSON lanjutan": jarak segitiga dari tepi minimal 12 px dan tanpa ruang kosong di bawah teks, di `code/desktop-dashboard/src/styles.css` (FR-032)
+- [ ] T070 [P] [US2] Tulis uji sumber untuk FR-030 sampai FR-032 di `code/desktop-dashboard/src/audit-035-fixes.test.ts`
+- [ ] T071 Jalankan audit program di 960, 1280, dan 1440 px sampai lebar layar Rezza, terang dan gelap, dengan semua grup dan menu lipat dibuka, lalu catat sebelum dan sesudah (FR-033)
+- [ ] T072 Kirim tangkapan layar tiap bagian audit yang diubah ke Rezza, dan laporkan apa yang belum diperiksa (FR-033)
+- [x] T073 [US2] Beri label terlihat untuk semua kontrol tanpa label di grup Aturan, Aktivitas, Pengaturan, Bantuan, dan Koneksi (FR-031) di `code/desktop-dashboard/index.html` dan `code/desktop-dashboard/preview.html`
+- [ ] T074 [US2] Seragamkan keadaan kosong ke "Belum ada data." tanpa bullet di semua daftar dan bagian (FR-034) di `code/desktop-dashboard/index.html`, `code/desktop-dashboard/preview.html`, dan `code/desktop-dashboard/src/styles.css`
+- [ ] T075 [US2] Beri jarak antara kotak dan label serta antar item pada checkbox kategori aplikasi (FR-035) di `code/desktop-dashboard/src/styles.css`
+- [ ] T076 [US2] Samakan tepi kiri textarea JSON dengan tombol Ekspor dan Impor, dan kurangi ruang kosong di ringkasan "JSON lanjutan" (FR-036) di `code/desktop-dashboard/src/styles.css`
+- [ ] T077 [US2] Ukur peta lokasi kosong dan kecilkan area gelapnya sesuai isi (FR-037) di `code/desktop-dashboard/src/styles.css`
+- [ ] T078 [US2] Ukur placeholder yang terpotong di 960 sampai lebar layar pengguna dan perbaiki lebar kolomnya (FR-038) di `code/desktop-dashboard/src/styles.css`
+- [ ] T079 [US2] Samakan jarak ringkasan dan isi menu lipat bersarang di Panggilan, SMS, Kontak, dan Upaya diblokir (FR-039) di `code/desktop-dashboard/src/styles.css`
+- [x] T080 Ukur ulang semua butir audit lewat gambar dan ukuran setelah perbaikan, di semua grup, dialog, wizard, layar kunci, dan galat (FR-040)
+- [x] T086 [US2] Ratakan bawah baris formulir (`.row`, `p:has(...)`) agar tombol sejajar dengan kolom, dan buat lebar `#filter-category`, `#filter-path` (22rem), dan `#call-blocked-input`/`#call-allowed-input` tetap sehingga placeholder muat dan celah antarkolom 8 px (FR-045) di `code/desktop-dashboard/src/styles.css`
+- [x] T087 [US2] Perbaiki ringkasan "JSON lanjutan": penanda di dalam kotak dan tinggi mengikuti teks (FR-046) di `code/desktop-dashboard/src/styles.css`, dengan uji sumber di `code/desktop-dashboard/src/audit-035-fixes.test.ts` yang disesuaikan
+- [x] T088 [US2] Ganti skrip ukur lama dengan pemeriksaan kotak elemen di 13 lebar (960 sampai 1.920 px, langkah 80 px), dan buktikan skrip gagal pada CSS lama sebelum dipakai (FR-045)
+- [x] T089 [US2] Lengkapi data contoh pratinjau dengan satu fitur mati (`web_history`) agar tombol "Nyalakan…" membuka dialog dengan aksi nyata (FR-040) di `code/desktop-dashboard/src/dev/mock-invoke.ts`
+- [x] T090 [US2] Teks keadaan kosong "Belum ada perangkat" pada select mode fokus (FR-047) di `code/desktop-dashboard/src/main.ts`
+- [x] T091 [US2] Lebar `#time-limit-pkg-input` 18rem agar label batas waktu tidak mepet (FR-048) di `code/desktop-dashboard/src/styles.css`
+- [x] T092 [US2] Hapus titik dua dari label jarak jauh di `index.html` dan `preview.html`, dengan kunci terjemahan di `code/desktop-dashboard/src/dom-i18n.ts` dan asersi di `code/desktop-dashboard/src/audit-035-fixes.test.ts` (FR-049)
+- [x] T081 [US2] Beri label terlihat di atas kolom PIN dan konfirmasi di layar kunci tanpa mengubah id, atribut, atau skrip (FR-041) di `code/desktop-dashboard/index.html`, `code/desktop-dashboard/preview.html`, dan `code/desktop-dashboard/src/styles.css`
+- [x] T082 [US2] Beri warna galat pada `lock-error`, `lock-recovery-error`, dan `device-policy-conflict-text` (FR-041) di `code/desktop-dashboard/src/styles.css`
+- [x] T083 [US2] Hapus teks fallback "Belum ada." di `fillReportList` agar `ul:empty::after` menampilkan "Belum ada data." yang dilokalkan (FR-042) di `code/desktop-dashboard/src/main.ts`
+- [x] T084 [US2] Susun baris pairing sebagai tiga kolom dengan lebar tetap, batasi lebar select di label kolom, dan buat empat chip wizard muat satu baris di 960 px (FR-043) di `code/desktop-dashboard/src/styles.css`
+- [x] T085 [US2] Beri label terlihat untuk select perangkat aturan dan kontrol sesi jarak jauh di `code/desktop-dashboard/index.html` dan `code/desktop-dashboard/preview.html` (FR-044)

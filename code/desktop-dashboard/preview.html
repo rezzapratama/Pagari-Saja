@@ -23,8 +23,8 @@
       <form id="lock-form">
         <p id="lock-prompt"></p>
         <p>
-          <input id="lock-passphrase" type="password" autocomplete="current-password" placeholder="PIN atau frasa sandi" aria-label="PIN atau frasa sandi" aria-describedby="lock-error" />
-          <input id="lock-confirm" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi" aria-label="Ulangi frasa sandi" aria-describedby="lock-error" hidden />
+          <label class="field"><span>PIN atau frasa sandi</span><input id="lock-passphrase" type="password" autocomplete="current-password" placeholder="PIN atau frasa sandi" aria-label="PIN atau frasa sandi" aria-describedby="lock-error" /></label>
+          <label class="field"><span>Ulangi frasa sandi</span><input id="lock-confirm" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi" aria-label="Ulangi frasa sandi" aria-describedby="lock-error" hidden /></label>
           <label><input id="lock-reveal" type="checkbox" /> Tampilkan</label>
           <button id="lock-submit" class="primary" type="submit">Buka kunci</button>
         </p>
@@ -247,7 +247,7 @@
           <p id="unpair-text"></p>
           <p>
             <button value="cancel">Batal</button>
-            <button value="confirm">Lepas pasangan</button>
+            <button value="confirm" class="danger">Lepas pasangan</button>
           </p>
         </form>
       </dialog>
@@ -394,12 +394,12 @@
         <summary>Undang orang tua lain</summary>
         <p class="hint">Pilih perangkat anak dan peran. QR memakai tiket di atas, jadi hanya berlaku selama tiket itu berlaku.</p>
         <p>
-          <select id="parent-invite-child" aria-label="Perangkat anak"></select>
-          <select id="parent-invite-role" aria-label="Peran perangkat orang tua">
+          <label class="field"><span>Perangkat anak</span><select id="parent-invite-child" aria-label="Perangkat anak"></select></label>
+          <label class="field"><span>Peran perangkat orang tua</span><select id="parent-invite-role" aria-label="Peran perangkat orang tua">
             <option value="viewer">Penonton</option>
             <option value="admin">Admin</option>
             <option value="owner">Pemilik</option>
-          </select>
+          </select></label>
           <button id="parent-invite-btn" type="button">Tampilkan QR undangan</button>
         </p>
         <div id="parent-invite-qr" class="pairing-qr" role="img" aria-label="Kode QR undangan perangkat orang tua"></div>
@@ -409,26 +409,27 @@
         <p id="parent-grant-status" class="hint" role="status"></p>
         <h3>Terima undangan</h3>
         <p>
-          <input id="invite-uri" placeholder="Tempel URI undangan" aria-label="URI undangan" />
+          <label class="field"><span>URI undangan</span><input id="invite-uri" placeholder="Tempel URI undangan" aria-label="URI undangan" /></label>
           <button id="invite-accept-uri" type="button">Terima URI</button>
         </p>
         <p>
-          <input id="invite-host" placeholder="host" aria-label="Host dashboard" />
-          <input id="invite-port" placeholder="port" aria-label="Port" inputmode="numeric" />
-          <input id="invite-code" placeholder="kode 6 digit" aria-label="Kode pairing" inputmode="numeric" />
+          <label class="field"><span>Host dashboard</span><input id="invite-host" placeholder="host" aria-label="Host dashboard" /></label>
+          <label class="field"><span>Port</span><input id="invite-port" placeholder="port" aria-label="Port" inputmode="numeric" /></label>
+          <label class="field"><span>Kode pairing</span><input id="invite-code" placeholder="kode 6 digit" aria-label="Kode pairing" inputmode="numeric" /></label>
           <button id="invite-accept-manual" type="button">Terima manual</button>
         </p>
         <button id="invite-connect" type="button">Hubungkan ke dashboard pemilik</button>
         <p id="invite-status" class="hint" role="status"></p>
       </details>
       <div id="remote-section" hidden>
-      <p>
-        Path jarak jauh (opsional):
-        <input id="remote-host" placeholder="alamat dasbor (LAN atau Tailscale)" aria-label="Host jarak jauh" size="24" />
+      <div class="remote-fields">
+        <label for="remote-host">Path jarak jauh (opsional)</label>
+        <input id="remote-host" placeholder="alamat dasbor (LAN atau Tailscale)" aria-label="Host jarak jauh" />
+        <label for="remote-key">Kunci auth</label>
         <input id="remote-key" type="password" placeholder="kunci auth" aria-label="Kunci auth jarak jauh" autocomplete="off" />
         <button id="remote-save">Simpan</button>
         <span id="remote-status" role="status"></span>
-      </p>
+      </div>
       </div>
       </details>
 
@@ -446,10 +447,10 @@
         <details id="device-policy-details">
           <summary>Aturan per perangkat</summary>
           <p class="hint">Pilih perangkat, lalu sunting payload aturannya. Aturan ini hanya berlaku untuk perangkat itu. Perangkat tanpa aturan khusus mengikuti aturan bawaan di bawah.</p>
-          <label>Perangkat
+          <label class="field"><span>Perangkat</span>
             <select id="device-policy-select"></select>
           </label>
-          <textarea id="device-policy-json" rows="10" spellcheck="false" aria-label="Payload aturan JSON perangkat"></textarea>
+          <label class="field"><span>Payload aturan JSON perangkat</span><textarea id="device-policy-json" rows="10" spellcheck="false" aria-label="Payload aturan JSON perangkat"></textarea></label>
           <button id="device-policy-load" type="button">Muat</button>
           <button id="device-policy-apply" type="button">Terapkan</button>
           <p id="device-policy-status" class="hint" role="status"></p>
@@ -466,7 +467,7 @@
         Dapatkan peringatan saat salah satu kata atau frasa ini diketik, tampil di layar, atau ada di SMS di ponsel anak. Dicocokkan di ponsel: hanya kata, aplikasi atau nomor SMS, dan waktu yang datang ke sini, bukan teksnya. Hanya kata utuh; huruf besar-kecil dan aksen diabaikan. SMS butuh izin SMS dari agen.
       </p>
       <p>
-        <input id="keyword-input" type="text" placeholder="mis. judi online" aria-label="Kata kunci atau frasa yang dipantau" />
+        <label class="field"><span>Kata kunci atau frasa yang dipantau</span><input id="keyword-input" type="text" placeholder="mis. judi online" aria-label="Kata kunci atau frasa yang dipantau" /></label>
         <button id="keyword-add-btn">Pantau</button>
       </p>
       <ul id="keywords-list"></ul>
@@ -478,7 +479,7 @@
         Tolak panggilan dari nomor tertentu, atau biarkan hanya nomor terdaftar yang berdering. Diterapkan di ponsel setelah aplikasi agen diizinkan menyaring panggilan (tombol di aplikasi agen). Panggilan yang ditolak tampil sebagai "diblokir" di log panggilan. Panggilan keluar, termasuk darurat, tidak pernah disentuh.
       </p>
       <p>
-        <input id="call-blocked-input" type="tel" placeholder="mis. +62 812 3456 7890" aria-label="Nomor telepon yang diblokir" />
+        <label class="field"><span>Nomor telepon yang diblokir</span><input id="call-blocked-input" type="tel" placeholder="mis. +62 812 3456 7890" aria-label="Nomor telepon yang diblokir" /></label>
         <button id="call-block-btn">Blokir</button>
       </p>
       <ul id="call-blocked-list"></ul>
@@ -489,7 +490,7 @@
       </fieldset>
       <p id="call-mode-hint" class="hint"></p>
       <p>
-        <input id="call-allowed-input" type="tel" placeholder="mis. +62 812 3456 7890" aria-label="Nomor telepon yang diizinkan" />
+        <label class="field"><span>Nomor telepon yang diizinkan</span><input id="call-allowed-input" type="tel" placeholder="mis. +62 812 3456 7890" aria-label="Nomor telepon yang diizinkan" /></label>
         <button id="call-allow-btn">Izinkan</button>
       </p>
       <ul id="call-allowed-list"></ul>
@@ -498,14 +499,14 @@
       <h2>Aplikasi diblokir</h2>
       <p class="hint">Aplikasi di daftar ini diblokir total dan tidak dapat diberi pengecualian sementara.</p>
       <p>
-        <input id="block-app-input" type="text" placeholder="mis. com.example.app" aria-label="Package aplikasi yang diblokir" />
+        <label class="field"><span>Package aplikasi yang diblokir</span><input id="block-app-input" type="text" placeholder="mis. com.example.app" aria-label="Package aplikasi yang diblokir" /></label>
         <button id="block-app-add-btn">Blokir</button>
       </p>
       <ul id="blocked-apps-list"></ul>
 
       <h2>Situs web diblokir</h2>
       <p>
-        <input id="block-domain-input" type="text" placeholder="mis. example.com" aria-label="Domain yang diblokir" />
+        <label class="field"><span>Domain yang diblokir</span><input id="block-domain-input" type="text" placeholder="mis. example.com" aria-label="Domain yang diblokir" /></label>
         <button id="block-domain-add-btn">Blokir</button>
       </p>
       <ul id="blocked-domains-list"></ul>
@@ -514,23 +515,23 @@
       <p>
         Blokir satu aplikasi atau kategori utuh. Domainnya ditambahkan ke daftar blokir ponsel saat aturan disinkronkan. Aplikasi kustom hanya tersimpan di dasbor ini sampai Anda mengekspornya.
       </p>
-      <input id="catalog-search" type="search" placeholder="Cari aplikasi" aria-label="Cari aplikasi di katalog" />
+      <label class="field"><span>Cari aplikasi di katalog</span><input id="catalog-search" type="search" placeholder="Cari aplikasi" aria-label="Cari aplikasi di katalog" /></label>
       <div id="app-category-toggles"></div>
       <ul id="app-catalog-list"></ul>
-      <p>
-        <input id="custom-app-id" placeholder="id (mis. aplikasi-saya)" aria-label="ID aplikasi kustom" />
-        <input id="custom-app-name" placeholder="Nama" aria-label="Nama aplikasi kustom" />
-        <select id="custom-app-category" aria-label="Kategori aplikasi"></select>
-        <input id="custom-app-domains" placeholder="example.com, cdn.example.com" size="32" aria-label="Domain aplikasi kustom" />
+      <div class="form-row">
+        <label class="field"><span>ID</span><input id="custom-app-id" placeholder="mis. aplikasi-saya" /></label>
+        <label class="field"><span>Nama</span><input id="custom-app-name" placeholder="Nama aplikasi" /></label>
+        <label class="field"><span>Kategori</span><select id="custom-app-category"></select></label>
+        <label class="field"><span>Domain</span><input id="custom-app-domains" placeholder="example.com, cdn.example.com" size="32" /></label>
         <button id="custom-app-save-btn">Simpan aplikasi</button>
-      </p>
+      </div>
       <details class="advanced">
         <summary>JSON lanjutan</summary>
         <p>
           <button id="app-catalog-export-btn">Ekspor katalog</button>
           <button id="app-catalog-import-btn">Impor katalog</button>
         </p>
-        <textarea id="app-catalog-json" rows="5" cols="80" placeholder="JSON katalog untuk ekspor atau impor" aria-label="JSON katalog"></textarea>
+        <label class="field"><span>JSON katalog</span><textarea id="app-catalog-json" rows="5" cols="80" placeholder="JSON katalog untuk ekspor atau impor" aria-label="JSON katalog"></textarea></label>
       </details>
       <p id="app-catalog-status" role="status"></p>
 
@@ -539,9 +540,9 @@
         Impor daftar domain lokal bergaya hosts atau AdGuard. Hanya aturan domain pemblokiran yang disimpan; baris yang tidak didukung dihitung di pratinjau.
       </p>
       <div class="row">
-        <input id="filter-path" placeholder="/path/ke/daftar.txt" size="40" aria-label="Path file daftar filter" />
-        <input id="filter-name" placeholder="Nama" size="16" aria-label="Nama daftar filter" />
-        <input id="filter-category" placeholder="Kategori (mis. adult)" size="14" aria-label="Kategori daftar filter" />
+        <label class="field"><span>Path file daftar filter</span><input id="filter-path" placeholder="/path/ke/daftar.txt" size="40" aria-label="Path file daftar filter" /></label>
+        <label class="field"><span>Nama daftar filter</span><input id="filter-name" placeholder="Nama" size="16" aria-label="Nama daftar filter" /></label>
+        <label class="field"><span>Kategori daftar filter</span><input id="filter-category" placeholder="Kategori (mis. adult)" size="14" aria-label="Kategori daftar filter" /></label>
         <button id="filter-preview-btn">Pratinjau</button>
         <button id="filter-apply-btn">Impor</button>
       </div>
@@ -555,9 +556,9 @@
         Blokir sebagian besar aplikasi selama jam ini. Aplikasi yang selalu diizinkan tetap berjalan. Waktu memakai jam ponsel anak; rentang yang melewati tengah malam berakhir besoknya.
       </p>
       <p>
-        <input id="downtime-start" type="time" aria-label="Waktu mulai jam blokir" />
+        <label class="field"><span>Waktu mulai jam blokir</span><input id="downtime-start" type="time" aria-label="Waktu mulai jam blokir" /></label>
         sampai
-        <input id="downtime-end" type="time" aria-label="Waktu selesai jam blokir" />
+        <label class="field"><span>Waktu selesai jam blokir</span><input id="downtime-end" type="time" aria-label="Waktu selesai jam blokir" /></label>
         <label><input id="downtime-active" type="checkbox" checked /> Aktif</label>
       </p>
       <p id="downtime-days">
@@ -577,12 +578,12 @@
         Sesi sementara: aplikasi yang dipilih diblokir sampai waktu habis. Ponsel menampilkan sisa waktu dan satu pengingat lima menit sebelum selesai.
       </p>
       <p>
-        <select id="focus-device" aria-label="Perangkat untuk mode fokus"></select>
-        <input id="focus-minutes" type="number" min="5" max="120" value="25" aria-label="Durasi mode fokus (menit)" />
+        <label class="field"><span>Perangkat untuk mode fokus</span><select id="focus-device" aria-label="Perangkat untuk mode fokus"></select></label>
+        <label class="field"><span>Durasi mode fokus (menit)</span><input id="focus-minutes" type="number" min="5" max="120" value="25" aria-label="Durasi mode fokus (menit)" /></label>
         menit
       </p>
       <p>
-        <input id="focus-apps" type="text" size="50" placeholder="mis. com.instagram.android, com.google.android.youtube" aria-label="Aplikasi yang diblokir saat mode fokus" />
+        <label class="field"><span>Aplikasi yang diblokir saat mode fokus</span><input id="focus-apps" type="text" size="50" placeholder="mis. com.instagram.android, com.google.android.youtube" aria-label="Aplikasi yang diblokir saat mode fokus" /></label>
       </p>
       <p>
         <button id="focus-start-btn">Mulai fokus</button>
@@ -590,25 +591,25 @@
       </p>
       <p id="focus-status" class="hint" role="status"></p>
       <p>
-        <input id="always-allowed-input" type="text" placeholder="mis. com.android.dialer" aria-label="Package aplikasi yang selalu diizinkan" />
+        <label class="field"><span>Package aplikasi yang selalu diizinkan</span><input id="always-allowed-input" type="text" placeholder="mis. com.android.dialer" aria-label="Package aplikasi yang selalu diizinkan" /></label>
         <button id="always-allowed-btn">Selalu izinkan</button>
       </p>
       <ul id="always-allowed-list"></ul>
 
       <h2>Batas waktu harian</h2>
       <p>
-        <input id="time-limit-pkg-input" type="text" placeholder="mis. com.instagram.android" aria-label="Package aplikasi untuk batas waktu" />
-        <input id="time-limit-min-input" type="number" min="0" max="1440" step="1" placeholder="menit/hari" aria-label="Batas menit harian" />
+        <label class="field"><span>Package aplikasi untuk batas waktu</span><input id="time-limit-pkg-input" type="text" placeholder="mis. com.instagram.android" aria-label="Package aplikasi untuk batas waktu" /></label>
+        <label class="field"><span>Batas menit harian</span><input id="time-limit-min-input" type="number" min="0" max="1440" step="1" placeholder="menit/hari" aria-label="Batas menit harian" /></label>
         <button id="time-limit-add-btn">Atur batas</button>
       </p>
       <ul id="time-limits-list"></ul>
 
       <h2>Zona lokasi</h2>
       <div class="row">
-        <input id="zone-name-input" type="text" placeholder="nama (mis. Sekolah)" aria-label="Nama zona" />
-        <input id="zone-lat-input" type="number" step="any" placeholder="mis. -6.2000" aria-label="Lintang zona" />
-        <input id="zone-lon-input" type="number" step="any" placeholder="mis. 106.8167" aria-label="Bujur zona" />
-        <input id="zone-radius-input" type="number" min="1" placeholder="radius (m)" aria-label="Radius zona dalam meter" />
+        <label class="field"><span>Nama zona</span><input id="zone-name-input" type="text" placeholder="nama (mis. Sekolah)" aria-label="Nama zona" /></label>
+        <label class="field"><span>Lintang zona</span><input id="zone-lat-input" type="number" step="any" placeholder="mis. -6.2000" aria-label="Lintang zona" /></label>
+        <label class="field"><span>Bujur zona</span><input id="zone-lon-input" type="number" step="any" placeholder="mis. 106.8167" aria-label="Bujur zona" /></label>
+        <label class="field"><span>Radius zona dalam meter</span><input id="zone-radius-input" type="number" min="1" placeholder="radius (m)" aria-label="Radius zona dalam meter" /></label>
         <button id="zone-use-last-btn" type="button">Isi dari lokasi terakhir</button>
         <button id="zone-add-btn">Tambah zona</button>
       </div>
@@ -626,7 +627,7 @@
       <ul id="domain-history-list"></ul>
 
       <h2>Laporan</h2>
-      <p><select id="report-device" aria-label="Perangkat untuk laporan"></select></p>
+      <p><label class="field"><span>Perangkat untuk laporan</span><select id="report-device" aria-label="Perangkat untuk laporan"></select></label></p>
       <h3>Pemakaian aplikasi minggu ini</h3>
       <ul id="report-usage"></ul>
       <h3>Pemakaian data hari ini</h3>
@@ -638,7 +639,7 @@
 
       <h2>Peta lokasi</h2>
       <p>
-        <select id="map-device" aria-label="Perangkat"><option value="">Semua perangkat</option></select>
+        <label class="field"><span>Perangkat</span><select id="map-device" aria-label="Perangkat"><option value="">Semua perangkat</option></select></label>
         <span id="map-permission"></span>
         <button id="map-clear-history">Hapus riwayat</button>
       </p>
@@ -653,7 +654,7 @@
       <p class="hint">Skema posisi relatif, bukan peta jalan.</p>
 
       <h2>Log audit</h2>
-      <input id="audit-filter" type="search" placeholder="Saring log audit" aria-label="Saring log audit" />
+      <label class="field"><span>Saring log audit</span><input id="audit-filter" type="search" placeholder="Saring log audit" aria-label="Saring log audit" /></label>
       <ul id="audit-log-list"></ul>
 
       <h2>Notifikasi</h2>
@@ -671,7 +672,7 @@
         <summary>Pengaturan <span class="stamp" data-stamp="settings"></span></summary>
       <h2>Cadangan</h2>
       <div class="row">
-        <input id="backup-passphrase" type="password" placeholder="frasa sandi cadangan" autocomplete="off" aria-label="Frasa sandi cadangan" />
+        <label class="field"><span>Frasa sandi cadangan</span><input id="backup-passphrase" type="password" placeholder="frasa sandi cadangan" autocomplete="off" aria-label="Frasa sandi cadangan" /></label>
         <button id="backup-export">Ekspor</button>
         <button id="backup-import">Impor</button>
         <span id="backup-status" role="status"></span>
@@ -699,13 +700,13 @@
       <p><button id="remote-consent-btn">Nyalakan</button> <span id="remote-consent-status"></span></p>
       <div id="remote-controls" hidden>
         <div class="row">
-          <select id="remote-device" aria-label="Perangkat untuk sesi"></select>
-          <select id="remote-camera" aria-label="Jenis sesi">
+          <label class="field"><span>Perangkat untuk sesi</span><select id="remote-device" aria-label="Perangkat untuk sesi"></select></label>
+          <label class="field"><span>Jenis sesi</span><select id="remote-camera" aria-label="Jenis sesi">
             <option value="camera_front">Kamera depan</option>
             <option value="camera_back">Kamera belakang</option>
             <option value="microphone">Mikrofon (3 detik)</option>
             <option value="screen">Layar (satu potret)</option>
-          </select>
+          </select></label>
           <button id="remote-start">Mulai sesi</button>
           <button id="remote-stop" class="danger" disabled>Hentikan</button>
         </div>
@@ -724,15 +725,15 @@
 
       <h2>Retensi data</h2>
       <div class="row">
-        <select id="retention-kind" aria-label="Jenis catatan">
+        <label class="field"><span>Jenis catatan</span><select id="retention-kind" aria-label="Jenis catatan">
           <option value="event">Peristiwa</option>
           <option value="domain">Riwayat situs web</option>
           <option value="keyword">Kecocokan kata kunci</option>
           <option value="location">Riwayat lokasi</option>
           <option value="notification_record">Metadata notifikasi</option>
           <option value="data_usage_record">Pemakaian data</option>
-        </select>
-        <input id="retention-days" type="number" min="1" max="3650" value="30" aria-label="Hari retensi" />
+        </select></label>
+        <label class="field"><span>Hari retensi</span><input id="retention-days" type="number" min="1" max="3650" value="30" aria-label="Hari retensi" /></label>
         <button id="retention-save">Simpan</button>
         <button id="retention-prune">Pangkas sekarang</button>
         <span id="retention-status" role="status"></span>
@@ -745,7 +746,7 @@
 
       <h2>Nomor SMS darurat</h2>
       <p>
-        <input id="emergency-contact" type="tel" placeholder="+62 812 3456 7890" aria-label="Nomor SMS darurat" />
+        <label class="field"><span>Nomor SMS darurat</span><input id="emergency-contact" type="tel" placeholder="+62 812 3456 7890" aria-label="Nomor SMS darurat" /></label>
         <button id="emergency-contact-save">Simpan</button>
       </p>
       <p class="hint">Ponsel anak mengirim SMS ke nomor ini saat SOS tidak bisa menjangkau dasbor.</p>
@@ -753,9 +754,9 @@
       <h2>Frasa sandi dasbor</h2>
       <p>Ditanyakan setiap kali dasbor dibuka dan setelah 5 menit tanpa penggunaan.</p>
       <p>
-        <input id="passphrase-current" type="password" autocomplete="current-password" placeholder="frasa sandi saat ini" aria-label="Frasa sandi saat ini" />
-        <input id="passphrase-new" type="password" autocomplete="new-password" placeholder="frasa sandi baru" aria-label="Frasa sandi baru" />
-        <input id="passphrase-repeat" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi baru" aria-label="Ulangi frasa sandi baru" />
+        <label class="field"><span>Frasa sandi saat ini</span><input id="passphrase-current" type="password" autocomplete="current-password" placeholder="frasa sandi saat ini" aria-label="Frasa sandi saat ini" /></label>
+        <label class="field"><span>Frasa sandi baru</span><input id="passphrase-new" type="password" autocomplete="new-password" placeholder="frasa sandi baru" aria-label="Frasa sandi baru" /></label>
+        <label class="field"><span>Ulangi frasa sandi baru</span><input id="passphrase-repeat" type="password" autocomplete="new-password" placeholder="ulangi frasa sandi baru" aria-label="Ulangi frasa sandi baru" /></label>
         <label><input id="passphrase-reveal" type="checkbox" /> Tampilkan</label>
         <button id="passphrase-change-btn">Ubah</button>
       </p>
@@ -772,17 +773,17 @@
 
         <h2 data-i18n="help.reportTitle">Laporkan masalah</h2>
         <div class="row">
-          <select id="report-kind" data-i18n-aria="help.kind">
+          <label class="field"><span>Jenis</span><select id="report-kind" data-i18n-aria="help.kind">
             <option value="bug" data-i18n="help.kind.bug">Bug</option>
             <option value="feature" data-i18n="help.kind.feature">Saran fitur</option>
             <option value="data" data-i18n="help.kind.data">Data salah</option>
             <option value="other" data-i18n="help.kind.other">Lainnya</option>
-          </select>
-          <select id="report-impact" data-i18n-aria="help.impact">
+          </select></label>
+          <label class="field"><span>Dampak</span><select id="report-impact" data-i18n-aria="help.impact">
             <option value="annoying" data-i18n="help.impact.annoying">Mengganggu</option>
             <option value="blocked" data-i18n="help.impact.blocked">Tidak bisa dipakai</option>
             <option value="minor" data-i18n="help.impact.minor">Kecil</option>
-          </select>
+          </select></label>
         </div>
         <p>
           <label for="report-observed" data-i18n="help.observed">Apa terjadi</label>

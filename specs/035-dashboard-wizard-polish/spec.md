@@ -30,8 +30,22 @@
 - Q: Apakah kontras teks tombol "Kembali" di tema gelap dinaikkan? -> A: Ya. Rasio sekarang 4,16:1, minimal 4,5:1 untuk teks normal. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:54 UTC.
 - Q: Apakah grup yang tertutup saat navigasi, "tidak tersedia" tanpa penjelasan, jam tanpa keterangan, dan pesan galat yang ramah masuk spec ini? -> A: Tidak. Masuk spec baru sesudah 035. Di 035 hanya dicatat sebagai di luar cakupan.
 - Q: Apakah daftar fitur dengan tombol Matikan/Nyalakan dirapikan (satu baris per fitur, tombol rata kanan, jarak antarbaris jelas, lebar dibatasi)? -> A: Ya, lewat CSS saja untuk semua daftar yang memakai pola teks lalu tombol. Dikonfirmasi Rezza lewat thread, 2026-12-27 18:56 UTC.
-- Q: Apakah status "aktif" dipisah dari nama fitur? -> A: Diusulkan, belum diputuskan. Perlu perubahan markup di `refreshCapabilities` (`main.ts`), jadi dilaporkan dulu. Tidak dikerjakan di tahap ini.
+- Q: Apakah status "aktif" dipisah dari nama fitur menjadi kolom Fitur, Status, Tindakan? -> A: Ya. Perubahan markup saja di `refreshCapabilities` (`main.ts`): nama, status, dan tombol jadi elemen sendiri. Logika, perintah, dan teks tombol tidak berubah. Dikonfirmasi Rezza lewat koordinator, 2026-12-27 18:59 UTC.
+- Q: Berapa ukuran tombol di dalam baris daftar? -> A: Kotak 32 px, lebar seragam, sudut sebanding. Area klik tetap 44 px karena DESIGN.md mewajibkan target sentuh 44 px. Dikonfirmasi Rezza lewat koordinator, 2026-12-27 18:58 UTC.
 - Q: Apakah pesan galat pratinjau (data contoh) dilengkapi? -> A: Ya. Hanya `src/dev/mock-invoke.ts`. Aplikasi sungguhan tidak berubah.
+- Q: Apakah kolom "alamat dasbor" dan "kunci auth" diberi jarak (0 px sekarang)? -> A: Ya, minimal 12 px antarbaris. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah jarak antarkontrol yang sebaris (4 px sekarang) dinaikkan? -> A: Ya, 8 px sebaris dan 12 px antarbaris. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah kolom "kunci auth" diberi label di atas kolom? -> A: Ya. Label sejajar kiri dengan label lain. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah garis kontrol biasa (input, select, textarea, tombol biasa, chip) diseragamkan ke satu token? -> A: Ya. Tombol bahaya boleh tetap merah sebagai pembeda, asal kontrasnya minimal 3:1. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah garis kartu status di tema gelap diperbaiki? -> A: Ya. Hanya garisnya yang diubah, bentuk kartu tetap. Kontras minimal 3:1. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah tinggi textarea yang berbeda-beda (178, 98, 66, 50 px) diseragamkan? -> A: Belum diputuskan. Tidak masuk FR 035 sampai Rezza memutuskan.
+- Q: Apakah tombol konfirmasi aksi destruktif (dialog "Lepas pasangan") dibedakan dari "Batal"? -> A: Ya. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah lebar daftar fitur mengikuti lebar kotak penuh? -> A: Ya. Tombol tetap rata kanan dan tidak terputus dari nama fitur. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah menu lipat di Koneksi disamakan ketebalan hurufnya dan jaraknya dirapatkan? -> A: Ya. Dikonfirmasi Rezza lewat thread, 2026-12-27 19:09 UTC.
+- Q: Apakah daftar fitur tetap lebar penuh dan diberi garis pemisah antarbaris? -> A: Ya. Pemisah dipakai karena jarak nama ke tombol 750 sampai 920 px di 1440 px. Pilihan pelaksana, dicatat dari catatan koordinator 2026-12-27 19:15 UTC.
+- Q: Apakah formulir katalog aplikasi dirapikan (baris kedua menempel dan menjorok, JSON lanjutan menempel, kolom ID, Nama, dan Domain tanpa label)? -> A: Ya. Penyebab: aturan jarak sebaris dari perbaikan sebelumnya ikut menjorokkan kontrol pertama baris baru. Perbaikan di tingkat formulir (FR-030 sampai FR-032). Dicatat dari permintaan Rezza dan catatan koordinator 2026-12-27 19:20 UTC.
+- Q: Apakah audit menyeluruh diulang dengan pengukuran program dan tangkapan layar di semua grup? -> A: Ya (FR-033). Dicatat dari catatan koordinator 2026-12-27 19:20 UTC.
+- Q: Apakah textarea dibuat satu tinggi dasar, dan kartu status yang 64 px ikut diseragamkan? -> A: Textarea ya, 72 px, editor JSON tetap lebih tinggi (pilihan pelaksana, FR-029). Kartu status tidak diubah, karena bentuknya keputusan sebelumnya. Dicatat dari catatan koordinator 2026-12-27 19:15 UTC.
 
 ## Inventaris Komponen Awal
 
@@ -158,6 +172,36 @@ Pengembang membuka halaman pratinjau lokal saat sesi pengembangan. Dashboard dan
 - **FR-017**: Teks tombol "Kembali" di tema gelap MUST memiliki kontras minimal 4,5:1 terhadap latar, dan MUST diperbarui di `DESIGN.md` bila memakai token.
 - **FR-019**: Daftar yang berisi teks status lalu tombol (misalnya daftar fitur Matikan/Nyalakan) MUST tampil satu baris per item, tombol rata kanan dalam satu kolom, jarak antarbaris jelas, dan lebar daftar dibatasi. Pola yang sama MUST dipakai di semua daftar serupa. Fungsi tombol tidak berubah.
 - **FR-018**: Pesan galat di pratinjau pengembangan MUST tidak tampil sebagai teks teknis karena data contoh yang kurang. Ini hanya berlaku untuk berkas mock pratinjau.
+- **FR-020**: Garis tepi kolom isian, dropdown, textarea, dan tombol biasa MUST memakai satu token `--color-control-border` di tema terang dan gelap. Tombol bahaya boleh tetap merah, dengan kontras minimal 3:1 terhadap latar.
+- **FR-021**: Garis tepi kartu status di tema gelap MUST memiliki kontras minimal 3:1 terhadap latar. Bentuk kartu tidak berubah.
+- **FR-022**: Kontrol yang sebaris MUST berjarak 8 px. Kontrol yang bertumpuk MUST berjarak 12 px, termasuk kolom "alamat dasbor" di atas "kunci auth".
+- **FR-023**: Kolom "kunci auth" MUST memiliki label di atas kolom, sejajar kiri dengan label "Path jarak jauh (opsional)".
+- **FR-024**: Tombol konfirmasi aksi yang menghapus data MUST tampak berbeda dari tombol "Batal", dengan kontras minimal 3:1. Contohnya dialog "Lepas pasangan".
+- **FR-025**: Daftar fitur Matikan/Nyalakan MUST memakai lebar penuh kotak grup. Tombol tetap rata kanan dan tidak terputus dari nama fitur, diukur pada 960 px dan 1280 px.
+- **FR-026**: Menu lipat di grup Koneksi MUST memakai ketebalan judul yang sama, dengan jarak visual antarmenu yang dirapatkan. Jarak diukur dari teks ke teks, bukan dari tinggi baris.
+- **FR-027**: Tombol di dalam baris daftar (Matikan/Nyalakan) MUST berupa kotak 32 px dengan lebar seragam dan sudut sebanding. Area klik MUST tetap 44 px, karena DESIGN.md mewajibkan target sentuh 44 px.
+- **FR-028**: Daftar fitur MUST memakai tiga kolom terpisah, Fitur, Status, dan Tindakan. Status tidak lagi menempel pada nama fitur. Logika, perintah, dan teks tombol tidak berubah.
+- **FR-030**: Kontrol dalam satu formulir MUST memakai jarak yang sama untuk sebaris (8 px) dan antarbaris (12 px), termasuk saat kontrol turun baris. Jarak dan perataan MUST diatur oleh wadah (flex wrap dengan gap), bukan margin per kontrol. Kontrol pertama di baris baru MUST rata kiri dengan baris di atasnya.
+- **FR-031**: Setiap kontrol yang terlihat di semua grup (Perangkat, Koneksi, Permintaan, Aturan, Aktivitas, Pengaturan, Bantuan) MUST memiliki label yang terlihat di atas kontrol, termasuk formulir aplikasi kustom, undangan orang tua, kata kunci, blokir nomor, daftar blokir, filter, jam blokir, mode fokus, batas waktu, zona lokasi, dan saring log. Placeholder bukan label.
+- **FR-034**: Keadaan kosong MUST memakai satu pola: teks "Belum ada data." dalam huruf miring, tanpa bullet, di semua daftar dan bagian. Pola gaya ini berlaku juga untuk "Belum ada peristiwa zona" dan "Tidak ada permintaan tertunda", dengan teks khususnya tetap. Teks generik "Belum ada." tidak lagi dipakai dan digantikan oleh FR-042.
+- **FR-035**: Kategori aplikasi (checkbox sosial, video, game, pesan, edukasi, lainnya) MUST memiliki jarak yang jelas antara kotak dan label, dan antar item.
+- **FR-036**: Textarea JSON dan tombol Ekspor/Impor di "JSON lanjutan" MUST memakai tepi kiri yang sama. Isi di dalam kotak MUST tidak menyisakan ruang kosong di bawah teks ringkasan.
+- **FR-037**: Peta lokasi kosong MUST tidak menampilkan area gelap kosong yang lebih tinggi dari isinya. Ukurannya mengikuti keadaan kosong atau data.
+- **FR-038**: Placeholder MUST tidak terpotong di lebar kolom yang didukung (960 sampai lebar layar pengguna).
+- **FR-039**: Ringkasan menu lipat bersarang (Panggilan, SMS, Kontak, Upaya diblokir) MUST memakai jarak ringkasan ke isi yang sama dengan grup lain, tanpa ruang kosong berlebih.
+- **FR-040**: Pemeriksaan MUST dilakukan setelah perbaikan lewat gambar dan ukuran untuk semua grup, dialog, langkah wizard, layar kunci, dan keadaan galat, di lebar 960 px sampai lebar layar pengguna, tema terang dan gelap.
+- **FR-041**: Layar kunci MUST menampilkan label terlihat di atas kolom PIN atau frasa sandi. Id, atribut, dan skrip mekanisme kunci tetap tidak berubah (FR-010). Galat kunci (`lock-error`, `lock-recovery-error`) dan pesan konflik kebijakan perangkat (`device-policy-conflict-text`) MUST memakai warna galat, bukan teks biasa.
+- **FR-042** (pilihan pelaksana, pelengkap FR-034 untuk teks generik): Daftar kosong yang memakai teks generik MUST menampilkan "Belum ada data." dari CSS `ul:empty::after`, yang sudah punya terjemahan Inggris dan Melayu. Tidak ada kunci i18n baru. Jalur `li.empty` hanya dipakai untuk pesan kosong yang punya teks khusus sendiri.
+- **FR-043**: Baris "Alamat" dan "Kode" pada pemasangan MUST memakai tiga kolom (label, nilai, tombol Salin) sehingga tombol rata kanan. Select di dalam label kolom MUST tidak melebar penuh. Empat chip langkah wizard MUST muat dalam satu baris di 960 px.
+- **FR-044**: Kontrol yang masih tanpa label terlihat di Aturan (select perangkat aturan), Koneksi (select perangkat dan jenis sesi jarak jauh) MUST diberi label terlihat, sesuai FR-031. Label ini hanya tampilan.
+- **FR-045**: Setiap baris formulir MUST rata bawah: tepi atas dan bawah semua kolom, select, dan tombol di baris yang sama sama (toleransi 1 px), jarak antaritem sama, label tepat di atas kolomnya, dan tepi kiri setiap baris bungkus sama. Placeholder MUST muat di lebar kolomnya di 960 sampai 1.920 px. Pengukuran untuk FR-045 dilakukan dengan skrip yang membandingkan kotak elemen, bukan `scrollWidth`.
+- **FR-046**: Ringkasan "JSON lanjutan" MUST menjaga penanda segitiga di dalam kotak, dengan tinggi yang mengikuti teks. Tidak boleh ada ruang kosong di bawah teks (`min-height` bawaan tidak boleh menambah tinggi).
+- **FR-047**: Select "Perangkat untuk mode fokus" MUST menampilkan opsi nonaktif "Belum ada perangkat" saat belum ada perangkat terpasang, bukan select kosong. Teks ini hanya tampilan; logika `refreshFocus` tidak berubah.
+- **FR-048**: Kontrol "Package aplikasi untuk batas waktu" MUST cukup lebar (`#time-limit-pkg-input` 18rem) agar label tidak mepet label di sebelahnya. Celah antarkolom tetap 8 px.
+- **FR-049**: Label formulir MUST tanpa titik dua di akhir. "Path jarak jauh (opsional)" dan "Kunci auth" disamakan dengan label lain. Kunci terjemahan di `dom-i18n.ts` ikut diubah.
+- **FR-032**: Ringkasan menu lipat "JSON lanjutan" MUST memberi jarak minimal 12 px antara segitiga dan tepi kotak, dan MUST tidak menyisakan ruang kosong di bawah teksnya.
+- **FR-033**: Audit menyeluruh MUST diukur secara program dan dilihat lewat tangkapan layar. Semua grup dan menu lipat dibuka, di lebar dari 960 px sampai lebar layar pengguna, tema terang dan gelap. Hasil sebelum dan sesudah MUST dilaporkan.
+- **FR-029** (pilihan pelaksana, bukan keputusan Rezza): Textarea MUST memakai tinggi dasar 72 px (4,5 rem). Editor JSON (aturan perangkat dan katalog) tetap lebih tinggi lewat `rows`, karena isinya memang panjang. Kartu status tidak diubah bentuknya. Pilihan ini bisa diubah setelah Rezza melihat hasilnya.
 
 ### Key Entities
 
