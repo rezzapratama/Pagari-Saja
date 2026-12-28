@@ -24,6 +24,18 @@ class ReportActivityTest {
     private fun launchReport(): ActivityScenario<ReportActivity> =
         ActivityScenario.launch(ReportActivity::class.java)
 
+    private fun waitLoaded(scenario: ActivityScenario<ReportActivity>) {
+        val deadline = System.currentTimeMillis() + 3000
+        while (System.currentTimeMillis() < deadline) {
+            var ready = false
+            scenario.onActivity {
+                ready = it.findViewById<View>(R.id.report_diagnostics).visibility == View.VISIBLE
+            }
+            if (ready) return
+            Thread.sleep(25)
+        }
+    }
+
     private fun findCheckBox(root: View, text: String): CheckBox? {
         if (root is CheckBox && root.text.toString() == text) return root
         if (root is ViewGroup) {
@@ -37,6 +49,7 @@ class ReportActivityTest {
     @Test
     fun unchecking_diagnostic_after_preview_invalidates_stale_report() {
         launchReport().use { scenario ->
+            waitLoaded(scenario)
             scenario.onActivity { activity ->
                 val observed = activity.findViewById<EditText>(R.id.report_observed)
                 val expected = activity.findViewById<EditText>(R.id.report_expected)
@@ -78,6 +91,7 @@ class ReportActivityTest {
     @Test
     fun rotation_keeps_unchecked_diagnostic_and_invalidates_preview() {
         launchReport().use { scenario ->
+            waitLoaded(scenario)
             scenario.onActivity { activity ->
                 val observed = activity.findViewById<EditText>(R.id.report_observed)
                 val expected = activity.findViewById<EditText>(R.id.report_expected)
@@ -97,6 +111,7 @@ class ReportActivityTest {
             }
 
             scenario.recreate()
+            waitLoaded(scenario)
 
             scenario.onActivity { activity ->
                 val item = Diagnostics.collect(activity).first { it.key == DiagnosticKey.DEVICE_MODEL }
@@ -118,6 +133,7 @@ class ReportActivityTest {
     @Test
     fun diagnostics_help_is_visible_and_checkboxes_have_touch_target() {
         launchReport().use { scenario ->
+            waitLoaded(scenario)
             scenario.onActivity { activity ->
                 val help = activity.findViewById<TextView>(R.id.report_diagnostics_help)
                 assertNotNull("bantuan diagnostik harus ada", help)

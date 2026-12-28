@@ -54,7 +54,9 @@ class AboutActivity : PagariActivity() {
 
         column.addView(PagariViews.section(this, getString(R.string.section_help)))
         column.addView(PagariViews.card(this).apply {
-            addView(PagariViews.row(this@AboutActivity, getString(R.string.help_report)) {
+            addView(PagariViews.row(this@AboutActivity, getString(R.string.help_report),
+                iconRes = R.drawable.ic_about_report,
+                iconTintRes = R.color.pagari_icon_active) {
                 startActivity(Intent(this@AboutActivity, ReportActivity::class.java))
                 navigateFade()
             })
@@ -63,11 +65,15 @@ class AboutActivity : PagariActivity() {
                 this@AboutActivity,
                 getString(R.string.help_support),
                 getString(R.string.support_email),
+                iconRes = R.drawable.ic_about_support,
+                iconTintRes = R.color.pagari_icon_active,
             ) { emailSupport() })
             addView(PagariViews.divider(this@AboutActivity))
             addView(PagariViews.row(
                 this@AboutActivity,
                 getString(R.string.help_privacy),
+                iconRes = R.drawable.ic_about_privacy,
+                iconTintRes = R.color.pagari_icon_active,
             ) { showPrivacy() })
         })
 
@@ -77,6 +83,8 @@ class AboutActivity : PagariActivity() {
                 this@AboutActivity,
                 getString(R.string.help_language),
                 languageLabel(),
+                iconRes = R.drawable.ic_about_language,
+                iconTintRes = R.color.pagari_icon_active,
             ) { showLanguageSheet() })
         })
 

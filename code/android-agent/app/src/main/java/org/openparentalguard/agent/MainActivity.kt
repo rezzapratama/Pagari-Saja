@@ -41,6 +41,7 @@ import org.openparentalguard.agent.permission.PermissionCatalog
 import uniffi.opg_core.HealthOverall
 import uniffi.opg_core.PairPurpose
 import uniffi.opg_core.PairUriException
+import uniffi.opg_core.PermissionState
 import uniffi.opg_core.PermissionStatus
 import uniffi.opg_core.overall as opgOverall
 import org.openparentalguard.agent.service.SyncForegroundService
@@ -51,9 +52,15 @@ import org.openparentalguard.agent.ui.DonationLinks
 import org.openparentalguard.agent.ui.LanguageStore
 import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
+import org.openparentalguard.agent.ui.PagariSkeleton
+import org.openparentalguard.agent.ui.OptimisticState
+import org.openparentalguard.agent.ui.PagariOptimistic
+import org.openparentalguard.agent.ui.ConflictResolution
+import org.openparentalguard.agent.ui.showConflictDialog
 import org.openparentalguard.agent.ui.enterContent
 import org.openparentalguard.agent.ui.animationsEnabled
-import org.openparentalguard.agent.ui.navigateFade
+import org.openparentalguard.agent.ui.navigateSlide
+import org.openparentalguard.agent.ui.exitContent
 import org.openparentalguard.agent.ui.showLanguageSheet
 import org.openparentalguard.agent.ui.ReportActivity
 import org.openparentalguard.agent.sync.RemoteKeyStore
@@ -83,6 +90,9 @@ class MainActivity : PagariActivity() {
     private lateinit var advancedRow: LinearLayout
     private lateinit var lanFields: LinearLayout
     private lateinit var permissionSummary: LinearLayout
+    private lateinit var sosButton: Button
+    private var lastPermissionSummary: String? = null
+    private var permissionLoadGeneration = 0
     private val statusGate = AnnouncementGate()
     private var lanExpanded = false
 
@@ -138,7 +148,7 @@ class MainActivity : PagariActivity() {
             text = getString(R.string.pair_scan_qr)
             setOnClickListener {
                 startActivityForResult(Intent(this@MainActivity, QrScannerActivity::class.java), REQ_SCAN)
-                navigateFade()
+                navigateSlide()
             }
         }
         val pairButton = Button(this)
@@ -218,7 +228,7 @@ class MainActivity : PagariActivity() {
             }
         }
 
-        val sosButton = Button(this).apply {
+        sosButton = Button(this).apply {
             text = getString(R.string.perm_sos)
             setOnClickListener { confirmSos() }
         }
@@ -299,7 +309,9 @@ class MainActivity : PagariActivity() {
                     addView(codeInput)
                     addView(fieldLabel(getString(R.string.pair_device_name_hint), nameInput))
                     addView(nameInput)
-                    advancedRow = PagariViews.row(this@MainActivity, getString(R.string.pair_advanced)) {
+                    advancedRow = PagariViews.row(this@MainActivity, getString(R.string.pair_advanced),
+                        iconRes = R.drawable.ic_menu_advanced,
+                        iconTintRes = R.color.pagari_icon_active) {
                         applyLanPanel(!lanExpanded)
                         if (lanExpanded) hostInput.requestFocus()
                     }
@@ -310,7 +322,9 @@ class MainActivity : PagariActivity() {
                     addView(scanButton, matchWidth().apply { topMargin = gap })
                     addView(pairButton, matchWidth().apply { topMargin = gap; bottomMargin = gap })
                     addView(PagariViews.divider(this@MainActivity))
-                    addView(PagariViews.row(this@MainActivity, getString(R.string.pair_guide_title)) {
+                    addView(PagariViews.row(this@MainActivity, getString(R.string.pair_guide_title),
+                        iconRes = R.drawable.ic_menu_pairing,
+                        iconTintRes = R.color.pagari_icon_active) {
                         showPairGuideDialog()
                     })
                 })
@@ -323,6 +337,11 @@ class MainActivity : PagariActivity() {
                 })
                 addView(PagariViews.section(this@MainActivity, getString(R.string.section_actions)))
                 addView(PagariViews.card(this@MainActivity).apply {
+                    addView(PagariViews.icon(this@MainActivity, R.drawable.ic_menu_sos, getString(R.string.icon_desc_sos), R.color.pagari_icon_active).apply {
+                        // Dekoratif: tombol SOS di bawahnya sudah punya label yang sama.
+                        contentDescription = null
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    })
                     addView(sosButton, matchWidth().apply {
                         topMargin = gap
                         bottomMargin = gap
@@ -339,11 +358,17 @@ class MainActivity : PagariActivity() {
             )
         }
         setContentView(root)
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isFinishing) return
+                findViewById<View>(android.R.id.content)?.exitContent { finish() }
+            }
+        })
         content.enterContent()
         applyEdgeToEdgeInsets(root)
         if (savedInstanceState == null && PermissionActivity.shouldShow(this)) {
             startActivity(Intent(this, PermissionActivity::class.java))
-            navigateFade()
+            navigateSlide()
         }
     }
 
@@ -380,7 +405,7 @@ class MainActivity : PagariActivity() {
         } else {
             renderPairState("", getString(R.string.pair_not_paired), R.color.pagari_text)
         }
-        renderPermissionSummary()
+        loadPermissionSummary()
     }
 
     /** Satu keadaan pairing: simbol, kata, dan warna. Bukan warna saja. */
@@ -458,12 +483,12 @@ class MainActivity : PagariActivity() {
                 1 -> showLanguageSheet()
                 2 -> {
                     startActivity(Intent(this, ReportActivity::class.java))
-                    navigateFade()
+                    navigateSlide()
                 }
                 3 -> showDonationDialog()
                 4 -> {
                     startActivity(Intent(this, AboutActivity::class.java))
-                    navigateFade()
+                    navigateSlide()
                 }
                 else -> return@setOnMenuItemClickListener false
             }
@@ -478,33 +503,86 @@ class MainActivity : PagariActivity() {
             .setMessage(R.string.pair_guide_body)
             .setPositiveButton(R.string.pair_guide_scan) { _, _ ->
                 startActivityForResult(Intent(this, QrScannerActivity::class.java), REQ_SCAN)
-                navigateFade()
+                navigateSlide()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
     /** Satu baris status izin, dengan tautan ke layar Izin lengkap. */
-    private fun renderPermissionSummary() {
+    private fun loadPermissionSummary() {
         if (!::permissionSummary.isInitialized) return
-        val states = PermissionCatalog(AndroidPermissionStatusReader(this)).states()
+        val generation = ++permissionLoadGeneration
+        permissionSummary.removeAllViews()
+        val skeleton = PagariSkeleton.container(this, 2)
+        permissionSummary.addView(skeleton)
+        PagariSkeleton.withTimeout(skeleton) {
+            if (generation == permissionLoadGeneration) renderPermissionSummaryError()
+        }
+        Thread {
+            val result = runCatching {
+                PermissionCatalog(AndroidPermissionStatusReader(this)).states()
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (generation != permissionLoadGeneration) return@runOnUiThread
+                PagariSkeleton.hide(skeleton)
+                result.fold(
+                    onSuccess = { states -> renderPermissionSummary(states) },
+                    onFailure = { renderPermissionSummaryError() },
+                )
+            }
+        }.start()
+    }
+
+    private fun renderPermissionSummaryError() {
+        if (!::permissionSummary.isInitialized) return
+        permissionSummary.removeAllViews()
+        permissionSummary.addView(TextView(this).apply {
+            id = R.id.permission_summary_error
+            text = getString(R.string.perm_summary_failed)
+            setTextAppearance(R.style.Pagari_Text_Hint)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.pagari_negative_text))
+        })
+    }
+
+    private fun renderPermissionSummary(states: List<PermissionState>, allowConflictPrompt: Boolean = true) {
+        if (!::permissionSummary.isInitialized) return
         val overall = opgOverall(states)
         val active = states.count { it.status == PermissionStatus.ACTIVE }
         val limited = overall != HealthOverall.COMPLETE
+        val summaryText = getString(
+            if (limited) R.string.perm_limited_summary else R.string.perm_progress,
+            active,
+            states.size,
+        )
+        val previous = lastPermissionSummary
+        if (allowConflictPrompt && previous != null && previous != summaryText &&
+            PagariOptimistic.handleConflict(previous, summaryText) == ConflictResolution.ASK_USER
+        ) {
+            lastPermissionSummary = summaryText
+            showConflictDialog(
+                this,
+                getString(R.string.conflict_keep_local),
+                getString(R.string.conflict_use_latest),
+            ) { useLatest ->
+                lastPermissionSummary = if (useLatest) summaryText else previous
+                renderPermissionSummary(states, allowConflictPrompt = false)
+            }
+            return
+        }
+        lastPermissionSummary = summaryText
         permissionSummary.removeAllViews()
         permissionSummary.addView(
             PagariViews.row(
                 this,
                 getString(R.string.perm_health),
-                summary = getString(
-                    if (limited) R.string.perm_limited_summary else R.string.perm_progress,
-                    active,
-                    states.size,
-                ),
+                summary = summaryText,
+                iconRes = R.drawable.ic_menu_permissions,
                 statusColorRes = if (limited) R.color.pagari_negative else R.color.pagari_positive_deep,
                 onClick = {
                     startActivity(Intent(this, PermissionActivity::class.java))
-                    navigateFade()
+                    navigateSlide()
                 },
             ),
         )
@@ -563,18 +641,48 @@ class MainActivity : PagariActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.perm_sos)
             .setMessage(R.string.sos_confirm)
-            .setPositiveButton(R.string.sos_send) { _, _ -> sendSos() }
+            .setPositiveButton(R.string.sos_send) { _, _ -> startOptimisticSos() }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    /** Optimistic UI: respons visual segera ≤ 100 ms sebelum sistem memproses. */
+    private fun startOptimisticSos() {
+        if (PagariOptimistic.currentState() == OptimisticState.PENDING) return
+        PagariOptimistic.begin(
+            immediateAction = {
+                sosButton.text = getString(R.string.sos_sending)
+                sosButton.isEnabled = false
+            },
+            onConfirmed = {
+                sosButton.text = getString(R.string.sos_sent)
+                sosButton.isEnabled = true
+            },
+            onRollback = {
+                sosButton.text = getString(R.string.perm_sos)
+                sosButton.isEnabled = true
+                val message = PagariOptimistic.getErrorMessage()
+                if (!message.isNullOrEmpty()) {
+                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                }
+            },
+        )
+        sendSos()
     }
 
     /** SOS reaches the dashboard over the sync channel; SMS is the fallback. */
     private fun sendSos() {
         if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.SEND_SMS), REQ_SMS)
+            PagariOptimistic.fail(getString(R.string.sos_permission_needed))
             return
         }
         val queued = SosSender.press(this)
+        if (queued) {
+            PagariOptimistic.confirm()
+        } else {
+            PagariOptimistic.fail(getString(R.string.sos_already))
+        }
         Toast.makeText(
             this,
             if (queued) getString(R.string.sos_queued) else getString(R.string.sos_already),
@@ -609,7 +717,13 @@ class MainActivity : PagariActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val allGranted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
-        if (requestCode == REQ_SMS && allGranted) sendSos()
+        if (requestCode == REQ_SMS) {
+            if (allGranted) {
+                startOptimisticSos()
+            } else {
+                Toast.makeText(this, getString(R.string.sos_permission_needed), Toast.LENGTH_SHORT).show()
+            }
+        }
         if (requestCode == REQ_NOTICE && allGranted) SyncForegroundService.showNotice(this)
     }
 }

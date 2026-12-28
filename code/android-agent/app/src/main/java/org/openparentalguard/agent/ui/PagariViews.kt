@@ -61,6 +61,26 @@ object PagariViews {
             )
         }
 
+    /** Ikon menu 24 dp dengan tint dari warna tema dan contentDescription wajib. */
+    fun icon(
+        context: Context,
+        iconRes: Int,
+        contentDescription: String,
+        tintRes: Int,
+    ): ImageView =
+        ImageView(context).apply {
+            val effectiveIcon = if (iconRes == 0) R.drawable.ic_menu_generic else iconRes
+            setImageResource(effectiveIcon)
+            val tint = ContextCompat.getColor(context, tintRes)
+            setColorFilter(tint)
+            this.contentDescription = if (contentDescription.isNotEmpty()) contentDescription else context.getString(R.string.icon_desc_fallback)
+            scaleType = ImageView.ScaleType.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                context.resources.getDimensionPixelSize(R.dimen.icon_menu),
+                context.resources.getDimensionPixelSize(R.dimen.icon_menu),
+            )
+        }
+
     /** Toolbar bersama: ikon kembali 48 dp dengan ripple, lalu judul satu baris. */
     fun toolbar(activity: Activity, title: String): LinearLayout =
         LinearLayout(activity).apply {
@@ -83,8 +103,11 @@ object PagariViews {
                 )
                 setBackgroundResource(out.resourceId)
                 setOnClickListener {
-                    activity.finish()
-                    activity.navigateFade()
+                    if (activity.isFinishing) return@setOnClickListener
+                    activity.navigateSlideDebounced()
+                    activity.findViewById<View>(android.R.id.content)?.exitContent {
+                        activity.finish()
+                    }
                 }
             }, LinearLayout.LayoutParams(target, target))
             addView(TextView(activity).apply {
@@ -128,6 +151,8 @@ object PagariViews {
         context: Context,
         title: String,
         summary: String? = null,
+        iconRes: Int? = null,
+        iconTintRes: Int? = null,
         statusColorRes: Int? = null,
         statusDescription: String? = null,
         onClick: (() -> Unit)? = null,
@@ -139,6 +164,17 @@ object PagariViews {
             isFocusable = onClick != null
             minimumHeight = context.resources.getDimensionPixelSize(R.dimen.touch_target)
             setPadding(0, dp(context, 14), 0, dp(context, 14))
+            if (iconRes != null) {
+                addView(icon(context, iconRes, statusDescription.orEmpty(), iconTintRes ?: statusColorRes ?: R.color.pagari_icon_active).apply {
+                    // Ikon dekoratif di baris yang dapat diklik; baris sendiri membaca rowDescription.
+                    if (onClick != null) {
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    }
+                }, LinearLayout.LayoutParams(
+                    context.resources.getDimensionPixelSize(R.dimen.icon_menu),
+                    context.resources.getDimensionPixelSize(R.dimen.icon_menu),
+                ).apply { marginEnd = dp(context, 8) })
+            }
             val labels = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
