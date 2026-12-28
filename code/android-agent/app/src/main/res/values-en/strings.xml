@@ -244,6 +244,7 @@
     <!-- Optimistic UI -->
     <string name="sos_sending">Sending SOS…</string>
     <string name="sos_sent">SOS sent</string>
+    <string name="sos_queued_state">SOS queued</string>
     <string name="sos_permission_needed">SMS permission is needed to send SOS</string>
     <string name="action_saving">Saving…</string>
     <string name="action_failed">Failed. Try again.</string>

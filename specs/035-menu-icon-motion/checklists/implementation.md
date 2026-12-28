@@ -7,7 +7,8 @@
 | Item | Status | Bukti |
 |---|---|---|
 | T001 baseline JVM tests | PASS | `files=31 tests=186 failures=0 errors=0 skipped=0` sebelum implementasi |
-| T044 test JVM final | PASS | `./gradlew testDebugUnitTest --console=plain` → `files=34 tests=201 failures=0 errors=0 skipped=0` (termasuk uji waktu respons ≤ 100 ms) |
+| T044 test JVM final | PASS | `./gradlew testDebugUnitTest --console=plain` → `files=34 tests=201 failures=0 errors=0 skipped=0` |
+| SC-005 respons visual ≤ 100 ms | PARTIAL | Immediate action dieksekusi sinkron dalam uji JVM; pengukuran frame-visible (click-to-draw) belum ada dan diverifikasi manual |
 | T044 assembleDebug | PASS | `./gradlew assembleDebug --console=plain` → `BUILD SUCCESSFUL` |
 | T044 string parity | PASS | `bash ../scripts/check-strings-parity.sh` → `OK: semua bahasa memuat kunci yang sama` |
 | T045 install APK API 37 | PASS | `adb install -r app-debug.apk` → `Success` |
@@ -55,4 +56,4 @@
 - G4: uji fallback `contentDescription` dan ikon dekoratif ditambah di `MenuIconTest`.
 - G5: animasi exit dipakai pada tombol kembali utama dan `BlockActivity` (tombol beranda dan back).
 
-- V2: uji `visual_response_appears_within_100ms` ditambahkan di `OptimisticUiStateTest.kt`; total 201 test JVM lulus.
+- V2: bukti waktu visual ≤ 100 ms dibatasi pada uji sinkron `OptimisticUiStateTest.kt`; pengukuran frame-visible ditandai PARTIAL dan verifikasi manual ada di quickstart.

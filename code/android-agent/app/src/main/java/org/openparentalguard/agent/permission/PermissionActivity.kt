@@ -164,7 +164,8 @@ class PermissionActivity : PagariActivity() {
                             },
                         )
                         openScreen(next.id)
-                        PagariOptimistic.confirm()
+                        // Beri satu frame agar status "Menyimpan…" sempat tampil sebelum dipulihkan.
+                        postDelayed({ PagariOptimistic.confirm() }, 120L)
                     }
                 },
                 LinearLayout.LayoutParams(

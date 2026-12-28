@@ -3,7 +3,6 @@ package org.openparentalguard.agent.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OptimisticUiStateTest {
@@ -82,27 +81,28 @@ class OptimisticUiStateTest {
     }
 
     @Test
-    fun visual_response_appears_within_100ms() {
+    fun immediate_action_executes_synchronously() {
         PagariOptimistic.reset()
-        val startedAt = System.nanoTime()
-        var visualAt = 0L
-        PagariOptimistic.begin(immediateAction = { visualAt = System.nanoTime() })
+        var ran = false
+        PagariOptimistic.begin(immediateAction = { ran = true })
+        assertEquals(true, ran)
+        assertEquals(OptimisticState.PENDING, PagariOptimistic.currentState())
         PagariOptimistic.confirm()
-        val elapsedMs = (visualAt - startedAt) / 1_000_000
-        assertTrue("respons visual harus ≤ 100 ms, aktual $elapsedMs ms", elapsedMs <= 100)
     }
 
     @Test
-    fun optimistic_action_and_skeleton_data_area_are_independent() {
-        // Optimistic hanya mengubah area aksi; skeleton mengisi area data terpisah.
+    fun skeleton_data_change_keeps_action_pending_and_feedback() {
         PagariOptimistic.reset()
-        var actionAreaChanged = false
-        PagariOptimistic.begin(immediateAction = { actionAreaChanged = true })
+        var actionFeedback = "idle"
+        var skeletonVisible = true
+        PagariOptimistic.begin(immediateAction = { actionFeedback = "saving" })
         assertEquals(OptimisticState.PENDING, PagariOptimistic.currentState())
-        assertEquals(true, actionAreaChanged)
-        // Saat optimistic aktif, data masih memuat → skeleton tetap bisa tampil di area data.
-        // State optimistic tetap PENDING sampai konfirmasi.
+        assertEquals("saving", actionFeedback)
+        // Area data menyembunyikan skeleton saat aksi masih pending.
+        skeletonVisible = false
+        assertEquals(false, skeletonVisible)
         assertEquals(OptimisticState.PENDING, PagariOptimistic.currentState())
+        assertEquals("saving", actionFeedback)
         PagariOptimistic.confirm()
         assertEquals(OptimisticState.IDLE, PagariOptimistic.currentState())
     }

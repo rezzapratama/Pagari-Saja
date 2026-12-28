@@ -131,7 +131,7 @@
 
 ### Tests
 
-- [x] T025 [P] [US6] Perluas `SkeletonScreenTest.kt`: jumlah baris skeleton tetap (6 diagnostik, 2 ringkasan izin) dan urutan elemen cocok dengan area konten asli.
+- [x] T025 [P] [US6] Perluas `SkeletonScreenTest.kt`: jumlah baris skeleton tetap (6 diagnostik, 2 ringkasan izin) dan urutan vertikal cocok dengan area konten asli.
 
 ### Implementation
 
@@ -150,7 +150,7 @@
 
 ### Tests
 
-- [x] T028 [P] [US3] Tambah uji JVM `code/android-agent/app/src/test/java/org/openparentalguard/agent/ui/OptimisticUiStateTest.kt`: transisi `IDLE -> PENDING -> CONFIRMED -> IDLE`, `PENDING -> FAILED -> ROLLED_BACK -> IDLE`, dan respons visual ≤ 100 ms.
+- [x] T028 [P] [US3] Tambah uji JVM `code/android-agent/app/src/test/java/org/openparentalguard/agent/ui/OptimisticUiStateTest.kt`: transisi `IDLE -> PENDING -> CONFIRMED -> IDLE` dan `PENDING -> FAILED -> ROLLED_BACK -> IDLE`, termasuk eksekusi immediate action secara sinkron.
 
 ### Implementation
 

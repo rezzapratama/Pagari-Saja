@@ -104,9 +104,9 @@ object PagariViews {
                 setBackgroundResource(out.resourceId)
                 setOnClickListener {
                     if (activity.isFinishing) return@setOnClickListener
-                    activity.navigateSlideDebounced()
                     activity.findViewById<View>(android.R.id.content)?.exitContent {
                         activity.finish()
+                        activity.navigateSlideDebounced()
                     }
                 }
             }, LinearLayout.LayoutParams(target, target))

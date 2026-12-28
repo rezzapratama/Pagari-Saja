@@ -655,7 +655,8 @@ class MainActivity : PagariActivity() {
                 sosButton.isEnabled = false
             },
             onConfirmed = {
-                sosButton.text = getString(R.string.sos_sent)
+                // SosSender.press hanya memasukkan ke antrean; status terkirim menunggu handover.
+                sosButton.text = getString(R.string.sos_queued_state)
                 sosButton.isEnabled = true
             },
             onRollback = {

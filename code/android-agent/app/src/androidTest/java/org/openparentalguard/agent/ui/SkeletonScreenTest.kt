@@ -10,6 +10,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openparentalguard.agent.R
+import android.widget.Button
+import android.widget.LinearLayout
 
 @RunWith(AndroidJUnit4::class)
 class SkeletonScreenTest {
@@ -36,13 +38,29 @@ class SkeletonScreenTest {
     fun skeleton_container_matches_row_count() {
         var childCount = 0
         var childHeight = 0
+        var orientation = 0
         instrumentation.runOnMainSync {
             val container = PagariSkeleton.container(context, 6)
             childCount = container.childCount
             childHeight = container.getChildAt(0).layoutParams.height
+            orientation = container.orientation
         }
         assertEquals("skeleton harus punya 6 baris", 6, childCount)
+        assertEquals(LinearLayout.VERTICAL, orientation)
         assertTrue(childHeight > 0)
+    }
+
+    @Test
+    fun permission_summary_skeleton_has_two_rows_in_vertical_order() {
+        var childCount = 0
+        var orientation = 0
+        instrumentation.runOnMainSync {
+            val container = PagariSkeleton.container(context, 2)
+            childCount = container.childCount
+            orientation = container.orientation
+        }
+        assertEquals("ringkasan izin harus punya 2 baris skeleton", 2, childCount)
+        assertEquals(LinearLayout.VERTICAL, orientation)
     }
 
     @Test
@@ -66,20 +84,35 @@ class SkeletonScreenTest {
 
     @Test
     fun optimistic_and_skeleton_can_be_active_together() {
-        var visible = View.GONE
-        var hidden = View.VISIBLE
+        var savingText = ""
+        var finalText = ""
+        var skeletonVisibility = View.VISIBLE
+        var pendingAfterSkeletonHide = OptimisticState.IDLE
         instrumentation.runOnMainSync {
             val view = PagariSkeleton.row(context)
+            val action = Button(context).apply { text = "idle" }
             PagariOptimistic.reset()
-            PagariOptimistic.begin(immediateAction = { PagariSkeleton.show(view) })
-            visible = view.visibility
+            PagariOptimistic.begin(
+                immediateAction = {
+                    action.text = "saving"
+                    PagariSkeleton.show(view)
+                },
+                onConfirmed = { action.text = "idle" },
+            )
+            savingText = action.text.toString()
             assertEquals(OptimisticState.PENDING, PagariOptimistic.currentState())
-            PagariOptimistic.confirm()
+            // Area data selesai memuat saat aksi masih pending.
             PagariSkeleton.hide(view)
-            hidden = view.visibility
+            skeletonVisibility = view.visibility
+            pendingAfterSkeletonHide = PagariOptimistic.currentState()
+            assertEquals("saving", action.text.toString())
+            PagariOptimistic.confirm()
+            finalText = action.text.toString()
         }
-        assertEquals(View.VISIBLE, visible)
-        assertEquals(View.GONE, hidden)
+        assertEquals("saving", savingText)
+        assertEquals(View.GONE, skeletonVisibility)
+        assertEquals(OptimisticState.PENDING, pendingAfterSkeletonHide)
+        assertEquals("idle", finalText)
         assertEquals(OptimisticState.IDLE, PagariOptimistic.currentState())
     }
 }

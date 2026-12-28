@@ -243,6 +243,7 @@
     <!-- Optimistic UI -->
     <string name="sos_sending">Menghantar SOS…</string>
     <string name="sos_sent">SOS dihantar</string>
+    <string name="sos_queued_state">SOS dalam baris gilir</string>
     <string name="sos_permission_needed">Kebenaran SMS diperlukan untuk menghantar SOS</string>
     <string name="action_saving">Menyimpan…</string>
     <string name="action_failed">Gagal. Cuba lagi.</string>

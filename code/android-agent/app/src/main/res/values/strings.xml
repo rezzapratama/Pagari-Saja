@@ -244,6 +244,7 @@
     <!-- Optimistic UI -->
     <string name="sos_sending">Mengirim SOS…</string>
     <string name="sos_sent">SOS terkirim</string>
+    <string name="sos_queued_state">SOS dalam antrean</string>
     <string name="sos_permission_needed">Izin SMS diperlukan untuk mengirim SOS</string>
     <string name="action_saving">Menyimpan…</string>
     <string name="action_failed">Gagal. Coba lagi.</string>

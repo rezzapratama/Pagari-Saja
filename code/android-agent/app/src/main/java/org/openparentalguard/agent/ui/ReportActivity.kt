@@ -262,7 +262,10 @@ class ReportActivity : PagariActivity() {
                 diagnostics.clear()
                 diagnostics += result.getOrDefault(emptyList())
                 diagnosticsFailed = result.isFailure
-                excluded.retainAll(diagnostics.map { it.key.name }.toSet())
+                if (result.isSuccess) {
+                    excluded.retainAll(diagnostics.map { it.key.name }.toSet())
+                }
+                invalidatePreview()
                 renderDiagnosticChoices()
                 PagariSkeleton.hide(skeletonBox)
                 diagnosticsBox.visibility = View.VISIBLE

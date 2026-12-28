@@ -5,6 +5,8 @@
 ## Prasyarat
 
 - JDK 17 (mis. Temurin 17): `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"` atau path JDK 17 Anda. Android Studio JBR dapat memakai versi lain; bila `java -version` bukan 17, lint dicatat BLOCKED.
+- Library native Android: siapkan Rust target Android, NDK r27c, dan `ANDROID_NDK_HOME`, lalu jalankan `./scripts/build-native.sh` dari `code/android-agent` sebelum Gradle (lihat `code/android-agent/README.md` bagian "Native core (opg-core)").
+- Library native host untuk uji JVM: jalankan `(cd code/opg-core && cargo build --lib)` agar `libopg_core` host tersedia dan uji JVM tidak di-skip.
 - Emulator atau perangkat Android terhubung: `adb devices -l`
 - Emulator API 37 berjalan dengan `ANDROID_I_WANT_MY_TCG=yes`.
 - Direktori kerja perintah Gradle: `code/android-agent`
@@ -15,13 +17,15 @@
 # Contoh macOS; gunakan JDK 17 sesuai host Anda.
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 cd code/android-agent
+(cd ../opg-core && cargo build --lib)
+ANDROID_NDK_HOME=/path/ke/ndk/r27c ./scripts/build-native.sh
 ./gradlew testDebugUnitTest --console=plain
 ./gradlew assembleDebug --console=plain
 bash ../scripts/check-strings-parity.sh
 
 # Uji instrumentasi terarah setelah implementasi (nama kelas mengikuti tasks.md)
 ./gradlew connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=org.openparentalguard.agent.ui.PagariViewsHostTest,org.openparentalguard.agent.MainActivityStateTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=org.openparentalguard.agent.ui.MenuIconTest,org.openparentalguard.agent.ui.SkeletonScreenTest,org.openparentalguard.agent.permission.PermissionActivityTest,org.openparentalguard.agent.ui.ReportActivityTest,org.openparentalguard.agent.ui.BlockActivityAccessibilityTest,org.openparentalguard.agent.ui.PagariViewsHostTest,org.openparentalguard.agent.MainActivityStateTest \
   --console=plain
 ```
 

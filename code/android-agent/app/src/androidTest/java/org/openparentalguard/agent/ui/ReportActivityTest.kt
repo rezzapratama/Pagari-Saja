@@ -25,7 +25,8 @@ class ReportActivityTest {
         ActivityScenario.launch(ReportActivity::class.java)
 
     private fun waitLoaded(scenario: ActivityScenario<ReportActivity>) {
-        val deadline = System.currentTimeMillis() + 3000
+        // Batas produksi 5 detik plus margin penjadwalan.
+        val deadline = System.currentTimeMillis() + 6_500
         while (System.currentTimeMillis() < deadline) {
             var ready = false
             scenario.onActivity {
@@ -34,6 +35,11 @@ class ReportActivityTest {
             if (ready) return
             Thread.sleep(25)
         }
+        var ready = false
+        scenario.onActivity {
+            ready = it.findViewById<View>(R.id.report_diagnostics).visibility == View.VISIBLE
+        }
+        assertTrue("diagnostik harus selesai dimuat dalam batas 5 detik", ready)
     }
 
     private fun findCheckBox(root: View, text: String): CheckBox? {
