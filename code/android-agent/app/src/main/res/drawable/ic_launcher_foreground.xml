@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Adaptive foreground: transparent 108dp canvas, symbol at 47.4% width.
-     Composition matches assets/brand/pagari-saja/color/app-icon-taman.svg.
+     Keeps the 36dp safe-zone scale (0.66); the brand app icon source uses a 20% larger mark.
      Symbol centre lands at (128,128); half-diagonal 34.3dp < 36dp safe radius. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
