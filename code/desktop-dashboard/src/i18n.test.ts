@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DICTIONARY, LANGUAGES, formatDateTime, loadLanguage, normalizeLanguage, resolveLanguage, saveLanguage, t } from "./i18n.ts";
-import { normalizeText, translateText } from "./dom-i18n.ts";
+import { isUntranslated, normalizeText, translateText } from "./dom-i18n.ts";
 import { TOTAL_BLOCK_REASON } from "./exception-controls.ts";
 
 test("bahasa lain dipetakan ke tag yang didukung", () => {
@@ -107,4 +107,12 @@ test("keterangan daftar blokir total tersedia di tiga bahasa", () => {
     translateText(requestsHint, "ms-MY"),
     "Permintaan untuk pakej yang disekat sepenuhnya tidak boleh diluluskan.",
   );
+});
+
+test("teks dalam elemen translate=\"no\" tidak diterjemahkan", () => {
+  const marked = { closest: (selector: string) => (selector === '[translate="no"]' ? {} : null) } as unknown as Element;
+  const plain = { closest: () => null } as unknown as Element;
+  assert.equal(isUntranslated(marked), true);
+  assert.equal(isUntranslated(plain), false);
+  assert.equal(isUntranslated(null), false);
 });

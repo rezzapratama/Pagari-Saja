@@ -1138,7 +1138,7 @@ function translateEntry(entry: TextEntry, value: string): string {
 
 function visitText(text: Text): void {
   const parent = text.parentElement;
-  if (!parent || skipped.has(parent.tagName)) return;
+  if (!parent || skipped.has(parent.tagName) || isUntranslated(parent)) return;
   const value = text.nodeValue ?? "";
   let entry = textEntries.get(text);
   if (!entry) {
@@ -1150,6 +1150,11 @@ function visitText(text: Text): void {
     text.nodeValue = next;
     entry.applied = next;
   }
+}
+
+/** Teks data pengguna (mis. nama perangkat) diberi translate="no" agar tidak diterjemahkan. */
+export function isUntranslated(element: Element | null): boolean {
+  return element?.closest('[translate="no"]') != null;
 }
 
 function visitAttributes(element: Element): void {

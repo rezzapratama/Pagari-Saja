@@ -1129,6 +1129,7 @@ function refreshDevicePolicySelect() {
       const option = document.createElement("option");
       option.value = device.token;
       option.textContent = device.device_name;
+      option.setAttribute("translate", "no");
       return option;
     }),
   );
@@ -1144,6 +1145,7 @@ function refreshParentInviteSelect() {
       const option = document.createElement("option");
       option.value = device.token;
       option.textContent = device.device_name;
+      option.setAttribute("translate", "no");
       return option;
     }),
   );
@@ -1349,6 +1351,7 @@ async function refreshDeviceList() {
       const name = document.createElement("strong");
       const duplicated = (nameCounts.get(d.device_name) ?? 0) > 1;
       name.textContent = duplicated ? `${d.device_name} · ${d.token.slice(0, 6)}` : d.device_name;
+      name.setAttribute("translate", "no");
       const badge = document.createElement("span");
       badge.className = `badge ${status ? (isStatusOnline(status) ? "badge-ok" : "badge-warn") : ""}`;
       badge.textContent = status ? (isStatusOnline(status) ? "Online" : "Offline") : "Tanpa status";
@@ -2209,6 +2212,7 @@ async function refreshFocus() {
     const option = document.createElement("option");
     option.value = device.token;
     option.textContent = device.device_name;
+    option.setAttribute("translate", "no");
     return option;
   });
   // keadaan kosong: tampilkan teks, bukan select tanpa isi
