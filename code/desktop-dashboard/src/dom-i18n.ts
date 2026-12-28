@@ -11,16 +11,17 @@ import type { LanguageCode } from "./i18n.ts";
 type Table = Record<string, string>;
 
 const en: Table = {
-  "Pagari Saja — Dasbor": "Pagari Saja — Dashboard",
+  "Pagari Saja: Dasbor": "Pagari Saja: Dashboard",
   "Lewati ke konten": "Skip to content",
   "Tampilkan": "Show",
   "Buka kunci": "Unlock",
+  "Buat frasa sandi": "Create passphrase",
   "Huruf besar aktif.": "Uppercase is on.",
   "Lupa? Frasa sandi tidak bisa dipulihkan tanpa kode pemulihan. Tanpa keduanya, data anak tidak bisa dibuka.":
     "Forgot it? The passphrase cannot be recovered without a recovery code. Without either, child data cannot be opened.",
   "Pulihkan dengan kode pemulihan": "Recover with a recovery code",
   "Pulihkan": "Recover",
-  "⚠️ SOS dari ponsel anak": "⚠️ SOS from the child phone",
+  "SOS dari ponsel anak": "SOS from the child phone",
   "Tutup semua": "Close all",
   "Local-first: data anak diproses di perangkat Anda, bukan di server developer. Kunci E2E tidak pernah meninggalkan perangkat.":
     "Local-first: child data is processed on your device, not on a developer server. E2E keys never leave the device.",
@@ -34,6 +35,54 @@ const en: Table = {
   "Aktivitas": "Activity",
   "Pengaturan": "Settings",
   "Bantuan": "Help",
+  "Status anak": "Child status",
+  "Perangkat terpasang dan kesehatan agen.": "Paired devices and agent health.",
+  "Permintaan pengecualian yang menunggu persetujuan.": "Exception requests awaiting approval.",
+  "Aturan, aktivitas, dan laporan.": "Rules, activity, and reports.",
+  "Pusat Bantuan": "Help center",
+  "Saring perangkat": "Filter devices",
+  "Kebijakan privasi": "Privacy policy",
+  "Menunggu pindai dari ponsel anak.": "Waiting for a scan from the child phone.",
+  "Panduan langkah memasangkan": "Step-by-step pairing guide",
+  "Panduan Device Owner": "Device Owner guide",
+  "Langkah 1 dari 4": "Step 1 of 4",
+  "Langkah 2 dari 4": "Step 2 of 4",
+  "Langkah 3 dari 4": "Step 3 of 4",
+  "Langkah 4 dari 4": "Step 4 of 4",
+  "Reset pabrik": "Factory reset",
+  "USB debugging": "USB debugging",
+  "Device Owner": "Device Owner",
+  "Pasangkan": "Pair",
+  "Pasang agen": "Install agent",
+  "Pindai QR": "Scan QR",
+  "Setujui": "Approve",
+  "Terhubung": "Connected",
+  "Pasang aplikasi agen": "Install the agent app",
+  "Pasang aplikasi Pagari Saja di ponsel anak. Aplikasi agen berjalan di ponsel anak, bukan di komputer ini.":
+    "Install Pagari Saja on the child phone. The agent app runs on the child phone, not on this computer.",
+  "Pindai kode QR": "Scan the QR code",
+  "Buka aplikasi agen di ponsel anak. Pindai kode QR di atas, atau masukkan alamat dan kode pairing.":
+    "Open the agent app on the child phone. Scan the QR code above, or enter the address and pairing code.",
+  "Setujui pemasangan": "Approve the pairing",
+  "Setujui permintaan pemasangan di ponsel anak. Aplikasi mem-pin sertifikat dasbor ini saat pairing pertama.":
+    "Approve the pairing request on the child phone. The app pins this dashboard's certificate on first pairing.",
+  "Perangkat terhubung": "Device connected",
+  "Perangkat tampil di daftar Perangkat terpasang. Sinkronisasi berjalan sekitar 30 detik. Atur izin di aplikasi agen.":
+    "The device appears in the Paired devices list. Sync runs about every 30 seconds. Grant permissions in the agent app.",
+  "Kembali": "Back",
+  "Lanjut": "Next",
+  "Reset pabrik ponsel anak": "Factory-reset the child phone",
+  "Device Owner hanya bisa dipasang di ponsel tanpa akun. Lewati penambahan akun Google saat penyiapan awal.":
+    "Device Owner can only be set on a phone without accounts. Skip adding a Google account in initial setup.",
+  "Aktifkan USB debugging": "Turn on USB debugging",
+  "Aktifkan Opsi pengembang dan USB debugging. Hubungkan ponsel ke komputer dengan kabel USB.":
+    "Enable Developer options and USB debugging. Connect the phone to the computer with a USB cable.",
+  "Jadikan Device Owner": "Make it Device Owner",
+  "Pasang agen di ponsel, lalu jalankan perintah adb ini di komputer:":
+    "Install the agent on the phone, then run these adb commands on the computer:",
+  "Pasangkan dan siap": "Pair and finish",
+  "Pasangkan ponsel dengan dasbor, beri izin di aplikasi agen, lalu tambahkan akun Google dan matikan USB debugging.":
+    "Pair the phone with the dashboard, grant permissions in the agent app, then add the Google account and turn off USB debugging.",
   "Coba lagi": "Try again",
   "Tutup": "Close",
   "Muat ulang": "Reload",
@@ -54,14 +103,13 @@ const en: Table = {
   "Alamat dan kode untuk memasangkan ponsel anak. Path jarak jauh hanya perlu bila dasbor dihubungkan lewat Tailscale.":
     "Address and code for pairing the child phone. A remote path is only needed when the dashboard is reached over Tailscale.",
   "Pasangkan perangkat": "Pair device",
-  "Buka aplikasi agen di ponsel anak.": "Open the agent app on the child phone.",
-  "Pindai QR di ponsel anak, atau masukkan alamat dan kode.":
-    "Scan the QR on the child phone, or enter the address and code.",
-  "Setujui pemasangan di ponsel anak.": "Approve the pairing on the child phone.",
   "Alamat:": "Address:",
   "Salin": "Copy",
   "Kode:": "Code:",
   "Kedaluwarsa dalam 10:00": "Expires in 10:00",
+  "Kedaluwarsa dalam {x}": "Expires in {x}",
+  "Kode QR pairing kedaluwarsa": "Pairing QR code expired",
+  "Kode kedaluwarsa. Tekan Kode baru.": "Code expired. Press New code.",
   "Kode baru": "New code",
   "Undang orang tua lain": "Invite another parent",
   "Pilih perangkat anak dan peran. QR memakai tiket di atas, jadi hanya berlaku selama tiket itu berlaku.":
@@ -74,7 +122,7 @@ const en: Table = {
   "Terima URI": "Accept URI",
   "Terima manual": "Accept manually",
   "Hubungkan ke dashboard pemilik": "Connect to the owner dashboard",
-  "Path jarak jauh (opsional):": "Remote path (optional):",
+  "Path jarak jauh (opsional)": "Remote path (optional)",
   "Simpan": "Save",
   "Permintaan dari ponsel anak. Menyetujui butuh dasbor ini terbuka.":
     "Requests from the child phone. Approving needs this dashboard open.",
@@ -136,6 +184,11 @@ const en: Table = {
   "Sab": "Sat",
   "Min": "Sun",
   "Tambah jam blokir": "Add block hours",
+  "Mode fokus": "Focus mode",
+  "Sesi sementara: aplikasi yang dipilih diblokir sampai waktu habis. Ponsel menampilkan sisa waktu dan satu pengingat lima menit sebelum selesai.":
+    "Temporary session: selected apps are blocked until time runs out. The phone shows the remaining time and one reminder five minutes before it ends.",
+  "menit": "minutes",
+  "Mulai fokus": "Start focus",
   "Selalu izinkan": "Always allow",
   "Batas waktu harian": "Daily time limits",
   "Atur batas": "Set limits",
@@ -211,8 +264,7 @@ const en: Table = {
   "Kode pemulihan dipakai sekali jika frasa sandi lupa. Simpan di tempat aman.":
     "The recovery code works once if the passphrase is forgotten. Keep it somewhere safe.",
   "Bahasa": "Language",
-  "Bahasa untuk bagian Bantuan dan laporan.": "Language for the Help section and reports.",
-  "Laporkan masalah": "Report a problem",
+    "Laporkan masalah": "Report a problem",
   "Saran fitur": "Feature request",
   "Data salah": "Wrong data",
   "Lainnya": "Other",
@@ -298,16 +350,16 @@ const en: Table = {
   "{x} sampel tersimpan": "{x} samples saved",
   "{x} terpasang": "{x} paired",
   "{x} · {x} domain unik · {x} byte": "{x} · {x} unique domains · {x} bytes",
-  "{x} — {x} mnt/hari": "{x} — {x} min/day",
-  "{x} — {x}, {x}, radius {x} m": "{x} — {x}, {x}, radius {x} m",
+  "{x}: {x} mnt/hari": "{x}: {x} min/day",
+  "{x}: {x}, {x}, radius {x} m": "{x}: {x}, {x}, radius {x} m",
   "{x}, dan log panggilan, peringatan, lokasi, serta riwayat pemakaiannya dihapus dari komputer ini.{x}":
     "{x}, and its call log, alerts, location, and usage history are deleted from this computer.{x}",
   "{x}: {x} seluler, {x} Wi-Fi": "{x}: {x} mobile, {x} Wi-Fi",
-  "⏸ dijeda: {x}": "⏸ paused: {x}",
-  "⚠ SOS aktif ({x})": "⚠ SOS active ({x})",
-  "⚠️ offline, sinkronisasi terakhir {x} lalu": "⚠️ offline, last sync {x} ago",
-  "⚠️ {x} SOS dari ponsel anak menunggu. Buka kunci untuk menindaklanjuti.":
-    "⚠️ {x} SOS from the child phone pending. Unlock to follow up.",
+  "dijeda: {x}": "paused: {x}",
+  "SOS aktif ({x})": "SOS active ({x})",
+  "offline, sinkronisasi terakhir {x} lalu": "offline, last sync {x} ago",
+  "{x} SOS dari ponsel anak menunggu. Buka kunci untuk menindaklanjuti.":
+    "{x} SOS from the child phone pending. Unlock to follow up.",
   "tersimpan (kosongkan untuk mempertahankan)": "kept (leave empty to keep)",
   "Kode QR berisi alamat, kode, dan tujuan pairing": "QR contains the address, code, and pairing purpose",
   "Konfirmasi frasa sandi": "Confirm passphrase",
@@ -320,12 +372,17 @@ const en: Table = {
   "Kedua frasa sandi berbeda.": "The two passphrases differ.",
   "Membuka kunci": "Unlocking",
   "Membuat frasa sandi": "Creating passphrase",
-  "⚠️ izin lokasi ditolak": "⚠️ location permission denied",
-  "⚠️ lokasi mati": "⚠️ location off",
+  "izin lokasi ditolak": "location permission denied",
+  "lokasi mati": "location off",
   "Belum ada.": "None yet.",
   "Belum ada sampel lokasi": "No location samples yet",
   "Belum ada perangkat anak terpasang.": "No child device paired yet.",
   "Belum ada perangkat terpasang.": "No device paired yet.",
+  "Belum ada perangkat": "No device yet",
+  "Jenis": "Kind",
+  "Dampak": "Impact",
+  "Kategori": "Category",
+  "Kunci auth": "Auth key",
   "Aturan dimuat.": "Rules loaded.",
   "JSON tidak valid atau tanpa policy_version.": "Invalid JSON or no policy_version.",
   "Tersimpan untuk perangkat ini.": "Saved for this device.",
@@ -385,19 +442,116 @@ const en: Table = {
   "Pilih minimal satu hari.": "Pick at least one day.",
   "Masukkan nama package aplikasi, mis. com.instagram.android":
     "Enter the app package name, e.g. com.instagram.android",
+  "Navigasi dasbor": "Dashboard navigation",
+  "Bagian dasbor": "Dashboard sections",
+  "Saring tampilan per perangkat": "Filter view by device",
+  "Preferensi": "Preferences",
+  "Buka preferensi": "Open preferences",
+  "Preferensi dan tentang": "Preferences and about",
+  "Tutup dialog": "Close dialog",
+  "Bahasa antarmuka": "Interface language",
+  "Langkah Device Owner": "Device Owner steps",
+  "Langkah pemasangan": "Pairing steps",
+  "Langkah 1: Reset pabrik ponsel anak": "Step 1: Factory-reset the child phone",
+  "Langkah 2: Aktifkan USB debugging": "Step 2: Turn on USB debugging",
+  "Langkah 3: Jadikan Device Owner": "Step 3: Make it Device Owner",
+  "Langkah 4: Pasangkan dan siap": "Step 4: Pair and finish",
+  "Langkah 1: Pasang aplikasi agen": "Step 1: Install the agent app",
+  "Langkah 2: Pindai kode QR": "Step 2: Scan the QR code",
+  "Langkah 3: Setujui pemasangan": "Step 3: Approve the pairing",
+  "Langkah 4: Perangkat terhubung": "Step 4: Device connected",
+  "Kode QR undangan perangkat orang tua": "Parent device invite QR code",
+  "PIN atau frasa sandi": "PIN or passphrase",
+  "Ulangi frasa sandi": "Repeat passphrase",
+  "Ulangi frasa sandi baru": "Repeat new passphrase",
+  "Kode pemulihan": "Recovery code",
+  "Frasa sandi baru": "New passphrase",
+  "Frasa sandi": "Passphrase",
+  "frasa sandi baru": "new passphrase",
+  "kode pemulihan": "recovery code",
+  "ulangi frasa sandi": "repeat passphrase",
+  "ulangi frasa sandi baru": "repeat new passphrase",
+  "Perangkat anak": "Child device",
+  "Peran perangkat orang tua": "Parent device role",
+  "URI undangan": "Invite URI",
+  "Tempel URI undangan": "Paste invite URI",
+  "Host dashboard": "Dashboard host",
+  "Kode pairing": "Pairing code",
+  "kode 6 digit": "6-digit code",
+  "Host jarak jauh": "Remote host",
+  "Kunci auth jarak jauh": "Remote auth key",
+  "alamat dasbor (LAN atau Tailscale)": "dashboard address (LAN or Tailscale)",
+  "kunci auth": "auth key",
+  "Aplikasi yang diblokir saat mode fokus": "Apps blocked during focus mode",
+  "Batas menit harian": "Daily minute limit",
+  "Bujur zona": "Zone longitude",
+  "Cari aplikasi": "Search apps",
+  "Cari aplikasi di katalog": "Search apps in catalog",
+  "Domain aplikasi kustom": "Custom app domains",
+  "Domain yang diblokir": "Blocked domains",
+  "Durasi mode fokus (menit)": "Focus mode duration (minutes)",
+  "Frasa sandi cadangan": "Backup passphrase",
+  "Frasa sandi saat ini": "Current passphrase",
+  "Hari retensi": "Retention days",
+  "ID aplikasi kustom": "Custom app ID",
+  "JSON katalog": "Catalog JSON",
+  "JSON katalog untuk ekspor atau impor": "Catalog JSON for export or import",
+  "Jenis catatan": "Record type",
+  "Jenis sesi": "Session type",
+  "Kata kunci atau frasa yang dipantau": "Monitored keyword or phrase",
+  "Kategori (mis. adult)": "Category (e.g. adult)",
+  "Kategori aplikasi": "App category",
+  "Kategori daftar filter": "Filter list category",
+  "Lintang zona": "Zone latitude",
+  "Nama": "Name",
+  "Nama aplikasi kustom": "Custom app name",
+  "Nama daftar filter": "Filter list name",
+  "Nama zona": "Zone name",
+  "Nomor telepon yang diblokir": "Blocked phone numbers",
+  "Nomor telepon yang diizinkan": "Allowed phone numbers",
+  "Package aplikasi untuk batas waktu": "App packages for time limits",
+  "Package aplikasi yang diblokir": "Blocked app packages",
+  "Package aplikasi yang selalu diizinkan": "Always-allowed app packages",
+  "Path file daftar filter": "Filter list file path",
+  "Payload aturan JSON perangkat": "Device rules JSON payload",
+  "Perangkat untuk laporan": "Device for reports",
+  "Perangkat untuk mode fokus": "Device for focus mode",
+  "Perangkat untuk sesi": "Device for session",
+  "Peta lokasi terakhir anak dan zona aman": "Map of child's last location and safe zones",
+  "Radius zona dalam meter": "Zone radius in meters",
+  "Saring log audit": "Filter audit log",
+  "Waktu mulai jam blokir": "Block hours start time",
+  "Waktu selesai jam blokir": "Block hours end time",
+  "frasa sandi cadangan": "backup passphrase",
+  "frasa sandi saat ini": "current passphrase",
+  "id (mis. aplikasi-saya)": "id (e.g. my-app)",
+  "menit/hari": "minutes/day",
+  "mis. +62 812 3456 7890": "e.g. +62 812 3456 7890",
+  "mis. -6.2000": "e.g. -6.2000",
+  "mis. 106.8167": "e.g. 106.8167",
+  "mis. com.android.dialer": "e.g. com.android.dialer",
+  "mis. com.example.app": "e.g. com.example.app",
+  "mis. com.instagram.android": "e.g. com.instagram.android",
+  "mis. com.instagram.android, com.google.android.youtube":
+    "e.g. com.instagram.android, com.google.android.youtube",
+  "mis. example.com": "e.g. example.com",
+  "mis. judi online": "e.g. online gambling",
+  "nama (mis. Sekolah)": "name (e.g. School)",
+  "/path/ke/daftar.txt": "/path/to/list.txt",
 };
 
 const ms: Table = {
-  "Pagari Saja — Dasbor": "Pagari Saja — Papan Pemuka",
+  "Pagari Saja: Dasbor": "Pagari Saja: Papan Pemuka",
   "Lewati ke konten": "Langkau ke kandungan",
   "Tampilkan": "Tunjuk",
   "Buka kunci": "Buka kunci",
+  "Buat frasa sandi": "Cipta frasa laluan",
   "Huruf besar aktif.": "Huruf besar aktif.",
   "Lupa? Frasa sandi tidak bisa dipulihkan tanpa kode pemulihan. Tanpa keduanya, data anak tidak bisa dibuka.":
     "Lupa? Frasa laluan tidak boleh dipulihkan tanpa kod pemulihan. Tanpa kedua-duanya, data anak tidak boleh dibuka.",
   "Pulihkan dengan kode pemulihan": "Pulihkan dengan kod pemulihan",
   "Pulihkan": "Pulihkan",
-  "⚠️ SOS dari ponsel anak": "⚠️ SOS dari telefon anak",
+  "SOS dari ponsel anak": "SOS dari telefon anak",
   "Tutup semua": "Tutup semua",
   "Local-first: data anak diproses di perangkat Anda, bukan di server developer. Kunci E2E tidak pernah meninggalkan perangkat.":
     "Local-first: data anak diproses pada peranti anda, bukan pada pelayan pembangun. Kunci E2E tidak pernah meninggalkan peranti.",
@@ -411,6 +565,54 @@ const ms: Table = {
   "Aktivitas": "Aktiviti",
   "Pengaturan": "Tetapan",
   "Bantuan": "Bantuan",
+  "Status anak": "Status anak",
+  "Perangkat terpasang dan kesehatan agen.": "Peranti dipasang dan kesihatan ejen.",
+  "Permintaan pengecualian yang menunggu persetujuan.": "Permintaan pengecualian yang menunggu kelulusan.",
+  "Aturan, aktivitas, dan laporan.": "Peraturan, aktiviti, dan laporan.",
+  "Pusat Bantuan": "Pusat Bantuan",
+  "Saring perangkat": "Tapis peranti",
+  "Kebijakan privasi": "Dasar privasi",
+  "Menunggu pindai dari ponsel anak.": "Menunggu imbasan dari telefon anak.",
+  "Panduan langkah memasangkan": "Panduan langkah memasangkan",
+  "Panduan Device Owner": "Panduan Device Owner",
+  "Langkah 1 dari 4": "Langkah 1 daripada 4",
+  "Langkah 2 dari 4": "Langkah 2 daripada 4",
+  "Langkah 3 dari 4": "Langkah 3 daripada 4",
+  "Langkah 4 dari 4": "Langkah 4 daripada 4",
+  "Reset pabrik": "Set semula kilang",
+  "USB debugging": "USB debugging",
+  "Device Owner": "Device Owner",
+  "Pasangkan": "Pasangkan",
+  "Pasang agen": "Pasang ejen",
+  "Pindai QR": "Imbas QR",
+  "Setujui": "Luluskan",
+  "Terhubung": "Disambungkan",
+  "Pasang aplikasi agen": "Pasang aplikasi ejen",
+  "Pasang aplikasi Pagari Saja di ponsel anak. Aplikasi agen berjalan di ponsel anak, bukan di komputer ini.":
+    "Pasang aplikasi Pagari Saja pada telefon anak. Aplikasi ejen berjalan pada telefon anak, bukan pada komputer ini.",
+  "Pindai kode QR": "Imbas kod QR",
+  "Buka aplikasi agen di ponsel anak. Pindai kode QR di atas, atau masukkan alamat dan kode pairing.":
+    "Buka aplikasi ejen pada telefon anak. Imbas kod QR di atas, atau masukkan alamat dan kod pasangan.",
+  "Setujui pemasangan": "Luluskan pemasangan",
+  "Setujui permintaan pemasangan di ponsel anak. Aplikasi mem-pin sertifikat dasbor ini saat pairing pertama.":
+    "Luluskan permintaan pemasangan pada telefon anak. Aplikasi menyematkan sijil papan pemuka ini semasa pasangan pertama.",
+  "Perangkat terhubung": "Peranti disambungkan",
+  "Perangkat tampil di daftar Perangkat terpasang. Sinkronisasi berjalan sekitar 30 detik. Atur izin di aplikasi agen.":
+    "Peranti muncul dalam senarai Peranti dipasangkan. Penyegerakan berjalan kira-kira setiap 30 saat. Tetapkan kebenaran dalam aplikasi ejen.",
+  "Kembali": "Kembali",
+  "Lanjut": "Seterusnya",
+  "Reset pabrik ponsel anak": "Set semula kilang telefon anak",
+  "Device Owner hanya bisa dipasang di ponsel tanpa akun. Lewati penambahan akun Google saat penyiapan awal.":
+    "Device Owner hanya boleh dipasang pada telefon tanpa akaun. Langkau penambahan akaun Google semasa persediaan awal.",
+  "Aktifkan USB debugging": "Aktifkan USB debugging",
+  "Aktifkan Opsi pengembang dan USB debugging. Hubungkan ponsel ke komputer dengan kabel USB.":
+    "Aktifkan Pilihan pembangun dan USB debugging. Sambungkan telefon ke komputer dengan kabel USB.",
+  "Jadikan Device Owner": "Jadikan Device Owner",
+  "Pasang agen di ponsel, lalu jalankan perintah adb ini di komputer:":
+    "Pasang ejen pada telefon, kemudian jalankan perintah adb ini pada komputer:",
+  "Pasangkan dan siap": "Pasangkan dan siap",
+  "Pasangkan ponsel dengan dasbor, beri izin di aplikasi agen, lalu tambahkan akun Google dan matikan USB debugging.":
+    "Pasangkan telefon dengan papan pemuka, beri kebenaran dalam aplikasi ejen, kemudian tambah akaun Google dan matikan USB debugging.",
   "Coba lagi": "Cuba lagi",
   "Tutup": "Tutup",
   "Muat ulang": "Muat semula",
@@ -431,14 +633,13 @@ const ms: Table = {
   "Alamat dan kode untuk memasangkan ponsel anak. Path jarak jauh hanya perlu bila dasbor dihubungkan lewat Tailscale.":
     "Alamat dan kod untuk memasangkan telefon anak. Laluan jauh hanya perlu apabila papan pemuka dihubungkan melalui Tailscale.",
   "Pasangkan perangkat": "Pasangkan peranti",
-  "Buka aplikasi agen di ponsel anak.": "Buka app agen pada telefon anak.",
-  "Pindai QR di ponsel anak, atau masukkan alamat dan kode.":
-    "Imbas QR pada telefon anak, atau masukkan alamat dan kod.",
-  "Setujui pemasangan di ponsel anak.": "Setujui pemasangan pada telefon anak.",
   "Alamat:": "Alamat:",
   "Salin": "Salin",
   "Kode:": "Kod:",
   "Kedaluwarsa dalam 10:00": "Tamat dalam 10:00",
+  "Kedaluwarsa dalam {x}": "Tamat dalam {x}",
+  "Kode QR pairing kedaluwarsa": "Kod QR pasangan tamat tempoh",
+  "Kode kedaluwarsa. Tekan Kode baru.": "Kod tamat tempoh. Tekan Kod baharu.",
   "Kode baru": "Kod baharu",
   "Undang orang tua lain": "Jemput ibu bapa lain",
   "Pilih perangkat anak dan peran. QR memakai tiket di atas, jadi hanya berlaku selama tiket itu berlaku.":
@@ -451,7 +652,7 @@ const ms: Table = {
   "Terima URI": "Terima URI",
   "Terima manual": "Terima secara manual",
   "Hubungkan ke dashboard pemilik": "Sambung ke papan pemuka pemilik",
-  "Path jarak jauh (opsional):": "Laluan jauh (pilihan):",
+  "Path jarak jauh (opsional)": "Laluan jauh (pilihan)",
   "Simpan": "Simpan",
   "Permintaan dari ponsel anak. Menyetujui butuh dasbor ini terbuka.":
     "Permintaan dari telefon anak. Kelulusan memerlukan papan pemuka ini terbuka.",
@@ -513,6 +714,11 @@ const ms: Table = {
   "Sab": "Sab",
   "Min": "Ahd",
   "Tambah jam blokir": "Tambah jam sekatan",
+  "Mode fokus": "Mod fokus",
+  "Sesi sementara: aplikasi yang dipilih diblokir sampai waktu habis. Ponsel menampilkan sisa waktu dan satu pengingat lima menit sebelum selesai.":
+    "Sesi sementara: app yang dipilih disekat sehingga masa tamat. Telefon memaparkan baki masa dan satu peringatan lima minit sebelum tamat.",
+  "menit": "minit",
+  "Mulai fokus": "Mula fokus",
   "Selalu izinkan": "Sentiasa benarkan",
   "Batas waktu harian": "Had masa harian",
   "Atur batas": "Tetapkan had",
@@ -588,8 +794,7 @@ const ms: Table = {
   "Kode pemulihan dipakai sekali jika frasa sandi lupa. Simpan di tempat aman.":
     "Kod pemulihan digunakan sekali jika frasa laluan dilupakan. Simpan di tempat selamat.",
   "Bahasa": "Bahasa",
-  "Bahasa untuk bagian Bantuan dan laporan.": "Bahasa untuk bahagian Bantuan dan laporan.",
-  "Laporkan masalah": "Laporkan masalah",
+    "Laporkan masalah": "Laporkan masalah",
   "Saran fitur": "Cadangan ciri",
   "Data salah": "Data salah",
   "Lainnya": "Lain-lain",
@@ -675,16 +880,16 @@ const ms: Table = {
   "{x} sampel tersimpan": "{x} sampel disimpan",
   "{x} terpasang": "{x} dipasangkan",
   "{x} · {x} domain unik · {x} byte": "{x} · {x} domain unik · {x} bait",
-  "{x} — {x} mnt/hari": "{x} — {x} minit/hari",
-  "{x} — {x}, {x}, radius {x} m": "{x} — {x}, {x}, jejari {x} m",
+  "{x}: {x} mnt/hari": "{x}: {x} minit/hari",
+  "{x}: {x}, {x}, radius {x} m": "{x}: {x}, {x}, jejari {x} m",
   "{x}, dan log panggilan, peringatan, lokasi, serta riwayat pemakaiannya dihapus dari komputer ini.{x}":
     "{x}, dan log panggilan, amaran, lokasi, serta sejarah penggunaannya dihapus dari komputer ini.{x}",
   "{x}: {x} seluler, {x} Wi-Fi": "{x}: {x} mudah alih, {x} Wi-Fi",
-  "⏸ dijeda: {x}": "⏸ dijeda: {x}",
-  "⚠ SOS aktif ({x})": "⚠ SOS aktif ({x})",
-  "⚠️ offline, sinkronisasi terakhir {x} lalu": "⚠️ luar talian, penyegerakan terakhir {x} lalu",
-  "⚠️ {x} SOS dari ponsel anak menunggu. Buka kunci untuk menindaklanjuti.":
-    "⚠️ {x} SOS dari telefon anak menunggu. Buka kunci untuk tindakan.",
+  "dijeda: {x}": "dijeda: {x}",
+  "SOS aktif ({x})": "SOS aktif ({x})",
+  "offline, sinkronisasi terakhir {x} lalu": "luar talian, penyegerakan terakhir {x} lalu",
+  "{x} SOS dari ponsel anak menunggu. Buka kunci untuk menindaklanjuti.":
+    "{x} SOS dari telefon anak menunggu. Buka kunci untuk tindakan.",
   "tersimpan (kosongkan untuk mempertahankan)": "tersimpan (kosongkan untuk mengekalkan)",
   "Kode QR berisi alamat, kode, dan tujuan pairing": "Kod QR mengandungi alamat, kod, dan tujuan pairing",
   "Konfirmasi frasa sandi": "Sahkan frasa laluan",
@@ -697,12 +902,17 @@ const ms: Table = {
   "Kedua frasa sandi berbeda.": "Kedua-dua frasa laluan berbeza.",
   "Membuka kunci": "Membuka kunci",
   "Membuat frasa sandi": "Membuat frasa laluan",
-  "⚠️ izin lokasi ditolak": "⚠️ kebenaran lokasi ditolak",
-  "⚠️ lokasi mati": "⚠️ lokasi mati",
+  "izin lokasi ditolak": "kebenaran lokasi ditolak",
+  "lokasi mati": "lokasi mati",
   "Belum ada.": "Belum ada.",
   "Belum ada sampel lokasi": "Belum ada sampel lokasi",
   "Belum ada perangkat anak terpasang.": "Belum ada peranti anak dipasangkan.",
   "Belum ada perangkat terpasang.": "Belum ada peranti dipasangkan.",
+  "Belum ada perangkat": "Belum ada peranti",
+  "Jenis": "Jenis",
+  "Dampak": "Kesan",
+  "Kategori": "Kategori",
+  "Kunci auth": "Kunci auth",
   "Aturan dimuat.": "Peraturan dimuat.",
   "JSON tidak valid atau tanpa policy_version.": "JSON tidak sah atau tanpa policy_version.",
   "Tersimpan untuk perangkat ini.": "Tersimpan untuk peranti ini.",
@@ -762,6 +972,102 @@ const ms: Table = {
   "Pilih minimal satu hari.": "Pilih sekurang-kurangnya satu hari.",
   "Masukkan nama package aplikasi, mis. com.instagram.android":
     "Masukkan nama pakej app, cth. com.instagram.android",
+  "Navigasi dasbor": "Navigasi papan pemuka",
+  "Bagian dasbor": "Bahagian papan pemuka",
+  "Saring tampilan per perangkat": "Tapis paparan mengikut peranti",
+  "Preferensi": "Pilihan",
+  "Buka preferensi": "Buka pilihan",
+  "Preferensi dan tentang": "Pilihan dan tentang",
+  "Tutup dialog": "Tutup dialog",
+  "Bahasa antarmuka": "Bahasa antara muka",
+  "Langkah Device Owner": "Langkah Device Owner",
+  "Langkah pemasangan": "Langkah pemasangan",
+  "Langkah 1: Reset pabrik ponsel anak": "Langkah 1: Set semula kilang telefon anak",
+  "Langkah 2: Aktifkan USB debugging": "Langkah 2: Aktifkan USB debugging",
+  "Langkah 3: Jadikan Device Owner": "Langkah 3: Jadikan Device Owner",
+  "Langkah 4: Pasangkan dan siap": "Langkah 4: Pasangkan dan siap",
+  "Langkah 1: Pasang aplikasi agen": "Langkah 1: Pasang aplikasi ejen",
+  "Langkah 2: Pindai kode QR": "Langkah 2: Imbas kod QR",
+  "Langkah 3: Setujui pemasangan": "Langkah 3: Luluskan pemasangan",
+  "Langkah 4: Perangkat terhubung": "Langkah 4: Peranti disambungkan",
+  "Kode QR undangan perangkat orang tua": "Kod QR jemputan peranti ibu bapa",
+  "PIN atau frasa sandi": "PIN atau frasa laluan",
+  "Ulangi frasa sandi": "Ulangi frasa laluan",
+  "Ulangi frasa sandi baru": "Ulangi frasa laluan baharu",
+  "Kode pemulihan": "Kod pemulihan",
+  "Frasa sandi baru": "Frasa laluan baharu",
+  "Frasa sandi": "Frasa laluan",
+  "frasa sandi baru": "frasa laluan baharu",
+  "kode pemulihan": "kod pemulihan",
+  "ulangi frasa sandi": "ulangi frasa laluan",
+  "ulangi frasa sandi baru": "ulangi frasa laluan baharu",
+  "Perangkat anak": "Peranti anak",
+  "Peran perangkat orang tua": "Peranan peranti ibu bapa",
+  "URI undangan": "URI jemputan",
+  "Tempel URI undangan": "Tampal URI jemputan",
+  "Host dashboard": "Hos papan pemuka",
+  "Kode pairing": "Kod pasangan",
+  "kode 6 digit": "kod 6 digit",
+  "Host jarak jauh": "Hos jauh",
+  "Kunci auth jarak jauh": "Kunci auth jauh",
+  "alamat dasbor (LAN atau Tailscale)": "alamat papan pemuka (LAN atau Tailscale)",
+  "kunci auth": "kunci auth",
+  "Aplikasi yang diblokir saat mode fokus": "App yang disekat semasa mod fokus",
+  "Batas menit harian": "Had minit harian",
+  "Bujur zona": "Longitud zon",
+  "Cari aplikasi": "Cari app",
+  "Cari aplikasi di katalog": "Cari app dalam katalog",
+  "Domain aplikasi kustom": "Domain app tersuai",
+  "Domain yang diblokir": "Domain yang disekat",
+  "Durasi mode fokus (menit)": "Tempoh mod fokus (minit)",
+  "Frasa sandi cadangan": "Frasa laluan sandaran",
+  "Frasa sandi saat ini": "Frasa laluan semasa",
+  "Hari retensi": "Hari pengekalan",
+  "ID aplikasi kustom": "ID app tersuai",
+  "JSON katalog": "JSON katalog",
+  "JSON katalog untuk ekspor atau impor": "JSON katalog untuk eksport atau import",
+  "Jenis catatan": "Jenis catatan",
+  "Jenis sesi": "Jenis sesi",
+  "Kata kunci atau frasa yang dipantau": "Kata kunci atau frasa yang dipantau",
+  "Kategori (mis. adult)": "Kategori (cth. adult)",
+  "Kategori aplikasi": "Kategori app",
+  "Kategori daftar filter": "Kategori senarai penapis",
+  "Lintang zona": "Latitud zon",
+  "Nama": "Nama",
+  "Nama aplikasi kustom": "Nama app tersuai",
+  "Nama daftar filter": "Nama senarai penapis",
+  "Nama zona": "Nama zon",
+  "Nomor telepon yang diblokir": "Nombor telefon yang disekat",
+  "Nomor telepon yang diizinkan": "Nombor telefon yang dibenarkan",
+  "Package aplikasi untuk batas waktu": "Pakej app untuk had masa",
+  "Package aplikasi yang diblokir": "Pakej app yang disekat",
+  "Package aplikasi yang selalu diizinkan": "Pakej app yang sentiasa dibenarkan",
+  "Path file daftar filter": "Laluan fail senarai penapis",
+  "Payload aturan JSON perangkat": "Muatan peraturan JSON peranti",
+  "Perangkat untuk laporan": "Peranti untuk laporan",
+  "Perangkat untuk mode fokus": "Peranti untuk mod fokus",
+  "Perangkat untuk sesi": "Peranti untuk sesi",
+  "Peta lokasi terakhir anak dan zona aman": "Peta lokasi terakhir anak dan zon selamat",
+  "Radius zona dalam meter": "Radius zon dalam meter",
+  "Saring log audit": "Tapis log audit",
+  "Waktu mulai jam blokir": "Masa mula jam sekatan",
+  "Waktu selesai jam blokir": "Masa tamat jam sekatan",
+  "frasa sandi cadangan": "frasa laluan sandaran",
+  "frasa sandi saat ini": "frasa laluan semasa",
+  "id (mis. aplikasi-saya)": "id (cth. app-saya)",
+  "menit/hari": "minit/hari",
+  "mis. +62 812 3456 7890": "cth. +62 812 3456 7890",
+  "mis. -6.2000": "cth. -6.2000",
+  "mis. 106.8167": "cth. 106.8167",
+  "mis. com.android.dialer": "cth. com.android.dialer",
+  "mis. com.example.app": "cth. com.example.app",
+  "mis. com.instagram.android": "cth. com.instagram.android",
+  "mis. com.instagram.android, com.google.android.youtube":
+    "cth. com.instagram.android, com.google.android.youtube",
+  "mis. example.com": "cth. example.com",
+  "mis. judi online": "cth. judi online",
+  "nama (mis. Sekolah)": "nama (cth. Sekolah)",
+  "/path/ke/daftar.txt": "/laluan/ke/senarai.txt",
 };
 
 const table: Record<Exclude<LanguageCode, "id">, Table> = { en, "ms-MY": ms };
@@ -792,7 +1098,14 @@ function patternsFor(language: LanguageCode): PatternEntry[] {
   return entries;
 }
 
-const originals = new WeakMap<Text, string>();
+interface TextEntry {
+  original: string;
+  applied: string;
+}
+
+const textEntries = new WeakMap<Text, TextEntry>();
+const attrEntries = new WeakMap<Element, Map<string, TextEntry>>();
+const TRANSLATED_ATTRS = ["aria-label", "placeholder", "title"];
 const skipped = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "PRE", "CODE"]);
 let current: LanguageCode = "id";
 
@@ -815,17 +1128,70 @@ export function translateText(value: string, language: LanguageCode): string | n
   return null;
 }
 
-function visit(root: Node): void {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const text = node as Text;
-    const parent = text.parentElement;
-    if (!parent || skipped.has(parent.tagName)) continue;
-    if (!originals.has(text)) originals.set(text, text.nodeValue ?? "");
-    const original = originals.get(text) ?? "";
-    const next = current === "id" ? original : translateText(original, current) ?? original;
-    if (text.nodeValue !== next) text.nodeValue = next;
+function translateEntry(entry: TextEntry, value: string): string {
+  if (entry.applied !== value) {
+    entry.original = value;
+    entry.applied = value;
   }
+  return current === "id" ? entry.original : translateText(entry.original, current) ?? entry.original;
+}
+
+function visitText(text: Text): void {
+  const parent = text.parentElement;
+  if (!parent || skipped.has(parent.tagName) || isUntranslated(parent)) return;
+  const value = text.nodeValue ?? "";
+  let entry = textEntries.get(text);
+  if (!entry) {
+    entry = { original: value, applied: value };
+    textEntries.set(text, entry);
+  }
+  const next = translateEntry(entry, value);
+  if (value !== next) {
+    text.nodeValue = next;
+    entry.applied = next;
+  }
+}
+
+/** Teks data pengguna (mis. nama perangkat) diberi translate="no" agar tidak diterjemahkan. */
+export function isUntranslated(element: Element | null): boolean {
+  return element?.closest('[translate="no"]') != null;
+}
+
+function visitAttributes(element: Element): void {
+  let entries = attrEntries.get(element);
+  for (const name of TRANSLATED_ATTRS) {
+    const value = element.getAttribute(name);
+    if (value === null) continue;
+    if (!entries) {
+      entries = new Map();
+      attrEntries.set(element, entries);
+    }
+    let entry = entries.get(name);
+    if (!entry) {
+      entry = { original: value, applied: value };
+      entries.set(name, entry);
+    }
+    const next = translateEntry(entry, value);
+    if (value !== next) {
+      element.setAttribute(name, next);
+      entry.applied = next;
+    }
+  }
+}
+
+function visit(root: Node): void {
+  if (root.nodeType === Node.TEXT_NODE) {
+    visitText(root as Text);
+    return;
+  }
+  if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE) return;
+  if (root.nodeType === Node.ELEMENT_NODE) visitAttributes(root as Element);
+  const parent = root as ParentNode;
+  for (const element of parent.querySelectorAll?.("[aria-label], [placeholder], [title]") ?? []) {
+    visitAttributes(element);
+  }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) visitText(node as Text);
 }
 
 /** Terapkan bahasa ke seluruh dokumen. Kembali ke Indonesia memulihkan teks asli. */
@@ -834,18 +1200,24 @@ export function applyTextLanguage(language: LanguageCode): void {
   visit(document.body);
 }
 
-/**
- * Tangkap teks baru dari render dinamis. Mutasi `characterData` diabaikan
- * supaya perubahan kita sendiri tidak memicu loop.
- */
+/** Tangkap teks dan atribut baru dari render dinamis. */
 export function watchTextLanguage(language: LanguageCode): void {
   applyTextLanguage(language);
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
+      if (mutation.type === "attributes") {
+        visitAttributes(mutation.target as Element);
+        continue;
+      }
       for (const node of mutation.addedNodes) {
         if (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.ELEMENT_NODE) visit(node);
       }
     }
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: TRANSLATED_ATTRS,
+  });
 }

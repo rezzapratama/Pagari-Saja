@@ -23,8 +23,10 @@ colors:
   negative-bg: "#FDECEC"
   border: "#7B8FA6"
   border-soft: "#CFD8E3"
+  control-border: "#7B8FA6" # garis tepi input, select, textarea, button, summary lanjutan, dan .group; gelap #8A8A8A. Garis kartu status gelap juga memakai token ini (FR-021)
   focus: "#533AFD"
   on-danger: "#FFFFFF"
+  negative-fill-dark: "#C9414B" # isian button.danger tema gelap, 3,41:1 terhadap #1F1F1F (FR-024). Terang tetap #A72027
   disabled-bg: "#E6EBF1"
   disabled-text: "#5A6B80"
   disabled-border: "#B6C2CF"
@@ -147,3 +149,13 @@ Map: specs/
 Map: code/desktop-dashboard/src/styles.css
 Map: code/android-agent/app/src/main/res/values/colors.xml
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Arah dan Gerak
+
+Design Read: Operate dashboard untuk orang tua, bahasa "Pagar Tenang", dial ENERGY 1 / RHYTHM 1 / MOTION 1.
+
+- Referensi: struktur sidebar, dialog preferensi, dan panduan langkah merujuk AirDroid Connector atas permintaan pengguna. Identitas Pagari memegang copy, token, logo, dan ilustrasi.
+- Gerak: tidak ada animasi loop dekoratif atau skala masuk. Transisi hanya untuk umpan balik kontrol dan mengikuti `prefers-reduced-motion`.
+- Aksen: `primary` hanya untuk aksi utama, tautan, cincin fokus, dan keadaan langkah aktif. Diagram langkah memakai token tinta, `border-soft`, dan warna ilustrasi merek.
+- Tile krem: simbol Taman berwarna di atas Krem `#F7F2E8` adalah tile ilustrasi merek yang disetujui di mode terang dan gelap. Krem bukan kanvas halaman atau kartu.
+- Bayangan: tidak ada bayangan dekoratif. Kedalaman memakai garis, latar, dan tumpukan.

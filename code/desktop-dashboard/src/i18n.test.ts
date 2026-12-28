@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DICTIONARY, LANGUAGES, formatDateTime, loadLanguage, normalizeLanguage, resolveLanguage, saveLanguage, t } from "./i18n.ts";
-import { normalizeText, translateText } from "./dom-i18n.ts";
+import { isUntranslated, normalizeText, translateText } from "./dom-i18n.ts";
 import { TOTAL_BLOCK_REASON } from "./exception-controls.ts";
 
 test("bahasa lain dipetakan ke tag yang didukung", () => {
@@ -62,6 +62,20 @@ test("teks dashboard diterjemahkan dengan fallback Indonesia", () => {
   assert.equal(translateText("12 mnt", "ms-MY"), "12 minit");
   assert.equal(translateText("Hapus nomor 6281?", "en"), "Delete number 6281?");
   assert.equal(translateText("(3 pengecualian)", "en"), "(3 exceptions)");
+  assert.equal(translateText("Kedaluwarsa dalam 09:59", "en"), "Expires in 09:59");
+  assert.equal(translateText("Kedaluwarsa dalam 09:59", "ms-MY"), "Tamat dalam 09:59");
+  assert.equal(translateText("Mode fokus", "en"), "Focus mode");
+  assert.equal(translateText("Langkah 2: Pindai kode QR", "en"), "Step 2: Scan the QR code");
+  assert.equal(translateText("Reset pabrik", "en"), "Factory reset");
+  assert.equal(translateText("Pindai QR", "ms-MY"), "Imbas QR");
+  assert.equal(translateText("Terhubung", "en"), "Connected");
+  assert.equal(translateText("Kode QR pairing kedaluwarsa", "ms-MY"), "Kod QR pasangan tamat tempoh");
+  assert.equal(translateText("Pagari Saja: Dasbor", "en"), "Pagari Saja: Dashboard");
+  assert.equal(translateText("Preferensi", "en"), "Preferences");
+  assert.equal(translateText("Buka preferensi", "ms-MY"), "Buka pilihan");
+  assert.equal(translateText("Bahasa antarmuka", "en"), "Interface language");
+  assert.equal(translateText("izin lokasi ditolak", "en"), "location permission denied");
+  assert.equal(translateText("SOS aktif (2)", "en"), "SOS active (2)");
 });
 
 test("alasan blokir total tersedia di tiga bahasa", () => {
@@ -93,4 +107,12 @@ test("keterangan daftar blokir total tersedia di tiga bahasa", () => {
     translateText(requestsHint, "ms-MY"),
     "Permintaan untuk pakej yang disekat sepenuhnya tidak boleh diluluskan.",
   );
+});
+
+test("teks dalam elemen translate=\"no\" tidak diterjemahkan", () => {
+  const marked = { closest: (selector: string) => (selector === '[translate="no"]' ? {} : null) } as unknown as Element;
+  const plain = { closest: () => null } as unknown as Element;
+  assert.equal(isUntranslated(marked), true);
+  assert.equal(isUntranslated(plain), false);
+  assert.equal(isUntranslated(null), false);
 });

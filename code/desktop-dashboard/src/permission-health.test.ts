@@ -35,9 +35,10 @@ test("sortRows puts problems first and keeps every row", () => {
 test("healthLine lists every capability and marks problems", () => {
   const line = healthLine(health("partial"));
   assert.match(line, /izin \(partial\)/);
-  assert.match(line, /batas aplikasi ✗/);
-  assert.match(line, /lokasi –/);
-  assert.match(line, /aksesibilitas ✓/);
+  assert.doesNotMatch(line, /[\u26a0\u2b1b\u2705\u2713\u2717]/);
+  assert.match(line, /batas aplikasi: nonaktif/);
+  assert.match(line, /lokasi: tidak didukung/);
+  assert.match(line, /aksesibilitas: aktif/);
 });
 
 test("alertLine names revoked capabilities and stays empty otherwise", () => {
