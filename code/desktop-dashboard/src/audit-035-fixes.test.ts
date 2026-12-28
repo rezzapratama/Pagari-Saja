@@ -54,7 +54,7 @@ test("FR-031: formulir katalog aplikasi kustom memakai label terlihat", () => {
 });
 
 test("FR-032: isi JSON lanjutan diberi margin dan ringkasan punya padding", () => {
-  assert.ok(css.includes("details.advanced[open] > textarea {\n  margin: 0.75rem 1rem 1rem;"));
+  assert.ok(css.includes("details.advanced[open] > label.field {\n  margin: 0.75rem 1rem 1rem;"));
   assert.ok(css.includes(".advanced > summary {\n  align-items: center;\n  border: 1px solid var(--color-control-border);\n  box-sizing: border-box;\n  display: flex;\n  gap: 0.5rem;\n  list-style: none;\n  min-height: 0;\n  height: auto;\n  padding: 0.75rem 1rem;"));
 });
 

@@ -1028,9 +1028,8 @@ details.advanced[open] > p {
   margin: 0.75rem 1rem 0;
 }
 
-details.advanced[open] > textarea {
+details.advanced[open] > label.field {
   margin: 0.75rem 1rem 1rem;
-  width: calc(100% - 2rem);
 }
 
 /* Keadaan kosong dalam daftar: tanpa bullet, miring, seperti "Belum ada data." (FR-034). */

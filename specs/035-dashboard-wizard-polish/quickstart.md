@@ -9,10 +9,12 @@ Panduan ini membuktikan bahwa fitur bekerja dari ujung ke ujung. Detail implemen
 
 ## 1. Uji otomatis
 
+Semua perintah di bawah dijalankan dari folder `code/desktop-dashboard/`.
+
 ```bash
 cd code/desktop-dashboard
 npm test
-npm run build
+npm run build -- --outDir "$(mktemp -d)"
 ```
 
 Hasil yang diharapkan: seluruh test lulus (SC-004), dan build selesai tanpa galat.
@@ -20,7 +22,6 @@ Hasil yang diharapkan: seluruh test lulus (SC-004), dan build selesai tanpa gala
 ## 2. Pratinjau di browser (pengembangan)
 
 ```bash
-cd code/desktop-dashboard
 npm run dev
 ```
 
@@ -43,13 +44,15 @@ Ambil tangkapan layar dengan `deviceScaleFactor: 2` untuk peninjauan.
 ## 4. Pemeriksaan build rilis (SC-006)
 
 ```bash
-cd code/desktop-dashboard
-npm run build
-ls dist/
-grep -rl "preview" dist/ || echo "tidak ada rujukan pratinjau"
+OUT="$(mktemp -d)"
+npm run build -- --outDir "$OUT"
+test -f "$OUT/index.html" || { echo "GAGAL: index.html tidak ada"; exit 1; }
+test ! -e "$OUT/preview.html" || { echo "GAGAL: preview.html ikut rilis"; exit 1; }
+rc=0; grep -rlE "src/dev|mock-invoke|sampleReplies" "$OUT" || rc=$?
+case $rc in 0) echo "GAGAL: rujukan data contoh"; exit 1;; 1) echo "bersih";; *) echo "GAGAL: grep error"; exit 1;; esac
 ```
 
-Hasil yang diharapkan: tidak ada `preview.html` di `dist/`, dan tidak ada rujukan ke `src/dev/` atau data contoh.
+Hasil yang diharapkan: `bersih` tercetak, tidak ada `preview.html` di folder `$OUT`, dan tidak ada rujukan ke `src/dev/` atau data contoh. `dist/` tidak diubah.
 
 ## 5. Pemeriksaan kunci (FR-010)
 
