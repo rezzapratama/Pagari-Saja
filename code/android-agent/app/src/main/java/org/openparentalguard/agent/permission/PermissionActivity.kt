@@ -18,6 +18,7 @@ import org.openparentalguard.agent.R
 import org.openparentalguard.agent.service.WebFilterService
 import org.openparentalguard.agent.ui.PagariActivity
 import org.openparentalguard.agent.ui.PagariViews
+import org.openparentalguard.agent.ui.PagariOptimistic
 import org.openparentalguard.agent.ui.applyEdgeToEdgeInsets
 import org.openparentalguard.agent.ui.enterContent
 import org.openparentalguard.agent.ui.navigateFade
@@ -146,7 +147,26 @@ class PermissionActivity : PagariActivity() {
                     setBackgroundResource(R.drawable.bg_button_primary)
                     setTextColor(ContextCompat.getColor(this@PermissionActivity, R.color.pagari_on_primary))
                     minimumHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
-                    setOnClickListener { openScreen(next.id) }
+                    setOnClickListener {
+                        // Optimistic UI: perubahan visual instan ≤ 100 ms.
+                        PagariOptimistic.begin(
+                            immediateAction = {
+                                text = getString(R.string.action_saving)
+                                isEnabled = false
+                            },
+                            onConfirmed = {
+                                text = getString(R.string.perm_next, nextLabel)
+                                isEnabled = true
+                            },
+                            onRollback = {
+                                text = getString(R.string.perm_next, nextLabel)
+                                isEnabled = true
+                            },
+                        )
+                        openScreen(next.id)
+                        // Beri satu frame agar status "Menyimpan…" sempat tampil sebelum dipulihkan.
+                        postDelayed({ PagariOptimistic.confirm() }, 120L)
+                    }
                 },
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -166,6 +186,7 @@ class PermissionActivity : PagariActivity() {
                     // Status ditulis, bukan hanya titik berwarna.
                     summary = listOfNotNull(statusText, impact?.let { getString(it) })
                         .joinToString(" · "),
+                    iconRes = iconRes(cap.id),
                     statusColorRes = colorRes(status),
                     onClick = { openScreen(cap.id) },
                 ),
@@ -191,6 +212,7 @@ class PermissionActivity : PagariActivity() {
             this,
             getString(titleRes),
             summary = getString(statusRes(status)),
+            iconRes = deviceIconRes(titleRes),
             statusColorRes = colorRes(status),
             onClick = action,
         )
@@ -363,11 +385,7 @@ class PermissionActivity : PagariActivity() {
         PermissionStatus.UNSUPPORTED -> R.string.perm_status_unsupported
     }
 
-    private fun colorRes(status: PermissionStatus) = when (status) {
-        PermissionStatus.ACTIVE -> R.color.pagari_positive_deep
-        PermissionStatus.INACTIVE -> R.color.pagari_negative
-        PermissionStatus.UNSUPPORTED -> R.color.pagari_text_mute
-    }
+    private fun colorRes(status: PermissionStatus) = statusTintRes(status)
 
     private fun titleRes(id: String): Int? = when (id) {
         "accessibility" -> R.string.perm_cap_accessibility
@@ -393,6 +411,25 @@ class PermissionActivity : PagariActivity() {
         else -> null
     }
 
+    private fun iconRes(id: String): Int = when (id) {
+        "accessibility" -> R.drawable.ic_perm_accessibility
+        "app_limit" -> R.drawable.ic_perm_app_limit
+        "usage_access" -> R.drawable.ic_perm_usage
+        "notification_access" -> R.drawable.ic_perm_notification
+        "location" -> R.drawable.ic_perm_location
+        "social_detection" -> R.drawable.ic_perm_social
+        "website_restriction" -> R.drawable.ic_perm_website
+        "battery_optimization" -> R.drawable.ic_perm_battery
+        else -> R.drawable.ic_menu_generic
+    }
+
+    private fun deviceIconRes(titleResId: Int): Int = when (titleResId) {
+        R.string.perm_comms -> R.drawable.ic_perm_comms
+        R.string.perm_calls -> R.drawable.ic_perm_calls
+        R.string.perm_media -> R.drawable.ic_perm_media
+        else -> R.drawable.ic_menu_generic
+    }
+
     private fun finishOnboarding() {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SEEN, true).apply()
     }
@@ -415,6 +452,13 @@ class PermissionActivity : PagariActivity() {
             PermissionStatus.INACTIVE -> 0
             PermissionStatus.ACTIVE -> 1
             PermissionStatus.UNSUPPORTED -> 2
+        }
+
+        /** Warna tint ikon sesuai status: hijau aktif, merah nonaktif, abu-abu tidak didukung. */
+        internal fun statusTintRes(status: PermissionStatus): Int = when (status) {
+            PermissionStatus.ACTIVE -> R.color.pagari_positive_deep
+            PermissionStatus.INACTIVE -> R.color.pagari_negative
+            PermissionStatus.UNSUPPORTED -> R.color.pagari_text_mute
         }
 
         /** True bila checklist belum pernah diselesaikan atau dilewati. */

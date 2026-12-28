@@ -168,6 +168,7 @@
     <string name="perm_status_active">Aktif</string>
     <string name="perm_status_inactive">Tidak aktif</string>
     <string name="perm_status_unsupported">Tidak disokong</string>
+    <string name="perm_summary_failed">Ringkasan kebenaran gagal dimuatkan. Cuba lagi.</string>
     <string name="perm_cap_accessibility">Perkhidmatan kebolehcapaian (akses skrin aplikasi)</string>
     <string name="perm_cap_app_limit">Had aplikasi dan paparan di atas aplikasi</string>
     <string name="perm_cap_usage_access">Akses data penggunaan (masa guna aplikasi)</string>
@@ -209,5 +210,45 @@
     <string name="diag_perm_camera">Kamera</string>
     <string name="diag_perm_mic">Mikrofon</string>
     <string name="qr_camera_retry">Cuba kamera lagi</string>
+    <string name="report_diagnostics_failed">Data diagnostik gagal dimuatkan. Cuba lagi kemudian.</string>
     <string name="report_diagnostics_help">Hilangkan tanda pada data yang tidak mahu dilampirkan.</string>
+
+    <!-- Ikon menu -->
+    <string name="icon_desc_home">Laman utama</string>
+    <string name="icon_desc_pairing">Pasangkan peranti</string>
+    <string name="icon_desc_permissions">Kebenaran perlindungan</string>
+    <string name="icon_desc_actions">Tindakan</string>
+    <string name="icon_desc_report">Laporkan masalah</string>
+    <string name="icon_desc_about">Tentang aplikasi</string>
+    <string name="icon_desc_settings">Tetapan</string>
+    <string name="icon_desc_advanced">Sambungan LAN lanjutan</string>
+    <string name="icon_desc_sos">Hantar SOS</string>
+    <string name="icon_desc_generic">Ikon menu</string>
+    <!-- Ikon kebenaran -->
+    <string name="icon_perm_accessibility">Perkhidmatan kebolehcapaian</string>
+    <string name="icon_perm_app_limit">Had aplikasi</string>
+    <string name="icon_perm_usage">Akses penggunaan aplikasi</string>
+    <string name="icon_perm_notification">Akses pemberitahuan</string>
+    <string name="icon_perm_location">Lokasi</string>
+    <string name="icon_perm_social">Pengesanan kandungan sosial</string>
+    <string name="icon_perm_website">Sekatan laman web</string>
+    <string name="icon_perm_battery">Pengoptimuman bateri</string>
+    <!-- Ikon tentang -->
+    <string name="icon_about_report">Laporkan masalah</string>
+    <string name="icon_about_support">E-mel sokongan</string>
+    <string name="icon_about_privacy">Dasar privasi</string>
+    <string name="icon_about_language">Bahasa</string>
+    <!-- Fallback -->
+    <string name="icon_desc_fallback">Ikon menu</string>
+    <!-- Optimistic UI -->
+    <string name="sos_sending">Menghantar SOS…</string>
+    <string name="sos_sent">SOS dihantar</string>
+    <string name="sos_queued_state">SOS dalam baris gilir</string>
+    <string name="sos_permission_needed">Kebenaran SMS diperlukan untuk menghantar SOS</string>
+    <string name="action_saving">Menyimpan…</string>
+    <string name="action_failed">Gagal. Cuba lagi.</string>
+    <string name="conflict_dialog_title">Data berubah</string>
+    <string name="conflict_dialog_message">Data berubah semasa tindakan berjalan. Pilih data yang hendak dikekalkan.</string>
+    <string name="conflict_keep_local">Kekalkan data tempatan</string>
+    <string name="conflict_use_latest">Guna data terkini</string>
 </resources>

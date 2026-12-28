@@ -8,6 +8,7 @@
     <dimen name="space_3xl">48dp</dimen>
 
     <dimen name="touch_target">48dp</dimen>
+    <dimen name="icon_menu">24dp</dimen>
     <dimen name="radius_input">12dp</dimen>
     <dimen name="radius_card">16dp</dimen>
     <dimen name="text_title">24sp</dimen>

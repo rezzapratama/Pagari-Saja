@@ -124,6 +124,22 @@ class PermissionActivityTest {
     }
 
     @Test
+    fun icon_tint_mapping_follows_status() {
+        assertEquals(
+            R.color.pagari_positive_deep,
+            PermissionActivity.statusTintRes(PermissionStatus.ACTIVE),
+        )
+        assertEquals(
+            R.color.pagari_negative,
+            PermissionActivity.statusTintRes(PermissionStatus.INACTIVE),
+        )
+        assertEquals(
+            R.color.pagari_text_mute,
+            PermissionActivity.statusTintRes(PermissionStatus.UNSUPPORTED),
+        )
+    }
+
+    @Test
     fun main_activity_keeps_the_permission_entry() {
         ActivityScenario.launch<MainActivity>(
             Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java),

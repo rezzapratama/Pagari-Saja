@@ -169,8 +169,18 @@ class BlockActivityAccessibilityTest {
                 activity = it
                 it.onBackPressedDispatcher.onBackPressed()
             }
+            val deadline = System.currentTimeMillis() + 2000
+            while (monitor.hits == 0 && System.currentTimeMillis() < deadline) {
+                Thread.sleep(25)
+            }
             instrumentation.waitForIdleSync()
             assertTrue("tombol Back harus membuka HOME", monitor.hits > 0)
+            val finishDeadline = System.currentTimeMillis() + 2000
+            while (activity?.isFinishing != true && activity?.isDestroyed != true &&
+                System.currentTimeMillis() < finishDeadline
+            ) {
+                Thread.sleep(25)
+            }
             assertTrue(
                 "layar blokir harus selesai setelah kembali",
                 activity!!.isFinishing || activity!!.isDestroyed || scenario.state != Lifecycle.State.RESUMED,

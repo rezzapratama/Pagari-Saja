@@ -40,6 +40,7 @@ class BlockActivity : PagariActivity() {
     private var focusReason = false
     private var blockPackage = ""
     private lateinit var messageView: TextView
+    private lateinit var rootScroll: ScrollView
     private var focusLanguage = LanguageStore.DEFAULT
     private val focusCheck = Runnable { recheckFocus() }
 
@@ -89,18 +90,38 @@ class BlockActivity : PagariActivity() {
             setTextColor(ContextCompat.getColor(this@BlockActivity, R.color.pagari_on_primary))
             if (!requestOffered) visibility = View.GONE
             setOnClickListener {
-                ExceptionRequests.add(this@BlockActivity, packageName, reason)
+                // Optimistic UI: respons visual segera ≤ 100 ms.
                 text = getString(R.string.block_request_sent)
                 contentDescription = getString(R.string.block_request_sent)
                 isEnabled = false
                 hint.text = getString(R.string.block_request_sent_hint)
+                PagariOptimistic.begin(
+                    immediateAction = {},
+                    onConfirmed = {},
+                    onRollback = {
+                        text = getString(R.string.block_request_exception)
+                        contentDescription = getString(R.string.block_request_exception_description)
+                        isEnabled = true
+                        hint.text = getString(R.string.block_hint)
+                        val message = PagariOptimistic.getErrorMessage()
+                        if (!message.isNullOrEmpty()) {
+                            android.widget.Toast.makeText(this@BlockActivity, message, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+                try {
+                    ExceptionRequests.add(this@BlockActivity, packageName, reason)
+                    PagariOptimistic.confirm()
+                } catch (_: RuntimeException) {
+                    PagariOptimistic.fail(getString(R.string.action_failed))
+                }
             }
         }
         if (!requestOffered) hint.visibility = View.GONE
         val home = Button(this).apply {
             text = getString(R.string.block_home)
             minHeight = dp(48)
-            setOnClickListener { leaveToHome() }
+            setOnClickListener { leaveToHomeAnimated() }
         }
         home.setBackgroundResource(R.drawable.bg_button_secondary)
         home.setTextColor(ContextCompat.getColor(this, R.color.pagari_ink))
@@ -130,17 +151,17 @@ class BlockActivity : PagariActivity() {
                 topMargin = dp(16)
             })
         }
-        val scroll = ScrollView(this).apply {
+        rootScroll = ScrollView(this).apply {
             isFillViewport = true
             addView(layout)
         }
-        setContentView(scroll)
-        applyEdgeToEdgeInsets(scroll)
-        scroll.enterContent()
+        setContentView(rootScroll)
+        applyEdgeToEdgeInsets(rootScroll)
+        rootScroll.enterContent()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // Jangan biarkan tombol kembali membuka aplikasi yang diblokir di belakang.
-                leaveToHome()
+                leaveToHomeAnimated()
             }
         })
         if (focusReason) {
@@ -200,6 +221,15 @@ class BlockActivity : PagariActivity() {
         )
         closeBlockScreen()
         navigateFade()
+    }
+
+    private fun leaveToHomeAnimated() {
+        if (isFinishing) return
+        if (!::rootScroll.isInitialized) {
+            leaveToHome()
+            return
+        }
+        rootScroll.exitContent { leaveToHome() }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
