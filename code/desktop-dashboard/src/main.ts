@@ -854,7 +854,7 @@ function statusParts(status: DeviceStatus | undefined): StatusPart[] {
             .join(", ")}`,
         )
       : null,
-    health ? info(health) : null,
+    health ? (status.permission_health?.overall === "complete" ? info(health) : warn(health)) : null,
     alert ? warn(alert) : null,
     ageSec > OFFLINE_AFTER_SEC
       ? warn(`offline, sinkronisasi terakhir ${formatAge(ageSec)} lalu`)
