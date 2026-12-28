@@ -74,7 +74,7 @@ test("FR-026: tiga menu lipat Koneksi memakai ketebalan 600 dan jarak 0.5rem", (
 
 test("tinjauan CodeRabbit 9606528: setiap opsi nama perangkat lewat helper deviceOption (translate=no)", () => {
   const main = readFileSync(new URL("./main.ts", import.meta.url), "utf8");
-  assert.ok(main.includes("function deviceOption("));
+  assert.ok(main.includes("function deviceOption(name: string, token: string): HTMLOptionElement {\n  const option = new Option(name, token);\n  option.setAttribute(\"translate\", \"no\");"));
   assert.equal(main.includes("new Option(d.device_name") || main.includes("new Option(device.device_name"), false);
 });
 
