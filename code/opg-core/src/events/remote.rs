@@ -72,6 +72,9 @@ pub struct RemoteFrame {
     /// False bila perangkat menolak atau gagal menangkap.
     #[serde(default)]
     pub ok: bool,
+    /// Alasan bila `ok` false, misalnya `notifications_off`. Kosong untuk telepon lama.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
 
 impl RemoteFrame {
@@ -89,6 +92,7 @@ impl RemoteFrame {
             data: data.to_string(),
             bytes,
             ok: true,
+            reason: None,
         };
         frame.validate()?;
         Ok(frame)
@@ -103,6 +107,7 @@ impl RemoteFrame {
             data: String::new(),
             bytes: 0,
             ok: false,
+            reason: None,
         };
         frame.validate()?;
         Ok(frame)
@@ -144,10 +149,14 @@ impl RemoteFrame {
 
     /// Ringkasan audit: id, jenis, mime, ukuran. Tanpa media.
     pub fn audit_summary(&self) -> String {
-        format!(
+        let base = format!(
             "{} {} {} {} ok={}",
             self.id, self.kind, self.mime, self.bytes, self.ok
-        )
+        );
+        match &self.reason {
+            Some(reason) => format!("{base} reason={reason}"),
+            None => base,
+        }
     }
 }
 
@@ -162,6 +171,31 @@ fn valid_id(id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reason_is_optional_so_old_frames_still_parse() {
+        // Frame dari telepon lama: tidak ada field reason.
+        let old = r#"{"id":"f1","kind":"camera_front","mime":"image/jpeg","data":"","bytes":0,"ok":false}"#;
+        let frame: RemoteFrame = serde_json::from_str(old).unwrap();
+        assert_eq!(frame.reason, None);
+        assert!(!frame.ok);
+        // Tanpa alasan, JSON keluar sama seperti sebelumnya (kompatibel ke belakang).
+        assert!(!serde_json::to_string(&frame).unwrap().contains("reason"));
+        // Dengan alasan, field ikut terkirim dan bisa dibaca lagi.
+        let mut with_reason = frame.clone();
+        with_reason.reason = Some("notifications_off".into());
+        let json = serde_json::to_string(&with_reason).unwrap();
+        assert!(json.contains("\"reason\":\"notifications_off\""));
+        assert_eq!(
+            serde_json::from_str::<RemoteFrame>(&json).unwrap(),
+            with_reason
+        );
+        // Alasan ikut masuk audit, dan tetap tanpa isi media.
+        assert!(with_reason
+            .audit_summary()
+            .ends_with("ok=false reason=notifications_off"));
+        assert!(!with_reason.audit_summary().contains("base64"));
+    }
 
     #[test]
     fn request_expires_and_needs_a_known_kind() {
