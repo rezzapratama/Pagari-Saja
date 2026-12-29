@@ -3,15 +3,15 @@
 Keputusan: Rust memegang status jalur. Android memegang status shim Tailscale dan koneksinya. Lihat `contracts/path-events.md`.
 
 ## Jalur koneksi (dipegang Rust)
-- `kind`: `lan` atau `tailscale`, atau `offline` bila tidak ada jalur
+- `kind`: `lan`, `retry_lan`, `tailscale`, atau `offline` (sesuai contracts bagian 2)
 - `chosen_at_ms`: waktu pemilihan (monotonik)
 - `reason`: kode tetap dari `contracts/path-events.md`
 - `cid`: Correlation ID pemilihan
 
-Aturan penggantian: pilihan baru menggantikan pilihan lama bila jenisnya berbeda **dan** jarak sejak `chosen_at_ms` minimal 10 detik. Di dalam jendela 10 detik, peristiwa dicatat sebagai `deferred_min_gap`.
+Aturan penggantian: pilihan baru menggantikan pilihan lama bila jenisnya berbeda **dan** jarak sejak `chosen_at_ms` minimal 10 detik. Di dalam jendela 10 detik, peristiwa dicatat sebagai `deferred_min_gap`. `retry_lan` dan `offline` tidak dihitung sebagai perpindahan.
 
 ## Status shim Tailscale (dipegang Android, dilaporkan ke Rust)
-- `tailnet_state`: `up` | `not_ready` | `down`
+- `tailnet_state`: `up` | `not_ready` | `down` | `key_rejected` (sesuai contracts bagian 1)
 - Tidak berisi kunci atau token.
 
 ## Konfigurasi jalur jarak jauh (`remote.json`)

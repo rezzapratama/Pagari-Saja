@@ -4,20 +4,22 @@ Aditif terhadap protokol. Versi protokol tidak berubah (FR-009).
 
 Pembagian peran (keputusan koordinator, 2026-12-29):
 - **Rust** (`code/opg-net/src/path.rs`, dipanggil lewat `opg-core`) memutuskan jalur, jeda, dan alasan.
-- **Android** (`SyncClient.kt`) menyediakan keadaan jaringan dan menjalankan koneksi. Koneksi Tailscale dijalankan oleh shim `tsnetshim` yang sudah ada.
-- Rust tidak pernah membuka koneksi Tailscale sendiri. Rust hanya membaca status shim lewat keadaan yang dikirim Android.
+- **Android** (`SyncClient.kt`) memiliki socket LAN (`HttpURLConnection`) dan menjalankan koneksi LAN dengan batas waktu dari keputusan Rust. Koneksi Tailscale dijalankan oleh shim `tsnetshim` yang sudah ada.
+- Rust tidak membuka socket produksi. Rust hanya membaca status shim lewat keadaan yang dikirim Android.
+
+Keputusan pemilik socket (agen, 2026-12-29, dipilih dari kode yang ada): `SyncClient.kt` sudah memakai `HttpURLConnection` untuk LAN dengan `connectTimeout = 5000`. `opg-net/src/tcp.rs` tidak dipakai jalur produksi Android. Batas 3000 ms diterapkan Android dari `connect_timeout_ms`.
 
 ## 1. Masukan: keadaan jalur (Android ke Rust)
 
-Dikirim setiap kali Android memanggil `choose_path` (saat sinkron dimulai, dan saat peristiwa jaringan diterima).
+Dikirim setiap kali Android memanggil `choose_path`.
 
 | Field | Tipe | Keterangan |
 |---|---|---|
-| `lan_reachable` | bool | Apakah alamat LAN dasbor (dari penemuan atau `last_ip`) bisa dijangkau menurut percobaan terakhir. |
-| `tailnet_state` | enum | `up` (shim tersambung), `not_ready` (belum punya kunci atau belum berjalan), `down` (sambungan putus). |
-| `network_epoch` | u64 | Nomor urut peristiwa jaringan dari sistem. Bertambah setiap ada perubahan. Tidak berisi nama Wi-Fi atau IP. |
-| `last_choice_at_ms` | u64 | Waktu pilihan terakhir (dalam milidetik monotonik). Dipakai untuk jarak minimum 10 detik. |
-| `attempts_done` | u8 | Jumlah percobaan LAN yang sudah dilakukan dalam siklus ini (0 sampai 3). |
+| `lan_reachable` | bool | Hasil percobaan LAN terakhir. `true` bila tersambung. |
+| `tailnet_state` | enum | `up` (shim tersambung), `not_ready` (belum punya kunci atau belum berjalan), `down` (sambungan putus), `key_rejected` (Tailscale menolak kunci sekali pakai, FR-013). |
+| `network_epoch` | u64 | Nomor urut peristiwa jaringan dari sistem. Tidak berisi nama Wi-Fi atau IP. |
+| `last_choice_at_ms` | u64 | Waktu pilihan terakhir (monotonik, milidetik). |
+| `attempts_done` | u8 | Jumlah percobaan LAN yang sudah gagal dalam siklus ini (0 sampai 4). `0` berarti belum ada percobaan. |
 
 Shim tidak melaporkan kunci atau token. `tailnet_state` hanya status.
 
@@ -25,65 +27,97 @@ Shim tidak melaporkan kunci atau token. `tailnet_state` hanya status.
 
 | Field | Tipe | Keterangan |
 |---|---|---|
-| `kind` | enum | `lan` (pakai LAN), `retry_lan` (coba LAN lagi setelah `retry_after_ms`), `tailscale`, atau `offline`. |
-| `reason` | string tetap | Lihat daftar kode di bawah. |
-| `retry_after_ms` | u32 | Jeda sebelum percobaan berikutnya: 2000, 5000, atau 10000. `0` bila keputusan final untuk siklus ini. |
-| `connect_timeout_ms` | u32 | Selalu 3000. Ditetapkan di Rust agar satu sumber. |
+| `kind` | enum | `lan` (coba atau pakai LAN sekarang), `retry_lan` (tunggu `retry_after_ms` lalu coba LAN lagi), `tailscale`, atau `offline`. |
+| `reason` | string tetap | Lihat bagian 5. |
+| `retry_after_ms` | u32 | Jeda sebelum percobaan berikutnya: 2000, 5000, atau 10000. `0` bila tidak ada jeda. |
+| `connect_timeout_ms` | u32 | Selalu 3000. Ditetapkan di Rust agar satu sumber, dan diterapkan Android pada socket LAN. |
 | `cid` | string 16 karakter | Correlation ID pemilihan ini. |
+| `log_line` | string | Baris log siap tulis sesuai bagian 7. Dibentuk Rust. |
 
-Aturan keputusan:
-1. Bila `attempts_done` < 3 dan `lan_reachable` = `false`: keluarkan `kind = retry_lan` dengan `retry_after_ms` sesuai jeda berikutnya (2000, 5000, 10000). Kode `jalur.coba_ulang`.
-2. Bila `attempts_done` = 3 dan `tailnet_state` = `up`: `kind = tailscale`, `reason = tailscale_selected`.
-3. Bila `attempts_done` = 3 dan `tailnet_state` bukan `up`: `kind = offline`, `reason = no_tailscale`. Tailnet `up` tidak pernah menghasilkan offline, karena keputusannya `tailscale`. Kode `lan_refused` dan `lan_timeout` hanya dipakai sebagai detail percobaan LAN di log (`jalur.coba_ulang`), bukan sebagai alasan `jalur.offline`.
-4. Bila `lan_reachable` = `true`: `kind = lan`, `retry_after_ms = 0`, `reason = lan_selected`.
-5. Bila `now - last_choice_at_ms` < 10000 dan `kind` berbeda dari pilihan terakhir: pertahankan pilihan lama, catat `jalur.pindah_jaringan` dengan `result=deferred`.
+### 2a. Urutan percobaan (tepat)
 
-## 3. Perilaku shim Tailscale
+Satu siklus berisi **4 percobaan LAN**: 1 percobaan awal dan 3 coba ulang. Setiap percobaan memakai batas 3000 ms.
 
-- `tailnet_state = not_ready`: keputusan Rust tidak pernah memilih `tailscale`. Alasan `no_tailscale`. Sinkron LAN tidak berubah (FR-012).
-- Shim gagal berjalan atau putus di tengah: Android melaporkan `down`. Pilihan berikutnya memakai `no_tailscale`. Kebijakan tersimpan tidak dihapus (FR-010).
+| Percobaan | `attempts_done` sebelum | Setelah gagal | Keputusan |
+|---|---|---|---|
+| 1 (awal) | 0 | `attempts_done` = 1 | `retry_lan`, jeda 2000 ms |
+| 2 (coba ulang 1) | 1 | `attempts_done` = 2 | `retry_lan`, jeda 5000 ms |
+| 3 (coba ulang 2) | 2 | `attempts_done` = 3 | `retry_lan`, jeda 10000 ms |
+| 4 (coba ulang 3) | 3 | `attempts_done` = 4 | final: `tailscale` atau `offline` |
+
+Total maksimum sebelum keputusan final: 4 x 3000 ms + (2000 + 5000 + 10000) ms = 29 detik.
+
+## 3. Aturan keputusan (dievaluasi berurutan)
+
+- **R1.** `attempts_done` = 0: `kind = lan`, `reason = lan_selected`, `retry_after_ms = 0`. Ini percobaan awal.
+- **R2.** `lan_reachable` = true: `kind = lan`, `reason = lan_selected`, `retry_after_ms = 0`.
+- **R3.** `lan_reachable` = false dan 1 <= `attempts_done` <= 3: `kind = retry_lan`, `reason = lan_retry_scheduled`, `retry_after_ms` = [2000, 5000, 10000][`attempts_done` - 1]. Kode `jalur.coba_ulang`.
+- **R4.** `attempts_done` = 4 dan `tailnet_state` = `up`: `kind = tailscale`, `reason = tailscale_selected`.
+- **R5.** `attempts_done` = 4 dan `tailnet_state` = `not_ready` atau `down`: `kind = offline`, `reason = no_tailscale`.
+- **R6.** `attempts_done` = 4 dan `tailnet_state` = `key_rejected`: `kind = offline`, `reason = key_rejected`. Ini memicu pesan FR-013.
+- **R7. Jarak minimum 10 detik.** Hanya perpindahan antara `lan` dan `tailscale` yang ditahan. Bila `now - last_choice_at_ms` < 10000 dan `kind` berbeda dari pilihan terakhir, pilihan lama dipertahankan dan dicatat `jalur.pindah_jaringan` dengan `result = deferred` dan `reason = deferred_min_gap`. `retry_lan` dan `offline` tidak dihitung sebagai perpindahan dan tidak ditahan.
+
+Tailnet `up` tidak pernah menghasilkan `offline`, karena keputusannya `tailscale`.
+
+## 4. Perilaku shim Tailscale
+
+- `not_ready` atau `down`: keputusan Rust tidak memilih `tailscale`. Alasan `no_tailscale` (FR-012). Sinkron LAN tetap berjalan.
+- `key_rejected`: shim melaporkan penolakan kunci sekali pakai. Alasan `key_rejected` (FR-013). Shim tidak mencoba ulang kunci secara diam-diam dan tidak menebak masa berlaku.
 - Android tidak menggugurkan sinkron LAN yang sedang berjalan karena shim gagal.
+- Kebijakan tersimpan tidak dihapus karena kegagalan jalur (FR-010).
 
-## 4. Kode alasan (tetap)
+## 5. Kode alasan (tetap)
 
 | Kode | Arti | Dipakai oleh |
 |---|---|---|
-| `lan_selected` | LAN bisa dijangkau | keputusan `lan` |
-| `lan_refused` | LAN menolak koneksi | `jalur.offline` |
-| `lan_timeout` | LAN tidak menjawab dalam 3 detik | `jalur.offline` |
-| `tailscale_selected` | LAN gagal tiga kali, Tailscale aktif | keputusan `tailscale` |
-| `no_tailscale` | Shim belum siap, putus, atau kunci sekali pakai ditolak (FR-013) | `jalur.offline` |
-| `deferred_min_gap` | Pindah ditunda karena jarak 10 detik | `jalur.pindah_jaringan` |
+| `lan_selected` | LAN dipilih, dicoba atau terjangkau | `kind = lan` |
+| `lan_retry_scheduled` | LAN belum terjangkau, coba ulang terjadwal | `kind = retry_lan` |
+| `tailscale_selected` | Empat percobaan LAN gagal, Tailscale aktif | `kind = tailscale` |
+| `no_tailscale` | Shim belum siap atau putus | `kind = offline` |
+| `key_rejected` | Kunci sekali pakai Tailscale ditolak (FR-013) | `kind = offline` |
+| `network_changed` | Jaringan berganti saat sinkron berjalan | `jalur.pindah_jaringan` dengan `result = interrupted` |
+| `deferred_min_gap` | Pindah ditunda karena jarak 10 detik | `jalur.pindah_jaringan` dengan `result = deferred` |
+| `unknown` | Galat tak dikenal (Prinsip IX). Dicatat sebagai galat domain dan tidak dihapus | `jalur.offline` |
 | `remote_config_absent` | Pairing tanpa `remote.json` | respons pairing |
 
-Pesan tetap FR-013 (kunci Tailscale ditolak), tampil sebagai baris peringatan di daftar status per perangkat dasbor, tanpa layar baru:
+Kode `lan_refused` dan `lan_timeout` tidak dipakai. Kegagalan LAN per percobaan hanya tercermin sebagai `jalur.coba_ulang`.
 
-> Kunci Tailscale ditolak. Buat kunci baru di konsol Tailscale, lalu pasang ulang dari dasbor.
+## 5a. Teks tetap (Indonesia)
 
-Teks ini tidak diterjemahkan lewat sumber lain dan tidak memuat IP, token, atau nama Wi-Fi.
+- Kunci ditolak (FR-013), baris peringatan dasbor: "Kunci Tailscale ditolak. Buat kunci baru di konsol Tailscale, lalu pasang ulang dari dasbor."
+- Koneksi tertahan (Android): "Koneksi tertahan. Mencoba jalur lain."
+- Pairing tanpa jalur jarak jauh (`remote_config_absent`): "Jalur jarak jauh tidak dibawa pada pairing ini."
+- Tombol konfirmasi penghapusan (FR-007), di dialog pairing ulang yang sudah ada: "Hapus jalur jarak jauh lama". Keterangan di bawahnya: "Jalur lama masih tersimpan sampai Anda mengonfirmasi."
 
-## 5. Respons pairing (penambahan aditif)
+## 6. Respons pairing dan status sinkron (penambahan aditif)
 
-- `remote_carried`: boolean. `false` bila `remote.json` tidak ada di profil dasbor.
-- `remote_missing_reason`: string tetap, `remote_config_absent`. Hanya ada bila `remote_carried` = `false`.
+- Respons pairing: `remote_carried` (bool; `false` bila `remote.json` tidak ada), `remote_missing_reason` (hanya bila `remote_carried` = `false`, nilainya `remote_config_absent`).
+- Permintaan pairing ulang: `confirm_remote_removal` (bool, default `false`). Penghapusan `remote_host` hanya terjadi bila bernilai `true`.
+- Status sinkron Android ke dasbor: `path_kind` (`lan` | `tailscale` | `offline`) dan `path_reason` (kode dari bagian 5). Dasbor menampilkan teks FR-013 sebagai baris peringatan bila `path_reason` = `key_rejected`.
 
-Klien lama mengabaikan field ini. Klien tanpa field dianggap `remote_carried` = `true`.
+Klien lama mengabaikan field baru. Klien tanpa field dianggap `remote_carried` = `true`.
 
-## 6. Baris log (wajib)
+## 7. Baris log (wajib)
 
 Format: `cid=<id> event=<nama> result=<kode> komponen=<rust|tauri|android>`
 
-Nama peristiwa tetap:
+Nama peristiwa tetap dan hasilnya:
 - `jalur.pilih` (result: `lan` | `tailscale`)
-- `jalur.coba_ulang` (result: `attempt_1` | `attempt_2` | `attempt_3`)
-- `jalur.offline` (result: `no_tailscale`)
-- `jalur.pindah_jaringan` (result: `reselected` | `deferred`)
+- `jalur.coba_ulang` (result: `attempt_1` | `attempt_2` | `attempt_3`, sesuai coba ulang ke-1 sampai ke-3)
+- `jalur.offline` (result: `no_tailscale` | `key_rejected` | `unknown`)
+- `jalur.pindah_jaringan` (result: `reselected` | `deferred` | `interrupted`)
 - `pairing.remote_hilang` (result: `confirm_required` | `confirmed`)
 
 Setiap pergantian jalur menghasilkan tepat satu baris `jalur.pilih` atau `jalur.offline` (SC-003).
 
-Larangan: token, `remote_authkey`, PIN, kode pairing, nama Wi-Fi, dan data anak tidak boleh muncul di baris log (FR-008, konsisten dengan 045).
+Larangan: token, `remote_authkey`, PIN, kode pairing, nama Wi-Fi, dan data anak tidak boleh muncul di baris log (FR-008, konsisten dengan spec 045).
 
-## 7. Kode galat seragam
+## 8. Permukaan FFI (UniFFI, `opg-core`)
 
-Galat jalur memakai nilai tetap di atas. Tidak ada teks bebas di kontrak. Galat tak dikenal dicatat sebagai `jalur.offline` dengan `result=unknown` dan detail hanya di log lokal, tanpa data sensitif.
+Ini perluasan permukaan FFI yang menunggu persetujuan maintainer (Prinsip XI). Daftar lengkapnya:
+- Fungsi: `choose_path(inputs: PathInputs) -> PathDecision`. Tidak ada fungsi lain.
+- Record masukan: `PathInputs`, berisi field bagian 1.
+- Record keluaran: `PathDecision`, berisi field bagian 2.
+- Enum: `TailnetState` (`up`, `not_ready`, `down`, `key_rejected`) dan `PathKind` (`lan`, `retry_lan`, `tailscale`, `offline`).
+
+Kanal status di bagian 6 bukan FFI. Kanal itu memakai protokol sinkron yang sudah ada dengan field aditif.

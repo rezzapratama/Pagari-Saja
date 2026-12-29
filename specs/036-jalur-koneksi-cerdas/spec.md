@@ -29,6 +29,12 @@ Catatan: keputusan di bawah diambil sendiri oleh agen atas arahan koordinator, b
 - Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
 - Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `no_tailscale`, dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Keputusan koordinator, bukan Rezza; bisa dikoreksi Rezza.)
 
+- Q: Berapa percobaan LAN dalam satu siklus? → A: Empat, yaitu satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, dan 10 detik. Maksimum 29 detik (contracts bagian 2a). (Keputusan agen.)
+- Q: Apa alasan saat Tailscale menolak kunci? → A: `key_rejected`, terpisah dari `no_tailscale` (contracts bagian 5). (Keputusan agen.)
+- Q: Siapa pemilik socket LAN, dan siapa yang menegakkan batas 3 detik? → A: Android memegang socket LAN, dan batas 3000 ms diberikan Rust lewat `connect_timeout_ms` (contracts bagian 2). Dipilih dari kode yang ada: `SyncClient.kt` memakai `HttpURLConnection`. (Keputusan agen.)
+- Q: Dari mana Correlation ID 16 karakter saat helper spec 045 belum ada? → A: Pembangkit sementara di `path.rs` (T067), diganti helper 045 saat tersedia. (Keputusan agen.)
+- Q: Bagaimana penghapusan jalur jarak jauh dikonfirmasi tanpa layar baru? → A: Parameter `confirm_remote_removal` dan satu tombol di dialog pairing ulang yang sudah ada (contracts bagian 6). (Keputusan koordinator, bukan jawaban Rezza.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sinkron lewat jaringan lokal (Priority: P1)
@@ -121,7 +127,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 ### Functional Requirements
 
 - **FR-001**: Sistem MUST memilih jalur lokal terlebih dahulu, lalu Tailscale bila jalur lokal gagal dan Tailscale tersedia.
-- **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali dengan jeda 2, 5, dan 10 detik sebelum pindah atau menandai offline.
+- **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali (empat percobaan termasuk percobaan awal) dengan jeda 2, 5, dan 10 detik dan batas waktu 3 detik per percobaan, sebelum pindah atau menandai offline.
 - **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - **FR-004**: Sistem MUST mengenali dasbor dari ID dan sidik sertifikat, bukan dari alamat IP.
 - **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah.
@@ -132,7 +138,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-010**: Kegagalan jalur MUST tidak menghentikan sinkronisasi kebijakan yang sudah tersimpan lokal.
 - **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
 - **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tidak menghentikan jalur lokal. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
-- **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut), dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
+- **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut) dengan alasan `key_rejected`, bukan `no_tailscale`, dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -162,3 +168,6 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Diagnosis TCP antar-perangkat di jaringan vivo belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
 - Correlation ID dan larangan data di log mengikuti spec 045.
 - Spec fondasi Correlation ID untuk seluruh repo menyusul setelah spec ini.
+- Pemilik socket LAN adalah Android (`HttpURLConnection` di `SyncClient.kt`). Batas 3000 ms diterapkan Android dari `connect_timeout_ms`. Keputusan agen dari kode yang ada.
+- Teks tetap ada di contracts bagian 5a. Tombol konfirmasi FR-007 adalah satu kontrol di dialog pairing ulang yang sudah ada. Keputusan koordinator.
+- Diagnosis TCP antar-perangkat vivo dikerjakan Rezza (T073). Hasilnya dicatat di `local/research`.

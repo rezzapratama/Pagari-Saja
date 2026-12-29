@@ -27,9 +27,10 @@
 ## Phase 2: Foundational (blocking)
 
 - [ ] T006 Tes merah: baris log menolak field di luar daftar putih (token, PIN, kode pairing, nama Wi-Fi) di `code/opg-net/src/path.rs`
-- [ ] T065 [US1] Tes merah `log_decision_never_drops_error_silently` di `code/opg-net/src/path.rs` PERTAMA, dengan asersi bahwa galat penulisan `remote.json` atau log tidak ditelan (Prinsip IX). Tes harus gagal karena asersi sebelum implementasi `log_decision` ditulis. Tidak ada `unwrap_or_default()` pada jalur ini.
-- [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `komponen`) di `code/opg-net/src/path.rs`
-- [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru. Ketergantungan: helper Correlation ID dari spec 045 (PR 162). Selama PR 162 belum masuk main, T009 memakai cid langsung dan T007 tidak membuat helper sendiri.
+- [ ] T065 [US1] Tes merah `log_decision_never_drops_error_silently` di `code/opg-net/src/path.rs` PERTAMA, dengan asersi bahwa galat dari `choose_path` atau pembentuk log tidak ditelan (Prinsip IX). Penulisan `remote.json` diuji di T061. Tes harus gagal karena asersi sebelum implementasi `log_decision` ditulis. Tidak ada `unwrap_or_default()` pada jalur ini.
+- [ ] T067 [P] Tes merah `cid_is_16_chars_and_differs_per_choice` di `code/opg-net/src/path.rs`: Correlation ID pemilihan berisi 16 karakter dan berbeda untuk setiap pemilihan (keputusan agen, pembangkit sementara sampai helper spec 045 masuk)
+- [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `komponen`) dan pembangkit `cid` (T067 hijau) di `code/opg-net/src/path.rs`
+- [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru. Ketergantungan: helper Correlation ID dari spec 045 (PR 162). Selama PR 162 belum masuk main, pembangkit di `path.rs` (T067) dipakai dan tidak ada helper baru di dashboard.
 
 **Urutan eksekusi (nomor tetap)**: T004 merah → T002 → T006 merah → T065 merah → T005. Setiap tes harus gagal karena asersi sebelum implementasinya.
 
@@ -63,29 +64,30 @@
 
 ### Tes merah US2
 
-- [ ] T016 [US2] Tes merah `retries_three_times_with_2_5_10_second_backoff` di `code/opg-net/src/path.rs` (FR-002)
+- [ ] T016 [US2] Tes merah `retries_three_times_with_2_5_10_second_backoff` di `code/opg-net/src/path.rs` (FR-002: empat percobaan, jeda 2000, 5000, dan 10000 ms; contracts 2a)
 - [ ] T017 [US2] Tes merah `falls_back_to_tailscale_after_lan_fails` di `code/opg-net/src/path.rs` (FR-001, SC-002)
 - [ ] T018 [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-net/src/path.rs` (edge case, FR-010)
 - [ ] T019 [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-net/src/path.rs` (FR-012)
 - [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas waktu 3 detik per percobaan)
 - [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002: 10 dari 10 percobaan loopback, bukan satu percobaan)
 - [ ] T022 [P] [US2] Tes JVM merah `SyncPathTest.shimDownKeepsLanAndPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (FR-010, FR-012)
+- [ ] T071 [P] [US2] Tes JVM merah `SyncPathTest.lanUsesDecisionTimeout3000` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: socket LAN memakai `connect_timeout_ms` = 3000, bukan 5000 (H6; contracts bagian 2)
 
 ### Implementasi US2
 
 - [ ] T023 [US2] Implementasikan coba ulang bertingkat (2, 5, 10 detik) di `code/opg-net/src/path.rs` hingga T016 hijau
 - [ ] T024 [US2] Implementasikan pindah ke Tailscale dan status offline dengan alasan di `code/opg-net/src/path.rs` hingga T017 dan T018 hijau
 - [ ] T025 [US2] Implementasikan `no_tailscale` saat `tailnet_state` = `not_ready` atau `down` di `code/opg-net/src/path.rs` hingga T019 dan T058 hijau
-- [ ] T026 [US2] Tambahkan batas waktu koneksi 3000 ms di `code/opg-net/src/tcp.rs` hingga T020 hijau
-- [ ] T027 [US2] Jalankan sinkron Android melalui keputusan Rust dan laporkan `tailnet_state` dari shim `tsnetshim` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T021 dan T022 hijau
+- [ ] T026 [US2] Tambahkan batas waktu koneksi 3000 ms di `code/opg-net/src/tcp.rs` hingga T020 hijau (untuk loopback Rust, T021; socket LAN produksi di Android, T027 dan T071)
+- [ ] T027 [US2] Jalankan sinkron Android melalui keputusan Rust dan laporkan `tailnet_state` dari shim `tsnetshim` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T021, T022, dan T071 hijau; `connect_timeout_ms` diterapkan ke socket LAN
 - [ ] T028 [US2] Pastikan kegagalan jalur tidak menghentikan kebijakan tersimpan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (FR-010), hingga T022 hijau
 
 ### FR-013: kunci Tailscale ditolak (kedaluwarsa atau dicabut)
 
-- [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_no_tailscale` di `code/opg-net/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih dan alasan `no_tailscale` (FR-013, FR-012)
+- [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-net/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih, dan alasan `key_rejected` (bukan `no_tailscale`) dicatat (FR-013, FR-012)
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
-- [ ] T060 [US2] Laporkan penolakan kunci dari Android (`SyncClient.kt`, `strings.xml`) dan tampilkan pesan tetap sebagai baris peringatan di daftar status per perangkat yang sudah ada di `code/desktop-dashboard/src/main.ts`, hingga T059 dan T064 hijau (tanpa layar baru)
 - [ ] T063 [US2] Refaktor tanpa perubahan perilaku: pindahkan pembentuk bagian status dari `code/desktop-dashboard/src/main.ts` ke `code/desktop-dashboard/src/status-parts.ts`. Uji status yang sudah ada tetap hijau. Konstitusi Prinsip VIII: refaktor dipisah dari perubahan perilaku.
+- [ ] T060 [US2] Laporkan penolakan kunci dari Android (`SyncClient.kt`, `strings.xml`) lewat `path_reason` (contracts bagian 6) dan tampilkan pesan tetap sebagai baris peringatan di daftar status per perangkat yang sudah ada di `code/desktop-dashboard/src/main.ts`, hingga T059 dan T064 hijau (tanpa layar baru)
 - [ ] T064 [US2] Tes merah `key_relink_warning_listed_in_device_status` di `code/desktop-dashboard/src/status-parts.test.ts`: baris peringatan kunci ditolak muncul di daftar status per perangkat (FR-013). Dikerjakan setelah T063 selesai.
 
 **Checkpoint**: US1 dan US2 berfungsi tanpa perangkat fisik (loopback dan JVM test).
@@ -102,11 +104,13 @@
 - [ ] T030 [P] [US4] Tes merah `reconnect_keeps_remote_until_confirmed` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (FR-007, SC-004)
 - [ ] T031 [P] [US4] Tes merah `old_qr_still_parses` di `code/opg-core/src/pairing_qr.rs` (FR-009)
 - [ ] T066 [P] [US4] Tes merah `remote_hilang_event_logged_on_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: peristiwa `pairing.remote_hilang` dengan result `confirm_required` lalu `confirmed` tercatat dengan `cid` (contract bagian 6; US4 skenario 2; FR-008)
+- [ ] T068 [US4] Tes merah `remote_host_removed_only_after_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: `remote_host` terhapus hanya bila `confirm_remote_removal` = true (FR-007, US4 skenario 2)
+- [ ] T069 [US4] Tambahkan parameter `confirm_remote_removal` di `handle_pair` (`code/desktop-dashboard/src-tauri/src/pairing.rs`) dan satu tombol "Hapus jalur jarak jauh lama" di dialog pairing ulang yang sudah ada di `code/desktop-dashboard/src/main.ts` (tanpa layar baru) hingga T068 hijau
 
 ### Implementasi US4
 
 - [ ] T032 [US4] Tambahkan field aditif `remote_carried` dan `remote_missing_reason` ke respons di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T029 hijau
-- [ ] T033 [US4] Tahan penghapusan `remote_host` (jalur jarak jauh) sampai konfirmasi di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`merged`, `clear_remote_config`) hingga T030 hijau. Konfirmasi memakai dialog pairing ulang yang sudah ada (lihat Assumptions di spec)
+- [ ] T033 [US4] Tahan penghapusan `remote_host` (jalur jarak jauh) sampai konfirmasi di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`merged`, `clear_remote_config`) hingga T030 hijau. Konfirmasi lewat parameter `confirm_remote_removal` (T069)
 - [ ] T034 [US4] Pastikan QR lama tetap diterima di `code/opg-core/src/pairing_qr.rs` hingga T031 hijau
 - [ ] T061 [US4] Tes merah `remote_json_write_is_atomic_on_failure` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: kegagalan tulis tidak meninggalkan `remote.json` setengah jadi (konstitusi: operasi yang mengubah state bersifat atomik)
 - [ ] T062 [US4] Pastikan penulisan `remote.json` memakai `write_atomic` di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T061 hijau
@@ -129,7 +133,7 @@
 - [ ] T039 [US3] Implementasikan evaluasi ulang pada peristiwa di `code/opg-net/src/path.rs` hingga T035 hijau
 - [ ] T040 [US3] Implementasikan jarak minimum 10 detik di `code/opg-net/src/path.rs` hingga T037 hijau
 - [ ] T041 [US3] Tambahkan peristiwa perubahan jaringan dari Android (`NetworkCallback`) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (hanya peristiwa, lihat Complexity Tracking)
-- [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap dan percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 hijau
+- [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed` dan percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 hijau
 - [ ] T043 [US3] Pastikan tidak ada timer di `code/opg-net/src/path.rs` hingga T036 hijau
 
 ## Phase 7: FR-011 dan QR (P1, pelengkap pairing)
@@ -155,6 +159,7 @@
 - [ ] T046 [P] [US5] Tes merah `identity_uses_id_and_cert_fingerprint_not_ip` di `code/opg-net/src/mdns.rs` (FR-004; sidik sertifikat, bukan PIN pairing)
 - [ ] T047 [P] [US5] Tes merah `rediscovers_dashboard_after_ip_change` di `code/opg-net/src/mdns.rs` (FR-005)
 - [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_id` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
+- [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-net/src/mdns.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2)
 
 ### Implementasi US5
 
@@ -165,7 +170,7 @@
 
 - [ ] T051 [P] Jalankan `cargo clippy --all-targets -- -D warnings` untuk `code/opg-core`, `code/opg-net`, dan `code/desktop-dashboard/src-tauri` (konstitusi: gerbang Rust dan gerbang dashboard)
 - [ ] T052 [P] Jalankan `cargo fmt --all -- --check` untuk `code/opg-core`, `code/opg-net`, dan `code/desktop-dashboard/src-tauri` (konstitusi: gerbang Rust)
-- [ ] T053 Jalankan `cargo test` untuk `opg-net` (termasuk `tests/`), `opg-core`, dan `desktop-dashboard/src-tauri`
+- [ ] T053 Jalankan `cargo test` untuk `opg-net` (termasuk `tests/`), `opg-core`, dan `desktop-dashboard/src-tauri`, lalu `npm test` di `code/desktop-dashboard` (termasuk T064)
 - [ ] T054 Jalankan `./gradlew testDebugUnitTest` dan `./gradlew assembleDebug` di `code/android-agent` (konstitusi: gerbang Android)
 - [ ] T055 Perbarui `specs/036-jalur-koneksi-cerdas/checklists/requirements.md` sesuai hasil akhir
 
@@ -175,6 +180,7 @@
 
 - [ ] T056 Pasangkan vivo lewat Wi-Fi ke dasbor; ulangi sepuluh kali; catat `cid` tiap percobaan di `local/research` (SC-005)
 - [ ] T057 Uji pindah jaringan di vivo sungguhan dan pulihkan lewat Tailscale; izin Rezza wajib sebelum aplikasi dibuka dan ditutup berulang (SC-002, US3)
+- [ ] T073 Diagnosis TCP antar-perangkat di jaringan vivo. Pemilik: Rezza. Hasil dicatat di `local/research` sebelum T056 dimulai (SC-005)
 
 ## Dependencies & Execution Order
 
@@ -188,4 +194,4 @@
 - Setiap tes ditulis dan dilihat gagal dulu sebelum implementasi.
 - Berkas `code/opg-net/src/path.rs` dipakai banyak tugas; kerjakan berurutan.
 - Sasaran sinkron adalah `SyncClient.kt` (Android), bukan `sync.rs`. Ini koreksi dari H1.
-- Tidak ada tugas untuk layar baru; UI menunggu referensi (`000-peta-layar.md`).
+- Tidak ada tugas untuk layar baru. Tombol konfirmasi T069 adalah satu kontrol di dialog yang sudah ada. Referensi `000-peta-layar.md` belum ada di repo.

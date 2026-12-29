@@ -31,7 +31,7 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 
 **Project Type**: library Rust (`opg-core`, `opg-net`), aplikasi desktop Tauri, dan agen Android
 
-**Performance Goals**: tiga jeda coba ulang berjumlah 17 detik (2 + 5 + 10), ditambah batas waktu 3 detik per percobaan. Total maksimum sekitar 26 detik sebelum status offline. (Angka 17 detik di draf sebelumnya hanya jeda, bukan total.)
+**Performance Goals**: empat percobaan LAN (satu awal, tiga coba ulang) dengan batas 3 detik per percobaan, ditambah jeda 2, 5, dan 10 detik (17 detik). Total maksimum 29 detik sebelum keputusan final (contracts bagian 2a).
 
 **Constraints**: tanpa server Pagari (Prinsip II); E2E tetap (Prinsip IV); aditif terhadap protokol (Prinsip X); tanpa izin lokasi Android untuk membaca Wi-Fi; kegagalan Tailscale tidak menghentikan LAN (FR-012)
 
@@ -53,11 +53,11 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 | VIII. Kode Rapi dan Modular | Lulus | Logika jalur dipisah dari penemuan (`mdns.rs`) dan dari TCP (`tcp.rs`). |
 | IX. Penanganan Galat Konsisten | Lulus | Kode alasan jalur masuk peta galat yang sudah ada. Tidak ada `catch` diam. |
 | X. Kompatibilitas Terjaga | Lulus | QR dan respons pairing lama tetap diterima (FR-009). Field baru bersifat aditif. |
-| XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Pembagian Rust (keputusan) dan shim (eksekusi) sudah ada di arsitektur. Tidak ada lapisan baru. |
+| XI. Arsitektur Beku Tanpa Persetujuan | Menunggu persetujuan maintainer | Perluasan permukaan FFI (contracts bagian 8) butuh persetujuan maintainer. Lihat Complexity Tracking. |
 | XII. Pemisahan Folder Berdasarkan Tanggung Jawab | Lulus | Modul jalur di `opg-net`; pairing tetap di `pairing.rs`; sinkron Android tetap di `SyncClient.kt`. |
 | XIII. Kebersihan Repositori | Lulus | Hanya berkas `specs/036-*` dan berkas yang disebut tugas. Perubahan Rezza yang belum di-commit tidak ikut. |
 
-Hasil gerbang: **lulus tanpa pelanggaran**. Complexity Tracking berisi dua pelanggaran terjustifikasi (lihat di bawah).
+Hasil gerbang: **menunggu persetujuan maintainer untuk XI**. Prinsip lain lulus. Complexity Tracking mencatat perluasan FFI dan peristiwa jaringan.
 
 ## Project Structure
 
@@ -83,7 +83,8 @@ code/opg-net/src/
 ├── mdns.rs              # penemuan lokal (sudah ada); identitas dari ID dan sidik (US5)
 ├── tcp.rs               # koneksi (sudah ada); batas waktu 3 detik
 ├── discovery.rs         # isi TXT (sudah ada)
-└── path.rs              # BARU: keputusan jalur, coba ulang, jarak minimum, offline
+├── path.rs              # BARU: keputusan jalur, coba ulang, jarak minimum, offline, pembangkit cid
+└── lib.rs               # daftar modul (tambah path)
 
 code/opg-net/tests/      # BARU: uji integrasi loopback (Prinsip VI)
 ├── sync_loopback.rs     # SC-001, FR-001, FR-002 pada loopback
@@ -92,7 +93,8 @@ code/opg-net/tests/      # BARU: uji integrasi loopback (Prinsip VI)
 
 code/opg-core/src/
 ├── pairing_qr.rs        # QR tidak memuat IP sebagai satu-satunya tujuan (FR-011); QR lama tetap diterima
-└── events/remote.rs     # kode alasan jalur (aditif)
+├── events/remote.rs     # kode alasan jalur (aditif)
+└── lib.rs               # ekspos UniFFI: choose_path, PathInputs, PathDecision (contracts bagian 8)
 
 code/desktop-dashboard/src-tauri/src/
 └── pairing.rs           # remote_carried, remote_missing_reason, konfirmasi sebelum hapus (FR-006, FR-007)
@@ -121,6 +123,7 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 |-----------|------------|-------------------------------------|
 | Modul baru `opg-net/src/path.rs` | Keputusan jalur harus bisa diuji tanpa perangkat dan dipakai dua sisi | Menaruhnya di `SyncClient.kt` membuat logika sulit diuji dan menggandakan kode di Kotlin |
 | Peristiwa jaringan dari Android (`NetworkCallback`) dan pelaporan status shim ke Rust | Sistem Rust tidak melihat perubahan Wi-Fi dan status Tailscale di Android. Ini satu-satunya cara memenuhi FR-003 tanpa polling dan FR-012 | Timer polling ditolak karena spec melarangnya (FR-003). Rust tidak bisa membaca status shim tanpa dikirimi |
+| Perluasan permukaan FFI: `choose_path`, `PathInputs`, `PathDecision`, `TailnetState`, `PathKind` (contracts bagian 8) | Kotlin perlu memanggil keputusan Rust dan melaporkan `tailnet_state` | Logika jalur tetap di Rust; kanal lain tidak tersedia | **Menunggu persetujuan maintainer (C1).** Belum ada persetujuan yang tercatat. |
 
 ## Phase 0: Research (ringkas)
 
