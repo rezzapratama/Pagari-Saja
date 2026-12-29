@@ -98,6 +98,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Telepon yang dipasangkan sebelum fitur ini dibuat tidak memiliki release code dan tidak bisa membatalkan pairing lewat permintaan ini.
 - Pemeriksaan "belum menerima status" memakai penanda yang disimpan di data pairing (FR-003), dan catatan status di memori diperiksa sebagai pengaman tambahan.
 - "Terpasang" di telepon berarti token pairing tersimpan di preferensi aplikasi. Di jalur BATAL, token belum disimpan (preferensi ditulis setelah persetujuan), sehingga keadaan "terpasang" tidak berubah oleh pembatalan, baik berhasil maupun gagal.
+- Penyimpanan penanda yang gagal menjawab gagal untuk semua telepon, termasuk efek SMS SOS tertunda seperti dijelaskan di plan.md. Keputusan Rezza, 2026-12-29, opsi A.
 - Permintaan yang ditolak sebelum diproses (bukan pembatalan, body terlalu besar, panjang tidak diketahui) berada di luar "permintaan pembatalan" dan tidak wajib punya tanda pengenal atau baris log.
 - Permintaan pembatalan baru disetujui maintainer Rezza (Prinsip XI, 2026-12-29), hanya untuk permintaan ini. Rencana rollback ada di plan.md.
 - "Tick berikutnya" berarti interval sinkronisasi yang sudah ada di telepon. Tidak ada batas percobaan ulang tambahan.

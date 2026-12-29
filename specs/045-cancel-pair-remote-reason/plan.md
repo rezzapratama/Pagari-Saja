@@ -67,16 +67,16 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Pairing lama dan pembatalan terlambat (M-04)**: bila tombol BATAL ditekan setelah 600 detik, dasbor menolak dengan 409 dan pairing tetap ada, sedangkan telepon tidak menyimpan token pairing. Pairing itu menjadi perangkat hantu yang hanya bisa dihapus manual dari dasbor. Risiko ini dicatat di Catatan Risiko Residual.
 - **Alasan kamera**: tidak ada di spec ini. Dipindah ke spec 046 (`reason`, pemilihan alasan di inti, pesan dasbor). Nomor 046 dicek belum dipakai di repo dan `opg-notes/drafts`.
 
-## Perubahan Perilaku `/status` untuk Semua Telepon (D-04): Belum Disetujui
+## Perubahan Perilaku `/status` untuk Semua Telepon (D-04): Disetujui Rezza
 
-Penyimpanan penanda yang gagal menjawab 500 `status_not_saved`. Persetujuan Rezza tanggal 2026-12-29 hanya mencakup permintaan pembatalan, jadi perubahan ini belum disetujui dan dibawa ke Rezza oleh koordinator. Pemeriksaan kode yang hanya membaca, pada `6ddc0fe`:
+Penyimpanan penanda yang gagal menjawab 500 `status_not_saved`, untuk semua telepon. Keputusan Rezza, 2026-12-29 (dibalas di thread lewat koordinator 17:49): "kalau status dari HP tidak berhasil disimpan? A. Berlaku untuk semua HP". Rezza juga sudah diberi tahu efek sampingnya: telepon mencoba lagi, peringatan yang tertunda tidak hilang, dan SOS yang belum terkirim lewat LAN juga dikirim sebagai SMS ke nomor darurat. Pemeriksaan kode yang hanya membaca, pada `6ddc0fe`:
 
 - **Jalur LAN** (`SyncClient.kt`): `pushStatus` membaca `conn.inputStream`, yang melempar `IOException` untuk status 500. Pemanggil di baris 83 menangkapnya: `LastErrorStore.record`, log "LAN sync failed; retrying next tick", dan `SosSender.sendSmsFallback`. Fungsi SMS hanya mengirim bila ada peringatan SOS yang belum terkirim ke nomor darurat. Tidak ada galat tampak ke pengguna. Telepon tidak menandai dirinya sebagai terputus.
 - **Jalur Tailscale** (`viaNode`): `pushStatus` melempar `IOException("dashboard returned 500")`, ditangkap di sekitar baris 215. Hanya `LastErrorStore.record` dan log. Tidak ada SMS.
 - **Pemantau izin** (`pushStatusNow`): galat ditangkap dan dicatat sebagai "Immediate permission push failed". Tidak ada galat tampak ke pengguna.
 - **Hasil**: telepon mencoba lagi pada tick berikutnya. `pushes` tidak bertambah, dan peringatan yang belum terkirim tetap di antrean dan dikirim ulang. Tidak ada tampilan "koneksi putus" di telepon.
 
-Pertanyaan untuk Rezza: apakah perilaku ini (coba lagi tanpa galat tampak, dan SMS SOS bila ada peringatan tertunda) diterima untuk semua telepon.
+Perilaku di atas diterima sebagai bagian dari keputusan ini. Telepon tidak mendapat perubahan kode untuk menampilkan galat, karena tidak diminta.
 
 ## Project Structure
 
