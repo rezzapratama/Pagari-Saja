@@ -1,6 +1,6 @@
 # Implementation Plan: Jalur Koneksi Cerdas untuk Pairing dan Sinkron
 
-**Branch**: `claude/spec-036-jalur-koneksi` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
+**Branch**: `claude/spec-036-redo` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/036-jalur-koneksi-cerdas/spec.md`
 
@@ -86,7 +86,8 @@ code/opg-net/src/
 └── path.rs              # BARU: keputusan jalur, coba ulang, jarak minimum, offline
 
 code/opg-net/tests/      # BARU: uji integrasi loopback (Prinsip VI)
-├── sync_loopback.rs     # SC-001, SC-002, FR-001, FR-002 pada loopback
+├── sync_loopback.rs     # SC-001, FR-001, FR-002 pada loopback
+├── sync_fallback.rs     # SC-002: LAN ditolak lalu Tailscale, 10 dari 10 percobaan
 └── path_events.rs       # SC-003: satu baris log per pergantian
 
 code/opg-core/src/
@@ -98,7 +99,8 @@ code/desktop-dashboard/src-tauri/src/
 
 code/desktop-dashboard/src/
 ├── main.ts              # daftar status per perangkat (sudah ada); baris peringatan FR-013
-└── status-parts.ts      # BARU (T063 refaktor, T064 perilaku): pembentuk bagian status, dipindah dari main.ts tanpa ubah perilaku
+├── status-parts.ts      # BARU (T063 refaktor, T064 perilaku): pembentuk bagian status, dipindah dari main.ts tanpa ubah perilaku
+└── status-parts.test.ts # BARU (T064): uji baris peringatan kunci ditolak
 
 code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/
 └── SyncClient.kt        # pemanggil keputusan Rust; menyediakan keadaan jaringan; menjalankan LAN dan shim Tailscale; policy sync tetap jalan saat jalur gagal (FR-010, FR-012)

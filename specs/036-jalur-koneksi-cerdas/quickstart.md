@@ -1,7 +1,7 @@
 # Quickstart: Validasi Jalur Koneksi Cerdas (036)
 
 ## Prasyarat
-- Repo di cabang `claude/spec-036-jalur-koneksi`.
+- Repo di cabang `claude/spec-036-redo`.
 - Rust toolchain terpasang.
 
 ## 1. Uji logika (tanpa perangkat)

@@ -11,7 +11,7 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 
 ## Pertanyaan yang diselesaikan
 
-- Batas waktu koneksi LAN: belum ada nilai di kode. Ditetapkan di tugas dengan nilai yang bisa diubah, bukan dari spec.
+- Batas waktu koneksi LAN: belum ada nilai di kode. Nilainya 3 detik per percobaan, dari klarifikasi spec 2026-12-29, bukan dari tugas.
 - Apakah Android perlu diubah: hanya peristiwa jaringan. Logika pemilihan tetap di Rust.
 
 ## Risiko terbuka

@@ -22,9 +22,9 @@ Aturan: pairing ulang tanpa berkas ini tidak menghapus nilai lama. Penghapusan h
 
 ## Identitas dasbor
 - `dashboard_id`: ID tetap
-- `cert_pin`: sidik sertifikat
+- `cert_fingerprint`: sidik sertifikat (bukan PIN pairing)
 - `last_ip`: petunjuk saja, tidak dipakai sebagai identitas (FR-004)
 
 ## Status jalur yang terlihat oleh sinkron
-- `up` | `retrying` | `offline`
+- `up` (`tailscale` atau `lan`) | `retry_lan` | `offline`, sesuai `kind` di contracts/path-events.md
 - `offline` berisi alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya atau saat peristiwa jaringan diterima (FR-003). Tidak ada timer.
