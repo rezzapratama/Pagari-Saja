@@ -25,7 +25,11 @@
 
 Hanya langkah pertama yang lolos yang mengubah daftar. Langkah 1 dan 2 tidak mengubah apa pun.
 
+Di luar kontrak ini: GET, body terlalu besar (413), dan panjang tidak diketahui (411) yang dijawab sebelum routing. Jawaban itu tidak punya Correlation ID dan tidak dicatat.
+
 ## Respons
+
+Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang tua di dasbor berbahasa Indonesia dan ada di sisi dasbor, bukan di respons ini.
 
 | Status | Body | Arti |
 |--------|------|------|

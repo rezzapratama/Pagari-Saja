@@ -24,7 +24,7 @@
 
 - [ ] T005 [US1] [FR-007] Tes merah `devices_saved_before_status_tracking_still_load` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`mod tests`): berkas pairing tanpa `status_seen` terbaca dengan `status_seen == false`. Merah karena field belum ada
 - [ ] T006 [US1] [FR-003] Tes merah `a_device_that_sent_a_status_stays_cancel_proof_after_restart` di `pairing.rs`: setelah `mark_status_seen` dan simpan, muat ulang berkas dan pembatalan ditolak. Merah karena belum ada
-- [ ] T007 [US1] [FR-003] Tes merah `handle_status_saves_the_marker_before_it_changes_memory` di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): dengan simpan gagal, jawaban 500 `status_not_saved`, `status_seen` tetap `false`, `statuses` tidak bertambah, dan `weekly_usage` serta audit tidak berubah. Merah karena alur belum ada
+- [ ] T007 [US1] [FR-003] Tes merah `handle_status_saves_the_marker_before_it_changes_memory` di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): dengan simpan gagal, jawaban 500 `status_not_saved`, `status_seen` tetap `false`, `statuses` tidak bertambah, dan `weekly_usage`, lokasi, komunikasi, SOS, keyword alert, kunjungan domain, zona, serta audit tidak berubah. Merah karena alur belum ada. Uji simpan gagal memakai direktori di tempat berkas data (A2)
 
 ### Implementasi penanda
 
@@ -36,7 +36,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 - [ ] T009 [US1] [FR-002] Tes merah `cancel_refuses_a_pairing_that_already_has_status` di `pairing.rs`: pairing dengan `status_seen` atau token di `statuses` ditolak 409 `too_old`, daftar utuh. Merah karena pemeriksaan belum ada
 - [ ] T010 [US1] [FR-002] Tes merah `cancel_window_accepts_600_seconds_and_refuses_601` di `pairing.rs`. Merah karena fungsi belum ada
-- [ ] T011 [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409)
+- [ ] T011 [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409). Body JSON rusak juga 401 tanpa mencatat isi body (H-F)
 - [ ] T012 [US1] [FR-002] Tes merah `cancel_restores_devices_when_save_fails` di `pairing.rs`: simpan gagal menjawab 500 `cancel_not_saved` dan daftar di memori sama seperti sebelum permintaan
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima
@@ -54,10 +54,10 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 - [ ] T021 [US1] [FR-005] Tes merah `cancelPostsTokenAndCodeAsJsonBody` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/CancelPairingTest.kt`. Merah karena `cancel` belum ada (kompilasi)
 - [ ] T022 [US1] [FR-005] Implementasi `PairingClient.cancel` dan `doCancel` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt`: body JSON, `TlsPinning.applyPinned`. Lalu T021 hijau
-- [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Merah karena asersi (catch belum mencatat)
+- [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Tambahkan respons non-2xx (404 dari dasbor lama, 401, 500) yang juga mencatat `cancel_failed` (H-F). Merah karena asersi (catch belum mencatat)
 - [ ] T024 [US1] [FR-009] Perbaiki `doCancel`: catch mencatat `cancel_failed` ke `LastErrorStore.record` dan tetap mengembalikan `false`. Lalu T023 hijau
 - [ ] T025 [US1] [FR-005] Tes merah `shouldSendCancelOnlyWhenPairedAndBatal` di `CancelPairingTest.kt` untuk fungsi murni `shouldSendCancel(paired: Boolean, batal: Boolean): Boolean`: hanya `true` bila keduanya `true`. Merah karena fungsi belum ada (kompilasi)
-- [ ] T026 [US1] [FR-005] Implementasi `shouldSendCancel` di `PairingClient.kt`, lalu panggil dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Lalu T025 hijau
+- [ ] T026 [US1] [FR-005] Implementasi `shouldSendCancel` di `PairingClient.kt`, lalu panggil dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Lalu T025 hijau. Kabel di `MainActivity` tidak diuji unit (H-A): diverifikasi manual di quickstart bagian 3
 
 ### Telepon saat `/status` gagal (FR-006)
 
@@ -72,7 +72,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 - [ ] T029 Jalankan quickstart bagian 3 (termasuk uji simpan gagal) dan catat hasilnya di `.specify/bugs/` (lokal)
 - [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`. Bandingkan dengan baseline T001
-- [ ] T031 Jalankan `./gradlew testDebugUnitTest` di `code/android-agent/`. Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
+- [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
 
 ---
@@ -81,7 +81,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 - Setup (Phase 1) sebelum semua. T002 sebelum T022 dan T031.
 - T004 (regresi) sebelum T008. T005 sampai T007 sebelum T008.
-- T009 sampai T016 sebelum T017. T017 sebelum T020 dan T028 hijau.
+- T009 sampai T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
 - Final Phase setelah semua.
