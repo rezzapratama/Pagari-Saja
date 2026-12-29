@@ -72,7 +72,22 @@ pub struct RemoteFrame {
     /// False bila perangkat menolak atau gagal menangkap.
     #[serde(default)]
     pub ok: bool,
+    /// Alasan kegagalan dari daftar tetap FR-006. Telepon lama tidak mengirimnya.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
+
+/// Alasan yang diakui dasbor. Nilai lain dicatat sebagai `unknown` (FR-013).
+const KNOWN_REASONS: [&str; 8] = [
+    "no_consent",
+    "expired",
+    "notifications_off",
+    "channel_blocked",
+    "camera_permission_denied",
+    "capture_failed",
+    "too_large",
+    "no_pending_request",
+];
 
 impl RemoteFrame {
     pub fn new(
@@ -89,6 +104,7 @@ impl RemoteFrame {
             data: data.to_string(),
             bytes,
             ok: true,
+            reason: None,
         };
         frame.validate()?;
         Ok(frame)
@@ -103,6 +119,7 @@ impl RemoteFrame {
             data: String::new(),
             bytes: 0,
             ok: false,
+            reason: None,
         };
         frame.validate()?;
         Ok(frame)
@@ -144,10 +161,22 @@ impl RemoteFrame {
 
     /// Ringkasan audit: id, jenis, mime, ukuran. Tanpa media.
     pub fn audit_summary(&self) -> String {
-        format!(
+        let base = format!(
             "{} {} {} {} ok={}",
             self.id, self.kind, self.mime, self.bytes, self.ok
-        )
+        );
+        match &self.reason {
+            Some(reason) => format!("{base} reason={}", known_reason(reason)),
+            None => base,
+        }
+    }
+}
+
+fn known_reason(reason: &str) -> &str {
+    if KNOWN_REASONS.contains(&reason) {
+        reason
+    } else {
+        "unknown"
     }
 }
 
@@ -210,5 +239,45 @@ mod tests {
             RemoteFrame::new("req_1", "camera_front", "image/jpeg", &data, 23),
             Err(EventsError::InvalidRemote)
         );
+    }
+}
+
+// Tes-dulu (045, FR-008 dan FR-013): field reason dan allowlist belum ada di implementasi.
+#[cfg(test)]
+mod reason_red_tests {
+    use super::*;
+
+    fn failed_frame(json_extra: &str) -> RemoteFrame {
+        let json = format!(
+            r#"{{"id":"f1","kind":"camera","mime":"image/jpeg","data":"AAAA","bytes":4,"ok":false{json_extra}}}"#
+        );
+        serde_json::from_str(&json).unwrap()
+    }
+
+    #[test]
+    fn reason_is_optional_so_old_frames_still_parse() {
+        let frame = failed_frame("");
+        assert_eq!(frame.reason, None);
+        assert!(!serde_json::to_string(&frame).unwrap().contains("reason"));
+
+        let with_reason = failed_frame(r#","reason":"notifications_off""#);
+        assert_eq!(with_reason.reason.as_deref(), Some("notifications_off"));
+        assert!(with_reason
+            .audit_summary()
+            .ends_with("ok=false reason=notifications_off"));
+    }
+
+    #[test]
+    fn audit_keeps_only_the_fixed_reason_codes() {
+        let frame = failed_frame(r#","reason":"alasan bebas dari telepon""#);
+        let summary = frame.audit_summary();
+        assert!(summary.ends_with("ok=false reason=unknown"), "{summary}");
+        assert!(!summary.contains("alasan bebas"));
+    }
+
+    #[test]
+    fn audit_never_contains_the_media() {
+        let frame = failed_frame(r#","reason":"capture_failed""#);
+        assert!(!frame.audit_summary().contains("AAAA"));
     }
 }

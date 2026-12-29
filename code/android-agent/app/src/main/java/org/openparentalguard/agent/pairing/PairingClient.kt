@@ -6,6 +6,7 @@ import org.openparentalguard.agent.report.LastErrorStore
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 /**
  * [releaseCode]: the secret that lets this dashboard, and only it, end the Device Owner tier (DeviceOwnerTier).
@@ -43,6 +44,32 @@ object PairingClient {
             }
             mainHandler.post { callback(result) }
         }.start()
+    }
+
+    /** Membatalkan pairing yang baru dibuat saat orang tua menekan BATAL. Best effort: kegagalan jaringan tidak mengubah UI. */
+    fun cancel(host: String, port: String, result: PairingResult) {
+        val token = result.token ?: return
+        val releaseCode = result.releaseCode ?: return
+        val pin = result.certPin ?: return
+        val portNumber = port.toIntOrNull() ?: return
+        Thread { doCancel(host, portNumber, token, releaseCode, pin) }.start()
+    }
+
+    /** Dipin ke sertifikat dari pairing: dasbor yang menjawab harus sama dengan yang disetujui. */
+    internal fun doCancel(host: String, port: Int, token: String, releaseCode: String, certPin: String): Boolean {
+        val query = "token=${URLEncoder.encode(token, "UTF-8")}&code=${URLEncoder.encode(releaseCode, "UTF-8")}"
+        val conn = URL("https://$host:$port/cancel-pair?$query").openConnection() as HttpURLConnection
+        return try {
+            TlsPinning.applyPinned(conn, certPin)
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 5000
+            conn.readTimeout = 5000
+            conn.responseCode in 200..299
+        } catch (e: Exception) {
+            false
+        } finally {
+            conn.disconnect()
+        }
     }
 
     internal fun doPair(host: String, port: Int, code: String, deviceName: String, childId: String, requiredPin: String?): PairingResult {

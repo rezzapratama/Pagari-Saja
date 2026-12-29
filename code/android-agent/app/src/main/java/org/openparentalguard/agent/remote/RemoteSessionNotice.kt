@@ -17,12 +17,15 @@ object RemoteSessionNotice {
     private const val NOTIFICATION_ID = 2
     private const val TAG = "RemoteSessionNotice"
 
-    /** Returns false when the child cannot see a notice, so the caller must not capture. */
-    fun show(context: Context, kind: String): Boolean {
+    /** Hasil menampilkan pemberitahuan. Selain SHOWN, sesi tidak boleh mengambil media. */
+    enum class Outcome { SHOWN, APP_OFF, CHANNEL_OFF }
+
+    /** Returns a non-SHOWN outcome when the child cannot see a notice, so the caller must not capture. */
+    fun show(context: Context, kind: String): Outcome {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (!manager.areNotificationsEnabled()) {
             Log.w(TAG, "Notifications disabled; refusing to run a hidden session")
-            return false
+            return Outcome.APP_OFF
         }
         val strings = LanguageStore.wrap(context)
         manager.createNotificationChannel(
@@ -32,7 +35,7 @@ object RemoteSessionNotice {
         val channel = manager.getNotificationChannel(CHANNEL_ID)
         if (channel == null || channel.importance == NotificationManager.IMPORTANCE_NONE) {
             Log.w(TAG, "Remote session channel blocked; refusing to run a hidden session")
-            return false
+            return Outcome.CHANNEL_OFF
         }
         val camera = strings.getString(
             when (kind) {
@@ -50,10 +53,10 @@ object RemoteSessionNotice {
             .build()
         try {
             manager.notify(NOTIFICATION_ID, notification)
-            return true
+            return Outcome.SHOWN
         } catch (e: SecurityException) {
             Log.w(TAG, "Notification permission missing", e)
-            return false
+            return Outcome.APP_OFF
         }
     }
 

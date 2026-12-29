@@ -1,6 +1,8 @@
 package org.openparentalguard.agent.sync
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.SystemClock
 import android.util.Base64
@@ -19,6 +21,7 @@ import org.openparentalguard.agent.pairing.TlsPinning
 import org.openparentalguard.agent.remote.AudioClip
 import org.openparentalguard.agent.remote.CameraSnapshot
 import org.openparentalguard.agent.remote.RemoteSessionNotice
+import org.openparentalguard.agent.remote.chooseFailureReason
 import org.openparentalguard.agent.report.LastErrorStore
 import org.openparentalguard.agent.service.AppMonitorAccessibilityService
 import org.openparentalguard.agent.service.SyncForegroundService
@@ -391,12 +394,37 @@ object SyncClient {
      */
     private fun remoteFrame(context: Context): RemoteFrame? {
         val request = RulesStore.remoteRequest ?: return null
-        if (!RulesStore.remoteSessionConsent || request.expiresAtMs <= System.currentTimeMillis()) {
-            return RemoteFrame(request.id, request.kind, "", "", 0, false)
-        }
-        if (!RemoteSessionNotice.show(context, request.kind)) {
-            return RemoteFrame(request.id, request.kind, "", "", 0, false)
-        }
+        val isCamera = request.kind == "camera_front" || request.kind == "camera_back"
+        val cameraGranted = !isCamera ||
+            context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        // Setiap jalur galat lewat satu fungsi murni (FR-006), agar urutan alasan tetap.
+        fun refused(
+            consent: Boolean = true,
+            expired: Boolean = false,
+            notice: RemoteSessionNotice.Outcome = RemoteSessionNotice.Outcome.SHOWN,
+            captured: Boolean = true,
+            tooLarge: Boolean = false,
+        ) = RemoteFrame(
+            request.id,
+            request.kind,
+            "",
+            "",
+            0,
+            false,
+            chooseFailureReason(
+                consent = consent,
+                expired = expired,
+                appAllowed = notice != RemoteSessionNotice.Outcome.APP_OFF,
+                channelOn = notice != RemoteSessionNotice.Outcome.CHANNEL_OFF,
+                cameraGranted = cameraGranted,
+                captured = captured,
+                tooLarge = tooLarge,
+            ),
+        )
+        if (!RulesStore.remoteSessionConsent) return refused(consent = false)
+        if (request.expiresAtMs <= System.currentTimeMillis()) return refused(expired = true)
+        val notice = RemoteSessionNotice.show(context, request.kind)
+        if (notice != RemoteSessionNotice.Outcome.SHOWN) return refused(notice = notice)
         val media = try {
             when (request.kind) {
                 "camera_front", "camera_back" -> CameraSnapshot.capture(context, request.kind == "camera_front")
@@ -406,10 +434,8 @@ object SyncClient {
             }
         } finally {
             RemoteSessionNotice.hide(context)
-        } ?: return RemoteFrame(request.id, request.kind, "", "", 0, false)
-        if (media.size > MAX_REMOTE_BYTES) {
-            return RemoteFrame(request.id, request.kind, "", "", 0, false)
-        }
+        } ?: return refused(captured = false)
+        if (media.size > MAX_REMOTE_BYTES) return refused(tooLarge = true)
         val mime = if (request.kind == "microphone") "audio/wav" else "image/jpeg"
         val data = Base64.encodeToString(media, Base64.NO_WRAP)
         return RemoteFrame(request.id, request.kind, mime, data, media.size.toLong(), true)

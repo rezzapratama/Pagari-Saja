@@ -17,6 +17,7 @@ import org.openparentalguard.agent.sync.GeofenceEvent
 import org.openparentalguard.agent.sync.SosEvent
 import org.openparentalguard.agent.sync.Contact
 import org.openparentalguard.agent.sync.KeywordAlert
+import org.openparentalguard.agent.sync.RemoteFrame
 import org.openparentalguard.agent.sync.LocationFix
 import org.openparentalguard.agent.sync.SmsEntry
 import org.openparentalguard.agent.sync.PendingContentRequest
@@ -114,6 +115,18 @@ class ProtocolTest {
     @Test
     fun timeLimitsAbsentIsEmptyMap() {
         assertEquals(emptyMap<String, Int>(), SyncProtocol.parseTimeLimits("""{"blocked_packages":[]}"""))
+    }
+
+    @Test
+    fun remoteFrameReasonIsSentOnlyWhenSet() {
+        val refused = RemoteFrame("r1", "camera_front", "", "", 0, false, reason = "notifications_off")
+        val withReason = JSONObject(SyncProtocol.statusBody("tok", "com.x", 1L, 0L, emptyMap(), remoteFrame = refused))
+        assertEquals("notifications_off", withReason.getJSONObject("remote_frame").getString("reason"))
+
+        // Frame tanpa alasan keluar seperti sebelumnya, agar dasbor lama tidak terganggu.
+        val plain = RemoteFrame("r1", "camera_front", "", "", 0, false)
+        val withoutReason = JSONObject(SyncProtocol.statusBody("tok", "com.x", 1L, 0L, emptyMap(), remoteFrame = plain))
+        assertFalse(withoutReason.getJSONObject("remote_frame").has("reason"))
     }
 
     @Test
