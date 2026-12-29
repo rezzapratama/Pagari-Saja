@@ -233,7 +233,9 @@ mod reason_red_tests {
 
         let with_reason = failed_frame(r#","reason":"notifications_off""#);
         assert_eq!(with_reason.reason.as_deref(), Some("notifications_off"));
-        assert!(with_reason.audit_summary().ends_with("ok=false reason=notifications_off"));
+        assert!(with_reason
+            .audit_summary()
+            .ends_with("ok=false reason=notifications_off"));
     }
 
     #[test]
