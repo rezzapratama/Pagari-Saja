@@ -98,7 +98,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Pemeriksaan "belum menerima status" memakai penanda yang disimpan di data pairing (FR-003), dan catatan status di memori diperiksa sebagai pengaman tambahan.
 - "Terpasang" di telepon berarti token pairing tersimpan di preferensi aplikasi. Di jalur BATAL, token belum disimpan (preferensi ditulis setelah persetujuan), sehingga keadaan "terpasang" tidak berubah oleh pembatalan, baik berhasil maupun gagal.
 - Permintaan yang ditolak sebelum diproses (bukan pembatalan, body terlalu besar, panjang tidak diketahui) berada di luar "permintaan pembatalan" dan tidak wajib punya tanda pengenal atau baris log.
-- Penetapan permintaan pembatalan baru oleh koordinator belum disetujui maintainer (Prinsip XI). Menunggu keputusan Rezza, dan rencana rollback ada di plan.md.
+- Permintaan pembatalan baru disetujui maintainer Rezza (Prinsip XI, 2026-12-29), hanya untuk permintaan ini. Rencana rollback ada di plan.md.
 - "Tick berikutnya" berarti interval sinkronisasi yang sudah ada di telepon. Tidak ada batas percobaan ulang tambahan.
 - Uji di perangkat nyata sebagai bukti dunia nyata dilakukan terpisah dan tidak termasuk spec ini.
 - Fondasi tanda pengenal permintaan dan logging terstruktur untuk seluruh repo belum ada. Spec ini hanya menerapkannya pada alur pembatalan. Penerapan ke alur lain dicatat sebagai spec terpisah.

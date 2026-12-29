@@ -34,7 +34,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 | VIII. Kode Rapi dan Modular | Lulus | Satu tujuan: pembatalan pairing. Alasan kamera dipisah ke spec 046. |
 | IX. Penanganan Galat Konsisten | Lulus | `doCancel` mencatat galat ke `LastErrorStore` lalu mengembalikan `false` (T023 sampai T024). Simpan gagal memakai varian tanpa cetak, sehingga galat tercatat tepat satu kali (H-B). Kode respons adalah kode mesin yang dibaca program; teks untuk orang tua ada di dasbor berbahasa Indonesia. |
 | X. Kompatibilitas Terjaga | Lulus | Perubahan aditif, tidak memutus. Telepon lama tidak memanggil permintaan baru. Regresi status (T004). Pairing lama tanpa release code tetap terbaca dan ditolak (T028). Rollback dijelaskan di bagian Usulan XI. |
-| XI. Arsitektur Beku Tanpa Persetujuan | **Menunggu persetujuan maintainer** | Permintaan pembatalan baru ditetapkan koordinator. Usulan lengkap dengan kutipan, dampak, alternatif, dan rollback ada di bagian Usulan Prinsip XI. Persetujuan dibiarkan kosong sampai maintainer memutuskan. |
+| XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Permintaan pembatalan disetujui maintainer Rezza (2026-12-29), cakupan hanya permintaan ini. Usulan, dampak, alternatif, dan rollback ada di bagian Usulan Prinsip XI. |
 | XII. Pemisahan Folder | Lulus | Berkas berada di folder yang sudah ada. |
 | XIII. Kebersihan Repositori | Lulus | Laporan uji lokal tetap di `.specify/bugs/` yang diabaikan git. |
 
@@ -49,7 +49,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Alternatif yang ditolak**: tanpa permintaan baru (ditolak: tidak ada cara lain bagi telepon untuk membatalkan pairing dari sisi telepon). Rahasia di alamat (ditolak: Prinsip IV).
 - **Rencana migrasi**: tidak ada migrasi storage. Field `status_seen` memakai `#[serde(default)]`.
 - **Rencana rollback**: hapus penanganan permintaan baru. Berkas data yang sudah berisi `status_seen` tetap terbaca oleh dasbor lama, karena deserialisasi mengabaikan field tak dikenal. Telepon yang sudah memanggil permintaan baru akan menerima 404 dan mencatat galat (lihat kompatibilitas di kontrak).
-- **Persetujuan maintainer**: *(kosong, menunggu Rezza)*
+- **Persetujuan maintainer**: Rezza, 2026-12-29 (dibalas di thread 17:28:51Z). Pertanyaan koordinator: "bolehkah dasbor menerima permintaan pembatalan dari HP?" Jawaban Rezza: "Pembatalan pairing: Ya boleh". Cakupan: hanya permintaan pembatalan pairing ini. Perubahan arsitektur atau fitur lain harus didiskusikan dulu dengan Rezza, termasuk spec 046.
 
 ## Keputusan Desain
 
@@ -116,4 +116,4 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 
 ## Complexity Tracking
 
-Tidak ada pelanggaran prinsip yang disetujui. Prinsip XI menunggu persetujuan maintainer (lihat Usulan Prinsip XI). Pengecualian tidak dicatat.
+Tidak ada pelanggaran prinsip. Prinsip XI disetujui maintainer untuk permintaan pembatalan (lihat Usulan Prinsip XI). Pengecualian tidak dicatat.
