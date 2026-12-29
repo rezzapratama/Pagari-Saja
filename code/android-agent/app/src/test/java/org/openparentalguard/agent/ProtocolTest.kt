@@ -118,6 +118,13 @@ class ProtocolTest {
     }
 
     @Test
+    fun pairStatusKeepsTheDashboardCodeSoTheRightMessageShows() {
+        // renderPairFailure memetakan kode ini ke pesan khusus; kode lain jatuh ke pesan umum.
+        assertEquals("wrong_purpose", PairingProtocol.parseResponse("""{"status":"wrong_purpose"}""").message)
+        assertEquals("error", PairingProtocol.parseResponse("garbage").message)
+    }
+
+    @Test
     fun remoteFrameReasonIsSentOnlyWhenSet() {
         val refused = RemoteFrame("r1", "camera_front", "", "", 0, false, reason = "notifications_off")
         val withReason = JSONObject(SyncProtocol.statusBody("tok", "com.x", 1L, 0L, emptyMap(), remoteFrame = refused))

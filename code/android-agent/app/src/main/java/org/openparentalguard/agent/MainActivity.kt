@@ -436,6 +436,10 @@ class MainActivity : PagariActivity() {
                 renderPairState("!", getString(R.string.pair_expired), R.color.pagari_warning_deep)
             result.message.contains("another dashboard") ->
                 renderPairState("!", result.message, R.color.pagari_warning_deep)
+            result.message == "tls_failed" ->
+                renderPairState("×", getString(R.string.pair_tls_failed), R.color.pagari_negative_text)
+            result.message == "wrong_purpose" ->
+                renderPairState("×", getString(R.string.pair_wrong_purpose), R.color.pagari_negative_text)
             else ->
                 renderPairState("×", getString(R.string.pair_unreachable), R.color.pagari_negative_text)
         }
