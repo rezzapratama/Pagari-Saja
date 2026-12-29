@@ -36,6 +36,7 @@ Orang tua memasangkan telepon anak dari dasbor. Setelah pairing berhasil, telepo
 3. **Given** pairing yang sudah lebih dari 600 detik, **When** pembatalan dikirim dengan kredensial yang benar, **Then** dasbor menolak dan pairing tetap ada.
 4. **Given** dua perangkat dipasangkan, **When** satu perangkat membatalkan dirinya sendiri, **Then** perangkat lain tidak berubah.
 5. **Given** pairing baru yang sudah menerima status dari telepon, **When** pembatalan dikirim, **Then** dasbor menolak karena pairing itu sudah berjalan normal.
+6. **Given** `/status` pertama gagal disimpan (500 `status_not_saved`), **When** telepon mencoba lagi pada tick berikutnya dan kali ini tersimpan, **Then** pembatalan berikutnya ditolak 409 `too_old`.
 
 ### User Story 2 - Telepon dan dasbor versi lama tetap bekerja (Priority: P1)
 
@@ -52,7 +53,8 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 ### Edge Cases
 
-- Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
+- Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual lewat tombol hapus pairing yang sudah ada di dasbor. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
+- Pairing lama tanpa release code tidak bisa dibatalkan dari telepon (401). Penghapusannya juga lewat tombol hapus pairing di dasbor.
 - Release code kosong (perangkat lama yang dipasangkan sebelum release code ada): pembatalan ditolak.
 - Permintaan pembatalan dikirim dua kali: permintaan kedua menjawab 401 `unauthorized` (pairing tidak ditemukan) dan tidak mengubah daftar.
 - Penyimpanan penanda status gagal saat `/status` diterima: `/status` dijawab 500 `status_not_saved`, state lama utuh, dan telepon mencoba lagi.
@@ -86,7 +88,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - **SC-004**: Setiap permintaan pembatalan menghasilkan tepat satu baris log beriringan Correlation ID, dan tidak ada baris log yang memuat token atau release code.
 - **SC-005**: Setiap `/status` yang gagal disimpan dijawab 500 dan tidak mengubah penanda di memori.
 
-- Q: Di mana token dan release code dikirim? → A: di body JSON. Query string tercatat di log akses dan proxy, sehingga melanggar Prinsip IV. Keputusan koordinator, 2026-12-30.
+- Q: Di mana token dan release code dikirim? → A: di body JSON. Query string tercatat di log akses dan proxy, sehingga melanggar Prinsip IV. Keputusan agen, disetujui koordinator, 2026-12-30.
 - Q: Apa urutan cek bila lebih dari satu syarat gagal? → A: kredensial dulu (401: kredensial salah, release code kosong, pairing tidak ada), lalu aturan pairing (409: lebih dari 600 detik atau sudah menerima status).
 - Q: Apa pemicu pembatalan dari telepon? → A: tombol BATAL di dialog konfirmasi setelah pairing berhasil. Tidak ada pemicu lain.
 
@@ -95,6 +97,8 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Dasbor dan telepon berada di jaringan lokal yang sama selama pairing.
 - Telepon yang dipasangkan sebelum fitur ini dibuat tidak memiliki release code dan tidak bisa membatalkan pairing lewat endpoint ini.
 - Pemeriksaan "belum menerima status" memakai penanda yang disimpan di data pairing (FR-003), dan catatan status di memori diperiksa sebagai pengaman tambahan.
+- "Terpasang" di telepon berarti token pairing tersimpan di preferensi aplikasi (yang dibaca `isPaired`). Pembatalan tidak mengubah keadaan itu di telepon kecuali pembatalan berhasil.
+- "Tick berikutnya" berarti interval sinkronisasi yang sudah ada di telepon. Tidak ada batas percobaan ulang tambahan.
 - Uji vivo sebagai bukti dunia nyata dilakukan terpisah dan tidak termasuk spec ini.
 - Fondasi Correlation ID dan logging terstruktur untuk seluruh repo belum ada. Spec ini hanya menerapkannya pada alur pembatalan. Penerapan ke alur lain dicatat sebagai spec terpisah.
 - Alasan kegagalan sesi kamera (`reason`) dipisah ke spec 046.

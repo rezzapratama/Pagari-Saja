@@ -26,6 +26,6 @@ Yang diharapkan: `CancelPairingTest` lulus, termasuk `cancelFailureIsRecordedInL
 1. Pasangkan telepon, lalu tekan BATAL pada dialog konfirmasi.
 2. Di dasbor, perangkat harus hilang dari daftar.
 3. Ulangi dengan pairing yang sudah menerima status: pembatalan harus ditolak dan perangkat tetap ada.
-4. Matikan dasbor saat `/status` masuk: jawabannya harus 500 `status_not_saved` dan telepon mencoba lagi.
+4. Picu simpan gagal: ganti `paired-devices.json` di folder data dasbor dengan direktori (atau buat berkas itu read-only), lalu tunggu `/status` berikutnya dari telepon. Jawabannya harus 500 `status_not_saved`, dan telepon mencoba lagi pada tick berikutnya. Setelah berkas dipulihkan dan `/status` berikutnya tersimpan, pembatalan harus ditolak 409 `too_old`.
 
 Alasan kegagalan sesi kamera tidak diuji di spec ini. Itu ada di spec 046.

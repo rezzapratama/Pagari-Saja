@@ -1,6 +1,13 @@
 # Kontrak: POST /cancel-pair (dasbor, port pairing 48219, TLS)
 
-**Sifat**: aditif. Telepon lama tidak memanggilnya. Dasbor lama menjawab 404 dan telepon mengabaikannya.
+**Sifat**: aditif. Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
+
+## Kompatibilitas dua arah
+
+- Telepon lama dengan dasbor baru: telepon lama tidak memanggil `/cancel-pair`. Pairing dan `/status` tetap bekerja seperti sebelumnya.
+- Telepon baru dengan dasbor lama: dasbor lama menjawab 404 untuk `/cancel-pair`. `doCancel` mengembalikan `false` dan mencatat `cancel_failed`. Pairing di telepon tidak berubah.
+- Dasbor baru dengan telepon lama: tidak ada permintaan pembatalan. Pairing lama tanpa release code ditolak 401 bila telepon tetap memanggil.
+- Keamanan body: body tidak pernah dicatat. Galat parsing body mencatat kode tetap (`unauthorized`), bukan isi body.
 
 ## Permintaan
 

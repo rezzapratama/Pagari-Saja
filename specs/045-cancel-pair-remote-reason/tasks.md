@@ -47,7 +47,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 ### Correlation ID dan log (FR-008, FR-010)
 
 - [ ] T018 [US1] [FR-008] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs`: header `X-Correlation-Id` pada setiap jawaban sama dengan ID di baris log
-- [ ] T019 [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau code
+- [ ] T019 [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau code. Tambahkan: body JSON yang rusak tidak membuat isi body masuk log
 - [ ] T020 [US1] [FR-008] [FR-010] Implementasi Correlation ID dan `cancel_log_line`. Lalu T018 dan T019 hijau
 
 ### Telepon Android (FR-005, FR-009)
@@ -66,6 +66,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 ### Kompatibilitas pairing lama (FR-007, SC-003)
 
 - [ ] T028 [US1] [FR-007] Tes merah `old_device_without_release_code_gets_401_and_stays` di `pairing.rs`: pairing lama tanpa release code ditolak 401 dan tetap ada. Merah karena `decide_cancel` belum ada
+- [ ] T028a [US1] [FR-003] [FR-006] Tes merah `failed_status_then_retry_then_cancel_is_refused` di `sync.rs` dan `pairing.rs`: `/status` pertama gagal disimpan (500), `/status` berikutnya tersimpan (200), lalu pembatalan ditolak 409 `too_old`. Merah karena alur penanda belum ada. Skenario ini menjadi acceptance scenario 6 di spec
 
 ## Final Phase: Polish & Verifikasi
 
