@@ -26,6 +26,10 @@ pub struct PairedDevice {
     /// Empty for devices paired before release codes existed.
     #[serde(default)]
     pub release_code: String,
+    /// Pernah menerima status dari telepon. Tahan restart (FR-003): pairing yang sudah
+    /// berjalan tidak bisa dibatalkan lagi.
+    #[serde(default)]
+    pub status_seen: bool,
 }
 
 impl PairedDevice {
@@ -533,6 +537,9 @@ fn route(
             },
             None => tiny_http::Response::from_string("unauthorized").with_status_code(401),
         }
+    } else if url.starts_with("/cancel-pair") && *method == tiny_http::Method::Post {
+        let (reply, _cid) = cancel_pair_at(pairing, sync, url, now_secs());
+        reply
     } else if url.starts_with("/release") && *method == tiny_http::Method::Post {
         match read_body(body, opg_core::MAX_RELEASE_BYTES as u64) {
             Ok(body) => handle_release(pairing, sync, url, body.as_bytes()),
@@ -606,6 +613,105 @@ fn handle_release(
     drop(guard);
     sync.lock().unwrap().record_audit("device.release", &audit);
     tiny_http::Response::from_string("released")
+}
+
+/// Pembatalan hanya berlaku untuk pairing yang baru dibuat (detik, FR-002).
+const CANCEL_WINDOW_SECS: u64 = 600;
+
+/// Telepon membatalkan pairing yang baru dibuatnya sendiri, dengan token dan release code
+/// dari pairing itu. Ditolak bila kredensial salah, kode kosong (perangkat lama), pairing
+/// lebih tua dari jendela, atau pairing sudah pernah menerima status. Pairing lain tidak
+/// tersentuh. Setiap jawaban membawa Correlation ID (FR-010) dan satu baris log (FR-012).
+fn cancel_pair_at(
+    pairing: &SharedPairingState,
+    sync: &crate::sync::SharedSyncState,
+    url: &str,
+    now: u64,
+) -> (Reply, String) {
+    let cid = new_correlation_id();
+    let (reply, event, code) = decide_cancel(pairing, sync, url, now);
+    eprintln!("{}", cancel_log_line(&cid, event, code));
+    (with_correlation_id(reply, &cid), cid)
+}
+
+/// Keputusan pembatalan: jawaban, peristiwa log, dan kode hasil. Kunci diambil dengan urutan
+/// yang sama seperti `handle_status`: sync dulu, lalu pairing.
+fn decide_cancel(
+    pairing: &SharedPairingState,
+    sync: &crate::sync::SharedSyncState,
+    url: &str,
+    now: u64,
+) -> (Reply, &'static str, &'static str) {
+    let refused = |status: u32, code: &'static str| {
+        let reply = tiny_http::Response::from_string(code).with_status_code(status);
+        (reply, "cancel.refused", code)
+    };
+    let (Some(token), Some(code)) = (query_param(url, "token"), query_param(url, "code")) else {
+        return refused(401, "unauthorized");
+    };
+    let mut statuses = sync.lock().unwrap();
+    let mut guard = pairing.lock().unwrap();
+    let Some(index) = guard
+        .devices
+        .iter()
+        .position(|d| d.token == token && !d.release_code.is_empty() && d.release_code == code)
+    else {
+        return refused(401, "unauthorized");
+    };
+    let device = &guard.devices[index];
+    if now.saturating_sub(device.paired_at) > CANCEL_WINDOW_SECS
+        || device.status_seen
+        || statuses.statuses.contains_key(&token)
+    {
+        return refused(409, "too_old");
+    }
+    let removed = guard.devices.remove(index);
+    if crate::persist::save_json(&guard.devices_file, &guard.devices).is_err() {
+        guard.devices.insert(index, removed);
+        let reply = tiny_http::Response::from_string("cancel_not_saved").with_status_code(500);
+        return (reply, "cancel.error", "cancel_not_saved");
+    }
+    // Catatan audit tanpa token atau release code (FR-004, FR-012).
+    statuses.record_audit("device.cancel_pair", "pairing dibatalkan oleh telepon sebelum dipakai");
+    (tiny_http::Response::from_string("cancelled"), "cancel.ok", "cancelled")
+}
+
+/// Correlation ID per permintaan: unik per proses dan cukup untuk menelusuri satu permintaan
+/// di log. Bukan rahasia, sehingga tidak perlu kriptografi.
+fn new_correlation_id() -> String {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0);
+    format!("{:016x}", nanos ^ n.wrapping_mul(0x9E37_79B9_7F4A_7C15))
+}
+
+/// Satu baris log untuk satu permintaan pembatalan. Tidak memuat token atau release code (FR-012).
+fn cancel_log_line(cid: &str, peristiwa: &str, kode: &str) -> String {
+    format!("cid={cid} event={peristiwa} code={kode}")
+}
+
+/// Menempelkan Correlation ID ke jawaban. Header yang gagal dibuat dilewati, bukan ditelan
+/// diam-diam: id itu tetap ada di baris log.
+fn with_correlation_id(reply: Reply, cid: &str) -> Reply {
+    match tiny_http::Header::from_bytes(&b"X-Correlation-Id"[..], cid.as_bytes()) {
+        Ok(header) => reply.with_header(header),
+        Err(()) => reply,
+    }
+}
+
+/// Menandai pairing yang pertama kali menerima status (FR-003). Mengembalikan true bila
+/// penanda baru saja diset, sehingga pemanggil perlu menyimpan data pairing.
+pub(crate) fn mark_status_seen(devices: &mut [PairedDevice], token: &str) -> bool {
+    match devices.iter_mut().find(|d| d.token == token) {
+        Some(device) if !device.status_seen => {
+            device.status_seen = true;
+            true
+        }
+        _ => false,
+    }
 }
 
 fn handle_pair(
@@ -693,6 +799,7 @@ fn handle_pair(
                     paired_at: now_secs(),
                     child_id: req.child_id,
                     release_code: release_code.clone(),
+                    status_seen: false,
                 });
                 guard.lockout.clear(source);
                 guard.save_lockout();
@@ -1221,6 +1328,7 @@ mod tests {
             paired_at: 0,
             child_id: None,
             release_code: format!("code-{token}"),
+            status_seen: false,
         }
     }
 

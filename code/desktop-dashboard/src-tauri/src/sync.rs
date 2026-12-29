@@ -2841,13 +2841,24 @@ pub fn handle_status(
             // first (this push is refused) or after (forget_device_logs erases it). Lock
             // order: sync, then pairing; nothing takes them the other way round.
             let mut guard = sync.lock().unwrap();
-            let device_name = pairing
-                .lock()
-                .unwrap()
-                .devices
-                .iter()
-                .find(|d| d.token == req.token)
-                .map(|d| d.device_name.clone());
+            // Penanda "sudah menerima status" disimpan sebelum dibalas OK (FR-003). Urutan
+            // kunci tetap: sync, lalu pairing.
+            let device_name = {
+                let mut paired = pairing.lock().unwrap();
+                let name = paired
+                    .devices
+                    .iter()
+                    .find(|d| d.token == req.token)
+                    .map(|d| d.device_name.clone());
+                if name.is_some()
+                    && crate::pairing::mark_status_seen(&mut paired.devices, &req.token)
+                    && crate::persist::save_json(&paired.devices_file, &paired.devices).is_err()
+                {
+                    // Penanda tetap aktif di memori, sehingga pembatalan tetap ditolak sampai restart.
+                    eprintln!("could not save the status marker for a paired device");
+                }
+                name
+            };
             let Some(device_name) = device_name else {
                 guard.last_error = Some(("unauthorized".to_string(), now_ms()));
                 return (
@@ -2903,7 +2914,8 @@ pub fn handle_status(
                 let summary = frame.audit_summary();
                 match guard.record_remote_frame(frame) {
                     Ok(()) => guard.record_audit("remote.frame", &summary),
-                    Err(e) => guard.record_audit("remote.refused", &e),
+                    // Audit memakai kode alasan tetap, bukan pesan galat dari guard.
+                    Err(_) => guard.record_audit("remote.refused", "reason=no_pending_request"),
                 }
             }
             if let Some(result) = req.content_result.clone() {

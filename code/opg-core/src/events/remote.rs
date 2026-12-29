@@ -72,7 +72,22 @@ pub struct RemoteFrame {
     /// False bila perangkat menolak atau gagal menangkap.
     #[serde(default)]
     pub ok: bool,
+    /// Alasan kegagalan dari daftar tetap FR-006. Telepon lama tidak mengirimnya.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
+
+/// Alasan yang diakui dasbor. Nilai lain dicatat sebagai `unknown` (FR-013).
+const KNOWN_REASONS: [&str; 8] = [
+    "no_consent",
+    "expired",
+    "notifications_off",
+    "channel_blocked",
+    "camera_permission_denied",
+    "capture_failed",
+    "too_large",
+    "no_pending_request",
+];
 
 impl RemoteFrame {
     pub fn new(
@@ -89,6 +104,7 @@ impl RemoteFrame {
             data: data.to_string(),
             bytes,
             ok: true,
+            reason: None,
         };
         frame.validate()?;
         Ok(frame)
@@ -103,6 +119,7 @@ impl RemoteFrame {
             data: String::new(),
             bytes: 0,
             ok: false,
+            reason: None,
         };
         frame.validate()?;
         Ok(frame)
@@ -144,10 +161,22 @@ impl RemoteFrame {
 
     /// Ringkasan audit: id, jenis, mime, ukuran. Tanpa media.
     pub fn audit_summary(&self) -> String {
-        format!(
+        let base = format!(
             "{} {} {} {} ok={}",
             self.id, self.kind, self.mime, self.bytes, self.ok
-        )
+        );
+        match &self.reason {
+            Some(reason) => format!("{base} reason={}", known_reason(reason)),
+            None => base,
+        }
+    }
+}
+
+fn known_reason(reason: &str) -> &str {
+    if KNOWN_REASONS.contains(&reason) {
+        reason
+    } else {
+        "unknown"
     }
 }
 
