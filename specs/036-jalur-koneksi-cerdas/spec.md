@@ -158,7 +158,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
 - Kunci sekali pakai berlaku sampai Tailscale menolaknya. Aplikasi tidak menebak masa berlakunya. Penolakan itu ditangani FR-013.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
-- Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Keputusan agen, bisa dikoreksi Rezza.
+- Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Keputusan koordinator, bukan jawaban Rezza; bisa diubah.
 - Diagnosis TCP antar-perangkat di jaringan vivo belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
 - Correlation ID dan larangan data di log mengikuti spec 045.
 - Spec fondasi Correlation ID untuk seluruh repo menyusul setelah spec ini.
