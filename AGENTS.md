@@ -76,9 +76,9 @@ cargo run --manifest-path code/opg-cli/Cargo.toml -- keygen
 # Desktop/Tauri (eksperimental)
 (cd code/desktop-dashboard/src-tauri && cargo test)
 
-# Android (eksperimental): bangun dulu pustaka host opg-core agar tes native tidak dilewati
+# Android (eksperimental): bangun dulu pustaka host opg-core; --rerun agar Gradle tidak melewati tes sebagai UP-TO-DATE
 cargo build --manifest-path code/opg-core/Cargo.toml --lib
-cd code/android-agent && ./gradlew testDebugUnitTest
+cd code/android-agent && ./gradlew testDebugUnitTest --rerun
 ```
 
 Review CodeRabbit tidak berjalan otomatis di repo ini (bintang kurang dari 10). Picu manual lewat kotak "Trigger review" di tiap PR.
