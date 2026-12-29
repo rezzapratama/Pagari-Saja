@@ -5,9 +5,18 @@
 ## Permintaan
 
 - Metode: `POST`
-- Path: `/cancel-pair?token=<token>&code=<release_code>`
-- Body: kosong
+- Path: `/cancel-pair`
+- Header: `Content-Type: application/json`
+- Body: `{"token": "<token>", "code": "<release_code>"}`. Rahasia tidak di query string, sehingga tidak tercatat di log akses (Prinsip IV).
 - Versi ini tidak membaca header Correlation ID dari telepon. Dasbor membuat ID sendiri dan mengembalikannya di header respons `X-Correlation-Id`.
+
+## Urutan cek
+
+1. Kredensial (401 `unauthorized`): body tidak valid, token tidak cocok dengan pairing mana pun, release code tidak cocok, atau release code kosong.
+2. Aturan pairing (409 `too_old`): pairing lebih dari 600 detik, atau sudah menerima status (`status_seen` atau token ada di `statuses`).
+3. Penyimpanan (500 `cancel_not_saved`): daftar dikembalikan ke keadaan semula.
+
+Hanya langkah pertama yang lolos yang mengubah daftar. Langkah 1 dan 2 tidak mengubah apa pun.
 
 ## Respons
 
@@ -23,7 +32,7 @@
 | Status | Body | Arti |
 |--------|------|------|
 | 200 | sama seperti sebelumnya | status diterima dan penanda tersimpan |
-| 500 | `status_not_saved` | penanda tidak tersimpan. Memori tidak berubah. Telepon mencoba lagi dan tidak menganggap dirinya terpasang sampai 200 |
+| 500 | `status_not_saved` | penanda tidak tersimpan. Memori tidak berubah. Telepon mencoba lagi pada tick berikutnya (`pushStatus`) |
 
 ## Kontrak galat seragam
 
@@ -35,11 +44,11 @@
 | `status_not_saved` | penyimpanan penanda gagal | `status.error` |
 | `cancelled` | pairing dihapus | `cancel.ok` |
 
+Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi Correlation ID, nama peristiwa di atas, dan kode hasil. Tidak ada token, release code, atau data anak (FR-010). Catatan audit `record_audit` hanya untuk `cancelled` (FR-004).
+
 Sisi telepon: `PairingClient.doCancel` menangkap galat, mencatat kode tetap `cancel_failed` ke `LastErrorStore`, dan mengembalikan `false`.
 
-Setiap baris log memuat Correlation ID dan nama peristiwa di atas. Tidak ada token, release code, atau data anak (FR-010).
-
-Untuk iOS: pairing belum ada di `ios-agent`. Saat dibuat, ia wajib memakai tabel kode dan format log yang sama.
+Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iOS dibuat (di luar spec ini).
 
 ## Keamanan
 

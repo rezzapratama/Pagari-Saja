@@ -61,16 +61,16 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 ### Functional Requirements
 
-- **FR-001**: Dasbor MUST menyediakan endpoint `POST /cancel-pair` yang menerima token dan release code.
+- **FR-001**: Dasbor MUST menyediakan endpoint `POST /cancel-pair` yang menerima token dan release code dalam body JSON (`{"token": ..., "code": ...}`), bukan di query string, agar rahasia tidak tercatat di log akses (Prinsip IV).
 - **FR-002**: Dasbor MUST menghapus pairing hanya bila token dan release code cocok dengan pairing yang sama, release code tidak kosong, pairing dibuat tidak lebih dari 600 detik yang lalu, dan pairing itu belum pernah menerima status dari telepon. Jawaban untuk permintaan yang tidak memenuhi syarat sesuai `contracts/cancel-pair.md`.
-- **FR-003**: Penanda "sudah menerima status" MUST disimpan bersama data pairing dan tahan restart. Penanda diset saat `/status` pertama diterima dengan token pairing yang valid. Urutannya MUST: (1) simpan data pairing dengan penanda ke disk, (2) bila berhasil, ubah penanda dan state di memori, lalu jawab sukses. Bila penyimpanan gagal, penanda dan state di memori MUST tetap seperti semula, dan `/status` MUST dijawab 500 `status_not_saved`. Dengan begitu tidak ada status yang dianggap diterima tanpa tersimpan.
+- **FR-003**: Penanda "sudah menerima status" MUST disimpan bersama data pairing dan tahan restart. Penanda diset saat `/status` pertama diterima dengan token pairing yang valid. Urutannya MUST: (1) cek token, (2) simpan data pairing dengan penanda ke disk sebelum state lain di handler `/status` diubah (usage, lokasi, komunikasi, audit, dan lainnya), (3) bila berhasil, ubah penanda dan state di memori, lalu jawab sukses. Bila penyimpanan gagal, penanda dan state di memori MUST tetap seperti semula, dan `/status` MUST dijawab 500 `status_not_saved`. Dengan begitu tidak ada status yang dianggap diterima tanpa tersimpan.
 - **FR-004**: Dasbor MUST tidak mengubah perangkat lain saat satu pembatalan diproses. Setiap pembatalan yang berhasil MUST dicatat di log audit dasbor tanpa token dan release code.
 - **FR-005**: Telepon MUST memanggil pembatalan saat orang tua menekan BATAL setelah pairing berhasil, lewat koneksi yang dipin ke sertifikat pairing.
-- **FR-006**: Telepon yang menerima `/status` berjawab 500 `status_not_saved` MUST mencoba lagi dan MUST tidak menganggap dirinya terpasang sampai `/status` berhasil. Perilaku ini menutup celah pembatalan setelah restart, karena pairing yang tidak berhasil disimpan tidak pernah dianggap berjalan normal.
+- **FR-006**: Telepon yang menerima `/status` berjawab 500 `status_not_saved` MUST mencoba lagi pada tick berikutnya, sesuai perilaku `pushStatus` yang sudah ada (galat non-2xx dilempar dan dicoba ulang). Pairing dan token di telepon tidak berubah. Penolakan pembatalan tidak bergantung pada telepon, karena penanda disimpan di dasbor (FR-003).
 - **FR-007**: Dasbor MUST menyimpan pairing dengan penanda status di berkas pairing yang sama (`paired-devices.json`). Berkas lama tanpa penanda MUST tetap terbaca dengan penanda belum diset.
 - **FR-008**: Setiap permintaan pembatalan MUST membawa Correlation ID yang dibuat dasbor, dikembalikan di header respons `X-Correlation-Id`, dan dicatat di tepat satu baris log untuk permintaan itu.
 - **FR-009**: Galat MUST tidak ditelan diam-diam. Setiap jalur galat pembatalan MUST menghasilkan kode tetap (lihat kontrak) dan baris log, dan tidak boleh berakhir pada blok kosong.
-- **FR-010**: Log MUST tidak memuat token, release code, PIN, atau data anak. Log hanya memuat Correlation ID, nama peristiwa, dan kode hasil.
+- **FR-010**: Log MUST tidak memuat token, release code, PIN, atau data anak. Log hanya memuat Correlation ID, nama peristiwa, dan kode hasil. Setiap permintaan pembatalan menghasilkan tepat satu baris log `eprintln!`. Catatan audit (`record_audit`) hanya untuk pembatalan yang berhasil (FR-004), dan bukan pengganti baris log.
 
 ### Key Entities
 
@@ -85,6 +85,10 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - **SC-003**: Telepon versi lama tetap berhasil dipasangkan dan mengirim status tanpa perubahan perilaku, diuji di kedua arah.
 - **SC-004**: Setiap permintaan pembatalan menghasilkan tepat satu baris log beriringan Correlation ID, dan tidak ada baris log yang memuat token atau release code.
 - **SC-005**: Setiap `/status` yang gagal disimpan dijawab 500 dan tidak mengubah penanda di memori.
+
+- Q: Di mana token dan release code dikirim? → A: di body JSON. Query string tercatat di log akses dan proxy, sehingga melanggar Prinsip IV. Keputusan koordinator, 2026-12-30.
+- Q: Apa urutan cek bila lebih dari satu syarat gagal? → A: kredensial dulu (401: kredensial salah, release code kosong, pairing tidak ada), lalu aturan pairing (409: lebih dari 600 detik atau sudah menerima status).
+- Q: Apa pemicu pembatalan dari telepon? → A: tombol BATAL di dialog konfirmasi setelah pairing berhasil. Tidak ada pemicu lain.
 
 ## Assumptions
 

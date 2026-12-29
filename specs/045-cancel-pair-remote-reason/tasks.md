@@ -1,7 +1,7 @@
 # Tasks: Pembatalan pairing dari telepon
 
 **Input**: plan.md, spec.md, research.md, data-model.md, contracts/cancel-pair.md, quickstart.md
-**Catatan**: cabang dimulai dari `origin/main` `6ddc0fe`. Tidak ada kode lama. Setiap tugas kode didahului tes yang dibuktikan merah (gagal karena asersi, atau karena kompilasi bila metodenya belum ada) dan dicatat di `.specify/bugs/` (lokal).
+**Catatan**: cabang dimulai dari `origin/main` `6ddc0fe`. Tidak ada kode lama. Setiap tugas implementasi didahului tes merah, dibuktikan gagal (karena asersi, atau karena kompilasi bila metodenya belum ada), dan dicatat di `.specify/bugs/` (lokal). Tes regresi ditandai khusus.
 
 ## Phase 1: Setup (baseline)
 
@@ -16,87 +16,100 @@
 **Goal**: dasbor menghapus pairing baru yang dibatalkan telepon, dan menolak pembatalan yang tidak sah.
 **Independent Test**: pasangkan telepon, tekan BATAL, perangkat hilang dari daftar. Pembatalan untuk pairing yang sudah berjalan ditolak.
 
-### Penanda status tahan restart (FR-003)
+### Regresi penjaga (ditulis dan lulus sebelum perubahan)
 
-- [ ] T004 [US1] [FR-003] Tes merah di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`mod tests`): `a_device_that_sent_a_status_stays_cancel_proof_after_restart` dan `devices_saved_before_status_tracking_still_load` (berkas lama tanpa `status_seen` terbaca `false`). Merah karena field belum ada
-- [ ] T005 [US1] [FR-003] Tes merah di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): `handle_status_saves_the_marker_before_it_changes_memory`. Dengan simpan gagal, jawaban 500 `status_not_saved`, penanda di memori tetap `false`, dan `statuses` tidak bertambah. Merah karena belum ada
-- [ ] T006 [US1] [FR-003] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice`, fungsi murni `mark_status_seen`, dan alur simpan-dulu di `handle_status` (`sync.rs`). Lalu T004 dan T005 hijau
+- [ ] T004 [US1] [SC-003] Tes regresi `status_from_a_device_without_cancel_still_gets_200` di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): `/status` dengan token pairing yang valid tetap menjawab 200 dan tidak berubah. Lulus sebelum T008 dan sesudahnya
+
+### Migrasi dan penanda status (FR-007, FR-003)
+
+- [ ] T005 [US1] [FR-007] Tes merah `devices_saved_before_status_tracking_still_load` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`mod tests`): berkas pairing tanpa `status_seen` terbaca dengan `status_seen == false`. Merah karena field belum ada
+- [ ] T006 [US1] [FR-003] Tes merah `a_device_that_sent_a_status_stays_cancel_proof_after_restart` di `pairing.rs`: setelah `mark_status_seen` dan simpan, muat ulang berkas dan pembatalan ditolak. Merah karena belum ada
+- [ ] T007 [US1] [FR-003] Tes merah `handle_status_saves_the_marker_before_it_changes_memory` di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): dengan simpan gagal, jawaban 500 `status_not_saved`, `status_seen` tetap `false`, `statuses` tidak bertambah, dan `weekly_usage` serta audit tidak berubah. Merah karena alur belum ada
+
+### Implementasi penanda
+
+- [ ] T008 [US1] [FR-003] [FR-007] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice` (`pairing.rs`), fungsi murni `mark_status_seen`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004 sampai T007 hijau
 
 ### Pembatalan (FR-001, FR-002, FR-004)
 
-- [ ] T007 [US1] [FR-002] Tes merah `cancel_refuses_a_pairing_that_already_has_status` di `pairing.rs`: pairing yang `status_seen` atau token-nya ada di `statuses` ditolak 409 `too_old`. Merah karena pemeriksaan belum ada
-- [ ] T008 [US1] [FR-002] Tes merah `cancel_window_accepts_600_seconds_and_refuses_601` di `pairing.rs`. Merah bila batas belum sesuai
-- [ ] T009 [US1] [FR-002] Tes merah `cancel_rejects_an_empty_release_code` di `pairing.rs`: 401 `unauthorized` dan daftar tidak berubah
-- [ ] T010 [US1] [FR-002] Tes merah `cancel_restores_devices_when_save_fails` di `pairing.rs`: simpan gagal menjawab 500 `cancel_not_saved` dan daftar utuh
-- [ ] T011 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`
-- [ ] T012 [US1] [FR-001] Tes merah `the_route_sends_cancel_pair_posts_to_cancel_and_nothing_else` di `pairing.rs`: POST `/cancel-pair` lewat `route()` membatalkan, GET tidak
-- [ ] T013 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 (Q4)
-- [ ] T014 [US1] [FR-002] Implementasi di `pairing.rs`: `decide_cancel` (jendela 600 detik, release code tidak kosong, `status_seen`/`statuses`, salinan-simpan-kembalikan), route `/cancel-pair` dengan `sync` diteruskan. Lalu T007 sampai T013 hijau
-- [ ] T015 [US1] [FR-004] Verifikasi `cancel_leaves_other_devices_alone` (tes baru, merah dulu) lulus setelah T014
+Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris log (bukan daftar), sehingga jumlah baris log tepat satu secara struktur (SC-004).
 
-### Observabilitas (FR-008, FR-010, FR-012)
+- [ ] T009 [US1] [FR-002] Tes merah `cancel_refuses_a_pairing_that_already_has_status` di `pairing.rs`: pairing dengan `status_seen` atau token di `statuses` ditolak 409 `too_old`, daftar utuh. Merah karena pemeriksaan belum ada
+- [ ] T010 [US1] [FR-002] Tes merah `cancel_window_accepts_600_seconds_and_refuses_601` di `pairing.rs`. Merah karena fungsi belum ada
+- [ ] T011 [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409)
+- [ ] T012 [US1] [FR-002] Tes merah `cancel_restores_devices_when_save_fails` di `pairing.rs`: simpan gagal menjawab 500 `cancel_not_saved` dan daftar di memori sama seperti sebelum permintaan
+- [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
+- [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima
+- [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah
+- [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
+- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan route `/cancel-pair` di `pairing.rs`: baca body JSON, cek 401 lalu 409, salin daftar, simpan, lalu jawab. Kembalikan satu baris log. Lalu T009 sampai T016 hijau
 
-- [ ] T016 [US1] [FR-010] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs`: header `X-Correlation-Id` pada setiap jawaban sama dengan Correlation ID di baris log
-- [ ] T017 [US1] [FR-012] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` untuk `cancel_log_line(cid, peristiwa, kode)` di `pairing.rs`
-- [ ] T018 [US1] [FR-010] Implementasi Correlation ID, header, dan `cancel_log_line`. Lalu T016 dan T017 hijau
+### Correlation ID dan log (FR-008, FR-010)
+
+- [ ] T018 [US1] [FR-008] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs`: header `X-Correlation-Id` pada setiap jawaban sama dengan ID di baris log
+- [ ] T019 [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau code
+- [ ] T020 [US1] [FR-008] [FR-010] Implementasi Correlation ID dan `cancel_log_line`. Lalu T018 dan T019 hijau
 
 ### Telepon Android (FR-005, FR-009)
 
-- [ ] T019 [US1] [FR-005] Tes merah `CancelPairingTest.cancelPostsTokenAndCodeToTheCancelEndpoint` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/CancelPairingTest.kt`. Merah karena `cancel` belum ada (kompilasi)
-- [ ] T020 [US1] [FR-005] Implementasi `PairingClient.cancel` dan `doCancel` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt`, dengan `TlsPinning.applyPinned`, token dan code di-encode. Lalu T019 hijau
-- [ ] T021 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false` dan `LastErrorStore.read()` tidak null. Merah karena asersi
-- [ ] T022 [US1] [FR-009] Perbaiki `doCancel`: catch mencatat kode tetap ke `LastErrorStore.record` dan tetap mengembalikan `false`. Lalu T021 hijau
-- [ ] T023 [US1] [FR-005] Tambahkan panggilan `PairingClient.cancel(host, port, result)` saat BATAL di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt`. Tes tidak ditulis untuk kabel UI ini. Verifikasi lewat quickstart bagian 3 (T026)
+- [ ] T021 [US1] [FR-005] Tes merah `cancelPostsTokenAndCodeAsJsonBody` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/CancelPairingTest.kt`. Merah karena `cancel` belum ada (kompilasi)
+- [ ] T022 [US1] [FR-005] Implementasi `PairingClient.cancel` dan `doCancel` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt`: body JSON, `TlsPinning.applyPinned`. Lalu T021 hijau
+- [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Merah karena asersi (catch belum mencatat)
+- [ ] T024 [US1] [FR-009] Perbaiki `doCancel`: catch mencatat `cancel_failed` ke `LastErrorStore.record` dan tetap mengembalikan `false`. Lalu T023 hijau
+- [ ] T025 [US1] [FR-005] Tes merah `shouldSendCancelOnlyWhenPairedAndBatal` di `CancelPairingTest.kt` untuk fungsi murni `shouldSendCancel(paired: Boolean, batal: Boolean): Boolean`: hanya `true` bila keduanya `true`. Merah karena fungsi belum ada (kompilasi)
+- [ ] T026 [US1] [FR-005] Implementasi `shouldSendCancel` di `PairingClient.kt`, lalu panggil dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Lalu T025 hijau
 
 ### Telepon saat `/status` gagal (FR-006)
 
-- [ ] T024 [US1] [FR-006] Verifikasi di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` apa yang terjadi saat `/status` menjawab 500: telepon mencoba lagi dan tidak menganggap dirinya terpasang sampai 200. Bila tidak sesuai, tulis tes merah lebih dulu dan perbaiki. Hasil dicatat di `.specify/bugs/` (lokal)
+- [ ] T027 [US1] [FR-006] Verifikasi `pushStatus` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: non-2xx dilempar dan dicoba ulang di tick berikutnya. Hasilnya dicatat di `.specify/bugs/` (lokal). Bila tidak sesuai, tulis tes merah dulu, lalu perbaiki
 
-### Kompatibilitas (FR-008, SC-003)
+### Kompatibilitas pairing lama (FR-007, SC-003)
 
-- [ ] T025 [US1] [FR-008] Tes merah `old_device_without_release_code_still_loads` di `pairing.rs`: berkas pairing lama tanpa release code terbaca, dan pembatalannya ditolak 401. Merah bila field belum `#[serde(default)]`
+- [ ] T028 [US1] [FR-007] Tes merah `old_device_without_release_code_gets_401_and_stays` di `pairing.rs`: pairing lama tanpa release code ditolak 401 dan tetap ada. Merah karena `decide_cancel` belum ada
 
 ## Final Phase: Polish & Verifikasi
 
-- [ ] T026 Jalankan quickstart bagian 3 (pembatalan) dan catat hasilnya di `.specify/bugs/` (lokal)
-- [ ] T027 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`. Bandingkan dengan baseline T001
-- [ ] T028 Jalankan `./gradlew testDebugUnitTest` di `code/android-agent/`. Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
-- [ ] T029 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
+- [ ] T029 Jalankan quickstart bagian 3 (termasuk uji simpan gagal) dan catat hasilnya di `.specify/bugs/` (lokal)
+- [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`. Bandingkan dengan baseline T001
+- [ ] T031 Jalankan `./gradlew testDebugUnitTest` di `code/android-agent/`. Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
+- [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
 
 ---
 
 ## Dependencies
 
-- Setup (Phase 1) sebelum semua. T002 sebelum T020, T028.
-- Tes merah (T004, T005, T007 sampai T013, T016, T017, T019, T021, T025) sebelum implementasinya.
-- T006 sebelum T014. T014 sebelum T015. T018 sebelum T016 hijau.
-- T019 sebelum T020. T021 sebelum T022. T020 sebelum T023.
+- Setup (Phase 1) sebelum semua. T002 sebelum T022 dan T031.
+- T004 (regresi) sebelum T008. T005 sampai T007 sebelum T008.
+- T009 sampai T016 sebelum T017. T017 sebelum T020 dan T028 hijau.
+- T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
+- T027 sebelum finalisasi Android.
 - Final Phase setelah semua.
 
 ## Coverage (FR dan SC)
 
 | Kunci | Tugas |
 |-------|-------|
-| FR-001 | T012, T014 |
-| FR-002 | T007, T008, T009, T010, T013, T014 |
-| FR-003 | T004, T005, T006 |
-| FR-004 | T011, T015 |
-| FR-005 | T019, T020, T023 |
-| FR-006 | T024 |
-| FR-008 | T025 |
-| FR-009 | T021, T022 |
-| FR-010 | T016, T018 |
-| FR-012 | T017, T018 |
-| SC-001 | T026 |
-| SC-002 | T007, T008, T009, T026 |
-| SC-003 | T025, T028 |
-| SC-005 | T011, T017 |
+| FR-001 | T014, T017 |
+| FR-002 | T009, T010, T011, T012, T015, T017 |
+| FR-003 | T006, T007, T008 |
+| FR-004 | T013, T016, T017 |
+| FR-005 | T021, T022, T025, T026 |
+| FR-006 | T027 |
+| FR-007 | T005, T008, T028 |
+| FR-008 | T018, T020 |
+| FR-009 | T023, T024 |
+| FR-010 | T019, T020 |
+| SC-001 | T017, T029 |
+| SC-002 | T009, T010, T011, T015, T029 |
+| SC-003 | T004, T028, T031 |
+| SC-004 | T017 (satu baris log per permintaan, dijamin tipe), T018 |
+| SC-005 | T007, T008 |
 
 ## Parallel Example
 
 ```text
 T002 dan T003 jalan bersamaan (Phase 1).
-T004 dan T005 (sync.rs dan pairing.rs) boleh ditulis bersamaan, tetapi dijalankan dan dicatat satu per satu.
+Tes Rust dan tes Kotlin (T021 sampai T026) berada di berkas berbeda dan boleh ditulis bersamaan.
 ```
 
 ## Implementation Strategy

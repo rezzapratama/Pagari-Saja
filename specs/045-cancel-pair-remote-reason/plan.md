@@ -27,13 +27,13 @@ Dasbor menerima `POST /cancel-pair` dengan token dan release code, lalu menghapu
 | I. Inti Bersama, Shim Tipis | Lulus | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan bisnis di Kotlin. |
 | II. Tanpa Server Developer | Lulus | Semua lewat LAN. Tidak ada layanan baru. |
 | III. Local-First | Lulus | Tidak ada data baru yang keluar dari perangkat. |
-| IV. Enkripsi End-to-End | Lulus | Pembatalan lewat TLS yang dipin ke sertifikat pairing. Risiko query string dicatat di Catatan Risiko Residual. |
+| IV. Enkripsi End-to-End | Lulus | Pembatalan lewat TLS yang dipin ke sertifikat pairing. Token dan code di body JSON, bukan query string. |
 | V. Terbuka dan Dapat Diaudit | Lulus | Pembatalan yang berhasil dicatat di log audit tanpa rahasia. |
 | VI. Test-First untuk Logika Inti | Lulus | Setiap perubahan kode didahului tes merah. Tidak ada pengecualian. |
 | VII. Tanpa Rahasia di Repositori | Lulus | Tes memakai nilai contoh. Tidak ada rahasia baru. |
 | VIII. Kode Rapi dan Modular | Lulus | Satu tujuan: pembatalan pairing. Alasan kamera dipisah ke spec 046. |
-| IX. Penanganan Galat Konsisten | Lulus | `doCancel` mencatat galat ke `LastErrorStore` lalu mengembalikan `false` (T016 sampai T017). Penyimpanan penanda gagal dijawab 500 dan state lama tetap utuh (T005, T009). |
-| X. Kompatibilitas Terjaga | Lulus | Perubahan aditif. Telepon lama tidak memanggil endpoint baru. Pairing lama tanpa release code tetap terbaca (T021). |
+| IX. Penanganan Galat Konsisten | Lulus | `doCancel` mencatat galat ke `LastErrorStore` lalu mengembalikan `false` (T023 sampai T024). Penyimpanan penanda gagal dijawab 500 dan state lama tetap utuh, dengan urutan simpan sebelum mutasi lain (T007, T008). |
+| X. Kompatibilitas Terjaga | Lulus | Perubahan aditif. Telepon lama tidak memanggil endpoint baru. Regresi `/status` (T004). Pairing lama tanpa release code tetap terbaca dan ditolak 401 (T028). |
 | XI. Arsitektur Beku | Lulus | `RemoteFrame` dan UniFFI tidak diubah. Tidak ada ekspor FFI baru. |
 | XII. Pemisahan Folder | Lulus | Berkas berada di folder yang sudah ada. |
 | XIII. Kebersihan Repositori | Lulus | Laporan uji lokal tetap di `.specify/bugs/` yang diabaikan git. |
@@ -46,7 +46,8 @@ Dasbor menerima `POST /cancel-pair` dengan token dan release code, lalu menghapu
 - **Pemeriksaan pembatalan**: `decide_cancel` menolak 409 `too_old` bila `status_seen` atau bila `SyncState.statuses` memuat token. Kedua sumber dicek agar pengaman di memori tetap berlaku.
 - **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori dikembalikan dan jawabannya 500 `cancel_not_saved`.
 - **Galat di telepon (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
-- **Sisi telepon saat `/status` gagal (FR-006)**: telepon mencoba lagi dan tidak menganggap dirinya terpasang sampai `/status` berhasil. Perilaku ini diverifikasi dulu di `SyncClient` pada T019. Bila kode berbeda, tes merah ditulis dulu.
+- **Sisi telepon saat `/status` gagal (FR-006)**: `pushStatus` melempar galat non-2xx dan dicoba ulang pada tick berikutnya. Pairing di telepon tidak berubah. Diverifikasi pada T027. Usulan awal bahwa telepon "tidak menganggap dirinya terpasang" ditarik: tidak sesuai kode dan tidak diperlukan, karena penanda dan penolakan ada di dasbor.
+- **Pemicu pembatalan (FR-005)**: tombol BATAL di dialog konfirmasi setelah pairing berhasil. Fungsi murni `shouldSendCancel` (T025 sampai T026) memastikan hanya kasus itu yang memanggil `cancel`, sehingga kabel UI di `MainActivity` ikut diuji.
 - **Alasan kamera**: tidak ada di spec ini. Dipindah ke spec 046 (`reason`, `chooseFailureReason` di inti, pesan dasbor). Nomor 046 dicek belum dipakai di repo dan `opg-notes/drafts`.
 
 ## Project Structure
@@ -78,7 +79,7 @@ code/android-agent/app/src/main/java/org/openparentalguard/agent/
 
 **Structure Decision**: tetap pada batas folder yang ada. Tidak ada modul baru.
 
-## Catatan Tambahan: Observabilitas (FR-008, FR-010, FR-012)
+## Catatan Tambahan: Observabilitas (FR-008, FR-010)
 
 - Belum ada fondasi Correlation ID di repo. Dasbor membuat Correlation ID per permintaan pembatalan, mengembalikannya di header `X-Correlation-Id`, dan memakainya di baris log. Fungsi murni `cancel_log_line(cid, peristiwa, kode)` membentuk baris log tanpa token atau release code.
 - Log memakai `eprintln!` sesuai pola yang ada.
@@ -86,7 +87,7 @@ code/android-agent/app/src/main/java/org/openparentalguard/agent/
 
 ## Catatan Tambahan: Risiko Residual (D6, C1)
 
-- Token dan release code dikirim di query string `POST /cancel-pair?token=...&code=...`. Pola ini mengikuti `parse_token_from_query` di `sync.rs`. URL bisa tercatat di log akses atau proxy LAN. Alternatif body ditolak karena kontrak aditif sudah memakai query pada pola yang sama. Risiko ini diterima dan dicatat di sini.
+- Token dan release code dikirim di body JSON, bukan query string. Query string tercatat di log akses dan proxy LAN, sehingga melanggar Prinsip IV. Keputusan koordinator 2026-12-30, menjawab C-02 analisis kedua. Endpoint ini baru, sehingga tidak ada kompatibilitas yang harus dijaga.
 - Jaringan putus saat BATAL: pairing tetap ada di dasbor sampai orang tua menghapusnya manual. Risiko residual yang diterima (lihat Edge Cases di spec).
 
 ## Catatan Tambahan: Istilah `too_old` (B3)
