@@ -27,8 +27,8 @@
 
 - [x] T004 Tes merah: kode alasan dan nama peristiwa tetap sesuai kontrak di tes modul `code/opg-core/src/events/remote.rs`
 - [x] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `komponen`) di `code/opg-net/src/path.rs`
-- [x] T006 [P] Tes merah: baris log menolak field di luar daftar putih (token, PIN, kode pairing, nama Wi-Fi) di `code/opg-net/src/path.rs`
-- [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru.
+- [x] T006 Tes merah: baris log menolak field di luar daftar putih (token, PIN, kode pairing, nama Wi-Fi) di `code/opg-net/src/path.rs`
+- [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru. Ketergantungan: helper Correlation ID dari spec 045 (PR 162). Selama PR 162 belum masuk main, T009 memakai cid langsung dan T007 tidak membuat helper sendiri.
 
 **Checkpoint**: fondasi log siap; T004 sampai T006 dimulai dari merah. T007 bergantung pada spec 045.
 
@@ -40,8 +40,8 @@
 
 ### Tes merah US1
 
-- [x] T008 [P] [US1] Tes merah `path_selects_lan_first` di `code/opg-net/src/path.rs` (FR-001)
-- [x] T009 [P] [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-net/src/path.rs` (FR-008)
+- [x] T008 [US1] Tes merah `path_selects_lan_first` di `code/opg-net/src/path.rs` (FR-001)
+- [x] T009 [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-net/src/path.rs` (FR-008)
 - [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10`, `paired_device_syncs_without_repairing`, dan `old_dashboard_without_cid_still_syncs` di `code/opg-net/tests/sync_loopback.rs` (SC-001 tanpa Tailscale; edge case perangkat sudah dipasangkan dan dasbor versi lama tanpa Correlation ID)
 - [ ] T011 [P] [US1] Tes merah `SyncPathTest.lanFirstWithoutTailnet` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (memanggil keputusan Rust dan tidak menyentuh shim saat LAN berhasil)
 
@@ -60,10 +60,10 @@
 
 ### Tes merah US2
 
-- [x] T016 [P] [US2] Tes merah `retries_three_times_with_2_5_10_second_backoff` di `code/opg-net/src/path.rs` (FR-002)
-- [x] T017 [P] [US2] Tes merah `falls_back_to_tailscale_after_lan_fails` di `code/opg-net/src/path.rs` (FR-001, SC-002)
-- [x] T018 [P] [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-net/src/path.rs` (edge case, FR-010)
-- [x] T019 [P] [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-net/src/path.rs` (FR-012)
+- [x] T016 [US2] Tes merah `retries_three_times_with_2_5_10_second_backoff` di `code/opg-net/src/path.rs` (FR-002)
+- [x] T017 [US2] Tes merah `falls_back_to_tailscale_after_lan_fails` di `code/opg-net/src/path.rs` (FR-001, SC-002)
+- [x] T018 [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-net/src/path.rs` (edge case, FR-010)
+- [x] T019 [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-net/src/path.rs` (FR-012)
 - [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas waktu 3 detik per percobaan)
 - [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002)
 - [ ] T022 [P] [US2] Tes JVM merah `SyncPathTest.shimDownKeepsLanAndPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (FR-010, FR-012)
@@ -79,9 +79,10 @@
 
 ### FR-013: kunci Tailscale ditolak (kedaluwarsa atau dicabut)
 
-- [ ] T058 [P] [US2] Tes merah `key_rejected_keeps_lan_and_reports_no_tailscale` di `code/opg-net/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih dan alasan `no_tailscale` (FR-013, FR-012)
+- [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_no_tailscale` di `code/opg-net/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih dan alasan `no_tailscale` (FR-013, FR-012)
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
-- [ ] T060 [US2] Tampilkan pesan tetap "buat kunci baru lalu pasang ulang" lewat status sinkron yang sudah ada di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` dan `code/android-agent/app/src/main/res/values/strings.xml` hingga T059 hijau (tanpa layar baru)
+- [ ] T060 [US2] Laporkan penolakan kunci dari Android (`SyncClient.kt`, `strings.xml`) dan tampilkan pesan tetap sebagai baris peringatan di daftar status per perangkat yang sudah ada di `code/desktop-dashboard/src/main.ts`, hingga T059 dan T063 hijau (tanpa layar baru)
+- [ ] T063 [US2] Tes merah `key_relink_warning_listed_in_device_status` di `code/desktop-dashboard/src/status-parts.test.ts`: baris peringatan kunci ditolak muncul di daftar status per perangkat (FR-013). Pembentuk bagian status dipindah dari `main.ts` ke `status-parts.ts` lebih dulu bila perlu, tanpa mengubah perilakunya.
 
 **Checkpoint**: US1 dan US2 berfungsi tanpa perangkat fisik (loopback dan JVM test).
 
@@ -102,6 +103,8 @@
 - [ ] T032 [US4] Tambahkan field aditif `remote_carried` dan `remote_missing_reason` ke respons di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T029 hijau
 - [ ] T033 [US4] Tahan penghapusan `remote_host` (jalur jarak jauh) sampai konfirmasi di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`merged`, `clear_remote_config`) hingga T030 hijau
 - [ ] T034 [US4] Pastikan QR lama tetap diterima di `code/opg-core/src/pairing_qr.rs` hingga T031 hijau
+- [ ] T061 [US4] Tes merah `remote_json_write_is_atomic_on_failure` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: kegagalan tulis tidak meninggalkan `remote.json` setengah jadi (konstitusi: operasi yang mengubah state bersifat atomik)
+- [ ] T062 [US4] Pastikan penulisan `remote.json` memakai `write_atomic` di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T061 hijau
 
 ## Phase 6: User Story 3 - Memilih ulang saat jaringan berganti (P2)
 
@@ -111,9 +114,9 @@
 
 ### Tes merah US3
 
-- [ ] T035 [P] [US3] Tes merah `reselects_on_network_change_event` di `code/opg-net/src/path.rs` (FR-003)
-- [ ] T036 [P] [US3] Tes merah `no_polling_timer_is_started` di `code/opg-net/src/path.rs` (FR-003, Assumptions)
-- [ ] T037 [P] [US3] Tes merah `min_gap_defers_switch_within_10s` di `code/opg-net/src/path.rs` (klarifikasi 10 detik, `deferred_min_gap`)
+- [ ] T035 [US3] Tes merah `reselects_on_network_change_event` di `code/opg-net/src/path.rs` (FR-003)
+- [ ] T036 [US3] Tes merah `no_polling_timer_is_started` di `code/opg-net/src/path.rs` (FR-003, Assumptions)
+- [ ] T037 [US3] Tes merah `min_gap_defers_switch_within_10s` di `code/opg-net/src/path.rs` (klarifikasi 10 detik, `deferred_min_gap`)
 - [ ] T038 [P] [US3] Tes merah `mid_sync_network_change_fails_with_reason_then_retries` dan `one_log_line_per_switch` di `code/opg-net/tests/path_events.rs` (edge case FR-003; SC-003, tepat satu baris log per pergantian)
 
 ### Implementasi US3
@@ -155,10 +158,10 @@
 
 ## Phase 9: Polish & verifikasi
 
-- [ ] T051 [P] Jalankan `cargo clippy --manifest-path code/opg-core/Cargo.toml --all-targets -- -D warnings` (gerbang Prinsip VI)
-- [ ] T052 [P] Jalankan `cargo fmt --manifest-path code/opg-core/Cargo.toml --all -- --check`
+- [ ] T051 [P] Jalankan `cargo clippy --all-targets -- -D warnings` untuk `code/opg-core`, `code/opg-net`, dan `code/desktop-dashboard/src-tauri` (konstitusi: gerbang Rust dan gerbang dashboard)
+- [ ] T052 [P] Jalankan `cargo fmt --all -- --check` untuk `code/opg-core`, `code/opg-net`, dan `code/desktop-dashboard/src-tauri` (konstitusi: gerbang Rust)
 - [ ] T053 Jalankan `cargo test` untuk `opg-net` (termasuk `tests/`), `opg-core`, dan `desktop-dashboard/src-tauri`
-- [ ] T054 Jalankan `./gradlew testDebugUnitTest` di `code/android-agent` untuk `SyncPathTest`
+- [ ] T054 Jalankan `./gradlew testDebugUnitTest` dan `./gradlew assembleDebug` di `code/android-agent` (konstitusi: gerbang Android)
 - [ ] T055 Perbarui `specs/036-jalur-koneksi-cerdas/checklists/requirements.md` sesuai hasil akhir
 
 ## Phase 10: Uji fisik vivo (SC-002 dan SC-005, terpisah, tidak bisa diganti loopback)

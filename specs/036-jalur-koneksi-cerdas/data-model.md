@@ -2,7 +2,7 @@
 
 Keputusan: Rust memegang status jalur. Android memegang status shim Tailscale dan koneksinya. Lihat `contracts/path-events.md`.
 
-## Jalur sambung (dipegang Rust)
+## Jalur koneksi (dipegang Rust)
 - `kind`: `lan` atau `tailscale`, atau `offline` bila tidak ada jalur
 - `chosen_at_ms`: waktu pemilihan (monotonik)
 - `reason`: kode tetap dari `contracts/path-events.md`

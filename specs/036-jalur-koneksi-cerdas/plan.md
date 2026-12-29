@@ -6,7 +6,7 @@
 
 ## Summary
 
-Rust (`opg-net/src/path.rs`, dipanggil lewat `opg-core`) memutuskan jalur sambung untuk pairing dan sinkron: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dengan tiga kali coba ulang (jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Jalur dievaluasi ulang saat ada peristiwa jaringan dari sistem dan saat sinkron berikutnya dimulai, dengan jarak minimum 10 detik antar pemilihan. Android (`SyncClient.kt`) menyediakan keadaan jaringan, menjalankan koneksi LAN, dan menjalankan Tailscale lewat shim `tsnetshim` yang sudah ada. Pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi orang tua. Perubahannya aditif terhadap protokol.
+Rust (`opg-net/src/path.rs`, dipanggil lewat `opg-core`) memutuskan jalur koneksi untuk pairing dan sinkron: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dengan tiga kali coba ulang (jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Jalur dievaluasi ulang saat ada peristiwa jaringan dari sistem dan saat sinkron berikutnya dimulai, dengan jarak minimum 10 detik antar pemilihan. Android (`SyncClient.kt`) menyediakan keadaan jaringan, menjalankan koneksi LAN, dan menjalankan Tailscale lewat shim `tsnetshim` yang sudah ada. Pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi orang tua. Perubahannya aditif terhadap protokol.
 
 Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menjalankan. Kontrak lengkap ada di `contracts/path-events.md`.
 
@@ -89,6 +89,10 @@ code/opg-core/src/
 code/desktop-dashboard/src-tauri/src/
 └── pairing.rs           # remote_carried, remote_missing_reason, konfirmasi sebelum hapus (FR-006, FR-007)
 
+code/desktop-dashboard/src/
+├── main.ts              # daftar status per perangkat (sudah ada); baris peringatan FR-013
+└── status-parts.ts      # BARU (T063): pembentuk bagian status, dipindah dari main.ts tanpa ubah perilaku
+
 code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/
 └── SyncClient.kt        # pemanggil keputusan Rust; menyediakan keadaan jaringan; menjalankan LAN dan shim Tailscale; policy sync tetap jalan saat jalur gagal (FR-010, FR-012)
 
@@ -102,7 +106,7 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 
 ## Complexity Tracking
 
-- FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap dipakai di status sinkron yang sudah ada (`SyncClient.kt`, `strings.xml`). Alasan tetap `no_tailscale` dipakai ulang, tanpa kode alasan baru. Keputusan agen, dicatat untuk koreksi.
+- FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap tampil sebagai baris peringatan di daftar status per perangkat dasbor yang sudah ada (`code/desktop-dashboard/src/main.ts`). Android melaporkan penolakan lewat status sinkron (`SyncClient.kt`, `strings.xml`). Alasan tetap `no_tailscale` dipakai ulang, tanpa kode alasan baru. Keputusan koordinator (bukan Rezza), bisa dikoreksi.
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
@@ -136,6 +140,6 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 
 ## Phase 1: Design (ringkas)
 
-- **Data**: lihat `data-model.md` (jalur sambung, status shim, konfigurasi jalur remote, identitas dasbor).
+- **Data**: lihat `data-model.md` (jalur koneksi, status shim, konfigurasi jalur jarak jauh, identitas dasbor).
 - **Kontrak**: `contracts/path-events.md`. Masukan keadaan (Android ke Rust), keluaran keputusan (Rust ke Android), perilaku shim, kode alasan tetap, respons pairing aditif, dan format log.
 - **Verifikasi**: langkah jalankan di `quickstart.md`.

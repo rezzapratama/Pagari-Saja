@@ -56,7 +56,7 @@ Aturan keputusan:
 | `deferred_min_gap` | Pindah ditunda karena jarak 10 detik | `jalur.pindah_jaringan` |
 | `remote_config_absent` | Pairing tanpa `remote.json` | respons pairing |
 
-Pesan tetap FR-013 (kunci Tailscale ditolak), dipakai di status sinkron, tanpa layar baru:
+Pesan tetap FR-013 (kunci Tailscale ditolak), tampil sebagai baris peringatan di daftar status per perangkat dasbor, tanpa layar baru:
 
 > Kunci Tailscale ditolak. Buat kunci baru di konsol Tailscale, lalu pasang ulang dari dasbor.
 
