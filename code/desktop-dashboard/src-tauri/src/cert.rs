@@ -10,11 +10,11 @@ pub struct ServerCert {
     pub private_key: Vec<u8>,
 }
 
-/// Sidik yang ditampilkan di dasbor dan dicocokkan di ponsel: 12 karakter pertama
-/// SHA-256 hex dari DER sertifikat. Kosong bila PEM tidak bisa dibaca.
-pub fn short_fingerprint(certificate_pem: &[u8]) -> String {
+/// Sidik yang ditampilkan di dasbor dan dicocokkan di ponsel: 32 karakter pertama
+/// (128 bit) SHA-256 hex dari DER sertifikat. Kosong bila PEM tidak bisa dibaca.
+pub fn display_fingerprint(certificate_pem: &[u8]) -> String {
     CertificateDer::from_pem_slice(certificate_pem)
-        .map(|der| opg_core::sha256_hex(der.as_ref())[..12].to_string())
+        .map(|der| opg_core::sha256_hex(der.as_ref())[..32].to_string())
         .unwrap_or_default()
 }
 
@@ -50,18 +50,18 @@ pub fn load_or_generate(cert_path: &Path, key_path: &Path) -> ServerCert {
 mod tests {
     use super::*;
     #[test]
-    fn the_short_fingerprint_is_the_sha256_of_the_der_certificate() {
+    fn the_display_fingerprint_is_the_sha256_of_the_der_certificate() {
         let dir = std::env::temp_dir().join(format!("opg-fp-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let cert = load_or_generate(&dir.join("c.pem"), &dir.join("k.pem"));
 
-        let shown = short_fingerprint(&cert.certificate);
+        let shown = display_fingerprint(&cert.certificate);
         // The phone pins SHA-256 of the DER bytes, never of the PEM text.
         let der = rustls_pki_types::CertificateDer::from_pem_slice(&cert.certificate).unwrap();
-        assert_eq!(shown, opg_core::sha256_hex(der.as_ref())[..12]);
-        assert_ne!(shown, opg_core::sha256_hex(&cert.certificate)[..12]);
-        assert_eq!(shown.len(), 12);
+        assert_eq!(shown, opg_core::sha256_hex(der.as_ref())[..32]);
+        assert_ne!(shown, opg_core::sha256_hex(&cert.certificate)[..32]);
+        assert_eq!(shown.len(), 32);
         let _ = fs::remove_dir_all(&dir);
     }
 

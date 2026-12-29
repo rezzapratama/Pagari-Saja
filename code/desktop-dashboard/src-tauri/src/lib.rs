@@ -1264,7 +1264,7 @@ pub fn run() {
                 &data_dir.join("sync-cert.pem"),
                 &data_dir.join("sync-key.pem"),
             );
-            app.manage(cert::CertPin(cert::short_fingerprint(&server_cert.certificate)));
+            app.manage(cert::CertPin(cert::display_fingerprint(&server_cert.certificate)));
             std::thread::spawn(move || {
                 pairing::run_server(pairing_state, sync_state, server_cert, move |alert| {
                     // A refused notification (e.g. alerts turned off) must not stop the sync server.

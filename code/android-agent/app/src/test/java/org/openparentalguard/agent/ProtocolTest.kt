@@ -49,9 +49,10 @@ class ProtocolTest {
     }
 
     @Test
-    fun parentIdentityShowsAddressAndShortPin() {
-        val label = PairingProtocol.parentIdentityLabel("192.168.1.5", "48219", "888ec62ea5c24c9d")
-        assertEquals("192.168.1.5:48219 · sertifikat 888ec62ea5c2", label)
+    fun parentIdentityShowsAddressAndPrefixOf128Bits() {
+        val pin = "888ec62ea5c24c9d".repeat(4)
+        val label = PairingProtocol.parentIdentityLabel("192.168.1.5", "48219", pin)
+        assertEquals("192.168.1.5:48219 · sertifikat " + pin.take(32), label)
     }
 
     @Test
