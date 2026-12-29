@@ -1225,6 +1225,18 @@ mod tests {
         assert_eq!(guard.devices[0].token, "lain");
     }
 
+    #[test]
+    fn a_second_cancel_is_unauthorized_and_changes_nothing() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-twice", vec![fresh, device("lain")]);
+        let url = "/cancel-pair?token=tok&code=code-tok";
+        assert_eq!(cancel_pair_at(&pairing, &cancel_sync(&[]), url, now_secs()).0.status_code().0, 200);
+        assert_eq!(cancel_pair_at(&pairing, &cancel_sync(&[]), url, now_secs()).0.status_code().0, 401);
+        let guard = pairing.lock().unwrap();
+        assert_eq!(guard.devices.len(), 1);
+        assert_eq!(guard.devices[0].token, "lain");
+    }
+
     // --- Tes-dulu (045): fungsi baru belum ada, jadi kompilasi harus gagal sampai implementasi masuk.
 
     fn cancel_sync(statuses: &[&str]) -> crate::sync::SharedSyncState {
