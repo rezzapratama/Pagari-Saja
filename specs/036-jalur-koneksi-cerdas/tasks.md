@@ -9,7 +9,7 @@
 **Organization**: Dikelompokkan per user story. Lingkup backend dan pemicu Android; tidak ada UI baru.
 
 **Dependensi eksternal**:
-- Spec 045 (helper Correlation ID). T006 hanya bisa dijalankan setelah helper itu ada di main. Bila belum, T006 ditunda dan dicatat di tugas.
+- Spec 045 (helper Correlation ID). T006 tidak menunggu helper: tes daftar putih memakai pembangkit sementara di `path.rs` (T067). Helper 045 hanya dipakai di T007.
 - Diagnosis TCP antar-perangkat vivo. Phase 10 (SC-005) menunggu hasilnya.
 
 ## Format: `[ID] [P?] [Story] Description`
