@@ -1,16 +1,22 @@
 # Data Model: Jalur Koneksi Cerdas (036)
 
-## Jalur sambung
-- `kind`: `lan` atau `tailscale`
-- `chosen_at`: waktu pemilihan
-- `reason`: kode hasil tetap (lihat `contracts/path-events.md`)
+Keputusan: Rust memegang status jalur. Android memegang status shim Tailscale dan koneksinya. Lihat `contracts/path-events.md`.
+
+## Jalur sambung (dipegang Rust)
+- `kind`: `lan` atau `tailscale`, atau `offline` bila tidak ada jalur
+- `chosen_at_ms`: waktu pemilihan (monotonik)
+- `reason`: kode tetap dari `contracts/path-events.md`
 - `cid`: Correlation ID pemilihan
 
-Aturan: pemilihan baru menggantikan pemilihan lama hanya setelah jalur baru berhasil atau gagal tiga kali.
+Aturan penggantian: pilihan baru menggantikan pilihan lama bila jenisnya berbeda **dan** jarak sejak `chosen_at_ms` minimal 10 detik. Di dalam jendela 10 detik, peristiwa dicatat sebagai `deferred_min_gap`.
+
+## Status shim Tailscale (dipegang Android, dilaporkan ke Rust)
+- `tailnet_state`: `up` | `not_ready` | `down`
+- Tidak berisi kunci atau token.
 
 ## Konfigurasi jalur jarak jauh (`remote.json`)
 - `remote_host`: alamat Tailscale dari orang tua
-- `remote_authkey`: kunci sekali pakai
+- `remote_authkey`: kunci sekali pakai (tidak pernah masuk log)
 
 Aturan: pairing ulang tanpa berkas ini tidak menghapus nilai lama. Penghapusan hanya setelah konfirmasi orang tua di dasbor (FR-007).
 
@@ -19,6 +25,6 @@ Aturan: pairing ulang tanpa berkas ini tidak menghapus nilai lama. Penghapusan h
 - `cert_pin`: sidik sertifikat
 - `last_ip`: petunjuk saja, tidak dipakai sebagai identitas (FR-004)
 
-## Status jalur
+## Status jalur yang terlihat oleh sinkron
 - `up` | `retrying` | `offline`
-- `offline` berisi alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya.
+- `offline` berisi alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya atau saat peristiwa jaringan diterima (FR-003). Tidak ada timer.

@@ -23,6 +23,10 @@ Catatan: keputusan di bawah diambil sendiri oleh agen atas arahan koordinator, b
 - Q: Kapan jalur dievaluasi ulang setelah jaringan berganti? → A: Saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - Q: Siapa yang mengonfirmasi penghapusan jalur remote saat pairing ulang? → A: Orang tua di dasbor, bukan perangkat anak.
 - Q: Apa yang terjadi setelah tiga kali coba ulang gagal di kedua jalur? → A: Perangkat ditandai offline dengan alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya, bukan dengan timer.
+- Q: Siapa yang memutuskan jalur, Rust atau Android? → A: Rust (`opg-net/src/path.rs`) memutuskan jalur. Shim Tailscale di Android menjalankan koneksi Tailscale dan melaporkan statusnya ke Rust. Kontrak ada di `contracts/path-events.md`. (Keputusan koordinator, 2026-12-29.)
+- Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
+- Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu dicatat tetapi tidak memicu pindah jalur.
+- Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,6 +113,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Dasbor versi lama yang tidak mengirim Correlation ID: harus tetap bisa sinkron.
 - Perangkat sudah dipasangkan sebelumnya: sinkron berjalan tanpa pairing ulang.
 - Penemuan lokal menemukan dua dasbor dengan nama sama: identitas (ID dan sidik) yang menentukan, bukan nama.
+- Shim Tailscale gagal saat sinkron sedang berjalan: jalur lokal tetap dipakai, dan pemilihan berikutnya memakai alasan `no_tailscale` (FR-012).
 
 ## Requirements *(mandatory)*
 
@@ -125,6 +130,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-009**: Perubahan MUST bersifat aditif terhadap protokol. QR dan respons pairing dari versi sebelumnya MUST tetap diterima.
 - **FR-010**: Kegagalan jalur MUST tidak menghentikan sinkronisasi kebijakan yang sudah tersimpan lokal.
 - **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
+- **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tidak menghentikan jalur lokal. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -136,8 +142,8 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 ### Measurable Outcomes
 
-- **SC-001**: Sinkron dua perangkat di jaringan lokal yang sama berhasil dalam 100% percobaan uji, tanpa Tailscale aktif.
-- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pulih lewat Tailscale dalam satu siklus percobaan ulang.
+- **SC-001**: Sinkron dua perangkat di jaringan lokal yang sama berhasil pada 10 dari 10 percobaan uji loopback, tanpa Tailscale aktif.
+- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pulih lewat Tailscale pada percobaan pertama setelah satu siklus coba ulang. Satu siklus = tiga percobaan lokal dengan jeda 2, 5, 10 detik dan batas waktu 3 detik per percobaan. Diukur pada 10 dari 10 percobaan uji loopback.
 - **SC-003**: Setiap pergantian jalur memiliki tepat satu baris log yang memuat Correlation ID dan alasan, tanpa data sensitif.
 - **SC-004**: Pairing ulang tanpa konfigurasi jalur jarak jauh tidak menghapus konfigurasi lama dalam 100% percobaan uji.
 - **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan minimal sepuluh percobaan berhasil dari sepuluh percobaan pemindaian.
