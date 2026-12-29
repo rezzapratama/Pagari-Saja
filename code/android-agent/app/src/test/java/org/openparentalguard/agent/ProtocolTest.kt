@@ -17,6 +17,7 @@ import org.openparentalguard.agent.sync.GeofenceEvent
 import org.openparentalguard.agent.sync.SosEvent
 import org.openparentalguard.agent.sync.Contact
 import org.openparentalguard.agent.sync.KeywordAlert
+import org.openparentalguard.agent.sync.RemoteFrame
 import org.openparentalguard.agent.sync.LocationFix
 import org.openparentalguard.agent.sync.SmsEntry
 import org.openparentalguard.agent.sync.PendingContentRequest
