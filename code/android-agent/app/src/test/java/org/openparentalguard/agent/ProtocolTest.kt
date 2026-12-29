@@ -124,6 +124,7 @@ class ProtocolTest {
         assertEquals("error", PairingProtocol.parseResponse("garbage").message)
     }
 
+    @Test
     fun statusBodyHasAllFields() {
         val obj = JSONObject(SyncProtocol.statusBody("tok", "com.x", 1700L, 42L, emptyMap()))
         assertEquals("tok", obj.getString("token"))

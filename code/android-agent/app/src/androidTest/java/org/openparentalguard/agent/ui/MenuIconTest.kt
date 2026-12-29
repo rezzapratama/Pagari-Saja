@@ -112,7 +112,7 @@ class MenuIconTest {
     }
 
     @Test
-    fun every_menu_icon_has_non_empty_content_description() {
+    fun every_menu_icon_is_labelled_or_decorative() {
         ActivityScenario.launch<AboutActivity>(AboutActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val expectedPx = activity.resources.getDimensionPixelSize(R.dimen.icon_menu)
@@ -122,10 +122,13 @@ class MenuIconTest {
                 assertTrue(icons.isNotEmpty())
                 for (icon in icons) {
                     val desc = icon.contentDescription?.toString().orEmpty()
-                    assertFalse(
-                        "setiap ikon menu harus punya deskripsi",
-                        desc.isEmpty(),
-                    )
+                    if (desc.isEmpty()) {
+                        assertEquals(
+                            "ikon menu tanpa deskripsi harus dekoratif",
+                            View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                            icon.importantForAccessibility,
+                        )
+                    }
                 }
             }
         }
