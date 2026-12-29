@@ -202,7 +202,6 @@ class MainActivity : PagariActivity() {
                     if (result.success) {
                         askParentConsent(host, port, result) { approved ->
                             if (!approved) {
-                                PairingClient.cancel(host, port, result)
                                 renderPairState("!", getString(R.string.pair_cancelled), R.color.pagari_warning_deep)
                                 return@askParentConsent
                             }
