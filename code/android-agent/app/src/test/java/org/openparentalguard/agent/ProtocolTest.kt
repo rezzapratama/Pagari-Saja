@@ -117,6 +117,18 @@ class ProtocolTest {
     }
 
     @Test
+    fun remoteFrameReasonIsSentOnlyWhenSet() {
+        val refused = RemoteFrame("r1", "camera_front", "", "", 0, false, reason = "notifications_off")
+        val withReason = JSONObject(SyncProtocol.statusBody("tok", "com.x", 1L, 0L, emptyMap(), remoteFrame = refused))
+        assertEquals("notifications_off", withReason.getJSONObject("remote_frame").getString("reason"))
+
+        // Frame tanpa alasan keluar seperti sebelumnya, agar dasbor lama tidak terganggu.
+        val plain = RemoteFrame("r1", "camera_front", "", "", 0, false)
+        val withoutReason = JSONObject(SyncProtocol.statusBody("tok", "com.x", 1L, 0L, emptyMap(), remoteFrame = plain))
+        assertFalse(withoutReason.getJSONObject("remote_frame").has("reason"))
+    }
+
+    @Test
     fun statusBodyHasAllFields() {
         val obj = JSONObject(SyncProtocol.statusBody("tok", "com.x", 1700L, 42L, emptyMap()))
         assertEquals("tok", obj.getString("token"))

@@ -46,7 +46,10 @@ data class BlockedAttempt(val kind: String, val number: String, val timeMs: Long
 /** Permintaan sesi kamera, mikrofon, atau layar. */
 data class RemoteRequest(val id: String, val kind: String, val expiresAtMs: Long)
 
-/** Satu potongan media. `data` kosong saat ok=false. */
+/**
+ * Satu potongan media. `data` kosong saat ok=false. `reason` menjelaskan kegagalan
+ * (kode tetap, lihat SyncClient) dan hanya dikirim bila ada, agar dasbor lama tetap cocok.
+ */
 data class RemoteFrame(
     val id: String,
     val kind: String,
@@ -54,6 +57,7 @@ data class RemoteFrame(
     val data: String,
     val bytes: Long,
     val ok: Boolean,
+    val reason: String? = null,
 )
 
 data class Contact(val name: String, val number: String)
@@ -234,12 +238,11 @@ object SyncProtocol {
         }
         if (blockedAttempts.isNotEmpty()) body.put("blocked_attempts", blockedAttemptsJson(blockedAttempts))
         if (remoteFrame != null) {
-            body.put(
-                "remote_frame",
-                JSONObject().put("id", remoteFrame.id).put("kind", remoteFrame.kind)
-                    .put("mime", remoteFrame.mime).put("data", remoteFrame.data)
-                    .put("bytes", remoteFrame.bytes).put("ok", remoteFrame.ok),
-            )
+            val frame = JSONObject().put("id", remoteFrame.id).put("kind", remoteFrame.kind)
+                .put("mime", remoteFrame.mime).put("data", remoteFrame.data)
+                .put("bytes", remoteFrame.bytes).put("ok", remoteFrame.ok)
+            remoteFrame.reason?.let { frame.put("reason", it) }
+            body.put("remote_frame", frame)
         }
         if (permissionHealth != null) body.put("permission_health", permissionHealth)
         if (permissionAlert != null) body.put("permission_alert", permissionAlert)
