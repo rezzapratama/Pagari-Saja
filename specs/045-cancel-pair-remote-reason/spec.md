@@ -57,7 +57,8 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 ### Edge Cases
 
 - Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual lewat tombol hapus pairing yang sudah ada di dasbor. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
-- BATAL ditekan setelah 600 detik sejak pairing: dasbor menolak (409), pairing tetap ada, dan telepon tidak menyimpan token. Pairing itu tinggal di dasbor dan dihapus manual. Ini risiko residual yang dicatat di plan.md.
+- BATAL ditekan setelah 600 detik sejak pairing: dasbor menolak (409), pairing tetap ada, dan telepon tidak menyimpan token. Pairing itu tinggal di dasbor dan dihapus manual lewat tombol hapus pairing yang sudah ada. Ini risiko residual yang dicatat di plan.md. Keputusan koordinator, 2026-12-29: risiko ini diterima (opsi A).
+- Pembatalan ditolak atau gagal: telepon tidak menampilkan "Pairing dibatalkan". Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dasbor (AMB-1, keputusan koordinator 2026-12-29).
 - Pairing lama tanpa release code tidak bisa dibatalkan dari telepon. Penghapusannya juga lewat tombol hapus pairing di dasbor.
 - Release code kosong (perangkat lama yang dipasangkan sebelum release code ada): pembatalan ditolak.
 - Permintaan pembatalan dikirim dua kali: permintaan kedua ditolak sebagai tidak sah dan tidak mengubah daftar.
