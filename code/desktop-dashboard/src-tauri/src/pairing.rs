@@ -538,6 +538,8 @@ fn route(
             Ok(body) => handle_release(pairing, sync, url, body.as_bytes()),
             Err(code) => tiny_http::Response::from_string("bad_request").with_status_code(code),
         }
+    } else if url.starts_with("/cancel-pair") && *method == tiny_http::Method::Post {
+        handle_cancel_pair(pairing, url)
     } else if url == "/status" && *method == tiny_http::Method::Post {
         match read_body(body, MAX_BODY) {
             Ok(body) => {
@@ -606,6 +608,35 @@ fn handle_release(
     drop(guard);
     sync.lock().unwrap().record_audit("device.release", &audit);
     tiny_http::Response::from_string("released")
+}
+
+/// Pembatalan hanya berlaku untuk pairing yang baru dibuat (detik).
+const CANCEL_WINDOW_SECS: u64 = 600;
+
+/// Telepon membatalkan pairing yang baru dibuatnya sendiri, dengan token dan release code
+/// dari pairing itu. Kredensial salah, kode kosong (perangkat lama), atau pairing lebih tua
+/// dari jendela ditolak. Pairing lain tidak tersentuh.
+fn handle_cancel_pair(pairing: &SharedPairingState, url: &str) -> Reply {
+    let (Some(token), Some(code)) = (query_param(url, "token"), query_param(url, "code")) else {
+        return tiny_http::Response::from_string("unauthorized").with_status_code(401);
+    };
+    let mut guard = pairing.lock().unwrap();
+    let Some(index) = guard
+        .devices
+        .iter()
+        .position(|d| d.token == token && !d.release_code.is_empty() && d.release_code == code)
+    else {
+        return tiny_http::Response::from_string("unauthorized").with_status_code(401);
+    };
+    if now_secs().saturating_sub(guard.devices[index].paired_at) > CANCEL_WINDOW_SECS {
+        return tiny_http::Response::from_string("too_old").with_status_code(409);
+    }
+    let removed = guard.devices.remove(index);
+    if crate::persist::save_json(&guard.devices_file, &guard.devices).is_err() {
+        guard.devices.insert(index, removed);
+        return tiny_http::Response::from_string("cancel_not_saved").with_status_code(500);
+    }
+    tiny_http::Response::from_string("cancelled")
 }
 
 fn handle_pair(
@@ -1070,6 +1101,52 @@ mod tests {
     #[test]
     fn a_body_that_is_not_text_is_refused() {
         assert_eq!(read_body(&[0xff, 0xfe][..], 16), Err(400));
+    }
+
+    #[test]
+    fn cancel_removes_the_pairing_just_made() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-fresh", vec![fresh]);
+        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=code-tok");
+        assert_eq!(reply.status_code().0, 200);
+        assert!(pairing.lock().unwrap().devices.is_empty());
+    }
+
+    #[test]
+    fn cancel_needs_the_release_code_of_that_pairing() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-wrong-code", vec![fresh]);
+        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=salah");
+        assert_eq!(reply.status_code().0, 401);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_refuses_a_pairing_older_than_the_window() {
+        let old = PairedDevice { paired_at: now_secs() - CANCEL_WINDOW_SECS - 1, ..device("tok") };
+        let pairing = state("cancel-old", vec![old]);
+        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=code-tok");
+        assert_eq!(reply.status_code().0, 409);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_without_credentials_is_refused() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-none", vec![fresh]);
+        assert_eq!(handle_cancel_pair(&pairing, "/cancel-pair").status_code().0, 401);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_leaves_other_devices_alone() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-other", vec![fresh, device("lain")]);
+        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=code-tok");
+        assert_eq!(reply.status_code().0, 200);
+        let guard = pairing.lock().unwrap();
+        assert_eq!(guard.devices.len(), 1);
+        assert_eq!(guard.devices[0].token, "lain");
     }
 
     fn device(token: &str) -> PairedDevice {
