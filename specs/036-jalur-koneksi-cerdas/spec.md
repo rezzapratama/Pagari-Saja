@@ -27,6 +27,7 @@ Catatan: keputusan di bawah diambil sendiri oleh agen atas arahan koordinator, b
 - Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
 - Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu dicatat tetapi tidak memicu pindah jalur.
 - Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
+- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `no_tailscale`, dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. (Keputusan agen, dicatat untuk koreksi Rezza.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -131,6 +132,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-010**: Kegagalan jalur MUST tidak menghentikan sinkronisasi kebijakan yang sudah tersimpan lokal.
 - **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
 - **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tidak menghentikan jalur lokal. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
+- **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut), dasbor dan Android MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -154,7 +156,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik berasal dari draf koordinator, mudah diubah.
 - Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai ID dan sidik.
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
-- Kunci sekali pakai berlaku sampai Tailscale menolaknya. Aplikasi tidak menebak masa berlakunya.
+- Kunci sekali pakai berlaku sampai Tailscale menolaknya. Aplikasi tidak menebak masa berlakunya. Penolakan itu ditangani FR-013.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
 - Diagnosis TCP antar-perangkat di jaringan vivo belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
 - Correlation ID dan larangan data di log mengikuti spec 045.

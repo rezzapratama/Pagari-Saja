@@ -102,6 +102,8 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 
 ## Complexity Tracking
 
+- FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap dipakai di status sinkron yang sudah ada (`SyncClient.kt`, `strings.xml`). Alasan tetap `no_tailscale` dipakai ulang, tanpa kode alasan baru. Keputusan agen, dicatat untuk koreksi.
+
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Modul baru `opg-net/src/path.rs` | Keputusan jalur harus bisa diuji tanpa perangkat dan dipakai dua sisi | Menaruhnya di `SyncClient.kt` membuat logika sulit diuji dan menggandakan kode di Kotlin |

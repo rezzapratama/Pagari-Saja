@@ -52,9 +52,15 @@ Aturan keputusan:
 | `lan_refused` | LAN menolak koneksi | `jalur.offline` |
 | `lan_timeout` | LAN tidak menjawab dalam 3 detik | `jalur.offline` |
 | `tailscale_selected` | LAN gagal tiga kali, Tailscale aktif | keputusan `tailscale` |
-| `no_tailscale` | Shim belum siap atau putus | `jalur.offline` |
+| `no_tailscale` | Shim belum siap, putus, atau kunci sekali pakai ditolak (FR-013) | `jalur.offline` |
 | `deferred_min_gap` | Pindah ditunda karena jarak 10 detik | `jalur.pindah_jaringan` |
 | `remote_config_absent` | Pairing tanpa `remote.json` | respons pairing |
+
+Pesan tetap FR-013 (kunci Tailscale ditolak), dipakai di status sinkron, tanpa layar baru:
+
+> Kunci Tailscale ditolak. Buat kunci baru di konsol Tailscale, lalu pasang ulang dari dasbor.
+
+Teks ini tidak diterjemahkan lewat sumber lain dan tidak memuat IP, token, atau nama Wi-Fi.
 
 ## 5. Respons pairing (penambahan aditif)
 

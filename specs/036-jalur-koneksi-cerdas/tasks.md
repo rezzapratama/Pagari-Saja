@@ -77,6 +77,12 @@
 - [ ] T027 [US2] Jalankan sinkron Android melalui keputusan Rust dan laporkan `tailnet_state` dari shim `tsnetshim` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T021 dan T022 hijau
 - [ ] T028 [US2] Pastikan kegagalan jalur tidak menghentikan kebijakan tersimpan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (FR-010), hingga T022 hijau
 
+### FR-013: kunci Tailscale ditolak (kedaluwarsa atau dicabut)
+
+- [ ] T058 [P] [US2] Tes merah `key_rejected_keeps_lan_and_reports_no_tailscale` di `code/opg-net/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih dan alasan `no_tailscale` (FR-013, FR-012)
+- [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
+- [ ] T060 [US2] Tampilkan pesan tetap "buat kunci baru lalu pasang ulang" lewat status sinkron yang sudah ada di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` dan `code/android-agent/app/src/main/res/values/strings.xml` hingga T059 hijau (tanpa layar baru)
+
 **Checkpoint**: US1 dan US2 berfungsi tanpa perangkat fisik (loopback dan JVM test).
 
 ## Phase 5: User Story 4 - Pairing ulang tidak menghapus jalur jarak jauh diam-diam (P1)
