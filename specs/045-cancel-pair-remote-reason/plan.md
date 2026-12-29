@@ -54,14 +54,14 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 ## Keputusan Desain
 
 - **Penanda tahan restart (FR-003)**: `PairedDevice` mendapat `#[serde(default)] status_seen: bool`. Urutan saat permintaan status pertama diterima: (1) cek token, (2) salin daftar perangkat dan set penanda di salinan, (3) simpan ke berkas data pairing, (4) bila berhasil, ganti daftar di memori dan catat status, lalu jawab sukses. Bila (3) gagal, memori tidak berubah dan jawabannya gagal.
-- **Kunci tunggal (H-D)**: `handle_status` dan `decide_cancel` memegang kunci pairing sepanjang cek token, salin, simpan, dan ganti daftar. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
+- **Kunci tunggal (H-D, H-02)**: `handle_status` dan `decide_cancel` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
 - **Pemeriksaan pembatalan**: `decide_cancel` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
 - **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori dikembalikan dan jawabannya gagal.
 - **Satu baris log saat simpan gagal (H-B)**: fungsi simpan yang ada mencetak sendiri. Untuk jalur pembatalan dan jalur status dibuat varian `save_json_quiet` yang tidak publik (`pub(crate)`). Varian itu mengembalikan galat tanpa mencetak, sehingga satu-satunya baris log berasal dari handler, dan galat tetap tercatat tepat sekali. Tugas T011 dan T007 menguji hitungan ini.
 - **Galat di telepon (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
 - **Sisi telepon saat status gagal (FR-006)**: `pushStatus` melempar galat non-2xx dan dicoba ulang pada tick berikutnya. Pairing di telepon tidak berubah. Diverifikasi pada T027.
 - **Hubungan dengan `unpair` yang ada (H-03)**: pola simpan-lalu-pulihkan sama dengan `PairingState::unpair`. Perbedaan yang disengaja: `unpair` menulis entri di `released` agar telepon menerima 410 dan melepas diri. Pembatalan tidak menulis `released`. Helper tidak dibagi, karena langkah tambahan kedua fungsi berbeda.
-- **Pemicu pembatalan (FR-005)**: tombol BATAL di dialog konfirmasi setelah pairing berhasil. Fungsi murni `shouldSendCancel` (T025 sampai T026) memastikan hanya kasus itu yang memanggil `cancel`. Kabel UI di `MainActivity` tidak diuji unit dan diverifikasi manual di quickstart bagian 3.
+- **Pemicu pembatalan (FR-005)**: tombol negatif BATAL di dialog konfirmasi setelah pairing berhasil. Jalur dialog yang ditutup paksa (`isFinishing`) tidak memanggil `cancel` (H-04). Fungsi murni `shouldSendCancel` (T025 sampai T026) memastikan hanya kasus itu yang memanggil `cancel`. Kabel UI di `MainActivity` tidak diuji unit dan diverifikasi manual di quickstart bagian 3.
 - **Alasan kamera**: tidak ada di spec ini. Dipindah ke spec 046 (`reason`, pemilihan alasan di inti, pesan dasbor). Nomor 046 dicek belum dipakai di repo dan `opg-notes/drafts`.
 
 ## Project Structure
@@ -116,4 +116,6 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 
 ## Complexity Tracking
 
-Tidak ada pelanggaran prinsip. Prinsip XI disetujui maintainer untuk permintaan pembatalan (lihat Usulan Prinsip XI). Pengecualian tidak dicatat.
+| Prinsip XI: permintaan pembatalan baru pada server pairing TLS dasbor (H-03) | Disetujui maintainer Rezza, 2026-12-29 ("Pembatalan pairing: Ya boleh"), cakupan hanya permintaan ini. Model transport dan permukaan FFI tidak berubah. | Tanpa permintaan baru (ditolak: telepon tidak bisa membatalkan pairing). Rahasia di alamat (ditolak: Prinsip IV). |
+
+Tidak ada pelanggaran prinsip yang belum disetujui.

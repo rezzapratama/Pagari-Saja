@@ -35,10 +35,12 @@
 Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris log (bukan daftar), sehingga jumlah baris log tepat satu secara struktur (SC-004).
 
 - [ ] T009 [US1] [FR-002] Tes merah `cancel_refuses_a_pairing_that_already_has_status` di `pairing.rs`: pairing dengan `status_seen` atau token di `statuses` ditolak 409 `too_old`, daftar utuh. Merah karena pemeriksaan belum ada
+- [ ] T009a [US1] [FR-003] Tes merah `cancel_and_status_race_keeps_the_status_marker` di `pairing.rs` dan `sync.rs`: pembatalan dan `/status` pertama yang berjalan bersamaan tidak menghasilkan pairing terhapus yang tetap menerima status (H-02). Urutan kunci sync lalu pairing
 - [ ] T010 [US1] [FR-002] Tes merah `cancel_window_accepts_600_seconds_and_refuses_601` di `pairing.rs`. Merah karena fungsi belum ada
-- [ ] T011 [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409). Body JSON rusak juga 401 tanpa mencatat isi body (H-F)
+- [ ] T011 [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409). Body JSON rusak dan body yang bukan UTF-8 juga 401 `unauthorized` dengan tanda pengenal dan tepat satu baris log tanpa isi body (H-F, C-02)
 - [ ] T012 [US1] [FR-002] Tes merah `cancel_restores_devices_when_save_fails` di `pairing.rs`: simpan gagal menjawab 500 `cancel_not_saved` dan daftar di memori sama seperti sebelum permintaan
 - [ ] T012a [US1] [FR-010] Tes merah `a_failed_save_writes_exactly_one_log_line` di `pairing.rs`: saat simpan gagal, tepat satu baris log tercatat dan tidak ada baris cetak kedua dari fungsi simpan (H-B). Merah karena varian `save_json_quiet` belum ada
+- [ ] T012b [US1] [FR-010] Implementasi `save_json_quiet` (`pub(crate)`, tanpa `eprintln!`, mengembalikan galat) di `code/desktop-dashboard/src-tauri/src/persist.rs`, dipakai jalur pembatalan dan jalur status. Lalu T012a hijau (C-01)
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima
 - [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah
@@ -58,7 +60,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Tambahkan respons non-2xx (404 dari dasbor lama, 401, 500) yang juga mencatat `cancel_failed` (H-F). Merah karena asersi (catch belum mencatat)
 - [ ] T024 [US1] [FR-009] Perbaiki `doCancel`: catch mencatat `cancel_failed` ke `LastErrorStore.record` dan tetap mengembalikan `false`. Lalu T023 hijau
 - [ ] T025 [US1] [FR-005] Tes merah `shouldSendCancelOnlyWhenPairedAndBatal` di `CancelPairingTest.kt` untuk fungsi murni `shouldSendCancel(paired: Boolean, batal: Boolean): Boolean`: hanya `true` bila keduanya `true`. Merah karena fungsi belum ada (kompilasi)
-- [ ] T026 [US1] [FR-005] Implementasi `shouldSendCancel` di `PairingClient.kt`, lalu panggil dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Lalu T025 hijau. Kabel di `MainActivity` tidak diuji unit (H-A): diverifikasi manual di quickstart bagian 3
+- [ ] T026 [US1] [FR-005] Implementasi `shouldSendCancel` di `PairingClient.kt`, lalu panggil dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Lalu T025 hijau. Kabel di `MainActivity` tidak diuji unit (H-A): diverifikasi manual di quickstart bagian 3. Panggilan `cancel` hanya dari tombol negatif BATAL, tidak dari jalur dialog yang ditutup paksa (H-04)
 
 ### Telepon saat `/status` gagal (FR-006)
 
