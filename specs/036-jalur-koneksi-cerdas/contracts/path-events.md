@@ -34,7 +34,7 @@ Shim tidak melaporkan kunci atau token. `tailnet_state` hanya status.
 Aturan keputusan:
 1. Bila `attempts_done` < 3 dan `lan_reachable` = `false`: keluarkan `kind = retry_lan` dengan `retry_after_ms` sesuai jeda berikutnya (2000, 5000, 10000). Kode `jalur.coba_ulang`.
 2. Bila `attempts_done` = 3 dan `tailnet_state` = `up`: `kind = tailscale`, `reason = tailscale_selected`.
-3. Bila `attempts_done` = 3 dan `tailnet_state` bukan `up`: `kind = offline`. `reason` mengikuti tabel di bawah.
+3. Bila `attempts_done` = 3 dan `tailnet_state` bukan `up`: `kind = offline`, `reason = no_tailscale`. Tailnet `up` tidak pernah menghasilkan offline, karena keputusannya `tailscale`. Kode `lan_refused` dan `lan_timeout` hanya dipakai sebagai detail percobaan LAN di log (`jalur.coba_ulang`), bukan sebagai alasan `jalur.offline`.
 4. Bila `lan_reachable` = `true`: `kind = lan`, `retry_after_ms = 0`, `reason = lan_selected`.
 5. Bila `now - last_choice_at_ms` < 10000 dan `kind` berbeda dari pilihan terakhir: pertahankan pilihan lama, catat `jalur.pindah_jaringan` dengan `result=deferred`.
 
@@ -76,7 +76,7 @@ Format: `cid=<id> event=<nama> result=<kode> komponen=<rust|tauri|android>`
 Nama peristiwa tetap:
 - `jalur.pilih` (result: `lan` | `tailscale`)
 - `jalur.coba_ulang` (result: `attempt_1` | `attempt_2` | `attempt_3`)
-- `jalur.offline` (result: `lan_refused` | `lan_timeout` | `no_tailscale`)
+- `jalur.offline` (result: `no_tailscale`)
 - `jalur.pindah_jaringan` (result: `reselected` | `deferred`)
 - `pairing.remote_hilang` (result: `confirm_required` | `confirmed`)
 
