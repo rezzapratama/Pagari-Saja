@@ -43,6 +43,7 @@ interface PairingInfo {
   remote_has_key: boolean;
   seconds_left: number;
   expired: boolean;
+  cert_pin: string;
 }
 
 interface PairedDevice {
@@ -241,6 +242,8 @@ async function refreshPairingInfo() {
   const addrEl = document.querySelector("#pairing-address");
   if (codeEl) codeEl.textContent = info.code;
   if (addrEl) addrEl.textContent = `${info.lan_ip}:${info.port}`;
+  const certEl = document.querySelector("#pairing-cert");
+  if (certEl) certEl.textContent = info.cert_pin || "—";
   pairingDeadlineMs = Date.now() + info.seconds_left * MS_PER_SECOND;
   renderPairingCountdown();
   const qrEl = document.querySelector("#pairing-qr");
