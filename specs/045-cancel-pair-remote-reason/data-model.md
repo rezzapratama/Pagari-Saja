@@ -1,22 +1,30 @@
 # Data Model: 045
 
-## PairedDevice (tidak berubah)
+## PairedDevice (bertambah satu field)
 
-Field yang dipakai pembatalan: `token`, `paired_at` (detik epoch), `release_code`. Tidak ada field baru.
+| Field | Tipe | Catatan |
+|-------|------|---------|
+| token | String | sudah ada |
+| release_code | String | sudah ada. Pairing lama tanpa field ini dibaca sebagai string kosong, sehingga pembatalannya ditolak |
+| paired_at | u64 (detik epoch) | sudah ada |
+| status_seen | bool, `#[serde(default)]` | baru. `false` untuk berkas lama. Diset `true` saat `/status` pertama diterima dan berhasil disimpan |
 
-## Aturan pembatalan (FR-002, FR-003)
+## Aturan pembatalan (FR-002)
 
 Pairing dihapus bila semua berlaku:
 1. `token` dan `code` ada dan cocok dengan satu perangkat.
 2. `release_code` tidak kosong.
 3. `now - paired_at <= 600` detik.
-4. Token tidak ada di `SyncState.statuses`.
+4. `status_seen` bernilai `false`, dan token tidak ada di `SyncState.statuses`.
 
-## RemoteFrame (opg-core)
+Jawaban untuk tiap kegagalan ada di `contracts/cancel-pair.md`.
 
-| Field | Tipe | Catatan |
-|-------|------|---------|
-| id, kind, mime, data, bytes, ok | sama seperti sebelumnya | tidak berubah |
-| reason | `Option<String>` opsional | hanya saat `ok = false`; nilai tetap: no_consent, expired, notifications_off, channel_blocked, camera_permission_denied, capture_failed, too_large |
+## Aturan penanda status (FR-003)
 
-Aturan: `reason` tidak pernah memuat isi media atau kredensial.
+Urutan saat `/status` pertama diterima dengan token yang valid:
+1. Salin daftar perangkat, set `status_seen = true` pada salinan.
+2. Simpan salinan ke `paired-devices.json`.
+3. Bila berhasil, ganti daftar di memori dan catat status. Jawab 200.
+4. Bila gagal, memori tidak berubah. Jawab 500 `status_not_saved`.
+
+Di luar spec ini: `RemoteFrame` dan `reason` (spec 046).

@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Pembatalan pairing dan alasan kegagalan sesi kamera
+# Specification Quality Checklist: Pembatalan pairing dari telepon
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-29
@@ -13,13 +13,13 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain (tiga marker, diselesaikan di clarify)
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [x] Scope is clearly bounded
+- [x] Scope is clearly bounded (alasan kamera dipindah ke spec 046)
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Tiga marker diselesaikan di tahap clarify (lihat bagian Clarifications di spec.md).
+- Klarifikasi Q3 sampai Q5 dan keputusan penanda status (save-first) ada di bagian Clarifications spec.md.
