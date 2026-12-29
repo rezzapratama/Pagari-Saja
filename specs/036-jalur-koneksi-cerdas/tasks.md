@@ -41,7 +41,7 @@
 ### Tes merah US1
 
 - [x] T008 [US1] Tes merah `path_selects_lan_first` di `code/opg-net/src/path.rs` (FR-001)
-- [x] T009 [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-net/src/path.rs` (FR-008)
+- [ ] T009 [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-net/src/path.rs` (FR-008) Catatan: yang sudah hijau hanya fungsi pembentuk baris (`log_decision`). Pemanggilan saat runtime belum ada, lihat T013.
 - [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10`, `paired_device_syncs_without_repairing`, dan `old_dashboard_without_cid_still_syncs` di `code/opg-net/tests/sync_loopback.rs` (SC-001 tanpa Tailscale; edge case perangkat sudah dipasangkan dan dasbor versi lama tanpa Correlation ID)
 - [ ] T011 [P] [US1] Tes merah `SyncPathTest.lanFirstWithoutTailnet` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (memanggil keputusan Rust dan tidak menyentuh shim saat LAN berhasil)
 
