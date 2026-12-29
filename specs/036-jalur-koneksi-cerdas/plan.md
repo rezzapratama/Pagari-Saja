@@ -91,7 +91,7 @@ code/desktop-dashboard/src-tauri/src/
 
 code/desktop-dashboard/src/
 ├── main.ts              # daftar status per perangkat (sudah ada); baris peringatan FR-013
-└── status-parts.ts      # BARU (T063): pembentuk bagian status, dipindah dari main.ts tanpa ubah perilaku
+└── status-parts.ts      # BARU (T063 refaktor, T064 perilaku): pembentuk bagian status, dipindah dari main.ts tanpa ubah perilaku
 
 code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/
 └── SyncClient.kt        # pemanggil keputusan Rust; menyediakan keadaan jaringan; menjalankan LAN dan shim Tailscale; policy sync tetap jalan saat jalur gagal (FR-010, FR-012)
