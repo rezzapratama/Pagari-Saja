@@ -1072,6 +1072,148 @@ mod tests {
         assert_eq!(read_body(&[0xff, 0xfe][..], 16), Err(400));
     }
 
+    #[test]
+    fn cancel_removes_the_pairing_just_made() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-fresh", vec![fresh]);
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=code-tok", now_secs()).0;
+        assert_eq!(reply.status_code().0, 200);
+        assert!(pairing.lock().unwrap().devices.is_empty());
+    }
+
+    #[test]
+    fn cancel_needs_the_release_code_of_that_pairing() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-wrong-code", vec![fresh]);
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=salah", now_secs()).0;
+        assert_eq!(reply.status_code().0, 401);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_refuses_a_pairing_older_than_the_window() {
+        let old = PairedDevice { paired_at: now_secs() - CANCEL_WINDOW_SECS - 1, ..device("tok") };
+        let pairing = state("cancel-old", vec![old]);
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=code-tok", now_secs()).0;
+        assert_eq!(reply.status_code().0, 409);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_without_credentials_is_refused() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-none", vec![fresh]);
+        assert_eq!(cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair", now_secs()).0.status_code().0, 401);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_leaves_other_devices_alone() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-other", vec![fresh, device("lain")]);
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=code-tok", now_secs()).0;
+        assert_eq!(reply.status_code().0, 200);
+        let guard = pairing.lock().unwrap();
+        assert_eq!(guard.devices.len(), 1);
+        assert_eq!(guard.devices[0].token, "lain");
+    }
+
+    // --- Tes-dulu (045): fungsi baru belum ada, jadi kompilasi harus gagal sampai implementasi masuk.
+
+    fn cancel_sync(statuses: &[&str]) -> crate::sync::SharedSyncState {
+        let mut s = crate::sync::SyncState::default();
+        for token in statuses {
+            s.statuses.insert((*token).to_string(), crate::sync::DeviceStatus::default());
+        }
+        std::sync::Mutex::new(s)
+    }
+
+    #[test]
+    fn cancel_refuses_a_pairing_that_already_has_status() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-has-status", vec![fresh]);
+        let sync = cancel_sync(&["tok"]);
+        let (reply, _cid) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", now_secs());
+        assert_eq!(reply.status_code().0, 409);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_window_is_600_seconds_inclusive() {
+        let paired = 1_000_000;
+        let at_limit = PairedDevice { paired_at: paired, ..device("tok") };
+        let pairing = state("cancel-at-limit", vec![at_limit]);
+        let sync = cancel_sync(&[]);
+        let (ok, _) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", paired + 600);
+        assert_eq!(ok.status_code().0, 200);
+
+        let just_over = PairedDevice { paired_at: paired, ..device("tok") };
+        let pairing = state("cancel-over-limit", vec![just_over]);
+        let (late, _) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", paired + 601);
+        assert_eq!(late.status_code().0, 409);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_restores_devices_when_save_fails() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-save-fails", vec![fresh]);
+        pairing.lock().unwrap().devices_file = std::path::PathBuf::from("/nonexistent-dir-045/devices.json");
+        let sync = cancel_sync(&[]);
+        let (reply, _cid) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", now_secs());
+        assert_eq!(reply.status_code().0, 500);
+        let guard = pairing.lock().unwrap();
+        assert_eq!(guard.devices.len(), 1);
+        assert_eq!(guard.devices[0].token, "tok");
+    }
+
+    #[test]
+    fn every_cancel_answer_carries_a_correlation_id() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-cid", vec![fresh]);
+        let sync = cancel_sync(&[]);
+        let (_, first) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=x&code=y", now_secs());
+        let (_, second) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=x&code=y", now_secs());
+        assert_eq!(first.len(), 16);
+        assert_ne!(first, second);
+    }
+
+    #[test]
+    fn cancel_log_line_never_contains_the_token_or_the_code() {
+        let line = cancel_log_line("0123456789abcdef", "cancel.refused", "unauthorized");
+        assert_eq!(line, "cid=0123456789abcdef event=cancel.refused code=unauthorized");
+        assert!(!line.contains("tok"));
+        assert!(!line.contains("code-tok"));
+    }
+
+    // --- Tes-dulu (045, temuan keamanan): status harus tahan restart, tidak hanya di memori.
+
+    #[test]
+    fn a_device_that_sent_a_status_stays_cancel_proof_after_restart() {
+        let fresh = PairedDevice { paired_at: now_secs(), status_seen: true, ..device("tok") };
+        let pairing = state("cancel-after-restart", vec![fresh]);
+        let sync = cancel_sync(&[]); // in-memory statuses hilang setelah restart
+        let (reply, _cid) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", now_secs());
+        assert_eq!(reply.status_code().0, 409);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn marking_a_status_flags_only_that_device_once() {
+        let mut devices = vec![device("tok"), device("lain")];
+        assert!(mark_status_seen(&mut devices, "tok"));
+        assert!(!mark_status_seen(&mut devices, "tok"));
+        assert!(devices[0].status_seen);
+        assert!(!devices[1].status_seen);
+    }
+
+    #[test]
+    fn devices_saved_before_status_tracking_still_load() {
+        let old = r#"{"token":"t","device_name":"n","paired_at":1}"#;
+        let loaded: PairedDevice = serde_json::from_str(old).unwrap();
+        assert!(!loaded.status_seen);
+    }
+
     fn device(token: &str) -> PairedDevice {
         PairedDevice {
             token: token.into(),

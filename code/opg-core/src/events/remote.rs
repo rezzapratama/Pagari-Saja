@@ -212,3 +212,41 @@ mod tests {
         );
     }
 }
+
+// Tes-dulu (045, FR-008 dan FR-013): field reason dan allowlist belum ada di implementasi.
+#[cfg(test)]
+mod reason_red_tests {
+    use super::*;
+
+    fn failed_frame(json_extra: &str) -> RemoteFrame {
+        let json = format!(
+            r#"{{"id":"f1","kind":"camera","mime":"image/jpeg","data":"AAAA","bytes":4,"ok":false{json_extra}}}"#
+        );
+        serde_json::from_str(&json).unwrap()
+    }
+
+    #[test]
+    fn reason_is_optional_so_old_frames_still_parse() {
+        let frame = failed_frame("");
+        assert_eq!(frame.reason, None);
+        assert!(!serde_json::to_string(&frame).unwrap().contains("reason"));
+
+        let with_reason = failed_frame(r#","reason":"notifications_off""#);
+        assert_eq!(with_reason.reason.as_deref(), Some("notifications_off"));
+        assert!(with_reason.audit_summary().ends_with("ok=false reason=notifications_off"));
+    }
+
+    #[test]
+    fn audit_keeps_only_the_fixed_reason_codes() {
+        let frame = failed_frame(r#","reason":"alasan bebas dari telepon""#);
+        let summary = frame.audit_summary();
+        assert!(summary.ends_with("ok=false reason=unknown"), "{summary}");
+        assert!(!summary.contains("alasan bebas"));
+    }
+
+    #[test]
+    fn audit_never_contains_the_media() {
+        let frame = failed_frame(r#","reason":"capture_failed""#);
+        assert!(!frame.audit_summary().contains("AAAA"));
+    }
+}
