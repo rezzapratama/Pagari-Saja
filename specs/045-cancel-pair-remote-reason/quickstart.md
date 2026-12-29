@@ -3,7 +3,7 @@
 ## Prasyarat
 
 - Dasbor desktop dan telepon Android pada jaringan lokal yang sama.
-- Repo di cabang `claude/spec-045-cancel-reason`.
+- Repo di cabang `claude/spec-045-redo`.
 
 ## 1. Uji Rust (opg-core dan desktop)
 

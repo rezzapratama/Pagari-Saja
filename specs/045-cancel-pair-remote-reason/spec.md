@@ -1,6 +1,6 @@
 # Feature Specification: Pembatalan pairing dan alasan kegagalan sesi kamera
 
-**Feature Branch**: `claude/spec-045-cancel-reason`
+**Feature Branch**: `claude/spec-045-redo` (PR 162; cabang lama `claude/spec-045-cancel-reason` sebagai arsip)
 
 **Created**: 2026-12-29
 
@@ -15,6 +15,8 @@
 - Q: Kapan kanal notifikasi dianggap diblokir (channel_blocked) dan bukan notifications_off? → A: Hanya bila izin notifikasi aplikasi aktif tetapi kanal notifikasi Pagari dimatikan. Selain itu notifications_off.
 - Q: Kapan izin kamera dilaporkan sebagai camera_permission_denied? → A: Untuk kamera depan atau belakang, bila izin kamera belum diberikan. Selain itu capture_failed.
 - Q: Apakah pembatalan wajib memeriksa status pairing, selain jendela 600 detik? → A: Ya. Pembatalan hanya diterima bila pairing belum pernah menerima status dari telepon.
+- Q: Apa jawaban untuk permintaan pembatalan kedua, atau untuk pairing yang sudah tidak ada? → A: 401 `unauthorized` (pairing tidak ditemukan), sesuai kontrak `contracts/cancel-pair.md`. Daftar tidak berubah.
+- Q: Cabang mana yang dimaksud spec ini? → A: `claude/spec-045-redo`, cabang PR 162. Nama lama `claude/spec-045-cancel-reason` tinggal sebagai arsip.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -66,7 +68,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 - Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual. Ini diterima dan dicatat sebagai risiko residual.
 - Release code kosong (perangkat lama yang dipasangkan sebelum release code ada): pembatalan ditolak.
-- Permintaan pembatalan dikirim dua kali: permintaan kedua menjawab tidak ditemukan dan tidak mengubah daftar.
+- Permintaan pembatalan dikirim dua kali: permintaan kedua menjawab 401 `unauthorized` (pairing tidak ditemukan) dan tidak mengubah daftar.
 - Notifikasi dimatikan dan izin kamera juga dicabut: hanya satu alasan yang dikirim, sesuai urutan prioritas di FR-006.
 
 ## Requirements *(mandatory)*

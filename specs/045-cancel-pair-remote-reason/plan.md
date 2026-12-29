@@ -1,6 +1,6 @@
 # Implementation Plan: Pembatalan pairing dan alasan kegagalan sesi kamera
 
-**Branch**: `claude/spec-045-cancel-reason` | **Date**: 2026-12-29 | **Spec**: [spec.md](./spec.md)
+**Branch**: `claude/spec-045-redo` | **Date**: 2026-12-29 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
