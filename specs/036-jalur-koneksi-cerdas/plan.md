@@ -1,0 +1,152 @@
+# Implementation Plan: Jalur Koneksi Cerdas untuk Pairing dan Sinkron
+
+**Branch**: `claude/spec-036-jalur-koneksi` | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `/specs/036-jalur-koneksi-cerdas/spec.md`
+
+## Summary
+
+Rust (`opg-net/src/path.rs`, dipanggil lewat `opg-core`) memutuskan jalur koneksi untuk pairing dan sinkron: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dengan tiga kali coba ulang (jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Jalur dievaluasi ulang saat ada peristiwa jaringan dari sistem dan saat sinkron berikutnya dimulai, dengan jarak minimum 10 detik antar pemilihan. Android (`SyncClient.kt`) menyediakan keadaan jaringan, menjalankan koneksi LAN, dan menjalankan Tailscale lewat shim `tsnetshim` yang sudah ada. Pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi orang tua. Perubahannya aditif terhadap protokol.
+
+Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menjalankan. Kontrak lengkap ada di `contracts/path-events.md`.
+
+## Catatan asal dokumen (penulisan ulang)
+
+- Dokumen `specs/036-jalur-koneksi-cerdas/` di cabang ini diambil dari commit `392bd08` (cabang `claude/spec-036-jalur-koneksi`). Commit itu sudah dianalisis penuh, dengan 0 critical dan 0 ambigu di dokumen.
+- Kode Rust dari `23b84d2` TIDAK dibawa. Kode itu masuk sebelum gate implement lulus, sehingga melanggar alur SpecKit (konstitusi, bagian Alur SpecKit*). Tes di commit itu tidak terbukti gagal karena asersi, dan `unwrap_or_default()` menelan galat (Prinsip IX).
+- Kode lama hanya dibaca sebagai referensi. Tidak ada baris yang disalin sebelum tes merahnya ada.
+- Cabang ini dimulai dari `origin/main` (`118d295`). Folder `code/` identik dengan `origin/main`.
+
+## Technical Context
+
+**Language/Version**: Rust 2021 (`opg-core`, `opg-net`), Rust 2024 (`desktop-dashboard/src-tauri`), Kotlin (Android agent)
+
+**Primary Dependencies**: `mdns-sd 0.13` (penemuan), `thiserror 1` (galat), `tiny_http` vendor dengan rustls (dasbor), `rustls 0.23` (TLS), `uniffi` (jembatan Rust ke Kotlin, sudah dipakai `opg-core`), `tsnetshim` (Tailscale di Android, sudah ada)
+
+**Storage**: berkas lokal di profil dasbor (`devices.json`, `remote.json` beside it) dan penyimpanan terenkripsi `opg-core/src/storage`
+
+**Testing**: `cargo test` untuk `opg-core`, `opg-net`, dan `desktop-dashboard/src-tauri`; `./gradlew testDebugUnitTest` untuk logika Kotlin di Android; `cargo clippy -D warnings` dan `cargo fmt --check` sebagai gerbang
+
+**Target Platform**: macOS dan Windows untuk dasbor (Tauri); Android untuk agen anak
+
+**Project Type**: library Rust (`opg-core`, `opg-net`), aplikasi desktop Tauri, dan agen Android
+
+**Performance Goals**: tiga jeda coba ulang berjumlah 17 detik (2 + 5 + 10), ditambah batas waktu 3 detik per percobaan. Total maksimum sekitar 26 detik sebelum status offline. (Angka 17 detik di draf sebelumnya hanya jeda, bukan total.)
+
+**Constraints**: tanpa server Pagari (Prinsip II); E2E tetap (Prinsip IV); aditif terhadap protokol (Prinsip X); tanpa izin lokasi Android untuk membaca Wi-Fi; kegagalan Tailscale tidak menghentikan LAN (FR-012)
+
+**Scale/Scope**: satu dasbor dan beberapa perangkat anak per profil; lingkup spec ini hanya backend dan pemicu di Android, tanpa UI baru
+
+## Constitution Check
+
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
+| Prinsip | Status | Catatan |
+|---|---|---|
+| I. Inti Bersama, Shim Tipis | Lulus | Keputusan jalur ditulis di Rust (`opg-net/src/path.rs`). Kotlin hanya menyediakan keadaan jaringan dan menjalankan koneksi lewat shim. Tidak ada logika keputusan di Kotlin. |
+| II. Tanpa Server Developer | Lulus | Hanya LAN dan Tailscale yang sudah opsional. Tidak ada relay Pagari. |
+| III. Local-First | Lulus | Penemuan, kebijakan, dan status jalur tetap lokal. |
+| IV. Enkripsi End-to-End | Lulus | Semua jalur memakai kanal terenkripsi yang sama. Tidak ada jalur baru tanpa enkripsi. |
+| V. Terbuka dan Dapat Diaudit | Lulus | Setiap pemilihan dan pergantian jalur dicatat (FR-008, SC-003). |
+| VI. Test-First untuk Logika Inti | Lulus | Logika pemilihan dan coba ulang diuji dulu di `opg-net` dan `opg-net/tests/`. Logika Kotlin diuji dengan JVM unit test. Uji vivo fisik ditandai terpisah (Phase 10). |
+| VII. Tanpa Rahasia di Repositori | Lulus | Kunci Tailscale tidak masuk log, tidak masuk repo, dan tidak ikut keadaan yang dikirim ke Rust. |
+| VIII. Kode Rapi dan Modular | Lulus | Logika jalur dipisah dari penemuan (`mdns.rs`) dan dari TCP (`tcp.rs`). |
+| IX. Penanganan Galat Konsisten | Lulus | Kode alasan jalur masuk peta galat yang sudah ada. Tidak ada `catch` diam. |
+| X. Kompatibilitas Terjaga | Lulus | QR dan respons pairing lama tetap diterima (FR-009). Field baru bersifat aditif. |
+| XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Pembagian Rust (keputusan) dan shim (eksekusi) sudah ada di arsitektur. Tidak ada lapisan baru. |
+| XII. Pemisahan Folder Berdasarkan Tanggung Jawab | Lulus | Modul jalur di `opg-net`; pairing tetap di `pairing.rs`; sinkron Android tetap di `SyncClient.kt`. |
+| XIII. Kebersihan Repositori | Lulus | Hanya berkas `specs/036-*` dan berkas yang disebut tugas. Perubahan Rezza yang belum di-commit tidak ikut. |
+
+Hasil gerbang: **lulus tanpa pelanggaran**. Complexity Tracking berisi dua pelanggaran terjustifikasi (lihat di bawah).
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/036-jalur-koneksi-cerdas/
+├── plan.md              # This file
+├── research.md          # Phase 0 output
+├── data-model.md        # Phase 1 output
+├── quickstart.md        # Phase 1 output
+├── contracts/
+│   └── path-events.md   # kontrak keputusan, masukan keadaan, dan kode alasan
+├── checklists/
+│   └── requirements.md
+└── tasks.md             # Phase 2 output (speckit-tasks)
+```
+
+### Source Code (repository root)
+
+```text
+code/opg-net/src/
+├── mdns.rs              # penemuan lokal (sudah ada); identitas dari ID dan sidik (US5)
+├── tcp.rs               # koneksi (sudah ada); batas waktu 3 detik
+├── discovery.rs         # isi TXT (sudah ada)
+└── path.rs              # BARU: keputusan jalur, coba ulang, jarak minimum, offline
+
+code/opg-net/tests/      # BARU: uji integrasi loopback (Prinsip VI)
+├── sync_loopback.rs     # SC-001, SC-002, FR-001, FR-002 pada loopback
+└── path_events.rs       # SC-003: satu baris log per pergantian
+
+code/opg-core/src/
+├── pairing_qr.rs        # QR tidak memuat IP sebagai satu-satunya tujuan (FR-011); QR lama tetap diterima
+└── events/remote.rs     # kode alasan jalur (aditif)
+
+code/desktop-dashboard/src-tauri/src/
+└── pairing.rs           # remote_carried, remote_missing_reason, konfirmasi sebelum hapus (FR-006, FR-007)
+
+code/desktop-dashboard/src/
+├── main.ts              # daftar status per perangkat (sudah ada); baris peringatan FR-013
+└── status-parts.ts      # BARU (T063 refaktor, T064 perilaku): pembentuk bagian status, dipindah dari main.ts tanpa ubah perilaku
+
+code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/
+└── SyncClient.kt        # pemanggil keputusan Rust; menyediakan keadaan jaringan; menjalankan LAN dan shim Tailscale; policy sync tetap jalan saat jalur gagal (FR-010, FR-012)
+
+code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
+└── SyncPathTest.kt      # BARU: JVM unit test untuk pemanggilan keputusan dan penanganan shim
+```
+
+**Catatan koreksi (H1)**: sinkron LAN dan Tailscale yang dibangun saat ini dijalankan oleh Android (`SyncClient.kt`), bukan oleh `desktop-dashboard/src-tauri/src/sync.rs`. `sync.rs` hanya menangani langganan filter dan tidak diubah oleh spec ini.
+
+**Structure Decision**: keputusan jalur ada di `opg-net/src/path.rs` agar bisa diuji tanpa perangkat. Android memanggil keputusan itu lewat jembatan `opg-core`, lalu menjalankan koneksi. Pairing tetap di `pairing.rs`.
+
+## Complexity Tracking
+
+- FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap tampil sebagai baris peringatan di daftar status per perangkat dasbor yang sudah ada (`code/desktop-dashboard/src/main.ts`). Android melaporkan penolakan lewat status sinkron (`SyncClient.kt`, `strings.xml`). Alasan tetap `no_tailscale` dipakai ulang, tanpa kode alasan baru. Keputusan koordinator (bukan Rezza), bisa dikoreksi.
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|-----------|------------|-------------------------------------|
+| Modul baru `opg-net/src/path.rs` | Keputusan jalur harus bisa diuji tanpa perangkat dan dipakai dua sisi | Menaruhnya di `SyncClient.kt` membuat logika sulit diuji dan menggandakan kode di Kotlin |
+| Peristiwa jaringan dari Android (`NetworkCallback`) dan pelaporan status shim ke Rust | Sistem Rust tidak melihat perubahan Wi-Fi dan status Tailscale di Android. Ini satu-satunya cara memenuhi FR-003 tanpa polling dan FR-012 | Timer polling ditolak karena spec melarangnya (FR-003). Rust tidak bisa membaca status shim tanpa dikirimi |
+
+## Phase 0: Research (ringkas)
+
+- **Decision**: Rust memutuskan jalur (`path.rs`), shim Tailscale di Android menjalankan koneksi dan melaporkan `tailnet_state`.
+  **Rationale**: Prinsip I. Keputusan tunggal dapat diuji tanpa perangkat, dan shim tetap tipis.
+  **Alternatives**: Kotlin memutuskan (ditolak, logika ganda). Rust membuka Tailscale sendiri (ditolak, tidak ada klien Tailscale di Rust).
+
+- **Decision**: urutan LAN lalu Tailscale; coba ulang 3 kali dengan jeda 2, 5, 10 detik; batas waktu 3 detik per percobaan; jarak minimum 10 detik antar pemilihan.
+  **Rationale**: sesuai spec. Batas waktu dan jarak mencegah jalur bolak-balik (permintaan koordinator).
+  **Alternatives**: tanpa jarak minimum (ditolak, jalur bisa berayun saat jaringan tidak stabil).
+
+- **Decision**: kegagalan shim (`not_ready` atau `down`) menghasilkan `no_tailscale` dan tidak menghentikan LAN.
+  **Rationale**: FR-010 dan FR-012. Sinkron versi lama tetap jalan.
+  **Alternatives**: menghentikan sinkron saat shim gagal (ditolak, melanggar FR-010).
+
+- **Decision**: identitas dasbor memakai ID dan sidik, IP hanya petunjuk.
+  **Rationale**: IP berubah karena DHCP. `DiscoveredPeer` di `mdns.rs` sudah membawa nama instans.
+  **Alternatives**: IP sebagai identitas (ditolak).
+
+- **Decision**: penambahan field pada respons pairing dan kode alasan baru, tanpa versi protokol baru.
+  **Rationale**: Prinsip X dan FR-009.
+  **Alternatives**: naikkan versi protokol (ditolak, memutus perangkat lama tanpa perlu).
+
+- **Decision**: uji loopback untuk logika (`opg-net/tests/`); uji vivo fisik untuk SC-005 dan SC-002 di Phase 10.
+  **Rationale**: loopback tidak membuktikan Wi-Fi nyata (permintaan koordinator).
+
+## Phase 1: Design (ringkas)
+
+- **Data**: lihat `data-model.md` (jalur koneksi, status shim, konfigurasi jalur jarak jauh, identitas dasbor).
+- **Kontrak**: `contracts/path-events.md`. Masukan keadaan (Android ke Rust), keluaran keputusan (Rust ke Android), perilaku shim, kode alasan tetap, respons pairing aditif, dan format log.
+- **Verifikasi**: langkah jalankan di `quickstart.md`.

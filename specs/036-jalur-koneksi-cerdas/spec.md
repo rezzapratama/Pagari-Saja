@@ -1,0 +1,163 @@
+# Feature Specification: Jalur Koneksi Cerdas untuk Pairing dan Sinkron
+
+**Feature Branch**: `claude/spec-036-jalur-koneksi`
+
+**Created**: 2026-12-29
+
+**Status**: Draft
+
+**Input**: User description: "Spec 036 - Jalur koneksi cerdas untuk pairing dan sinkron lewat Wi-Fi, backend saja."
+
+## Ringkasan Lingkup
+
+Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Satu-satunya tampilan baru di spec ini adalah baris peringatan FR-013 di daftar status per perangkat yang sudah ada.
+
+Sebagian pemilihan jalur sudah ada di perangkat Android. Yang baru di spec ini: pemantauan perubahan jaringan, pemilihan jalur di sisi backend, dan perlindungan agar pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi.
+
+## Clarifications
+
+### Session 2026-12-29
+
+Catatan: keputusan di bawah diambil sendiri oleh agen atas arahan koordinator, bukan jawaban Rezza. Bisa dikoreksi.
+
+- Q: Kapan jalur dievaluasi ulang setelah jaringan berganti? → A: Saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
+- Q: Siapa yang mengonfirmasi penghapusan jalur jarak jauh saat pairing ulang? → A: Orang tua di dasbor, bukan perangkat anak.
+- Q: Apa yang terjadi setelah tiga kali coba ulang gagal di kedua jalur? → A: Perangkat ditandai offline dengan alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya, bukan dengan timer.
+- Q: Siapa yang memutuskan jalur, Rust atau Android? → A: Rust (`opg-net/src/path.rs`) memutuskan jalur. Shim Tailscale di Android menjalankan koneksi Tailscale dan melaporkan statusnya ke Rust. Kontrak ada di `contracts/path-events.md`. (Keputusan koordinator, 2026-12-29.)
+- Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
+- Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu dicatat tetapi tidak memicu pindah jalur.
+- Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
+- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `no_tailscale`, dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Keputusan koordinator, bukan Rezza; bisa dikoreksi Rezza.)
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Sinkron lewat jaringan lokal (Priority: P1)
+
+Orang tua dan perangkat anak berada di jaringan Wi-Fi yang sama. Sistem menyambung lewat jaringan lokal tanpa bergantung pada layanan pihak ketiga.
+
+**Why this priority**: Ini jalur tercepat dan tidak butuh pihak ketiga. Tanpa ini, fitur tidak punya nilai.
+
+**Independent Test**: Dengan dua perangkat di satu jaringan dan Tailscale dimatikan, sinkron berjalan dan jalur yang dipakai tercatat sebagai lokal.
+
+**Acceptance Scenarios**:
+
+1. **Given** perangkat anak dan dasbor di satu jaringan lokal, **When** sinkron dimulai, **Then** jalur lokal dipilih dan tercatat dengan Correlation ID.
+2. **Given** jalur lokal dipilih, **When** sinkron selesai, **Then** tidak ada permintaan yang dikirim ke layanan Tailscale.
+
+---
+
+### User Story 2 - Pindah ke Tailscale saat LAN gagal (Priority: P1)
+
+Jaringan lokal terlihat sama, tetapi koneksi tertahan atau gagal. Sistem mencoba ulang beberapa kali, lalu memakai Tailscale bila tersedia.
+
+**Why this priority**: Ini yang membuat sinkron tetap berjalan saat jaringan tidak ideal.
+
+**Independent Test**: Blokir koneksi lokal antara dua perangkat dengan Tailscale aktif, lalu pastikan sinkron berhasil lewat Tailscale.
+
+**Acceptance Scenarios**:
+
+1. **Given** koneksi lokal gagal tiga kali dengan jeda bertingkat, **When** Tailscale aktif, **Then** sistem memakai Tailscale dan mencatat alasan pindah.
+2. **Given** koneksi lokal gagal dan Tailscale tidak aktif, **When** percobaan habis, **Then** perangkat ditandai offline dengan alasan yang jelas, tanpa kegagalan diam-diam.
+
+---
+
+### User Story 3 - Memilih ulang saat jaringan berganti (Priority: P2)
+
+Perangkat pindah dari Wi-Fi ke seluler atau ke Wi-Fi lain. Sistem memilih jalur ulang tanpa perlu dibuka ulang oleh pengguna.
+
+**Why this priority**: Pergantian jaringan sering terjadi di perangkat anak. Tanpa ini, sinkron putus sampai aplikasi dibuka ulang.
+
+**Independent Test**: Ganti jaringan saat sesi aktif, lalu pastikan jalur dipilih ulang dan sinkron pulih.
+
+**Acceptance Scenarios**:
+
+1. **Given** sinkron lewat jalur lokal, **When** jaringan berganti, **Then** jalur dievaluasi ulang tanpa polling terus-menerus.
+2. **Given** jaringan baru tidak mendukung jalur lokal, **When** jalur dievaluasi ulang, **Then** sistem memakai Tailscale bila tersedia.
+
+---
+
+### User Story 4 - Pairing ulang tidak menghapus jalur jarak jauh diam-diam (Priority: P1)
+
+Orang tua memasangkan ulang perangkat. Bila pairing ulang tidak membawa konfigurasi jalur jarak jauh, sistem memberi tanda dan meminta konfirmasi sebelum menghapus jalur lama.
+
+**Why this priority**: Penghapusan diam-diam membuat perangkat tidak bisa dijangkau lagi tanpa penjelasan. Ini masalah yang sudah terbukti di kode.
+
+**Independent Test**: Pasangkan ulang tanpa konfigurasi jalur jarak jauh, lalu pastikan jalur lama tetap ada sampai dikonfirmasi.
+
+**Acceptance Scenarios**:
+
+1. **Given** jalur jarak jauh tersimpan, **When** pairing ulang tidak membawa konfigurasi jalur, **Then** jalur lama tidak dihapus dan sistem memberi tanda "jalur jarak jauh tidak dibawa".
+2. **Given** tanda itu tampil, **When** orang tua mengonfirmasi penghapusan, **Then** jalur lama dihapus dan kejadian tercatat.
+
+---
+
+### User Story 5 - Penemuan dasbor tanpa mengetik alamat (Priority: P2)
+
+Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yang berubah tidak memutus identitas.
+
+**Why this priority**: Alamat IP sering berubah karena DHCP. Identitas harus tetap valid.
+
+**Independent Test**: Ubah alamat IP dasbor, lalu pastikan perangkat anak menemukannya lagi dan mengenali identitasnya.
+
+**Acceptance Scenarios**:
+
+1. **Given** dasbor sudah dipasangkan, **When** alamat IP-nya berubah, **Then** perangkat anak menemukan dasbor lewat penemuan lokal dan tetap mengenalinya.
+2. **Given** alamat IP berubah dan penemuan lokal gagal, **When** sinkron dicoba, **Then** jalur Tailscale dipakai.
+
+---
+
+### Edge Cases
+
+- Jaringan berganti di tengah sinkron: sinkron yang sedang berjalan harus gagal dengan alasan tetap, lalu dicoba ulang di jalur baru.
+- Dua jalur sama-sama gagal dalam waktu singkat: perangkat ditandai offline, kebijakan terakhir tetap berlaku.
+- QR pairing lama (tanpa penanda baru) masih dipindai: harus tetap diterima.
+- Dasbor versi lama yang tidak mengirim Correlation ID: harus tetap bisa sinkron.
+- Perangkat sudah dipasangkan sebelumnya: sinkron berjalan tanpa pairing ulang.
+- Penemuan lokal menemukan dua dasbor dengan nama sama: identitas (ID dan sidik) yang menentukan, bukan nama.
+- Shim Tailscale gagal saat sinkron sedang berjalan: jalur lokal tetap dipakai, dan pemilihan berikutnya memakai alasan `no_tailscale` (FR-012).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Sistem MUST memilih jalur lokal terlebih dahulu, lalu Tailscale bila jalur lokal gagal dan Tailscale tersedia.
+- **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali dengan jeda 2, 5, dan 10 detik sebelum pindah atau menandai offline.
+- **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
+- **FR-004**: Sistem MUST mengenali dasbor dari ID dan sidik sertifikat, bukan dari alamat IP.
+- **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah.
+- **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa.
+- **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor.
+- **FR-008**: Setiap pemilihan dan pergantian jalur MUST dicatat dengan Correlation ID dan alasan hasilnya, tanpa token, kode pairing, atau data anak di log.
+- **FR-009**: Perubahan MUST bersifat aditif terhadap protokol. QR dan respons pairing dari versi sebelumnya MUST tetap diterima.
+- **FR-010**: Kegagalan jalur MUST tidak menghentikan sinkronisasi kebijakan yang sudah tersimpan lokal.
+- **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
+- **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tidak menghentikan jalur lokal. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
+- **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut), dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
+
+### Key Entities *(include if feature involves data)*
+
+- **Jalur koneksi**: cara sambung yang dipilih untuk satu perangkat, bisa lokal atau Tailscale, dengan alasan dan waktu pemilihan.
+- **Konfigurasi jalur jarak jauh**: alamat dan kunci Tailscale yang dikirim orang tua, disimpan terpisah dari identitas perangkat.
+- **Identitas dasbor**: ID dan sidik sertifikat yang dipakai untuk mengenali dasbor.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Sinkron dua perangkat di jaringan lokal yang sama berhasil pada 10 dari 10 percobaan uji loopback, tanpa Tailscale aktif.
+- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pulih lewat Tailscale pada percobaan pertama setelah satu siklus coba ulang. Satu siklus = tiga percobaan lokal dengan jeda 2, 5, 10 detik dan batas waktu 3 detik per percobaan. Diukur pada 10 dari 10 percobaan uji loopback.
+- **SC-003**: Setiap pergantian jalur memiliki tepat satu baris log yang memuat Correlation ID dan alasan, tanpa data sensitif.
+- **SC-004**: Pairing ulang tanpa konfigurasi jalur jarak jauh tidak menghapus konfigurasi lama dalam 100% percobaan uji.
+- **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan minimal sepuluh percobaan berhasil dari sepuluh percobaan pemindaian.
+
+## Assumptions
+
+- Urutan jalur LAN lalu Tailscale dipilih karena jalur lokal paling cepat dan tidak melibatkan pihak ketiga.
+- Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik berasal dari draf koordinator, mudah diubah.
+- Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai ID dan sidik.
+- Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
+- Kunci sekali pakai berlaku sampai Tailscale menolaknya. Aplikasi tidak menebak masa berlakunya. Penolakan itu ditangani FR-013.
+- UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
+- Diagnosis TCP antar-perangkat di jaringan vivo belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
+- Correlation ID dan larangan data di log mengikuti spec 045.
+- Spec fondasi Correlation ID untuk seluruh repo menyusul setelah spec ini.
