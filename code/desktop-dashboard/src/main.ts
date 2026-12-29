@@ -12,6 +12,7 @@ import {
 import { isFormValid, mailtoUrl, reportBlob, type ReportReply } from "./help-report.ts";
 import { formatDateTime, formatTime, loadLanguage, saveLanguage, t, type LanguageCode } from "./i18n.ts";
 import { clampStep, stepState } from "./wizard.ts";
+import { refreshPlan } from "./refresh-plan.ts";
 
 // Bahasa aktif untuk format tanggal di seluruh dashboard.
 let uiLanguage: LanguageCode = loadLanguage(localStorage, navigator.language);
@@ -42,6 +43,7 @@ interface PairingInfo {
   remote_has_key: boolean;
   seconds_left: number;
   expired: boolean;
+  cert_pin: string;
 }
 
 interface PairedDevice {
@@ -240,6 +242,8 @@ async function refreshPairingInfo() {
   const addrEl = document.querySelector("#pairing-address");
   if (codeEl) codeEl.textContent = info.code;
   if (addrEl) addrEl.textContent = `${info.lan_ip}:${info.port}`;
+  const certEl = document.querySelector("#pairing-cert");
+  if (certEl) certEl.textContent = info.cert_pin || "—";
   pairingDeadlineMs = Date.now() + info.seconds_left * MS_PER_SECOND;
   renderPairingCountdown();
   const qrEl = document.querySelector("#pairing-qr");
@@ -867,6 +871,25 @@ function isStatusOnline(status: DeviceStatus | undefined): boolean {
   return Math.max(0, Date.now() / MS_PER_SECOND - status.timestamp) <= OFFLINE_AFTER_SEC;
 }
 
+function deviceBadge(status: DeviceStatus | undefined): { className: string; text: string } {
+  if (!status) return { className: "badge ", text: "Tanpa status" };
+  return isStatusOnline(status)
+    ? { className: "badge badge-ok", text: "Online" }
+    : { className: "badge badge-warn", text: "Offline" };
+}
+
+// Dipanggil saat daftar ditahan: hanya badge yang diperbarui, isian dan dropdown tidak disentuh.
+async function refreshDeviceBadges() {
+  deviceStatuses = await invoke<DeviceStatus[]>("list_device_status");
+  document.querySelectorAll<HTMLElement>("#device-list .device-row[data-token]").forEach((row) => {
+    const badge = row.querySelector<HTMLElement>(".device-head .badge");
+    if (!badge) return;
+    const { className, text } = deviceBadge(deviceStatuses.find((s) => s.token === row.dataset.token));
+    badge.className = className;
+    badge.textContent = text;
+  });
+}
+
 function fillReportList(selector: string, lines: string[]) {
   const listEl = document.querySelector(selector);
   if (!listEl) return;
@@ -1353,6 +1376,7 @@ async function refreshDeviceList() {
       const status = statuses.find((s) => s.token === d.token);
       const li = document.createElement("li");
       li.className = "device-row";
+      li.dataset.token = d.token;
       const head = document.createElement("p");
       head.className = "device-head";
       const name = document.createElement("strong");
@@ -1360,8 +1384,9 @@ async function refreshDeviceList() {
       name.textContent = duplicated ? `${d.device_name} · ${d.token.slice(0, 6)}` : d.device_name;
       name.setAttribute("translate", "no");
       const badge = document.createElement("span");
-      badge.className = `badge ${status ? (isStatusOnline(status) ? "badge-ok" : "badge-warn") : ""}`;
-      badge.textContent = status ? (isStatusOnline(status) ? "Online" : "Offline") : "Tanpa status";
+      const { className, text } = deviceBadge(status);
+      badge.className = className;
+      badge.textContent = text;
       head.append(name, " ", badge);
       li.append(head);
       const parts = statusParts(status);
@@ -3153,17 +3178,15 @@ window.addEventListener("DOMContentLoaded", () => {
     const paused = () => {
       byId("last-updated").textContent = "Auto-refresh dijeda saat mengisi";
     };
-    if (document.querySelector("dialog[open]")) {
-      paused();
-      return;
-    }
     const active = document.activeElement;
-    if (
+    const editing =
       active instanceof HTMLElement &&
-      active.closest("main") &&
-      active.matches('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select')
-    ) {
+      !!active.closest("main") &&
+      active.matches('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select');
+    const plan = refreshPlan(document.querySelector("dialog[open]") !== null, editing);
+    if (!plan.lists) {
       paused();
+      void refreshDeviceBadges();
       return;
     }
     refreshDeviceList();

@@ -35,7 +35,7 @@ object PairingClient {
                 doPair(host, port.toInt(), code, deviceName, childId, requiredPin)
             } catch (e: javax.net.ssl.SSLHandshakeException) {
                 LastErrorStore.record(e.javaClass.simpleName)
-                if (requiredPin == null) PairingResult(false, null, e.message ?: "secure connection failed")
+                if (requiredPin == null) PairingResult(false, null, "tls_failed")
                 else PairingResult(false, null, "this phone is paired with another dashboard. Unpair it there first")
             } catch (e: Exception) {
                 LastErrorStore.record(e.javaClass.simpleName)

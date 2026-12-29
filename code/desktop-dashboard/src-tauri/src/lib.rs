@@ -34,9 +34,10 @@ struct PairingInfo {
     remote_has_key: bool,
     seconds_left: u64,
     expired: bool,
+    cert_pin: String,
 }
 
-fn pairing_info(guard: &pairing::PairingState) -> PairingInfo {
+fn pairing_info(guard: &pairing::PairingState, cert_pin: &str) -> PairingInfo {
     let remote = guard.remote_config();
     let now = pairing::now_secs();
     let lan_ip = pairing::local_lan_ip();
@@ -56,20 +57,21 @@ fn pairing_info(guard: &pairing::PairingState) -> PairingInfo {
         remote_has_key: !remote.auth_key.is_empty(),
         seconds_left: guard.seconds_left(now),
         expired: guard.code_expired(now),
+        cert_pin: cert_pin.to_string(),
     }
 }
 
 #[tauri::command]
-fn get_pairing_info(state: tauri::State<Arc<SharedPairingState>>) -> PairingInfo {
-    pairing_info(&state.lock().unwrap())
+fn get_pairing_info(state: tauri::State<Arc<SharedPairingState>>, cert: tauri::State<cert::CertPin>) -> PairingInfo {
+    pairing_info(&state.lock().unwrap(), &cert.0)
 }
 
 /// Tiket baru atas permintaan pengguna. Kode tidak pernah diputar otomatis.
 #[tauri::command]
-fn new_pairing_code(state: tauri::State<Arc<SharedPairingState>>) -> PairingInfo {
+fn new_pairing_code(state: tauri::State<Arc<SharedPairingState>>, cert: tauri::State<cert::CertPin>) -> PairingInfo {
     let mut guard = state.lock().unwrap();
     guard.rotate_code(pairing::now_secs());
-    pairing_info(&guard)
+    pairing_info(&guard, &cert.0)
 }
 
 #[derive(Serialize)]
@@ -1262,6 +1264,7 @@ pub fn run() {
                 &data_dir.join("sync-cert.pem"),
                 &data_dir.join("sync-key.pem"),
             );
+            app.manage(cert::CertPin(cert::display_fingerprint(&server_cert.certificate)));
             std::thread::spawn(move || {
                 pairing::run_server(pairing_state, sync_state, server_cert, move |alert| {
                     // A refused notification (e.g. alerts turned off) must not stop the sync server.
@@ -1653,8 +1656,9 @@ mod tests {
                 auth_key: "tskey-auth-secret".into(),
             })
             .unwrap();
-        let info = pairing_info(&guard);
+        let info = pairing_info(&guard, "0123456789ab");
         assert_eq!(info.remote_host, "100.64.0.5");
+        assert_eq!(info.cert_pin, "0123456789ab");
         assert!(info.remote_has_key);
         let json = serde_json::to_string(&info).unwrap();
         assert!(!json.contains("tskey-auth-secret"));
