@@ -42,14 +42,14 @@
 
 - [ ] T008 [P] [US1] Tes merah `path_selects_lan_first` di `code/opg-net/src/path.rs` (FR-001)
 - [ ] T009 [P] [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-net/src/path.rs` (FR-008)
-- [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10` di `code/opg-net/tests/sync_loopback.rs` (SC-001, 10 dari 10 percobaan, tanpa Tailscale)
+- [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10`, `paired_device_syncs_without_repairing`, dan `old_dashboard_without_cid_still_syncs` di `code/opg-net/tests/sync_loopback.rs` (SC-001 tanpa Tailscale; edge case perangkat sudah dipasangkan dan dasbor versi lama tanpa Correlation ID)
 - [ ] T011 [P] [US1] Tes merah `SyncPathTest.lanFirstWithoutTailnet` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (memanggil keputusan Rust dan tidak menyentuh shim saat LAN berhasil)
 
 ### Implementasi US1
 
 - [ ] T012 [US1] Implementasikan pemilihan LAN pertama di `code/opg-net/src/path.rs` hingga T008 hijau
 - [ ] T013 [US1] Catat `jalur.pilih` dengan `cid` di `code/opg-net/src/path.rs` hingga T009 hijau
-- [ ] T014 [US1] Ekspos keputusan Rust ke Kotlin lewat jembatan `opg-core` di `code/opg-core/src/lib.rs`, dan pastikan tes uniffi hijau
+- [ ] T014 [US1] Ekspos keputusan Rust ke Kotlin lewat jembatan `opg-core` di `code/opg-core/src/lib.rs`; `cargo test --manifest-path code/opg-core/Cargo.toml` hijau
 - [ ] T015 [US1] Pakai keputusan Rust sebelum sinkron LAN di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T011 hijau. Catatan: berkas ini menggantikan sasaran lama `sync.rs` (H1)
 
 ## Phase 4: User Story 2 - Pindah ke Tailscale saat LAN gagal (P1)
@@ -65,7 +65,7 @@
 - [ ] T018 [P] [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-net/src/path.rs` (edge case, FR-010)
 - [ ] T019 [P] [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-net/src/path.rs` (FR-012)
 - [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas waktu 3 detik per percobaan)
-- [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002, pengganti tes lama di `sync.rs`)
+- [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002)
 - [ ] T022 [P] [US2] Tes JVM merah `SyncPathTest.shimDownKeepsLanAndPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (FR-010, FR-012)
 
 ### Implementasi US2
@@ -79,7 +79,7 @@
 
 **Checkpoint**: US1 dan US2 berfungsi tanpa perangkat fisik (loopback dan JVM test).
 
-## Phase 5: User Story 4 - Pairing ulang tidak menghapus jalur remote diam-diam (P1)
+## Phase 5: User Story 4 - Pairing ulang tidak menghapus jalur jarak jauh diam-diam (P1)
 
 **Goal**: Pairing tanpa `remote.json` memberi tanda dan menunggu konfirmasi orang tua.
 
@@ -94,7 +94,7 @@
 ### Implementasi US4
 
 - [ ] T032 [US4] Tambahkan field aditif `remote_carried` dan `remote_missing_reason` ke respons di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T029 hijau
-- [ ] T033 [US4] Tahan penghapusan `remote_host` sampai konfirmasi di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`merged`, `clear_remote_config`) hingga T030 hijau
+- [ ] T033 [US4] Tahan penghapusan `remote_host` (jalur jarak jauh) sampai konfirmasi di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`merged`, `clear_remote_config`) hingga T030 hijau
 - [ ] T034 [US4] Pastikan QR lama tetap diterima di `code/opg-core/src/pairing_qr.rs` hingga T031 hijau
 
 ## Phase 6: User Story 3 - Memilih ulang saat jaringan berganti (P2)
@@ -108,7 +108,7 @@
 - [ ] T035 [P] [US3] Tes merah `reselects_on_network_change_event` di `code/opg-net/src/path.rs` (FR-003)
 - [ ] T036 [P] [US3] Tes merah `no_polling_timer_is_started` di `code/opg-net/src/path.rs` (FR-003, Assumptions)
 - [ ] T037 [P] [US3] Tes merah `min_gap_defers_switch_within_10s` di `code/opg-net/src/path.rs` (klarifikasi 10 detik, `deferred_min_gap`)
-- [ ] T038 [P] [US3] Tes merah `mid_sync_network_change_fails_with_reason_then_retries` di `code/opg-net/tests/path_events.rs` (edge case, FR-003)
+- [ ] T038 [P] [US3] Tes merah `mid_sync_network_change_fails_with_reason_then_retries` dan `one_log_line_per_switch` di `code/opg-net/tests/path_events.rs` (edge case FR-003; SC-003, tepat satu baris log per pergantian)
 
 ### Implementasi US3
 
