@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -131,12 +132,15 @@ class MenuIconTest {
     }
 
     @Test
-    fun empty_description_uses_fallback() {
-        var description: String? = null
+    fun empty_description_is_decorative() {
+        var description: String? = "belum diisi"
+        var important = -1
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val icon = PagariViews.icon(context, R.drawable.ic_menu_generic, "", R.color.pagari_icon_active)
             description = icon.contentDescription?.toString()
+            important = icon.importantForAccessibility
         }
-        assertEquals(context.getString(R.string.icon_desc_fallback), description)
+        assertNull(description)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, important)
     }
 }

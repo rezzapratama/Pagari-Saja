@@ -242,7 +242,6 @@
     <string name="icon_about_privacy">Privacy policy</string>
     <string name="icon_about_language">Language</string>
     <!-- Fallback -->
-    <string name="icon_desc_fallback">Menu icon</string>
     <!-- Optimistic UI -->
     <string name="sos_sending">Sending SOS…</string>
     <string name="sos_sent">SOS sent</string>
