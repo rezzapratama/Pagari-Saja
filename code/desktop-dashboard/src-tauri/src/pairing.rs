@@ -539,7 +539,8 @@ fn route(
             Err(code) => tiny_http::Response::from_string("bad_request").with_status_code(code),
         }
     } else if url.starts_with("/cancel-pair") && *method == tiny_http::Method::Post {
-        handle_cancel_pair(pairing, url)
+        let (reply, _cid) = cancel_pair_at(pairing, sync, url, now_secs());
+        reply
     } else if url == "/status" && *method == tiny_http::Method::Post {
         match read_body(body, MAX_BODY) {
             Ok(body) => {
@@ -614,29 +615,83 @@ fn handle_release(
 const CANCEL_WINDOW_SECS: u64 = 600;
 
 /// Telepon membatalkan pairing yang baru dibuatnya sendiri, dengan token dan release code
-/// dari pairing itu. Kredensial salah, kode kosong (perangkat lama), atau pairing lebih tua
-/// dari jendela ditolak. Pairing lain tidak tersentuh.
-fn handle_cancel_pair(pairing: &SharedPairingState, url: &str) -> Reply {
-    let (Some(token), Some(code)) = (query_param(url, "token"), query_param(url, "code")) else {
-        return tiny_http::Response::from_string("unauthorized").with_status_code(401);
+/// dari pairing itu. Ditolak bila kredensial salah, kode kosong (perangkat lama), pairing
+/// lebih tua dari jendela, atau pairing sudah pernah menerima status. Pairing lain tidak
+/// tersentuh. Setiap jawaban membawa Correlation ID (FR-010) dan satu baris log (FR-012).
+fn cancel_pair_at(
+    pairing: &SharedPairingState,
+    sync: &crate::sync::SharedSyncState,
+    url: &str,
+    now: u64,
+) -> (Reply, String) {
+    let cid = new_correlation_id();
+    let (reply, event, code) = decide_cancel(pairing, sync, url, now);
+    eprintln!("{}", cancel_log_line(&cid, event, code));
+    (with_correlation_id(reply, &cid), cid)
+}
+
+/// Keputusan pembatalan: jawaban, peristiwa log, dan kode hasil. Kunci diambil dengan urutan
+/// yang sama seperti `handle_status`: sync dulu, lalu pairing.
+fn decide_cancel(
+    pairing: &SharedPairingState,
+    sync: &crate::sync::SharedSyncState,
+    url: &str,
+    now: u64,
+) -> (Reply, &'static str, &'static str) {
+    let refused = |status: u32, code: &'static str| {
+        let reply = tiny_http::Response::from_string(code).with_status_code(status);
+        (reply, "cancel.refused", code)
     };
+    let (Some(token), Some(code)) = (query_param(url, "token"), query_param(url, "code")) else {
+        return refused(401, "unauthorized");
+    };
+    let statuses = sync.lock().unwrap();
     let mut guard = pairing.lock().unwrap();
     let Some(index) = guard
         .devices
         .iter()
         .position(|d| d.token == token && !d.release_code.is_empty() && d.release_code == code)
     else {
-        return tiny_http::Response::from_string("unauthorized").with_status_code(401);
+        return refused(401, "unauthorized");
     };
-    if now_secs().saturating_sub(guard.devices[index].paired_at) > CANCEL_WINDOW_SECS {
-        return tiny_http::Response::from_string("too_old").with_status_code(409);
+    if now.saturating_sub(guard.devices[index].paired_at) > CANCEL_WINDOW_SECS
+        || statuses.statuses.contains_key(&token)
+    {
+        return refused(409, "too_old");
     }
     let removed = guard.devices.remove(index);
     if crate::persist::save_json(&guard.devices_file, &guard.devices).is_err() {
         guard.devices.insert(index, removed);
-        return tiny_http::Response::from_string("cancel_not_saved").with_status_code(500);
+        let reply = tiny_http::Response::from_string("cancel_not_saved").with_status_code(500);
+        return (reply, "cancel.error", "cancel_not_saved");
     }
-    tiny_http::Response::from_string("cancelled")
+    (tiny_http::Response::from_string("cancelled"), "cancel.ok", "cancelled")
+}
+
+/// Correlation ID per permintaan: unik per proses dan cukup untuk menelusuri satu permintaan
+/// di log. Bukan rahasia, sehingga tidak perlu kriptografi.
+fn new_correlation_id() -> String {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0);
+    format!("{:016x}", nanos ^ n.wrapping_mul(0x9E37_79B9_7F4A_7C15))
+}
+
+/// Satu baris log untuk satu permintaan pembatalan. Tidak memuat token atau release code (FR-012).
+fn cancel_log_line(cid: &str, peristiwa: &str, kode: &str) -> String {
+    format!("cid={cid} event={peristiwa} code={kode}")
+}
+
+/// Menempelkan Correlation ID ke jawaban. Header yang gagal dibuat dilewati, bukan ditelan
+/// diam-diam: id itu tetap ada di baris log.
+fn with_correlation_id(reply: Reply, cid: &str) -> Reply {
+    match tiny_http::Header::from_bytes(&b"X-Correlation-Id"[..], cid.as_bytes()) {
+        Ok(header) => reply.with_header(header),
+        Err(()) => reply,
+    }
 }
 
 fn handle_pair(
@@ -1107,7 +1162,7 @@ mod tests {
     fn cancel_removes_the_pairing_just_made() {
         let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
         let pairing = state("cancel-fresh", vec![fresh]);
-        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=code-tok");
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=code-tok", now_secs()).0;
         assert_eq!(reply.status_code().0, 200);
         assert!(pairing.lock().unwrap().devices.is_empty());
     }
@@ -1116,7 +1171,7 @@ mod tests {
     fn cancel_needs_the_release_code_of_that_pairing() {
         let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
         let pairing = state("cancel-wrong-code", vec![fresh]);
-        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=salah");
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=salah", now_secs()).0;
         assert_eq!(reply.status_code().0, 401);
         assert_eq!(pairing.lock().unwrap().devices.len(), 1);
     }
@@ -1125,7 +1180,7 @@ mod tests {
     fn cancel_refuses_a_pairing_older_than_the_window() {
         let old = PairedDevice { paired_at: now_secs() - CANCEL_WINDOW_SECS - 1, ..device("tok") };
         let pairing = state("cancel-old", vec![old]);
-        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=code-tok");
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=code-tok", now_secs()).0;
         assert_eq!(reply.status_code().0, 409);
         assert_eq!(pairing.lock().unwrap().devices.len(), 1);
     }
@@ -1134,7 +1189,7 @@ mod tests {
     fn cancel_without_credentials_is_refused() {
         let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
         let pairing = state("cancel-none", vec![fresh]);
-        assert_eq!(handle_cancel_pair(&pairing, "/cancel-pair").status_code().0, 401);
+        assert_eq!(cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair", now_secs()).0.status_code().0, 401);
         assert_eq!(pairing.lock().unwrap().devices.len(), 1);
     }
 
@@ -1142,11 +1197,79 @@ mod tests {
     fn cancel_leaves_other_devices_alone() {
         let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
         let pairing = state("cancel-other", vec![fresh, device("lain")]);
-        let reply = handle_cancel_pair(&pairing, "/cancel-pair?token=tok&code=code-tok");
+        let reply = cancel_pair_at(&pairing, &cancel_sync(&[]), "/cancel-pair?token=tok&code=code-tok", now_secs()).0;
         assert_eq!(reply.status_code().0, 200);
         let guard = pairing.lock().unwrap();
         assert_eq!(guard.devices.len(), 1);
         assert_eq!(guard.devices[0].token, "lain");
+    }
+
+    // --- Tes-dulu (045): fungsi baru belum ada, jadi kompilasi harus gagal sampai implementasi masuk.
+
+    fn cancel_sync(statuses: &[&str]) -> crate::sync::SharedSyncState {
+        let mut s = crate::sync::SyncState::default();
+        for token in statuses {
+            s.statuses.insert((*token).to_string(), crate::sync::DeviceStatus::default());
+        }
+        std::sync::Mutex::new(s)
+    }
+
+    #[test]
+    fn cancel_refuses_a_pairing_that_already_has_status() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-has-status", vec![fresh]);
+        let sync = cancel_sync(&["tok"]);
+        let (reply, _cid) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", now_secs());
+        assert_eq!(reply.status_code().0, 409);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_window_is_600_seconds_inclusive() {
+        let paired = 1_000_000;
+        let at_limit = PairedDevice { paired_at: paired, ..device("tok") };
+        let pairing = state("cancel-at-limit", vec![at_limit]);
+        let sync = cancel_sync(&[]);
+        let (ok, _) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", paired + 600);
+        assert_eq!(ok.status_code().0, 200);
+
+        let just_over = PairedDevice { paired_at: paired, ..device("tok") };
+        let pairing = state("cancel-over-limit", vec![just_over]);
+        let (late, _) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", paired + 601);
+        assert_eq!(late.status_code().0, 409);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
+    #[test]
+    fn cancel_restores_devices_when_save_fails() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-save-fails", vec![fresh]);
+        pairing.lock().unwrap().devices_file = std::path::PathBuf::from("/nonexistent-dir-045/devices.json");
+        let sync = cancel_sync(&[]);
+        let (reply, _cid) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", now_secs());
+        assert_eq!(reply.status_code().0, 500);
+        let guard = pairing.lock().unwrap();
+        assert_eq!(guard.devices.len(), 1);
+        assert_eq!(guard.devices[0].token, "tok");
+    }
+
+    #[test]
+    fn every_cancel_answer_carries_a_correlation_id() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-cid", vec![fresh]);
+        let sync = cancel_sync(&[]);
+        let (_, first) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=x&code=y", now_secs());
+        let (_, second) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=x&code=y", now_secs());
+        assert_eq!(first.len(), 16);
+        assert_ne!(first, second);
+    }
+
+    #[test]
+    fn cancel_log_line_never_contains_the_token_or_the_code() {
+        let line = cancel_log_line("0123456789abcdef", "cancel.refused", "unauthorized");
+        assert_eq!(line, "cid=0123456789abcdef event=cancel.refused code=unauthorized");
+        assert!(!line.contains("tok"));
+        assert!(!line.contains("code-tok"));
     }
 
     fn device(token: &str) -> PairedDevice {
