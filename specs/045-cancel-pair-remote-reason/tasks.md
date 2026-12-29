@@ -32,10 +32,10 @@ Tidak ada prasyarat bersama. Ketiga user story independen.
 
 ### Implementasi
 
-- [ ] T009 [US1] [FR-002] [FR-003] Tambah pemeriksaan status di `handle_cancel_pair` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: oper `SharedSyncState` ke handler (urutan kunci sync lalu pairing), tolak 409 `too_old` bila `SyncState.statuses` memuat token. Belum ada di de2de98
+- [ ] T009 [US1] [FR-002] [FR-003] Tambah pemeriksaan status di `cancel_pair_at` (route) dan `decide_cancel` (keputusan) di `code/desktop-dashboard/src-tauri/src/pairing.rs`: oper `SharedSyncState` ke handler (urutan kunci sync lalu pairing), tolak 409 `too_old` bila `SyncState.statuses` memuat token. Belum ada di de2de98
 - [ ] T010 [US1] [FR-001] Sambungkan route `/cancel-pair` di `route()` di `code/desktop-dashboard/src-tauri/src/pairing.rs` agar meneruskan `sync` ke handler
-- [ ] T011 [US1] [FR-002] Verifikasi konstanta `CANCEL_WINDOW_SECS = 600` di `handle_cancel_pair` (sudah ada di de2de98) dan pastikan T006 lulus
-- [ ] T012 [US1] [FR-002] Di `handle_cancel_pair` (`code/desktop-dashboard/src-tauri/src/pairing.rs`): simpan snapshot daftar perangkat sebelum penghapusan. Bila penyimpanan gagal, kembalikan snapshot itu ke memori dan jawab 500 `cancel_not_saved`. Agar T007 lulus
+- [ ] T011 [US1] [FR-002] Verifikasi konstanta `CANCEL_WINDOW_SECS = 600` di `cancel_pair_at` (route) dan `decide_cancel` (keputusan) (sudah ada di de2de98) dan pastikan T006 lulus
+- [ ] T012 [US1] [FR-002] Di `cancel_pair_at` (route) dan `decide_cancel` (keputusan) (`code/desktop-dashboard/src-tauri/src/pairing.rs`): simpan snapshot daftar perangkat sebelum penghapusan. Bila penyimpanan gagal, kembalikan snapshot itu ke memori dan jawab 500 `cancel_not_saved`. Agar T007 lulus
 - [ ] T013 [US1] [FR-004] Verifikasi tes `cancel_leaves_other_devices_alone` di `code/desktop-dashboard/src-tauri/src/pairing.rs` masih lulus setelah T009 sampai T012
 - [ ] T014 [US1] [FR-002] Verifikasi tes pembatalan lama di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`cancel_removes_the_pairing_just_made`, `cancel_needs_the_release_code_of_that_pairing`, `cancel_refuses_a_pairing_older_than_the_window`, `cancel_without_credentials_is_refused`) lulus
 - [ ] T015 [US1] [FR-005] Implementasi `PairingClient.cancel` dan `doCancel` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt` (sudah ada di de2de98): TLS dipin dengan `TlsPinning.applyPinned`, token dan code di-encode. Lalu T008 harus hijau
@@ -88,16 +88,18 @@ Tidak ada prasyarat bersama. Ketiga user story independen.
 ### Penanda status tahan restart (FR-003, temuan keamanan)
 
 - [ ] T041 [US1] [FR-003] (tes ditulis, merah sebelum implementasi) Tes Rust merah di `code/desktop-dashboard/src-tauri/src/pairing.rs`: `a_device_that_sent_a_status_stays_cancel_proof_after_restart`, `marking_a_status_flags_only_that_device_once`, `devices_saved_before_status_tracking_still_load`. Sudah ditulis; merah karena belum ada `status_seen` dan `mark_status_seen`
-- [ ] T042 [US1] [FR-003] Implementasi `status_seen` di `PairedDevice`, `mark_status_seen`, pemanggilan di `handle_status` (`code/desktop-dashboard/src-tauri/src/sync.rs`) dengan simpan `devices_file`, dan pemeriksaan di `decide_cancel`. Lalu T041 hijau
+- [ ] T042 [US1] [FR-003] Implementasi `status_seen` di `PairedDevice` dan `mark_status_seen` (di `code/desktop-dashboard/src-tauri/src/pairing.rs`), pemanggilan di `handle_status` (`code/desktop-dashboard/src-tauri/src/sync.rs`) dengan simpan `devices_file`, dan pemeriksaan di `decide_cancel`. Lalu T041 hijau
 - [ ] T043 [US1] [FR-004] Catat pembatalan yang berhasil di log audit (`record_audit`) di `decide_cancel`, tanpa token dan release code. Tes atau verifikasi manual di quickstart
 
 - [ ] T044 [US2] [FR-013] Tes Rust di `code/opg-core/src/events/remote.rs`: `audit_summary` hanya menulis alasan dari daftar tetap; nilai lain menjadi `reason=unknown`. Merah dulu, lalu implementasi
+- [x] T045 [US1] [FR-002] Tes Rust `a_second_cancel_is_unauthorized_and_changes_nothing` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: pembatalan kedua menjawab 401 dan daftar tetap (Q4). Perilaku sudah ada, jadi tes lulus sejak awal dan tidak merah. Ditambahkan di b3d1494.
+- [x] T046 [US1] [FR-001] Tes Rust `the_route_sends_cancel_pair_posts_to_cancel_and_nothing_else` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: POST `/cancel-pair` lewat `route()` membatalkan pairing, GET tidak. Perilaku sudah ada, jadi tes lulus sejak awal dan tidak merah.
 
 ### Observabilitas dan galat (FR-010 sampai FR-012)
 
 - [x] T038 [US1] [FR-010] Tes Rust `every_cancel_answer_carries_a_correlation_id` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: setiap jawaban punya Correlation ID 16 karakter yang berbeda. Merah (kompilasi gagal) sebelum implementasi, hijau setelahnya
 - [x] T039 [US1] [FR-012] [SC-005] Tes Rust `cancel_log_line_never_contains_the_token_or_the_code` untuk `cancel_log_line(cid, peristiwa, kode)`. Merah sebelum implementasi, hijau setelahnya
-- [ ] T040 [US2] [FR-011] Periksa `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt` dan `sync/SyncClient.kt` tidak punya blok `catch` kosong di jalur pembatalan dan sesi kamera. Tambah kode galat bila ada
+- [ ] T040 [US2] [FR-011] Verifikasi manual, dicatat di sini: `grep -n -A2 catch` pada `PairingClient.kt` dan `SyncClient.kt` di cabang ini. Hasil: tidak ada blok kosong di jalur pembatalan dan sesi kamera. Ada satu temuan: `PairingClient.doCancel` (catch `Exception`) hanya mengembalikan `false` tanpa log atau `LastErrorStore.record`. Itu melanggar FR-011 dan perlu tes merah dulu, lalu perbaikan. Belum diperbaiki di putaran ini.
 
 ## Final Phase: Polish & Cross-Cutting
 

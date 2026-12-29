@@ -59,7 +59,7 @@ specs/045-cancel-pair-remote-reason/
 
 ```text
 code/opg-core/src/events/remote.rs              # field reason, audit_summary
-code/desktop-dashboard/src-tauri/src/pairing.rs # handle_cancel_pair, route /cancel-pair
+code/desktop-dashboard/src-tauri/src/pairing.rs # cancel_pair_at, route /cancel-pair
 code/desktop-dashboard/src-tauri/src/sync.rs    # pembacaan reason, audit remote.refused
 code/desktop-dashboard/src-tauri/src/lib.rs     # CertPin (sudah ada), pairing info
 code/desktop-dashboard/src/remote-reason.ts     # pesan per alasan

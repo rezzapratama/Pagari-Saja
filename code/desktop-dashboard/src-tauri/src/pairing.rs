@@ -1237,6 +1237,20 @@ mod tests {
         assert_eq!(guard.devices[0].token, "lain");
     }
 
+    #[test]
+    fn the_route_sends_cancel_pair_posts_to_cancel_and_nothing_else() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = std::sync::Arc::new(state("cancel-route", vec![fresh, device("lain")]));
+        let sync = cancel_sync(&[]);
+        let mut empty: &[u8] = &[];
+        let (get, _) = route(&tiny_http::Method::Get, "/cancel-pair?token=tok&code=code-tok", &mut empty, &pairing, &sync, "test", None);
+        assert_ne!(get.status_code().0, 200);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 2);
+        let (post, _) = route(&tiny_http::Method::Post, "/cancel-pair?token=tok&code=code-tok", &mut empty, &pairing, &sync, "test", None);
+        assert_eq!(post.status_code().0, 200);
+        assert_eq!(pairing.lock().unwrap().devices.len(), 1);
+    }
+
     // --- Tes-dulu (045): fungsi baru belum ada, jadi kompilasi harus gagal sampai implementasi masuk.
 
     fn cancel_sync(statuses: &[&str]) -> crate::sync::SharedSyncState {
