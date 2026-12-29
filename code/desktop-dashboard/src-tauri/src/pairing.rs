@@ -1635,4 +1635,23 @@ mod tests {
         assert_eq!(replaced.host, "100.64.0.7");
         assert_eq!(replaced.auth_key, "tskey-auth-y");
     }
+
+    // Tes-dulu (045, T043, FR-004): pembatalan yang berhasil masuk log audit tanpa token atau kode.
+    #[test]
+    fn a_successful_cancel_is_written_to_the_audit_log() {
+        let fresh = PairedDevice { paired_at: now_secs(), ..device("tok") };
+        let pairing = state("cancel-audit", vec![fresh]);
+        let sync = cancel_sync(&[]);
+        let (reply, _cid) = cancel_pair_at(&pairing, &sync, "/cancel-pair?token=tok&code=code-tok", now_secs());
+        assert_eq!(reply.status_code().0, 200);
+        let guard = sync.lock().unwrap();
+        let entry = guard
+            .audit_log
+            .entries()
+            .iter()
+            .find(|e| e.action == "device.cancel_pair")
+            .expect("cancellation is audited");
+        assert!(!entry.summary.contains("tok"));
+        assert!(!entry.summary.contains("code-tok"));
+    }
 }
