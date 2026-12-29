@@ -32,6 +32,8 @@
     <string name="pair_invalid_code">Kode tidak cocok. Periksa dashboard.</string>
     <string name="pair_expired">Kode kedaluwarsa. Minta kode baru.</string>
     <string name="pair_unreachable">Dashboard tidak dapat dihubungi. Periksa alamat dan port.</string>
+    <string name="pair_tls_failed">Koneksi aman ke dashboard gagal. Pastikan dashboard terbuka lalu coba lagi.</string>
+    <string name="pair_wrong_purpose">Kode ini bukan untuk perangkat anak. Buat kode pairing anak di dashboard.</string>
     <string name="pair_consent_title">Setujui orang tua ini?</string>
     <string name="pair_consent_message">Anda akan mempercayai:\n%1$s\n\nHanya setujui bila Anda mengenali alamat ini.</string>
     <string name="pair_consent_approve">Setujui</string>
@@ -240,7 +242,6 @@
     <string name="icon_about_privacy">Kebijakan privasi</string>
     <string name="icon_about_language">Bahasa</string>
     <!-- Fallback -->
-    <string name="icon_desc_fallback">Ikon menu</string>
     <!-- Optimistic UI -->
     <string name="sos_sending">Mengirim SOS…</string>
     <string name="sos_sent">SOS terkirim</string>

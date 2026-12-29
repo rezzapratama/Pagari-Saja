@@ -33,6 +33,8 @@
     <string name="pair_invalid_code">Code does not match. Check the dashboard.</string>
     <string name="pair_expired">Code expired. Ask for a new code.</string>
     <string name="pair_unreachable">Dashboard unreachable. Check address and port.</string>
+    <string name="pair_tls_failed">Secure connection to the dashboard failed. Make sure the dashboard is open, then try again.</string>
+    <string name="pair_wrong_purpose">This code is not for a child device. Create a child pairing code in the dashboard.</string>
     <string name="pair_consent_title">Approve this parent?</string>
     <string name="pair_consent_message">You are about to trust:\n%1$s\n\nApprove only if you recognize this address.</string>
     <string name="pair_consent_approve">Approve</string>
@@ -240,7 +242,6 @@
     <string name="icon_about_privacy">Privacy policy</string>
     <string name="icon_about_language">Language</string>
     <!-- Fallback -->
-    <string name="icon_desc_fallback">Menu icon</string>
     <!-- Optimistic UI -->
     <string name="sos_sending">Sending SOS…</string>
     <string name="sos_sent">SOS sent</string>
