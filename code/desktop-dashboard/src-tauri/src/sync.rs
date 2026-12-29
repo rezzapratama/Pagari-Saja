@@ -2903,8 +2903,7 @@ pub fn handle_status(
                 let summary = frame.audit_summary();
                 match guard.record_remote_frame(frame) {
                     Ok(()) => guard.record_audit("remote.frame", &summary),
-                    // Audit memakai kode alasan tetap, bukan pesan galat dari guard.
-                    Err(_) => guard.record_audit("remote.refused", "reason=no_pending_request"),
+                    Err(e) => guard.record_audit("remote.refused", &e),
                 }
             }
             if let Some(result) = req.content_result.clone() {

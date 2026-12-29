@@ -1,8 +1,6 @@
 package org.openparentalguard.agent.sync
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.SystemClock
 import android.util.Base64
@@ -393,10 +391,12 @@ object SyncClient {
      */
     private fun remoteFrame(context: Context): RemoteFrame? {
         val request = RulesStore.remoteRequest ?: return null
-        fun refused(reason: String) = RemoteFrame(request.id, request.kind, "", "", 0, false, reason)
-        if (!RulesStore.remoteSessionConsent) return refused("no_consent")
-        if (request.expiresAtMs <= System.currentTimeMillis()) return refused("expired")
-        if (!RemoteSessionNotice.show(context, request.kind)) return refused("notifications_off")
+        if (!RulesStore.remoteSessionConsent || request.expiresAtMs <= System.currentTimeMillis()) {
+            return RemoteFrame(request.id, request.kind, "", "", 0, false)
+        }
+        if (!RemoteSessionNotice.show(context, request.kind)) {
+            return RemoteFrame(request.id, request.kind, "", "", 0, false)
+        }
         val media = try {
             when (request.kind) {
                 "camera_front", "camera_back" -> CameraSnapshot.capture(context, request.kind == "camera_front")
@@ -406,19 +406,13 @@ object SyncClient {
             }
         } finally {
             RemoteSessionNotice.hide(context)
-        } ?: return refused(captureFailure(context, request.kind))
-        if (media.size > MAX_REMOTE_BYTES) return refused("too_large")
+        } ?: return RemoteFrame(request.id, request.kind, "", "", 0, false)
+        if (media.size > MAX_REMOTE_BYTES) {
+            return RemoteFrame(request.id, request.kind, "", "", 0, false)
+        }
         val mime = if (request.kind == "microphone") "audio/wav" else "image/jpeg"
         val data = Base64.encodeToString(media, Base64.NO_WRAP)
         return RemoteFrame(request.id, request.kind, mime, data, media.size.toLong(), true)
-    }
-
-    /** Kamera tanpa izin dibedakan dari kegagalan pengambilan biasa, supaya orang tua tahu harus memberi izin. */
-    private fun captureFailure(context: Context, kind: String): String {
-        val isCamera = kind == "camera_front" || kind == "camera_back"
-        val cameraDenied = isCamera &&
-            context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
-        return if (cameraDenied) "camera_permission_denied" else "capture_failed"
     }
 
     /**

@@ -13,7 +13,6 @@ import { isFormValid, mailtoUrl, reportBlob, type ReportReply } from "./help-rep
 import { formatDateTime, formatTime, loadLanguage, saveLanguage, t, type LanguageCode } from "./i18n.ts";
 import { clampStep, stepState } from "./wizard.ts";
 import { refreshPlan } from "./refresh-plan.ts";
-import { remoteFailureMessage } from "./remote-reason.ts";
 
 // Bahasa aktif untuk format tanggal di seluruh dashboard.
 let uiLanguage: LanguageCode = loadLanguage(localStorage, navigator.language);
@@ -1530,7 +1529,6 @@ interface RemoteSessionFrame {
   data: string;
   bytes: number;
   ok: boolean;
-  reason?: string | null;
 }
 
 let remoteConsentActive = false;
@@ -1654,7 +1652,7 @@ function pollRemoteFrame(request: RemoteSessionRequest) {
       if (caption) {
         caption.textContent = frame.ok
           ? `${labels[frame.kind] ?? frame.kind} · ${formatBytes(frame.bytes)} · ${Math.max(1, Math.round((Date.now() - request.requested_at_ms) / 1000))}s`
-          : remoteFailureMessage(frame.reason);
+          : "Perangkat menolak atau gagal menangkap.";
       }
       if (figure && frame.ok) figure.hidden = false;
       await endRemoteSession(frame.ok ? "Media diterima. Sesi selesai." : "Media gagal.", false);
