@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs). Belum lulus: spec memuat path endpoint dan nama berkas sebagai kontrak teknis
+- [x] No implementation details (languages, frameworks, APIs). Nama endpoint, berkas, dan kode galat dipindah ke kontrak dan plan
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed

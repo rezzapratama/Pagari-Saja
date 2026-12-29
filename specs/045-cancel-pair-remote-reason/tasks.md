@@ -38,6 +38,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T010 [US1] [FR-002] Tes merah `cancel_window_accepts_600_seconds_and_refuses_601` di `pairing.rs`. Merah karena fungsi belum ada
 - [ ] T011 [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409). Body JSON rusak juga 401 tanpa mencatat isi body (H-F)
 - [ ] T012 [US1] [FR-002] Tes merah `cancel_restores_devices_when_save_fails` di `pairing.rs`: simpan gagal menjawab 500 `cancel_not_saved` dan daftar di memori sama seperti sebelum permintaan
+- [ ] T012a [US1] [FR-010] Tes merah `a_failed_save_writes_exactly_one_log_line` di `pairing.rs`: saat simpan gagal, tepat satu baris log tercatat dan tidak ada baris cetak kedua dari fungsi simpan (H-B). Merah karena varian `save_json_quiet` belum ada
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima
 - [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah
