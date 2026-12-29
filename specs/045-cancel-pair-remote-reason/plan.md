@@ -48,12 +48,12 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Dampak**: ada satu permintaan baru di server pairing TLS dasbor. Tidak ada perubahan permukaan FFI (`RemoteFrame` dan UniFFI tidak disentuh). Tidak ada model transport atau penyimpanan yang baru, hanya satu field opsional di data pairing.
 - **Alternatif yang ditolak**: tanpa permintaan baru (ditolak: tidak ada cara lain bagi telepon untuk membatalkan pairing dari sisi telepon). Rahasia di alamat (ditolak: Prinsip IV).
 - **Rencana migrasi**: tidak ada migrasi storage. Field `status_seen` memakai `#[serde(default)]`.
-- **Rencana rollback**: hapus penanganan permintaan baru. Berkas data yang sudah berisi `status_seen` tetap terbaca oleh dasbor lama, karena deserialisasi mengabaikan field tak dikenal. Telepon yang sudah memanggil permintaan baru akan menerima 404 dan mencatat galat (lihat kompatibilitas di kontrak).
+- **Rencana rollback**: hapus penanganan permintaan baru. Berkas data yang sudah berisi `status_seen` tetap terbaca oleh dasbor lama, karena deserialisasi mengabaikan field tak dikenal. Telepon yang sudah memanggil permintaan baru akan menerima 404 dan mencatat galat (lihat kompatibilitas di kontrak). Dasbor lama yang menyimpan ulang berkas data menghapus `status_seen`, sehingga pairing baru yang kurang dari 600 detik dan sudah menerima status bisa dibatalkan selama jendela itu (M-06). Risiko ini dibatasi oleh jendela 600 detik.
 - **Persetujuan maintainer**: Rezza, 2026-12-29 (dibalas di thread 17:28:51Z). Pertanyaan koordinator: "bolehkah dasbor menerima permintaan pembatalan dari HP?" Jawaban Rezza: "Pembatalan pairing: Ya boleh". Cakupan: hanya permintaan pembatalan pairing ini. Perubahan arsitektur atau fitur lain harus didiskusikan dulu dengan Rezza, termasuk spec 046.
 
 ## Keputusan Desain
 
-- **Penanda tahan restart (FR-003)**: `PairedDevice` mendapat `#[serde(default)] status_seen: bool`. Urutan saat permintaan status pertama diterima: (1) cek token, (2) salin daftar perangkat dan set penanda di salinan, (3) simpan ke berkas data pairing, (4) bila berhasil, ganti daftar di memori dan catat status, lalu jawab sukses. Bila (3) gagal, memori tidak berubah dan jawabannya gagal.
+- **Penanda tahan restart (FR-003)**: `PairedDevice` mendapat `#[serde(default)] status_seen: bool`. Urutan saat permintaan status pertama diterima: (1) cek token, (2) salin daftar perangkat dan set penanda di salinan, (3) simpan ke berkas data pairing, (4) bila berhasil, ganti daftar di memori dan catat status, lalu jawab sukses. Bila (3) gagal, memori tidak berubah dan jawabannya gagal. Permintaan status berikutnya, saat penanda sudah `true`, tidak menulis berkas (A-02), sehingga kegagalan simpan hanya bisa terjadi pada status pertama.
 - **Kunci tunggal (H-D, H-02)**: `handle_status` dan `decide_cancel` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
 - **Pemeriksaan pembatalan**: `decide_cancel` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
 - **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori dikembalikan dan jawabannya gagal.
@@ -61,8 +61,22 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Galat di telepon (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
 - **Sisi telepon saat status gagal (FR-006)**: `pushStatus` melempar galat non-2xx dan dicoba ulang pada tick berikutnya. Pairing di telepon tidak berubah. Diverifikasi pada T027.
 - **Hubungan dengan `unpair` yang ada (H-03)**: pola simpan-lalu-pulihkan sama dengan `PairingState::unpair`. Perbedaan yang disengaja: `unpair` menulis entri di `released` agar telepon menerima 410 dan melepas diri. Pembatalan tidak menulis `released`. Helper tidak dibagi, karena langkah tambahan kedua fungsi berbeda.
-- **Pemicu pembatalan (FR-005)**: tombol negatif BATAL di dialog konfirmasi setelah pairing berhasil. Jalur dialog yang ditutup paksa (`isFinishing`) tidak memanggil `cancel` (H-04). Fungsi murni `shouldSendCancel` (T025 sampai T026) memastikan hanya kasus itu yang memanggil `cancel`. Kabel UI di `MainActivity` tidak diuji unit dan diverifikasi manual di quickstart bagian 3.
+- **Pemicu pembatalan (FR-005)**: tombol negatif BATAL di dialog konfirmasi setelah pairing berhasil. Jalur dialog yang ditutup paksa (`isFinishing`) tidak memanggil `cancel` (H-04). Fungsi murni `shouldSendCancel(negativeButton: Boolean, finishing: Boolean): Boolean = negativeButton && !finishing` (T025 sampai T026) memastikan hanya kasus itu yang memanggil `cancel` (A-03). Kabel UI di `MainActivity` tidak diuji unit dan diverifikasi manual di quickstart bagian 3.
+- **Pesan untuk orang tua (D-02, opsi 2)**: respons pembatalan tetap berisi kode mesin tetap. Dasbor menampilkan pesan berbahasa Indonesia untuk kegagalan pembatalan ini saja, di panel pairing. UI dikerjakan dengan skill impeccable sesuai AGENTS.md, dan DESIGN.md diperbarui dalam PR yang sama. Ini memenuhi janji spec dan Prinsip IX, bukan fitur baru.
+- **Pemetaan galat sisi dasbor untuk permintaan pembatalan (C-02)**: body yang bukan UTF-8 dan body yang rusak dipetakan ke 401 `unauthorized` dengan satu baris log dan tanda pengenal, tanpa isi body.
+- **Pairing lama dan pembatalan terlambat (M-04)**: bila tombol BATAL ditekan setelah 600 detik, dasbor menolak dengan 409 dan pairing tetap ada, sedangkan telepon tidak menyimpan token pairing. Pairing itu menjadi perangkat hantu yang hanya bisa dihapus manual dari dasbor. Risiko ini dicatat di Catatan Risiko Residual.
 - **Alasan kamera**: tidak ada di spec ini. Dipindah ke spec 046 (`reason`, pemilihan alasan di inti, pesan dasbor). Nomor 046 dicek belum dipakai di repo dan `opg-notes/drafts`.
+
+## Perubahan Perilaku `/status` untuk Semua Telepon (D-04): Belum Disetujui
+
+Penyimpanan penanda yang gagal menjawab 500 `status_not_saved`. Persetujuan Rezza tanggal 2026-12-29 hanya mencakup permintaan pembatalan, jadi perubahan ini belum disetujui dan dibawa ke Rezza oleh koordinator. Pemeriksaan kode yang hanya membaca, pada `6ddc0fe`:
+
+- **Jalur LAN** (`SyncClient.kt`): `pushStatus` membaca `conn.inputStream`, yang melempar `IOException` untuk status 500. Pemanggil di baris 83 menangkapnya: `LastErrorStore.record`, log "LAN sync failed; retrying next tick", dan `SosSender.sendSmsFallback`. Fungsi SMS hanya mengirim bila ada peringatan SOS yang belum terkirim ke nomor darurat. Tidak ada galat tampak ke pengguna. Telepon tidak menandai dirinya sebagai terputus.
+- **Jalur Tailscale** (`viaNode`): `pushStatus` melempar `IOException("dashboard returned 500")`, ditangkap di sekitar baris 215. Hanya `LastErrorStore.record` dan log. Tidak ada SMS.
+- **Pemantau izin** (`pushStatusNow`): galat ditangkap dan dicatat sebagai "Immediate permission push failed". Tidak ada galat tampak ke pengguna.
+- **Hasil**: telepon mencoba lagi pada tick berikutnya. `pushes` tidak bertambah, dan peringatan yang belum terkirim tetap di antrean dan dikirim ulang. Tidak ada tampilan "koneksi putus" di telepon.
+
+Pertanyaan untuk Rezza: apakah perilaku ini (coba lagi tanpa galat tampak, dan SMS SOS bila ada peringatan tertunda) diterima untuk semua telepon.
 
 ## Project Structure
 
@@ -98,7 +112,8 @@ code/android-agent/app/src/main/java/org/openparentalguard/agent/
 
 - Belum ada fondasi Correlation ID di repo. Dasbor membuat Correlation ID per permintaan pembatalan, mengembalikannya di header respons, dan memakainya di baris log. Fungsi murni `cancel_log_line(cid, peristiwa, kode)` membentuk baris log tanpa token atau release code.
 - Log memakai `eprintln!` sesuai pola yang ada.
-- Penerapan ke seluruh repo berada di spec terpisah.
+- Dasar: instruksi proyek Rezza, Prinsip Teknis butir 2 (structured logging dengan Correlation ID pada alur penting, termasuk pairing). Cakupan hanya permintaan pembatalan (opsi 1, keputusan koordinator 2026-12-29 17:37). Ini bukan konvensi lintas repo. Penerapan ke alur lain, dan konvensi repo secara umum, berada di spec terpisah.
+- Uji log lain: `GET` pada alamat pembatalan dijawab 404 oleh routing yang ada, tanpa tanda pengenal dan tanpa baris log (A-01). Kontrak mencatat ini sebagai perilaku, dan T014 mengujinya.
 
 ## Catatan Tambahan: Risiko Residual
 

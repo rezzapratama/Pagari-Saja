@@ -42,8 +42,8 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T012a [US1] [FR-010] Tes merah `a_failed_save_writes_exactly_one_log_line` di `pairing.rs`: saat simpan gagal, tepat satu baris log tercatat dan tidak ada baris cetak kedua dari fungsi simpan (H-B). Merah karena varian `save_json_quiet` belum ada
 - [ ] T012b [US1] [FR-010] Implementasi `save_json_quiet` (`pub(crate)`, tanpa `eprintln!`, mengembalikan galat) di `code/desktop-dashboard/src-tauri/src/persist.rs`, dipakai jalur pembatalan dan jalur status. Lalu T012a hijau (C-01)
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
-- [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima
-- [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah
+- [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima. GET menjawab 404 tanpa tanda pengenal dan tanpa baris log (A-01)
+- [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan route `/cancel-pair` di `pairing.rs`: baca body JSON, cek 401 lalu 409, salin daftar, simpan, lalu jawab. Kembalikan satu baris log. Lalu T009 sampai T016 hijau
 
@@ -59,7 +59,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T022 [US1] [FR-005] Implementasi `PairingClient.cancel` dan `doCancel` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt`: body JSON, `TlsPinning.applyPinned`. Lalu T021 hijau
 - [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Tambahkan respons non-2xx (404 dari dasbor lama, 401, 500) yang juga mencatat `cancel_failed` (H-F). Merah karena asersi (catch belum mencatat)
 - [ ] T024 [US1] [FR-009] Perbaiki `doCancel`: catch mencatat `cancel_failed` ke `LastErrorStore.record` dan tetap mengembalikan `false`. Lalu T023 hijau
-- [ ] T025 [US1] [FR-005] Tes merah `shouldSendCancelOnlyWhenPairedAndBatal` di `CancelPairingTest.kt` untuk fungsi murni `shouldSendCancel(paired: Boolean, batal: Boolean): Boolean`: hanya `true` bila keduanya `true`. Merah karena fungsi belum ada (kompilasi)
+- [ ] T025 [US1] [FR-005] Tes merah `shouldSendCancelOnlyWhenPairedAndBatal` di `CancelPairingTest.kt` untuk fungsi murni `shouldSendCancel(negativeButton: Boolean, finishing: Boolean): Boolean`: `true` hanya bila `negativeButton` dan tidak `finishing` (A-03, H-04). Merah karena fungsi belum ada (kompilasi)
 - [ ] T026 [US1] [FR-005] Implementasi `shouldSendCancel` di `PairingClient.kt`, lalu panggil dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Lalu T025 hijau. Kabel di `MainActivity` tidak diuji unit (H-A): diverifikasi manual di quickstart bagian 3. Panggilan `cancel` hanya dari tombol negatif BATAL, tidak dari jalur dialog yang ditutup paksa (H-04)
 
 ### Telepon saat `/status` gagal (FR-006)
@@ -70,10 +70,11 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 - [ ] T028 [US1] [FR-007] Tes merah `old_device_without_release_code_gets_401_and_stays` di `pairing.rs`: pairing lama tanpa release code ditolak 401 dan tetap ada. Merah karena `decide_cancel` belum ada
 - [ ] T028a [US1] [FR-003] [FR-006] Tes merah `failed_status_then_retry_then_cancel_is_refused` di `sync.rs` dan `pairing.rs`: `/status` pertama gagal disimpan (500), `/status` berikutnya tersimpan (200), lalu pembatalan ditolak 409 `too_old`. Merah karena alur penanda belum ada. Skenario ini menjadi acceptance scenario 6 di spec
+- [ ] T028b [US1] [SC-003] Tes regresi `pair_response_wire_format_matches_agent_parser` (sudah ada di `pairing.rs`) dijalankan eksplisit sebagai bukti telepon lama bisa dipasangkan (M-05). Lulus sebelum dan sesudah perubahan
 
 ## Final Phase: Polish & Verifikasi
 
-- [ ] T029 Jalankan quickstart bagian 3 (termasuk uji simpan gagal) dan catat hasilnya di `.specify/bugs/` (lokal)
+- [ ] T029 Jalankan quickstart bagian 3 (termasuk uji simpan gagal). Hasilnya bukti manual, bukan gate CI (M-07) dan catat hasilnya di `.specify/bugs/` (lokal)
 - [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`. Bandingkan dengan baseline T001
 - [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
