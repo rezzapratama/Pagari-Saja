@@ -1,14 +1,18 @@
 <!--
 Sync Impact Report
-Version change: 1.5.2 → 1.6.0
+Version change: 1.6.0 → 1.7.0
 Modified principles: tidak ada
 Added principles: tidak ada
-Added sections:
-- Alur SpecKit* (Wajib): urutan tahap, artefak minimum, gate antar-tahap, stamp, pengecualian
+Added sections: tidak ada
 Removed sections: tidak ada
 Modified sections:
+- Alur SpecKit* (Wajib) → "Berkas lokal agen dan alat": pengecualian untuk AGENTS.md dan CLAUDE.md
+- Alur SpecKit* (Wajib) → "Urutan tahap": tiga butir tentang fitur berjalan (definisi, pemeriksaan ulang plan, analyze)
 - Governance: baris Version dan Last Amended
 Templates requiring updates:
+- .gitignore: hapus baris AGENTS.md dan CLAUDE.md (PR kedua)
+- CONTRIBUTING.md baris 23: ubah kalimat tentang kedua berkas (PR kedua)
+- .governance/docs-map.json: periksa kunci "agents" (PR kedua bila perlu)
 - ⚠ .github/pull_request_template.md: tambah kolom spec dan status gate (PR terpisah)
 - ⚠ .specify/templates/plan-template.md: daftarkan Prinsip I–XIII di Constitution Check (PR terpisah)
 - ⚠ .governance/docs-map.json: kunci "agents" menunjuk ke bagian baru ini (PR terpisah)
@@ -195,7 +199,8 @@ Rationale: repositori publik yang bersih menjaga keamanan, auditabilitas, dan ke
 - Setiap rencana fitur wajib memeriksa kepatuhan pada konstitusi ini di bagian Constitution Check.
 - Pelanggaran prinsip harus dicatat di Complexity Tracking beserta alasan dan alternatif yang ditolak.
 - Spesifikasi dan rencana disimpan di `specs/<nomor>-<fitur>/`.
-- Berkas lokal agen dan alat (`.claude/`, `.enola/`, `AGENTS.md`, `graphify-out/`, `local/ai/memory/`, `local/ai/handoff/`, dan sejenisnya) tidak dimasukkan ke PR.
+- Berkas lokal agen dan alat (`.claude/`, `.enola/`, `graphify-out/`, `local/ai/memory/`, `local/ai/handoff/`, dan sejenisnya) tidak dimasukkan ke PR.
+- Pengecualian: `AGENTS.md` dan `CLAUDE.md` dibagi lewat repo sebagai aturan kerja agen. Keduanya hanya memuat aturan kerja dan tujuan produk. Data pribadi dan catatan mentah tidak boleh masuk.
 - Pengecualian: `.specify/memory/constitution.md` dibagi lewat repo karena menjadi acuan kontributor.
 
 ## Alur SpecKit* (Wajib)
@@ -222,6 +227,8 @@ Setiap perubahan perilaku, kontrak publik (Prinsip X), atau arsitektur dasar (Pr
 - Constitution Check pada `plan.md` memuat Prinsip I sampai XIII. Setiap prinsip ditandai lulus, atau pelanggarannya dicatat di Complexity Tracking beserta alasan dan alternatif yang ditolak.
 - Converge setelah implement hanya bila ada selisih. Perubahan pada `tasks.md` menggugurkan stamp analyze, sehingga analyze diulang sebelum implement dilanjutkan.
 - Amandemen konstitusi saat fitur berjalan mewajibkan plan diperiksa ulang dan analyze diulang untuk fitur itu.
+- Fitur berjalan adalah fitur yang sudah punya `plan.md` dan sedang dikerjakan.
+- Pemeriksaan ulang plan dan analyze dilakukan saat fitur itu dikerjakan lagi, sebelum menulis kode.
 
 ### Gate antar-tahap
 
@@ -257,4 +264,4 @@ Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
 - Perubahan arsitektur tanpa persetujuan maintainer adalah pelanggaran konstitusi.
 - Berkas ini dibagi lewat repo sebagai acuan kontributor. Amendemen masuk PR tersendiri yang hanya berisi perubahan konstitusi dan Sync Impact Report.
 
-**Version**: 1.6.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-27
+**Version**: 1.7.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-29
