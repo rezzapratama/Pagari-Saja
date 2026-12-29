@@ -20,15 +20,18 @@
 ## Phase 1: Setup
 
 - [ ] T001 Buat berkas modul kosong `code/opg-net/src/path.rs` dan daftarkan di `code/opg-net/src/lib.rs`
+- [ ] T004 Tes merah: kode alasan dan nama peristiwa tetap sesuai kontrak di tes modul `code/opg-core/src/events/remote.rs`
 - [ ] T002 [P] Tambahkan kode alasan jalur tetap dari `contracts/path-events.md` ke `code/opg-core/src/events/remote.rs`
 - [ ] T003 [P] Buat folder uji integrasi `code/opg-net/tests/` dengan berkas kosong `sync_loopback.rs`, `sync_fallback.rs`, dan `path_events.rs`
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T004 Tes merah: kode alasan dan nama peristiwa tetap sesuai kontrak di tes modul `code/opg-core/src/events/remote.rs`
-- [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `komponen`) di `code/opg-net/src/path.rs`
 - [ ] T006 Tes merah: baris log menolak field di luar daftar putih (token, PIN, kode pairing, nama Wi-Fi) di `code/opg-net/src/path.rs`
+- [ ] T065 [US1] Tes merah `log_decision_never_drops_error_silently` di `code/opg-net/src/path.rs` PERTAMA, dengan asersi bahwa galat penulisan `remote.json` atau log tidak ditelan (Prinsip IX). Tes harus gagal karena asersi sebelum implementasi `log_decision` ditulis. Tidak ada `unwrap_or_default()` pada jalur ini.
+- [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `komponen`) di `code/opg-net/src/path.rs`
 - [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru. Ketergantungan: helper Correlation ID dari spec 045 (PR 162). Selama PR 162 belum masuk main, T009 memakai cid langsung dan T007 tidak membuat helper sendiri.
+
+**Urutan eksekusi (nomor tetap)**: T004 merah → T002 → T006 merah → T065 merah → T005. Setiap tes harus gagal karena asersi sebelum implementasinya.
 
 **Checkpoint**: fondasi log siap; T004 sampai T006 dimulai dari merah. T007 bergantung pada spec 045.
 
@@ -83,7 +86,6 @@
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
 - [ ] T060 [US2] Laporkan penolakan kunci dari Android (`SyncClient.kt`, `strings.xml`) dan tampilkan pesan tetap sebagai baris peringatan di daftar status per perangkat yang sudah ada di `code/desktop-dashboard/src/main.ts`, hingga T059 dan T064 hijau (tanpa layar baru)
 - [ ] T063 [US2] Refaktor tanpa perubahan perilaku: pindahkan pembentuk bagian status dari `code/desktop-dashboard/src/main.ts` ke `code/desktop-dashboard/src/status-parts.ts`. Uji status yang sudah ada tetap hijau. Konstitusi Prinsip VIII: refaktor dipisah dari perubahan perilaku.
-- [ ] T065 [US1] Tes merah `log_decision_never_drops_error_silently` di `code/opg-net/src/path.rs` PERTAMA, dengan asersi bahwa galat penulisan `remote.json` atau log tidak ditelan (Prinsip IX). Tes harus gagal karena asersi sebelum implementasi `log_decision` ditulis. Tidak ada `unwrap_or_default()` pada jalur ini.
 - [ ] T064 [US2] Tes merah `key_relink_warning_listed_in_device_status` di `code/desktop-dashboard/src/status-parts.test.ts`: baris peringatan kunci ditolak muncul di daftar status per perangkat (FR-013). Dikerjakan setelah T063 selesai.
 
 **Checkpoint**: US1 dan US2 berfungsi tanpa perangkat fisik (loopback dan JVM test).
