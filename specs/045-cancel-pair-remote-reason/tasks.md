@@ -91,6 +91,8 @@ Tidak ada prasyarat bersama. Ketiga user story independen.
 - [ ] T042 [US1] [FR-003] Implementasi `status_seen` di `PairedDevice`, `mark_status_seen`, pemanggilan di `handle_status` (`code/desktop-dashboard/src-tauri/src/sync.rs`) dengan simpan `devices_file`, dan pemeriksaan di `decide_cancel`. Lalu T041 hijau
 - [ ] T043 [US1] [FR-004] Catat pembatalan yang berhasil di log audit (`record_audit`) di `decide_cancel`, tanpa token dan release code. Tes atau verifikasi manual di quickstart
 
+- [ ] T044 [US2] [FR-013] Tes Rust di `code/opg-core/src/events/remote.rs`: `audit_summary` hanya menulis alasan dari daftar tetap; nilai lain menjadi `reason=unknown`. Merah dulu, lalu implementasi
+
 ### Observabilitas dan galat (FR-010 sampai FR-012)
 
 - [x] T038 [US1] [FR-010] Tes Rust `every_cancel_answer_carries_a_correlation_id` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: setiap jawaban punya Correlation ID 16 karakter yang berbeda. Merah (kompilasi gagal) sebelum implementasi, hijau setelahnya
@@ -126,6 +128,7 @@ Tidak ada prasyarat bersama. Ketiga user story independen.
 | FR-007 | T032, T033 |
 | FR-008 | T020 sampai T023 |
 | FR-009 | T025, T039 |
+| FR-013 | T044 |
 | FR-010 | T038 |
 | FR-011 | T040 |
 | FR-012 | T039 |

@@ -85,6 +85,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - **FR-010**: Setiap permintaan pembatalan MUST membawa Correlation ID yang dibuat dasbor, dikembalikan di header respons `X-Correlation-Id`, dan dicatat di baris log untuk permintaan itu. Versi ini tidak membaca Correlation ID dari telepon; penerimaannya ditunda ke spec terpisah. Alur kegagalan sesi kamera MUST memakai alasan tetap FR-006 sebagai penanda log.
 - **FR-011**: Galat MUST tidak ditelan diam-diam. Setiap jalur galat pembatalan dan sesi kamera MUST menghasilkan kode tetap (lihat kontrak) dan baris log, dan tidak boleh berakhir pada blok kosong.
 - **FR-012**: Log MUST tidak memuat token, release code, PIN, atau data anak (media, lokasi, isi pesan). Log hanya memuat Correlation ID, nama peristiwa, dan kode hasil.
+- **FR-013**: Dasbor MUST menerima `reason` hanya dari daftar tetap FR-006 (dan no_pending_request). Nilai lain MUST dicatat sebagai `unknown` di log audit, bukan diteruskan apa adanya.
 
 ### Key Entities
 
