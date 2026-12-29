@@ -83,6 +83,14 @@ code/android-agent/app/src/main/java/org/openparentalguard/agent/
 - Tidak ada blok `catch` kosong di jalur 045 (tasks T040).
 - Penerapan ke seluruh repo (pairing lama, perintah lain, iOS) berada di spec terpisah.
 
+## Catatan Tambahan: Penanda Status Tahan Restart (FR-003)
+
+Temuan keamanan pada `899946a`: pemeriksaan "sudah menerima status" hanya memakai `SyncState.statuses` di memori. Setelah restart, pairing yang sudah berjalan bisa dibatalkan. Perbaikan (tasks T041 sampai T043):
+- `PairedDevice` mendapat `#[serde(default)] status_seen: bool`. Berkas lama tetap terbaca dengan nilai `false`.
+- `handle_status` mengset penanda lewat fungsi murni `mark_status_seen(devices, token) -> bool` saat status pertama diterima, sambil memegang kunci sync lalu pairing, dan menyimpan `devices_file`.
+- `decide_cancel` menolak bila `status_seen` atau bila `statuses` memuat token. Pembatalan yang berhasil dicatat di log audit.
+- Bila penyimpanan gagal, penanda tetap diset di memori dan galat dicatat, sehingga pembatalan tetap tertolak sampai restart. Ini sengaja fail-closed.
+
 ## Catatan Tambahan: Urutan Alasan
 
 Urutan tetap di FR-006 (no_consent, expired, notifications_off, channel_blocked, camera_permission_denied, capture_failed, too_large) diputuskan di analyze putaran kedua (A3): untuk pasangan "atau", `notifications_off` didahulukan atas `channel_blocked`, dan `camera_permission_denied` didahulukan atas `capture_failed`.

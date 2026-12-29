@@ -75,8 +75,8 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 - **FR-001**: Dasbor MUST menyediakan endpoint pembatalan pairing yang menerima token dan release code.
 - **FR-002**: Dasbor MUST menghapus pairing hanya bila token dan release code cocok dengan pairing yang sama, release code tidak kosong, pairing dibuat tidak lebih dari 600 detik yang lalu, dan pairing itu belum pernah menerima status dari telepon.
-- **FR-003**: Dasbor MUST menolak pembatalan untuk pairing yang sudah menerima status dari telepon.
-- **FR-004**: Dasbor MUST tidak mengubah perangkat lain saat satu pembatalan diproses.
+- **FR-003**: Dasbor MUST menolak pembatalan untuk pairing yang sudah menerima status dari telepon. Penanda "sudah menerima status" MUST disimpan bersama data pairing dan tahan restart, tidak hanya di memori. Penanda itu diset saat status pertama diterima dan disimpan bersama perubahan itu.
+- **FR-004**: Dasbor MUST tidak mengubah perangkat lain saat satu pembatalan diproses. Setiap pembatalan yang berhasil MUST dicatat di log audit dasbor tanpa token dan release code.
 - **FR-005**: Telepon MUST memanggil pembatalan saat orang tua menekan BATAL setelah pairing berhasil, lewat koneksi yang dipin ke sertifikat pairing.
 - **FR-006**: Telepon MUST mengisi alasan kegagalan sesi kamera dengan salah satu kode tetap: no_consent, expired, notifications_off, channel_blocked, camera_permission_denied, capture_failed, too_large. channel_blocked hanya bila izin notifikasi aplikasi aktif tetapi kanal notifikasi Pagari dimatikan; selain itu notifications_off. camera_permission_denied hanya untuk kamera depan atau belakang bila izin kamera belum diberikan; selain itu capture_failed. Bila lebih dari satu kondisi berlaku, telepon mengirim alasan pertama dalam urutan tetap: no_consent, expired, notifications_off, channel_blocked, camera_permission_denied, capture_failed, too_large. Dasbor juga mengenali no_pending_request untuk frame yang datang tanpa permintaan aktif; alasan ini dicatat dasbor sendiri dan tidak dikirim telepon.
 - **FR-007**: Dasbor MUST menampilkan pesan yang sesuai untuk setiap alasan, dan pesan umum untuk alasan yang tidak dikenal atau tidak ada.
@@ -105,7 +105,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 - Dasbor dan telepon berada di jaringan lokal yang sama selama pairing.
 - Telepon yang dipasangkan sebelum fitur ini dibuat tidak memiliki release code dan tidak bisa membatalkan pairing lewat endpoint ini.
-- Pemeriksaan "belum menerima status" memakai catatan status sinkronisasi yang sudah ada di dasbor.
+- Pemeriksaan "belum menerima status" memakai penanda yang disimpan di data pairing (FR-003), bukan catatan status sinkronisasi di memori.
 - Uji vivo sebagai bukti dunia nyata tetap dilakukan terpisah dan tidak termasuk spec ini.
 - Fondasi Correlation ID dan logging terstruktur untuk seluruh repo belum ada. Spec ini hanya menerapkannya pada alur 045 (pembatalan dan sesi kamera). Penerapan ke alur lain dicatat sebagai spec terpisah.
 - Kontrak galat dan pesan berlaku sama untuk Rust, Tauri, dan Android. Ios-agent belum mengimplementasikan pairing, sehingga kontrak dicatat untuk iOS dan wajib diikuti saat pairing iOS dibuat.

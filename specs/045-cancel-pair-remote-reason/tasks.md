@@ -85,6 +85,12 @@ Tidak ada prasyarat bersama. Ketiga user story independen.
 
 ---
 
+### Penanda status tahan restart (FR-003, temuan keamanan)
+
+- [ ] T041 [US1] [FR-003] Tes Rust merah di `code/desktop-dashboard/src-tauri/src/pairing.rs`: `a_device_that_sent_a_status_stays_cancel_proof_after_restart`, `marking_a_status_flags_only_that_device_once`, `devices_saved_before_status_tracking_still_load`. Sudah ditulis; merah karena belum ada `status_seen` dan `mark_status_seen`
+- [ ] T042 [US1] [FR-003] Implementasi `status_seen` di `PairedDevice`, `mark_status_seen`, pemanggilan di `handle_status` (`code/desktop-dashboard/src-tauri/src/sync.rs`) dengan simpan `devices_file`, dan pemeriksaan di `decide_cancel`. Lalu T041 hijau
+- [ ] T043 [US1] [FR-004] Catat pembatalan yang berhasil di log audit (`record_audit`) di `decide_cancel`, tanpa token dan release code. Tes atau verifikasi manual di quickstart
+
 ### Observabilitas dan galat (FR-010 sampai FR-012)
 
 - [x] T038 [US1] [FR-010] Tes Rust `every_cancel_answer_carries_a_correlation_id` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: setiap jawaban punya Correlation ID 16 karakter yang berbeda. Merah (kompilasi gagal) sebelum implementasi, hijau setelahnya
@@ -113,7 +119,7 @@ Tidak ada prasyarat bersama. Ketiga user story independen.
 |-------|-------|
 | FR-001 | T010 |
 | FR-002 | T006, T007, T011, T012, T014 |
-| FR-003 | T005, T009 |
+| FR-003 | T005, T009, T041, T042 |
 | FR-004 | T013 |
 | FR-005 | T008, T015, T016, T017 |
 | FR-006 | T026 sampai T031 |
