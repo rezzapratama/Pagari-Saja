@@ -16,6 +16,7 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 - Kode Rust dari `23b84d2` TIDAK dibawa. Kode itu masuk sebelum gate implement lulus, sehingga melanggar alur SpecKit (konstitusi, bagian Alur SpecKit*). Tes di commit itu tidak terbukti gagal karena asersi, dan `unwrap_or_default()` menelan galat (Prinsip IX).
 - Kode lama hanya dibaca sebagai referensi. Tidak ada baris yang disalin sebelum tes merahnya ada.
 - Cabang ini dimulai dari `origin/main` (`118d295`). Folder `code/` identik dengan `origin/main`.
+- Refaktor T063 dikirim sebagai PR tersendiri dan digabung dulu, sebelum T060 dan T064 (Prinsip VIII).
 
 ## Technical Context
 
@@ -44,20 +45,20 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 | Prinsip | Status | Catatan |
 |---|---|---|
 | I. Inti Bersama, Shim Tipis | Lulus | Keputusan jalur ditulis di Rust (`opg-net/src/path.rs`). Kotlin hanya menyediakan keadaan jaringan dan menjalankan koneksi lewat shim. Tidak ada logika keputusan di Kotlin. |
-| II. Tanpa Server Developer | Lulus | Hanya LAN dan Tailscale yang sudah opsional. Tidak ada relay Pagari. |
+| II. Tanpa Server Developer | Lulus | Hanya LAN dan Tailscale yang sudah opsional. Tidak ada relay Pagari. Koordinasi Tailscale memakai pihak ketiga yang sudah ada sebelum fitur ini, dicatat. |
 | III. Local-First | Lulus | Penemuan, kebijakan, dan status jalur tetap lokal. |
-| IV. Enkripsi End-to-End | Lulus | Semua jalur memakai kanal terenkripsi yang sama. Tidak ada jalur baru tanpa enkripsi. |
+| IV. Enkripsi End-to-End | Lulus | Semua jalur memakai kanal terenkripsi yang sama. Tidak ada jalur baru tanpa enkripsi. Koordinasi Tailscale melewati pihak ketiga, dicatat. |
 | V. Terbuka dan Dapat Diaudit | Lulus | Setiap pemilihan dan pergantian jalur dicatat (FR-008, SC-003). |
 | VI. Test-First untuk Logika Inti | Lulus | Logika pemilihan dan coba ulang diuji dulu di `opg-net` dan `opg-net/tests/`. Logika Kotlin diuji dengan JVM unit test. Uji vivo fisik ditandai terpisah (Phase 10). |
 | VII. Tanpa Rahasia di Repositori | Lulus | Kunci Tailscale tidak masuk log, tidak masuk repo, dan tidak ikut keadaan yang dikirim ke Rust. |
 | VIII. Kode Rapi dan Modular | Lulus | Logika jalur dipisah dari penemuan (`mdns.rs`) dan dari TCP (`tcp.rs`). |
 | IX. Penanganan Galat Konsisten | Lulus | Kode alasan jalur masuk peta galat yang sudah ada. Tidak ada `catch` diam. |
 | X. Kompatibilitas Terjaga | Lulus | QR dan respons pairing lama tetap diterima (FR-009). Field baru bersifat aditif. |
-| XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Perluasan permukaan FFI (contracts bagian 8) disetujui Rezza, 2026-12-29. Lihat Complexity Tracking. |
+| XI. Arsitektur Beku Tanpa Persetujuan | Menunggu persetujuan | Perluasan FFI (contracts bagian 8) disetujui Rezza. Batas crate dan field tambahan belum disetujui. Lihat Complexity Tracking. |
 | XII. Pemisahan Folder Berdasarkan Tanggung Jawab | Lulus | Modul jalur di `opg-net`; pairing tetap di `pairing.rs`; sinkron Android tetap di `SyncClient.kt`. |
 | XIII. Kebersihan Repositori | Lulus | Hanya berkas `specs/036-*` dan berkas yang disebut tugas. Perubahan Rezza yang belum di-commit tidak ikut. |
 
-Hasil gerbang: **lulus**. Perluasan FFI (XI) disetujui Rezza, lihat Complexity Tracking. Peristiwa jaringan juga dicatat di sana.
+Hasil gerbang: **belum lulus** untuk XI (batas crate dan field tambahan belum disetujui). Lihat Complexity Tracking.
 
 ## Project Structure
 
@@ -117,13 +118,15 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 
 ## Complexity Tracking
 
-- FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap tampil sebagai baris peringatan di daftar status per perangkat dasbor yang sudah ada (`code/desktop-dashboard/src/main.ts`). Android melaporkan penolakan lewat status sinkron (`SyncClient.kt`, `strings.xml`). Alasan tetap `no_tailscale` dipakai ulang, tanpa kode alasan baru. Keputusan koordinator (bukan Rezza), bisa dikoreksi.
+- FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap tampil sebagai baris peringatan di daftar status per perangkat dasbor yang sudah ada (`code/desktop-dashboard/src/main.ts`). Android melaporkan penolakan lewat status sinkron (`SyncClient.kt`, `strings.xml`). Alasan tetap `key_rejected` (kode baru yang aditif, contracts bagian 5). Keputusan koordinator (bukan Rezza), bisa dikoreksi.
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Modul baru `opg-net/src/path.rs` | Keputusan jalur harus bisa diuji tanpa perangkat dan dipakai dua sisi | Menaruhnya di `SyncClient.kt` membuat logika sulit diuji dan menggandakan kode di Kotlin |
 | Peristiwa jaringan dari Android (`NetworkCallback`) dan pelaporan status shim ke Rust | Sistem Rust tidak melihat perubahan Wi-Fi dan status Tailscale di Android. Ini satu-satunya cara memenuhi FR-003 tanpa polling dan FR-012 | Timer polling ditolak karena spec melarangnya (FR-003). Rust tidak bisa membaca status shim tanpa dikirimi |
 | Perluasan permukaan FFI: `choose_path`, `PathInputs`, `PathDecision`, `TailnetState`, `PathKind` (contracts bagian 8) | Kotlin perlu memanggil keputusan Rust dan melaporkan `tailnet_state` | Logika jalur tetap di Rust; kanal lain tidak tersedia | **Disetujui (Rezza, 2026-12-29 17:00 UTC):** kutipan "Ya saya setuju. Itu yang dibutuhkan", sebagai jawaban atas pertanyaan koordinator tentang penambahan fungsi inti Rust yang dipanggil aplikasi Android untuk memilih jalur koneksi. Cakupan dibatasi pada permukaan di contracts bagian 8. Perluasan melebihi itu butuh persetujuan baru. |
+| Lokasi keputusan jalur (F1): usulan opsi A, pindahkan logika `path.rs` ke `opg-core`. `opg-net` sudah bergantung pada `opg-core`, sehingga keputusan di `opg-net` yang diekspos lewat `opg-core` membentuk siklus crate | Keputusan jalur harus diuji tanpa perangkat dan dipakai lewat FFI | Opsi B (crate FFI baru) menambah batas arsitektur dan pustaka native; opsi C (UniFFI di `opg-net`) memecah permukaan FFI | **Menunggu persetujuan maintainer (XI, batas crate).** |
+| Field tambahan `PathInputs`: `previous_kind`, `previous_chosen_at_ms`, `now_ms` (R7), `sync_interrupted` (D2) | Rust tidak punya state dan jam, sehingga R7 dan `network_changed` tidak bisa dihitung | Android menyimpan state (melanggar Prinsip I) | **Menunggu persetujuan (di luar permukaan yang disetujui).** |
 
 ## Phase 0: Research (ringkas)
 

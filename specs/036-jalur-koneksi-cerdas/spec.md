@@ -27,7 +27,7 @@ Catatan: keputusan di bawah diambil sendiri oleh agen atas arahan koordinator, b
 - Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
 - Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu dicatat tetapi tidak memicu pindah jalur.
 - Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
-- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `no_tailscale`, dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Keputusan koordinator, bukan Rezza; bisa dikoreksi Rezza.)
+- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `key_rejected` (revisi dari `no_tailscale`), dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Keputusan koordinator, bukan Rezza; bisa dikoreksi Rezza.)
 
 - Q: Berapa percobaan LAN dalam satu siklus? → A: Empat, yaitu satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, dan 10 detik. Maksimum 29 detik (contracts bagian 2a). (Keputusan agen.)
 - Q: Apa alasan saat Tailscale menolak kunci? → A: `key_rejected`, terpisah dari `no_tailscale` (contracts bagian 5). (Keputusan agen.)
@@ -151,7 +151,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 ### Measurable Outcomes
 
 - **SC-001**: Sinkron dua perangkat di jaringan lokal yang sama berhasil pada 10 dari 10 percobaan uji loopback, tanpa Tailscale aktif.
-- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pulih lewat Tailscale pada percobaan pertama setelah satu siklus coba ulang. Satu siklus = tiga percobaan lokal dengan jeda 2, 5, 10 detik dan batas waktu 3 detik per percobaan. Diukur pada 10 dari 10 percobaan uji loopback.
+- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pertama yang memakai Tailscale berhasil setelah empat percobaan lokal gagal (satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Diukur pada 10 dari 10 percobaan uji loopback.
 - **SC-003**: Setiap pergantian jalur memiliki tepat satu baris log yang memuat Correlation ID dan alasan, tanpa data sensitif.
 - **SC-004**: Pairing ulang tanpa konfigurasi jalur jarak jauh tidak menghapus konfigurasi lama dalam 100% percobaan uji.
 - **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan minimal sepuluh percobaan berhasil dari sepuluh percobaan pemindaian.
@@ -170,4 +170,5 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Spec fondasi Correlation ID untuk seluruh repo menyusul setelah spec ini.
 - Pemilik socket LAN adalah Android (`HttpURLConnection` di `SyncClient.kt`). Batas 3000 ms diterapkan Android dari `connect_timeout_ms`. Keputusan agen dari kode yang ada.
 - Teks tetap ada di contracts bagian 5a. Tombol konfirmasi FR-007 adalah satu kontrol di dialog pairing ulang yang sudah ada. Keputusan koordinator.
+- Peristiwa jaringan (FR-003) adalah callback `NetworkCallback` `onAvailable`, `onLost`, dan `onCapabilitiesChanged` bila transport berubah. Keputusan agen.
 - Diagnosis TCP antar-perangkat vivo dikerjakan Rezza (T073). Hasilnya dicatat di `local/research`.

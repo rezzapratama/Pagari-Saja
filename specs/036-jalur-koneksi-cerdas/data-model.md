@@ -26,5 +26,5 @@ Aturan: pairing ulang tanpa berkas ini tidak menghapus nilai lama. Penghapusan h
 - `last_ip`: petunjuk saja, tidak dipakai sebagai identitas (FR-004)
 
 ## Status jalur yang terlihat oleh sinkron
-- `up` (`tailscale` atau `lan`) | `retry_lan` | `offline`, sesuai `kind` di contracts/path-events.md
+- `kind`: `lan` | `retry_lan` | `tailscale` | `offline` (contracts bagian 2)
 - `offline` berisi alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya atau saat peristiwa jaringan diterima (FR-003). Tidak ada timer.
