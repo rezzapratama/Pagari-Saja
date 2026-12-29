@@ -33,7 +33,7 @@ class CancelPairingTest {
                 port = server.port,
                 token = "tok-1",
                 releaseCode = "rel-1",
-                certPin = TlsPinning.fingerprint(held.certificate()),
+                certPin = TlsPinning.fingerprint(held.certificate),
             )
             assertTrue(ok)
             val request = server.takeRequest()
@@ -50,7 +50,7 @@ class CancelPairingTest {
         val server = server(held)
         server.enqueue(MockResponse().setResponseCode(401).setBody("unauthorized"))
         try {
-            val ok = PairingClient.doCancel("127.0.0.1", server.port, "tok-1", "salah", TlsPinning.fingerprint(held.certificate()))
+            val ok = PairingClient.doCancel("127.0.0.1", server.port, "tok-1", "salah", TlsPinning.fingerprint(held.certificate))
             assertFalse(ok)
         } finally {
             server.shutdown()
