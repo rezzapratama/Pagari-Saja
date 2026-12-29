@@ -74,9 +74,10 @@ cargo run --manifest-path code/opg-cli/Cargo.toml -- pair-code
 cargo run --manifest-path code/opg-cli/Cargo.toml -- keygen
 
 # Desktop/Tauri (eksperimental)
-cd code/desktop-dashboard/src-tauri && cargo test
+(cd code/desktop-dashboard/src-tauri && cargo test)
 
-# Android (eksperimental)
+# Android (eksperimental): bangun dulu pustaka host opg-core agar tes native tidak dilewati
+cargo build --manifest-path code/opg-core/Cargo.toml --lib
 cd code/android-agent && ./gradlew testDebugUnitTest
 ```
 
