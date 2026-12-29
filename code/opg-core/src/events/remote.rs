@@ -14,6 +14,26 @@ pub const MAX_REMOTE_BASE64_LEN: usize = MAX_REMOTE_FRAME_BYTES * 4 / 3 + 4;
 /// Batas umur satu permintaan sesi.
 pub const MAX_REMOTE_REQUEST_MS: u64 = 5 * 60_000;
 
+/// Kode alasan jalur koneksi (tetap, sesuai specs/036 contracts/path-events.md).
+pub const PATH_REASONS: &[&str] = &[
+    "lan_selected",
+    "lan_refused",
+    "lan_timeout",
+    "tailscale_selected",
+    "no_tailscale",
+    "deferred_min_gap",
+    "remote_config_absent",
+];
+
+/// Nama peristiwa jalur koneksi (tetap, sesuai specs/036 contracts/path-events.md).
+pub const PATH_EVENTS: &[&str] = &[
+    "jalur.pilih",
+    "jalur.coba_ulang",
+    "jalur.offline",
+    "jalur.pindah_jaringan",
+    "pairing.remote_hilang",
+];
+
 /// Jenis sesi yang dikenal.
 pub const REMOTE_KINDS: &[&str] = &["camera_front", "camera_back", "microphone", "screen"];
 
@@ -209,6 +229,41 @@ mod tests {
         assert_eq!(
             RemoteFrame::new("req_1", "camera_front", "image/jpeg", &data, 23),
             Err(EventsError::InvalidRemote)
+        );
+    }
+}
+
+#[cfg(test)]
+mod path_contract_tests {
+    use super::*;
+
+    #[test]
+    fn path_reason_codes_match_contract() {
+        assert_eq!(
+            PATH_REASONS,
+            &[
+                "lan_selected",
+                "lan_refused",
+                "lan_timeout",
+                "tailscale_selected",
+                "no_tailscale",
+                "deferred_min_gap",
+                "remote_config_absent",
+            ]
+        );
+    }
+
+    #[test]
+    fn path_event_names_match_contract() {
+        assert_eq!(
+            PATH_EVENTS,
+            &[
+                "jalur.pilih",
+                "jalur.coba_ulang",
+                "jalur.offline",
+                "jalur.pindah_jaringan",
+                "pairing.remote_hilang",
+            ]
         );
     }
 }

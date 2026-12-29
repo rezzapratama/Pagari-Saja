@@ -7,4 +7,5 @@
 pub mod discovery;
 pub mod mdns;
 pub mod media;
+pub mod path;
 pub mod tcp;
