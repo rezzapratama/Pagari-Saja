@@ -18,7 +18,7 @@ Pairing dihapus bila semua berlaku:
 4. `status_seen` bernilai `false`, dan token tidak ada di `SyncState.statuses`.
 5. Tidak ada ParentGrant aktif (`revoked_at_ms` kosong) dengan `parent_id` sama dengan `child_id` perangkat (ditolak 409 `parent_grant`).
 
-Bentuk input `decide_cancel` (AMB-02): `token`, `code`, `now_ms`, `paired_at_ms`, `status_seen`, `has_status_in_memory`, `has_active_parent_grant`. Semua tipe primitif, tanpa `ParentGrant` dari desktop.
+Bentuk input `decide_cancel` (AMB-02): `token`, `code`, `now_secs`, `paired_at_secs` (detik, sesuai `paired_at` di pairing.rs, F-11), `status_seen`, `has_status_in_memory`, `has_active_parent_grant`. Semua tipe primitif, tanpa `ParentGrant` dari desktop.
 
 Jawaban untuk tiap kegagalan ada di `contracts/cancel-pair.md`.
 
@@ -31,3 +31,5 @@ Urutan saat `/status` pertama diterima dengan token yang valid:
 4. Bila gagal, memori tidak berubah. Jawab 500 `status_not_saved`.
 
 Di luar spec ini: `RemoteFrame` dan `reason` (spec 046).
+
+Perbandingan `child_id` memakai `identity()` dengan fallback token untuk perangkat lama tanpa `child_id` (F-12).

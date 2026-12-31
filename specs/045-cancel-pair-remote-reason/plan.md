@@ -33,7 +33,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 | VII. Tanpa Rahasia di Repositori (NON-NEGOTIABLE) | Lulus | Tes memakai nilai contoh. Tidak ada rahasia baru di repo. |
 | VIII. Kode Rapi dan Modular | Lulus | Satu tujuan: pembatalan pairing. Alasan kamera dipisah ke spec 046. |
 | IX. Penanganan Galat Konsisten | Lulus | Operasi komit tunggal: simpan daftar pairing. Sebelum titik itu, state lama utuh (T013c sampai T013e). Setelah itu, hapus aturan bisa diulang dan aturan yatim tidak berlaku (T013f, T013l). Kode respons mesin berbahasa Inggris sesuai Batasan Teknis, pesan untuk orang tua Indonesia (D-02, R9-16). Keputusan koordinator 2026-12-31 (K-1). |
-| X. Kompatibilitas Terjaga | Lulus | D-04 (`/status` menjawab 500 saat simpan gagal) disetujui Rezza 2026-12-29 opsi A. Jalur migrasi telepon lama: jawaban non-2xx dianggap galat, dicoba lagi pada tick berikutnya tanpa kehilangan data (`SyncClient.kt` baris 179 dan 366; tes T027b). Versi protokol status `2` (T028c sampai T028d), rollback ada di plan. Keputusan koordinator 2026-12-31 (K-2). |
+| X. Kompatibilitas Terjaga | Bersyarat (menunggu keputusan maintainer D-2, F-05) | D-04 (`/status` menjawab 500 saat simpan gagal) disetujui Rezza 2026-12-29 opsi A. Jalur migrasi telepon lama: jawaban non-2xx dianggap galat, dicoba lagi pada tick berikutnya tanpa kehilangan data (`SyncClient.kt` baris 179 dan 366; tes T027b). Versi protokol status `2` (T028c sampai T028d), rollback ada di plan. Keputusan koordinator 2026-12-31 (K-2). |
 | XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Permintaan pembatalan disetujui maintainer Rezza (2026-12-29), cakupan hanya permintaan ini. Usulan, dampak, alternatif, dan rollback ada di bagian Usulan Prinsip XI. |
 | XII. Pemisahan Folder | Lulus | Berkas berada di folder yang sudah ada. |
 | XIII. Kebersihan Repositori | Lulus | Laporan uji lokal tetap di `.specify/bugs/` yang diabaikan git. |
@@ -162,8 +162,10 @@ Prinsip I dan XI dipenuhi. Persetujuan Rezza untuk lokasi logika ada (2026-12-31
 
 Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR harus lulus build dan tesnya sendiri.
 
-- **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status, `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tugas: T001 sampai T004, T005 sampai T008, T012a, T012b, T013i, T028a, T028b, T028c, T028d. Tidak ada endpoint pembatalan di PR ini.
+- **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status, `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tugas: T001 sampai T004, T005 sampai T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d. Tidak ada endpoint pembatalan di PR ini.
 - **PR-2: pembatalan pairing dan pembersihan aturan.** Endpoint `/cancel-pair`, audit, urutan atomik, pembersihan aturan yatim, telepon, dan dasbor. Tugas sisanya. PR-2 bergantung pada PR-1 (penanda status). Alasan dipisah: PR-1 mengubah perilaku `/status` untuk semua telepon (D-04), sehingga perlu ditinjau dan diuji sendiri.
 - Bagian yang tidak bisa dipisah tanpa merusak tes: tes `cancel_and_status_race_keeps_the_status_marker` (T009a) memakai dua sisi sekaligus. Ia masuk PR-2 dan ditulis di deskripsi PR.
 
 Catatan crate (AMB-01): `code/opg-core/src/pairing.rs` tidak diubah. Yang diubah adalah `cancel_pair.rs` (opg-core) dan `pairing.rs` (desktop, adaptor).
+
+Urutan langkah pembatalan dikembalikan `decide_cancel` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, adopsi sementara).

@@ -145,3 +145,6 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Bila `cancel.ok` gagal dicatat, hanya satu baris galat yang masuk log dan pembatalan tetap sah (K-5). Ini sesuai SC-004.
 - Dialog BATAL hanya dipakai untuk pairing anak. Pairing orang tua tidak menampilkan BATAL (AMB-06, asumsi yang perlu dicek di uji vivo).
 - Kode respons berbahasa Inggris diterima sebagai bentuk teknis (K-6). Pesan untuk orang tua tetap Indonesia.
+- Satu permintaan pembatalan menghasilkan satu baris log akhir dengan field hasil gabungan (F-04, D-4 opsi a, adopsi sementara). Ini menjaga SC-004.
+- Lockout berlaku juga untuk `/cancel-pair`, memakai penghitung yang sama dengan `/pair` (A-4, D-7 opsi a, adopsi sementara).
+- Teks 409 `parent_grant` memakai kalimat di T027a (F-09, D-9 opsi a, adopsi sementara).
