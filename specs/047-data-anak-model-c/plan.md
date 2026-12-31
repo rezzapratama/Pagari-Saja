@@ -19,8 +19,8 @@ Model C: HP anak menyimpan catatan terenkripsi untuk setiap perangkat orang tua 
 
 | Prinsip | Status | Catatan |
 |---|---|---|
-| IV. Enkripsi End-to-End | Menunggu persetujuan pengecualian | Catatan dienkripsi ke kunci publik orang tua (FR-002). Jalur Tailscale mengirim kunci publik node, metadata perangkat, dan kunci sekali pakai ke layanan koordinasi (FR-016). Kunci privat dan isi data tidak keluar. Pengecualian belum disetujui. |
-| II. Tanpa Server Developer | Menunggu persetujuan pengecualian | Jalur Tailscale memakai layanan koordinasi Tailscale (FR-016). Kartu 03:31 UTC menyetujui pemakaian, tetapi pengecualian tertulis terhadap prinsip ini belum disetujui. Jalur Tailscale nonaktif secara bawaan dan LAN tetap berjalan tanpanya. |
+| IV. Enkripsi End-to-End | Menunggu amandemen konstitusi | Catatan dienkripsi ke kunci publik orang tua (FR-002). Jalur Tailscale mengirim kunci publik node, metadata perangkat, dan kunci sekali pakai ke layanan koordinasi (FR-016). Kunci privat dan isi data tidak keluar. Menunggu amandemen konstitusi (opsi B). |
+| II. Tanpa Server Developer | Menunggu amandemen konstitusi | Jalur Tailscale memakai layanan koordinasi Tailscale (FR-016). Kartu 03:31 UTC menyetujui pemakaian. Amandemen konstitusi (opsi B) belum di-merge. Jalur Tailscale nonaktif secara bawaan dan LAN tetap berjalan tanpanya. |
 | VI. Paritas | Perlu tugas | Bila logika penegakan atau keputusan dipindah ke inti, wajib uji paritas (sama seperti spec 036, T076). |
 
 ## Phase 0: Hal yang belum terjawab (perlu keputusan)
