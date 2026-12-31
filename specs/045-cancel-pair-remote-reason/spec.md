@@ -1,4 +1,4 @@
-# Feature Specification: Pembatalan pairing dari telepon
+# Feature Specification: Pembatalan pairing dari perangkat anak
 
 **Feature Branch**: `claude/spec-045-ulang` (dari `origin/main` 6ddc0fe)
 
@@ -6,32 +6,32 @@
 
 **Status**: Draft
 
-**Input**: User description: "Pembatalan pairing dari telepon sebagai perbaikan kontrak aditif dari uji vivo. Alasan kegagalan sesi kamera dipisah ke spec 046."
+**Input**: User description: "Pembatalan pairing dari perangkat anak sebagai perbaikan kontrak aditif dari uji vivo. Alasan kegagalan sesi kamera dipisah ke spec 046."
 
 ## Clarifications
 
 ### Session 2026-12-29
 
-- Q: Apakah pembatalan wajib memeriksa status pairing, selain jendela 600 detik? → A: Ya. Pembatalan hanya diterima bila pairing belum pernah menerima status dari telepon.
+- Q: Apakah pembatalan wajib memeriksa status pairing, selain jendela 600 detik? → A: Ya. Pembatalan hanya diterima bila pairing belum pernah menerima status dari perangkat anak.
 - Q: Apa jawaban untuk permintaan pembatalan kedua, atau untuk pairing yang sudah tidak ada? → A: ditolak sebagai tidak sah, dan daftar tidak berubah. Rincian kode ada di kontrak.
 - Q: Bagaimana jika penyimpanan penanda status gagal? → A: Penanda disimpan ke disk dulu, baru diubah di memori. Bila penyimpanan gagal, state lama tetap utuh dan permintaan status itu dijawab gagal. Keputusan koordinator, 2026-12-29.
 - Q: Apakah tidak ada pairing yang menerima status tanpa tersimpan? → A: Benar, karena status dianggap diterima hanya setelah penyimpanan berhasil. Telepon yang menerima jawaban gagal mencoba lagi pada tick berikutnya (lihat FR-006). Keputusan koordinator, 2026-12-29.
-- Q: Apakah kode galat untuk pairing yang sudah menerima status dipertahankan? → A: Ya. Kontrak ini aditif dan belum dirilis. Kode respons tetap; penjelasan untuk orang tua ada di panel dasbor (D-02).
+- Q: Apakah kode galat untuk pairing yang sudah menerima status dipertahankan? → A: Ya. Kontrak ini aditif dan belum dirilis. Kode respons tetap; penjelasan untuk orang tua ada di panel dashboard orang tua (D-02).
 - Q: Cabang mana yang dimaksud spec ini? → A: `claude/spec-045-ulang`, dari `origin/main`. Cabang lama `claude/spec-045-redo` (PR 162) dibiarkan apa adanya.
 - Q: Di mana rahasia pembatalan dikirim? → A: di dalam body permintaan, bukan di alamat. Alamat tercatat di log akses dan proxy, sehingga melanggar Prinsip IV. Keputusan agen, disetujui koordinator, 2026-12-30.
 - Q: Apa urutan cek bila lebih dari satu syarat gagal? → A: kredensial dulu (ditolak sebagai tidak sah), lalu aturan pairing (ditolak karena lewat batas atau sudah menerima status).
-- Q: Apa pemicu pembatalan dari telepon? → A: tombol BATAL di dialog konfirmasi setelah pairing berhasil. Tidak ada pemicu lain.
+- Q: Apa pemicu pembatalan dari perangkat anak? → A: tombol BATAL di dialog konfirmasi setelah pairing berhasil. Tidak ada pemicu lain.
 
 ### Session 2026-12-31
 
-- Q: Di mana aturan pembatalan (jendela 600 detik, penanda status, release code, izin orang tua, urutan komit) ditempatkan? → A: Fungsi murni di `opg-core` (modul inti), adaptor dasbor hanya adaptor. Keputusan Rezza 2026-12-31 (pilihan B).
+- Q: Di mana aturan pembatalan (jendela 600 detik, penanda status, release code, izin orang tua, urutan komit) ditempatkan? → A: Fungsi murni di `opg-core` (modul inti), adaptor dashboard orang tua hanya adaptor. Keputusan Rezza 2026-12-31 (pilihan B).
 - Q: Apa yang terjadi bila pairing punya izin orang tua (ParentGrant)? → A: Ditolak 409, pairing dan grant tidak berubah, dilepas lewat aplikasi orang tua yang memegangnya. Keputusan koordinator 2026-12-31 (HI-01, opsi A).
 - Q: Bagaimana urutan pembatalan agar tidak ada titik tidak atomik? → A: Audit `cancel.requested` sebelum komit, simpan daftar pairing sebagai satu-satunya titik komit, audit `cancel.ok` dan hapus aturan setelah komit tanpa rollback. Keputusan koordinator 2026-12-31 (HI-02, HI-03).
 - Q: Bagaimana pesan untuk orang tua bila pembatalan gagal? → A: Pesan Indonesia yang tidak mengandaikan desktop: "lewat aplikasi orang tua yang memegangnya". Keputusan koordinator 2026-12-31.
 - Q: Bagaimana pemisahan PR? → A: PR-1 jawaban gagal `/status` dan versi protokol, PR-2 pembatalan pairing dan pembersihan aturan (ME-04). Keputusan koordinator 2026-12-31.
-- Q: Bagaimana telepon tanpa certPin dan pembatalan dengan kredensial salah? → A: Tanpa certPin tidak ada pengiriman, galat ke LastErrorStore, pesan AMB-1. Kredensial salah (401) menambah penghitung gagal yang sama dengan `/pair`. Keputusan koordinator 2026-12-31 (AM-06, AM-07).
+- Q: Bagaimana perangkat anak tanpa certPin dan pembatalan dengan kredensial salah? → A: Tanpa certPin tidak ada pengiriman, galat ke LastErrorStore, pesan AMB-1. Kredensial salah (401) menambah penghitung gagal yang sama dengan `/pair`. Keputusan koordinator 2026-12-31 (AM-06, AM-07).
 - Q: Apakah penghapusan aturan setelah komit melanggar atomisitas Prinsip IX? → A: Tidak. Operasi komit tunggal adalah simpan daftar pairing. Aturan yatim tidak berlaku dan dibuktikan uji titik gagal dan uji pasangan ulang. Keputusan koordinator 2026-12-31 (K-1).
-- Q: Apakah HP versi lama aman saat `/status` menjawab 500? → A: Ya. Jawaban non-2xx dianggap galat, dicoba lagi pada tick berikutnya, tanpa kehilangan data (sinkron telepon baris 179 dan 366; uji sinkron telepon). Keputusan koordinator 2026-12-31 (K-2).
+- Q: Apakah HP versi lama aman saat `/status` menjawab 500? → A: Ya. Jawaban non-2xx dianggap galat, dicoba lagi pada tick berikutnya, tanpa kehilangan data (sinkron perangkat anak baris 179 dan 366; uji sinkron perangkat anak). Keputusan koordinator 2026-12-31 (K-2).
 - Q: Kode galat untuk izin orang tua? → A: Kode baru `parent_grant` dengan 409. Keputusan koordinator 2026-12-31 (K-3).
 - Q: Pesan saat dialog ditutup paksa? → A: Pesan netral: "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan." Keputusan koordinator 2026-12-31 (K-4).
 - Q: Bila `cancel.ok` gagal dicatat, berapa baris log? → A: Satu baris galat. Keputusan koordinator 2026-12-31 (K-5).
@@ -42,64 +42,64 @@
 
 ### User Story 1 - Batalkan pairing yang salah (Priority: P1)
 
-Orang tua memasangkan telepon anak dari dasbor. Setelah pairing berhasil, telepon menampilkan dialog konfirmasi dan orang tua menekan BATAL karena alamat dasbor tidak dikenali. Perangkat itu harus hilang dari daftar dasbor, sehingga dasbor tidak menyimpan kepercayaan pada pairing yang dibatalkan.
+Orang tua memasangkan perangkat anak anak dari dashboard orang tua. Setelah pairing berhasil, perangkat anak menampilkan dialog konfirmasi dan orang tua menekan BATAL karena alamat dashboard orang tua tidak dikenali. Perangkat itu harus hilang dari daftar dashboard orang tua, sehingga dashboard orang tua tidak menyimpan kepercayaan pada pairing yang dibatalkan.
 
-**Why this priority**: Pairing yang dibatalkan tetapi masih tersimpan di dasbor memberi akses kepada dasbor yang tidak disetujui orang tua. Ini risiko keamanan paling tinggi.
+**Why this priority**: Pairing yang dibatalkan tetapi masih tersimpan di dashboard orang tua memberi akses kepada dashboard orang tua yang tidak disetujui orang tua. Ini risiko keamanan paling tinggi.
 
-**Independent Test**: Pasangkan telepon, tekan BATAL di dialog konfirmasi, lalu periksa bahwa perangkat tidak ada di daftar dasbor dan dasbor menolak permintaan memakai token itu.
+**Independent Test**: Pasangkan perangkat anak, tekan BATAL di dialog konfirmasi, lalu periksa bahwa perangkat tidak ada di daftar dashboard orang tua dan dashboard orang tua menolak permintaan memakai token itu.
 
 **Acceptance Scenarios**:
 
-1. **Given** pairing baru berhasil dalam 600 detik terakhir dan belum pernah menerima status, **When** telepon mengirim permintaan pembatalan dengan token dan release code yang cocok, **Then** dasbor menghapus pairing itu dan menjawab berhasil.
-2. **Given** pairing baru, **When** permintaan pembatalan dikirim tanpa release code atau dengan release code yang salah, **Then** dasbor menolak dan pairing tetap ada.
-3. **Given** pairing yang sudah lebih dari 600 detik, **When** permintaan pembatalan dikirim dengan kredensial yang benar, **Then** dasbor menolak dan pairing tetap ada.
+1. **Given** pairing baru berhasil dalam 600 detik terakhir dan belum pernah menerima status, **When** perangkat anak mengirim permintaan pembatalan dengan token dan release code yang cocok, **Then** dashboard orang tua menghapus pairing itu dan menjawab berhasil.
+2. **Given** pairing baru, **When** permintaan pembatalan dikirim tanpa release code atau dengan release code yang salah, **Then** dashboard orang tua menolak dan pairing tetap ada.
+3. **Given** pairing yang sudah lebih dari 600 detik, **When** permintaan pembatalan dikirim dengan kredensial yang benar, **Then** dashboard orang tua menolak dan pairing tetap ada.
 4. **Given** dua perangkat dipasangkan, **When** satu perangkat membatalkan dirinya sendiri, **Then** perangkat lain tidak berubah.
-5. **Given** pairing baru yang sudah menerima status dari telepon, **When** permintaan pembatalan dikirim, **Then** dasbor menolak karena pairing itu sudah berjalan normal.
-6. **Given** permintaan status pertama gagal disimpan, **When** telepon mencoba lagi pada tick berikutnya dan kali ini tersimpan, **Then** permintaan pembatalan berikutnya ditolak karena pairing sudah menerima status.
+5. **Given** pairing baru yang sudah menerima status dari perangkat anak, **When** permintaan pembatalan dikirim, **Then** dashboard orang tua menolak karena pairing itu sudah berjalan normal.
+6. **Given** permintaan status pertama gagal disimpan, **When** perangkat anak mencoba lagi pada tick berikutnya dan kali ini tersimpan, **Then** permintaan pembatalan berikutnya ditolak karena pairing sudah menerima status.
 
-### User Story 2 - Telepon dan dasbor versi lama tetap bekerja (Priority: P1)
+### User Story 2 - Telepon dan dashboard orang tua versi lama tetap bekerja (Priority: P1)
 
-Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus tetap bisa dipasangkan dan mengirim status.
+Tidak semua perangkat anak dan dashboard orang tua diperbarui bersamaan. Telepon versi lama harus tetap bisa dipasangkan dan mengirim status.
 
-**Why this priority**: Memutus telepon yang sudah terpasang akan membuat anak tidak terlindungi.
+**Why this priority**: Memutus perangkat anak yang sudah terpasang akan membuat anak tidak terlindungi.
 
-**Independent Test**: Telepon versi lama yang tidak tahu permintaan pembatalan tetap dipasangkan dan mengirim status ke dasbor baru.
+**Independent Test**: Telepon versi lama yang tidak tahu permintaan pembatalan tetap dipasangkan dan mengirim status ke dashboard orang tua baru.
 
 **Acceptance Scenarios**:
 
-1. **Given** telepon versi lama yang tidak tahu permintaan pembatalan, **When** pairing dibuat, **Then** pairing berjalan seperti sebelumnya.
-2. **Given** pairing yang disimpan sebelum fitur ini ada, **When** dasbor membaca datanya, **Then** pairing itu tetap terbaca dengan penanda status belum diset.
+1. **Given** perangkat anak versi lama yang tidak tahu permintaan pembatalan, **When** pairing dibuat, **Then** pairing berjalan seperti sebelumnya.
+2. **Given** pairing yang disimpan sebelum fitur ini ada, **When** dashboard orang tua membaca datanya, **Then** pairing itu tetap terbaca dengan penanda status belum diset.
 
 ### Edge Cases
 
-- Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual lewat tombol hapus pairing yang sudah ada di dasbor. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
-- BATAL ditekan setelah 600 detik sejak pairing: dasbor menolak (409), pairing tetap ada, dan telepon tidak menyimpan token. Pairing itu tinggal di dasbor dan dihapus manual lewat tombol hapus pairing yang sudah ada. Ini risiko residual yang dicatat di plan.md. Keputusan koordinator, 2026-12-29: risiko ini diterima (opsi A).
-- Pembatalan ditolak atau gagal: telepon tidak menampilkan "Pairing dibatalkan". Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dasbor (AMB-1, keputusan koordinator 2026-12-29). Teks persis: "Pembatalan belum berhasil. Pairing masih aktif. Coba lagi, atau lepas pairing lewat aplikasi orang tua yang memegangnya." (A-3). Teks dasbor untuk 401: "Pembatalan belum berhasil. Pairing tidak diubah." (M8-01).
-- Pembersihan aturan yatim saat dasbor dimuat (R9-01, R9-13): hanya dijalankan bila daftar pairing terbaca dan terurai, dan aturan per perangkat tidak rusak. Bila salah satunya rusak, pembersihan dilewati dan aturan tetap ada. Fungsi hapus bernama `remove_device_rules` di `sync.rs`, dipanggil dari `setup` di `lib.rs` setelah kedua state dimuat.
-- Telepon tanpa `releaseCode` (pasangan dasbor lama, R9-14): cancel tidak dipanggil ke jaringan. Telepon mencatat galat ke `LastErrorStore` dan menampilkan pesan AMB-1.
+- Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dashboard orang tua sampai orang tua menghapusnya manual lewat tombol hapus pairing yang sudah ada di dashboard orang tua. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
+- BATAL ditekan setelah 600 detik sejak pairing: dashboard orang tua menolak (409), pairing tetap ada, dan perangkat anak tidak menyimpan token. Pairing itu tinggal di dashboard orang tua dan dihapus manual lewat tombol hapus pairing yang sudah ada. Ini risiko residual yang dicatat di plan.md. Keputusan koordinator, 2026-12-29: risiko ini diterima (opsi A).
+- Pembatalan ditolak atau gagal: perangkat anak tidak menampilkan "Pairing dibatalkan". Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dashboard orang tua (AMB-1, keputusan koordinator 2026-12-29). Teks persis: "Pembatalan belum berhasil. Pairing masih aktif. Coba lagi, atau lepas pairing lewat aplikasi orang tua yang memegangnya." (A-3). Teks dashboard orang tua untuk 401: "Pembatalan belum berhasil. Pairing tidak diubah." (M8-01).
+- Pembersihan aturan yatim saat dashboard orang tua dimuat (R9-01, R9-13): hanya dijalankan bila daftar pairing terbaca dan terurai, dan aturan per perangkat tidak rusak. Bila salah satunya rusak, pembersihan dilewati dan aturan tetap ada. Fungsi hapus bernama `remove_device_rules` di `sync.rs`, dipanggil dari `setup` di `lib.rs` setelah kedua state dimuat.
+- Telepon tanpa `releaseCode` (pasangan dashboard orang tua lama, R9-14): cancel tidak dipanggil ke jaringan. Telepon mencatat galat ke `LastErrorStore` dan menampilkan pesan AMB-1.
 - Batas body pembatalan (R9-15): sama dengan `MAX_BODY` yang dipakai `/pair` dan `/status`.
-- Correlation ID pembatalan (A8-01, keputusan koordinator 2026-12-31): dibuat dasbor untuk setiap permintaan pembatalan sebagai 16 karakter hex huruf kecil acak. Dikembalikan di header respons `X-Correlation-Id` dan muncul di baris log sebagai `cid=<id>`. Tidak pernah diturunkan dari token atau kode pembatalan. Tidak mengubah protokol `/status` atau `/pair`. Nama tanpa rujukan kode lama, karena repo belum punya Correlation ID.
-- Di telepon, satu galat pembatalan menghasilkan tepat satu panggilan `Log.w` dan satu `LastErrorStore.record` (A8-03). Yang dihitung sebagai baris log adalah panggilan `Log.w` itu.
+- Correlation ID pembatalan (A8-01, keputusan koordinator 2026-12-31): dibuat dashboard orang tua untuk setiap permintaan pembatalan sebagai 16 karakter hex huruf kecil acak. Dikembalikan di header respons `X-Correlation-Id` dan muncul di baris log sebagai `cid=<id>`. Tidak pernah diturunkan dari token atau kode pembatalan. Tidak mengubah protokol `/status` atau `/pair`. Nama tanpa rujukan kode lama, karena repo belum punya Correlation ID.
+- Di perangkat anak, satu galat pembatalan menghasilkan tepat satu panggilan `Log.w` dan satu `LastErrorStore.record` (A8-03). Yang dihitung sebagai baris log adalah panggilan `Log.w` itu.
 - ID dokumen seperti C-*, H-*, M-*, L-*, A-*, dan AMB-* adalah label peninjauan. Label itu tidak dipakai di produk dan tidak perlu didefinisikan di kode (A8-01).
-- Teks dan nilai yang ditetapkan (A-1 sampai A-4): 409 dasbor menampilkan "Pairing ini sudah terlalu lama atau sudah menerima status. Lepas pairing lewat aplikasi orang tua yang memegangnya."; 500 `cancel_not_saved` menampilkan "Pembatalan belum tersimpan. Pairing masih ada. Coba lagi."; ID pembatalan adalah 16 karakter hex acak yang dibuat dasbor; batas body sama dengan pembaca body yang ada; timeout `doCancel` 5000 ms seperti `pair`; teks sukses di telepon tetap "Pairing dibatalkan."
-- Dialog ditutup paksa setelah pairing dibuat: pairing tetap ada di dasbor dan telepon tidak memanggil pembatalan. Risiko residual yang sama dengan BATAL setelah 600 detik (keputusan koordinator 2026-12-29, opsi A, M-5).
-- Pairing lama tanpa release code tidak bisa dibatalkan dari telepon. Penghapusannya juga lewat tombol hapus pairing di dasbor.
+- Teks dan nilai yang ditetapkan (A-1 sampai A-4): 409 dashboard orang tua menampilkan "Pairing ini sudah terlalu lama atau sudah menerima status. Lepas pairing lewat aplikasi orang tua yang memegangnya."; 500 `cancel_not_saved` menampilkan "Pembatalan belum tersimpan. Pairing masih ada. Coba lagi."; ID pembatalan adalah 16 karakter hex acak yang dibuat dashboard orang tua; batas body sama dengan pembaca body yang ada; timeout `doCancel` 5000 ms seperti `pair`; teks sukses di perangkat anak tetap "Pairing dibatalkan."
+- Dialog ditutup paksa setelah pairing dibuat: pairing tetap ada di dashboard orang tua dan perangkat anak tidak memanggil pembatalan. Risiko residual yang sama dengan BATAL setelah 600 detik (keputusan koordinator 2026-12-29, opsi A, M-5).
+- Pairing lama tanpa release code tidak bisa dibatalkan dari perangkat anak. Penghapusannya juga lewat tombol hapus pairing di dashboard orang tua.
 - Release code kosong (perangkat lama yang dipasangkan sebelum release code ada): pembatalan ditolak.
 - Permintaan pembatalan dikirim dua kali: permintaan kedua ditolak sebagai tidak sah dan tidak mengubah daftar.
-- Penyimpanan penanda status gagal saat permintaan status diterima: permintaan itu dijawab gagal, state lama utuh, dan telepon mencoba lagi.
+- Penyimpanan penanda status gagal saat permintaan status diterima: permintaan itu dijawab gagal, state lama utuh, dan perangkat anak mencoba lagi.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Dasbor MUST menyediakan permintaan pembatalan pairing yang menerima token dan release code di dalam body permintaan, bukan di alamat, agar rahasia tidak tercatat di log akses (Prinsip IV). Bentuk permintaan ada di kontrak.
-- **FR-002**: Dasbor MUST menghapus pairing hanya bila token dan release code cocok dengan pairing yang sama, release code tidak kosong, pairing dibuat tidak lebih dari 600 detik yang lalu, dan pairing itu belum pernah menerima status dari telepon. Jawaban untuk permintaan yang tidak memenuhi syarat sesuai kontrak.
+- **FR-002**: Dasbor MUST menghapus pairing hanya bila token dan release code cocok dengan pairing yang sama, release code tidak kosong, pairing dibuat tidak lebih dari 600 detik yang lalu, dan pairing itu belum pernah menerima status dari perangkat anak. Jawaban untuk permintaan yang tidak memenuhi syarat sesuai kontrak.
 - **FR-003**: Penanda "sudah menerima status" MUST disimpan bersama data pairing dan tahan restart. Penanda diset saat permintaan status pertama diterima dengan token pairing yang valid. Urutannya MUST: (1) cek token, (2) simpan data pairing dengan penanda ke disk sebelum state lain dari permintaan status itu diubah, (3) bila berhasil, ubah penanda dan state di memori, lalu jawab sukses. Bila penyimpanan gagal, penanda dan seluruh state lain (usage, lokasi, komunikasi, SOS, keyword alert, kunjungan domain, zona, audit) MUST tetap seperti semula, dan permintaan itu dijawab gagal sesuai kontrak. Dengan begitu tidak ada status yang dianggap diterima tanpa tersimpan.
-- **FR-004**: Dasbor MUST tidak mengubah perangkat lain saat satu pembatalan diproses. Urutan MUST: (1) cek token, release code, jendela waktu, dan penanda status (FR-002); (2) bila pairing punya izin orang tua (ParentGrant), tolak 409 dan jangan ubah apa pun (HI-01, opsi A); (3) catat audit aksi `cancel.requested` (permintaan diterima); bila gagal, jawab 500 `cancel_not_saved` dan pairing tetap utuh; (4) simpan daftar pairing tanpa token. Simpan ini adalah satu-satunya titik komit. Bila gagal, catat galat tanpa token, jawab 500, dan pairing tetap utuh; (5) setelah komit, catat audit aksi `cancel.ok`. Bila gagal, pembatalan tetap sah, galat masuk log dengan Correlation ID; (6) hapus aturan per perangkat untuk token itu dengan simpan terpisah. Bila gagal, pembatalan tetap sah, galat dicatat tanpa token, dan aturan yatim tidak berlaku karena token sudah tidak dikenal, lalu dibersihkan saat dasbor dimuat. Tidak ada pemulihan (rollback) daftar pairing. Setiap titik gagal MUST punya tes otomatis. Aturan yatim tidak pernah berlaku untuk token yang dibatalkan.
+- **FR-004**: Dasbor MUST tidak mengubah perangkat lain saat satu pembatalan diproses. Urutan MUST: (1) cek token, release code, jendela waktu, dan penanda status (FR-002); (2) bila pairing punya izin orang tua (ParentGrant), tolak 409 dan jangan ubah apa pun (HI-01, opsi A); (3) catat audit aksi `cancel.requested` (permintaan diterima); bila gagal, jawab 500 `cancel_not_saved` dan pairing tetap utuh; (4) simpan daftar pairing tanpa token. Simpan ini adalah satu-satunya titik komit. Bila gagal, catat galat tanpa token, jawab 500, dan pairing tetap utuh; (5) setelah komit, catat audit aksi `cancel.ok`. Bila gagal, pembatalan tetap sah, galat masuk log dengan Correlation ID; (6) hapus aturan per perangkat untuk token itu dengan simpan terpisah. Bila gagal, pembatalan tetap sah, galat dicatat tanpa token, dan aturan yatim tidak berlaku karena token sudah tidak dikenal, lalu dibersihkan saat dashboard orang tua dimuat. Tidak ada pemulihan (rollback) daftar pairing. Setiap titik gagal MUST punya tes otomatis. Aturan yatim tidak pernah berlaku untuk token yang dibatalkan.
 - **FR-005**: Telepon MUST memanggil pembatalan saat orang tua menekan BATAL setelah pairing berhasil, lewat koneksi yang dipin ke sertifikat pairing.
-- **FR-006**: Telepon yang menerima jawaban gagal untuk permintaan status (lihat FR-003) MUST mencoba lagi pada tick berikutnya, sesuai perilaku pengiriman status yang sudah ada. Pairing dan token di telepon tidak berubah. Penolakan pembatalan tidak bergantung pada telepon, karena penanda disimpan di dasbor (FR-003).
+- **FR-006**: Telepon yang menerima jawaban gagal untuk permintaan status (lihat FR-003) MUST mencoba lagi pada tick berikutnya, sesuai perilaku pengiriman status yang sudah ada. Pairing dan token di perangkat anak tidak berubah. Penolakan pembatalan tidak bergantung pada perangkat anak, karena penanda disimpan di dashboard orang tua (FR-003).
 - **FR-007**: Dasbor MUST menyimpan penanda status bersama data pairing yang sudah ada. Data lama tanpa penanda MUST tetap terbaca dengan penanda belum diset.
-- **FR-008**: Setiap permintaan pembatalan MUST menghasilkan tanda pengenal permintaan (Correlation ID) yang dibuat dasbor sendiri (telepon tidak mengirim ID), dikembalikan kepada pemanggil, dan dicatat di tepat satu baris log untuk permintaan itu.
+- **FR-008**: Setiap permintaan pembatalan MUST menghasilkan tanda pengenal permintaan (Correlation ID) yang dibuat dashboard orang tua sendiri (perangkat anak tidak mengirim ID), dikembalikan kepada pemanggil, dan dicatat di tepat satu baris log untuk permintaan itu.
 - **FR-009**: Galat MUST tidak ditelan diam-diam. Setiap jalur galat pembatalan MUST menghasilkan kode tetap (lihat kontrak) dan tepat satu baris log, dan tidak boleh berakhir pada blok kosong.
 - **FR-010**: Log MUST tidak memuat token, release code, PIN, atau data anak. Log hanya memuat tanda pengenal permintaan, nama peristiwa, dan kode hasil. Setiap permintaan pembatalan menghasilkan tepat satu baris log, termasuk saat penyimpanan gagal. Catatan audit hanya memuat aksi pembatalan (`cancel.requested`, `cancel.ok`) tanpa rahasia (FR-004), dan bukan pengganti baris log.
 
@@ -111,7 +111,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 ### Measurable Outcomes
 
-- **SC-001**: Pembatalan yang sah menghapus perangkat dari daftar dasbor dalam satu permintaan.
+- **SC-001**: Pembatalan yang sah menghapus perangkat dari daftar dashboard orang tua dalam satu permintaan.
 - **SC-002**: Semua permintaan pembatalan yang tidak sah (kredensial salah, pairing lama, pairing sudah berjalan, release code kosong) ditolak tanpa mengubah daftar.
 - **SC-003**: Telepon versi lama tetap berhasil dipasangkan dan mengirim status tanpa perubahan perilaku pada jalur sukses, diuji di kedua arah. Pada jalur penyimpanan gagal, perilaku mengikuti D-04 (A8-04).
 - **SC-004**: Setiap permintaan POST pembatalan (GET tidak termasuk, A-1) menghasilkan tepat satu baris log beriringan tanda pengenal permintaan, dan tidak ada baris log yang memuat token atau release code.
@@ -119,16 +119,16 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 ## Assumptions
 
-- Dasbor dan telepon berada di jaringan lokal yang sama selama pairing.
+- Dasbor dan perangkat anak berada di jaringan lokal yang sama selama pairing.
 - Telepon yang dipasangkan sebelum fitur ini dibuat tidak memiliki release code dan tidak bisa membatalkan pairing lewat permintaan ini.
 - Pemeriksaan "belum menerima status" memakai penanda yang disimpan di data pairing (FR-003), dan catatan status di memori diperiksa sebagai pengaman tambahan.
-- "Terpasang" di telepon berarti token pairing tersimpan di preferensi aplikasi. Di jalur BATAL, token belum disimpan (preferensi ditulis setelah persetujuan), sehingga keadaan "terpasang" tidak berubah oleh pembatalan, baik berhasil maupun gagal.
+- "Terpasang" di perangkat anak berarti token pairing tersimpan di preferensi aplikasi. Di jalur BATAL, token belum disimpan (preferensi ditulis setelah persetujuan), sehingga keadaan "terpasang" tidak berubah oleh pembatalan, baik berhasil maupun gagal.
 - Tiga rincian pembatalan (penanda pernah-melapor yang melarang pembatalan sendiri setelah HP pernah melapor, kode pembatalan di isi permintaan, dan simpan ke disk sebelum dianggap berhasil) disetujui Rezza lewat kartu keputusan, 2026-12-31 03:12:06Z, sebagai bagian dari persetujuan pembatalan pairing.
 - Jawaban sukses `/status` memuat versi protokol status `2` (keputusan Rezza 2026-12-31, "Tambah versi protokol", Prinsip X). Dasbor lama tanpa field ini dianggap versi 1.
-- Penyimpanan penanda yang gagal menjawab gagal untuk semua telepon, termasuk efek SMS SOS tertunda seperti dijelaskan di plan.md. Keputusan Rezza, 2026-12-29, opsi A.
+- Penyimpanan penanda yang gagal menjawab gagal untuk semua perangkat anak, termasuk efek SMS SOS tertunda seperti dijelaskan di plan.md. Keputusan Rezza, 2026-12-29, opsi A.
 - Permintaan yang ditolak sebelum diproses (bukan pembatalan, body terlalu besar, panjang tidak diketahui) berada di luar "permintaan pembatalan" dan tidak wajib punya tanda pengenal atau baris log.
 - Permintaan pembatalan baru disetujui maintainer Rezza (Prinsip XI, 2026-12-29), hanya untuk permintaan ini. Rencana rollback ada di plan.md.
-- "Tick berikutnya" berarti interval sinkronisasi yang sudah ada di telepon. Tidak ada batas percobaan ulang tambahan.
+- "Tick berikutnya" berarti interval sinkronisasi yang sudah ada di perangkat anak. Tidak ada batas percobaan ulang tambahan.
 - Uji di perangkat nyata sebagai bukti dunia nyata dilakukan terpisah dan tidak termasuk spec ini.
 - Fondasi tanda pengenal permintaan dan logging terstruktur untuk seluruh repo belum ada. Spec ini hanya menerapkannya pada alur pembatalan. Penerapan ke alur lain dicatat sebagai spec terpisah.
 - Alasan kegagalan sesi kamera dipisah ke spec 046.
@@ -137,11 +137,11 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Daftar pairing hilang, kosong, atau tidak terurai (AM-01): pembersihan aturan yatim dilewati, dan kejadian itu dicatat tanpa token.
 - Penambahan status protokol tidak memerlukan uji naik-versi berkas (AM-03): field penanda pernah-melapor baru bernilai default `false`, dan tes T004 memuat berkas lama tanpa field itu.
 - Kunci izin orang tua (K-3): ParentGrant aktif (`revoked_at_ms` kosong) dengan `parent_id` sama dengan `child_id` perangkat. Grant yang sudah dicabut tidak dihitung . Kode galat `parent_grant` (409).
-- Dasbor hanya berbahasa Indonesia untuk pesan pembatalan (D-02). Tidak ada varian Inggris di kamus teks dasbor (AM-05). Teks Android untuk `values-en` dan `values-ms-rMY` mengikuti pola `pair_cancelled` yang sudah ada.
+- Dasbor hanya berbahasa Indonesia untuk pesan pembatalan (D-02). Tidak ada varian Inggris di kamus teks dashboard orang tua (AM-05). Teks Android untuk `values-en` dan `values-ms-rMY` mengikuti pola `pair_cancelled` yang sudah ada.
 - Permintaan pembatalan dengan token atau code salah (401) memakai penghitung terpisah dari `/pair`, sehingga percobaan yang salah tidak bisa mengunci pairing baru (AM-06, saran koordinator).
 - Telepon tanpa `certPin` tidak mengirim pembatalan, mencatat galat ke `LastErrorStore`, dan menampilkan pesan AMB-1 (AM-07).
 - Jam mundur (`now` lebih kecil dari `paired_at`) dihitung dengan pengurangan jenuh, sehingga umur pairing nol (ME-01).
-- Gagal menyimpan penanda status di dasbor menghasilkan tepat satu baris log dan mengisi `last_error` dengan `status_not_saved` (ME-02).
+- Gagal menyimpan penanda status di dashboard orang tua menghasilkan tepat satu baris log dan mengisi `last_error` dengan `status_not_saved` (ME-02).
 - Bila `cancel.ok` gagal dicatat, hanya satu baris galat yang masuk log dan pembatalan tetap sah (K-5). Ini sesuai SC-004.
 - Dialog BATAL hanya dipakai untuk pairing anak. Pairing orang tua tidak menampilkan BATAL (AMB-06, asumsi yang perlu dicek di uji vivo).
 - Kode respons berbahasa Inggris diterima sebagai bentuk teknis (K-6). Pesan untuk orang tua tetap Indonesia.

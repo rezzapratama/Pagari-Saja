@@ -152,16 +152,17 @@ Tes Rust dan tes Kotlin (T021 sampai T026) berada di berkas berbeda dan boleh di
 - **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T006, T007, T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest assembleDebug` sendiri (F-13).
 - **PR-2 (pembatalan pairing dan pembersihan aturan):** T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c sampai T013h, T013j, T013k, T013l, T014 sampai T032, dan T028a (dipindah dari PR-1, ANL-02). Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
 
-## Urutan pengerjaan: Core, lalu Mobile, lalu Dashboard (instruksi proyek 2026-12-31 08:17 UTC)
+## Urutan pengerjaan: Core dulu, lalu Android dan dashboard paralel (instruksi proyek 2026-12-31 09:08 UTC)
 
-Urutan ini menggantikan urutan lama Core, Dashboard, Mobile. Repo harus selalu bisa di-build dan diuji setelah tiap potongan. ID tugas tidak berubah, hanya urutan eksekusinya.
+Istilah mengikuti `docs/GLOSSARY.md`. Repo harus selalu bisa di-build dan diuji setelah tiap potongan. ID tugas tidak berubah, hanya urutan eksekusinya.
 
 1. **Setup:** T001, T002, T003.
-2. **Core (`opg-core`):** T016a (tes merah `decide_cancel`), lalu bagian `opg-core` pada T017 (fungsi murni dan `CancelError`). Gerbang: `cargo test`, `cargo clippy -D warnings`, `cargo fmt --check` di `code/opg-core/`.
-3. **Mobile (Android):** T013g, T021 sampai T027, T027b, T023 sampai T026b. Tes memakai kontrak dan server tiruan (MockWebServer yang sudah ada di `PairingClientE2ETest`), tidak menunggu jawaban dasbor. Gerbang: `./gradlew testDebugUnitTest assembleDebug`.
-4. **Dashboard (Rust dan TypeScript):** T004 sampai T013l, T014 sampai T020, T028 sampai T028d, T027a, lalu adaptor `pairing.rs` pada T017. Gerbang: `cargo test --lib`, `cargo clippy`, `cargo fmt`, `npm test`.
+2. **Core (`opg-core`), dengan gerbangnya sendiri:** T016a (tes merah `decide_cancel`), lalu bagian `opg-core` pada T017 (fungsi murni dan `CancelError`). Gerbang: `cargo test`, `cargo clippy -D warnings`, `cargo fmt --check` di `code/opg-core/`. Potongan ini selesai dulu sebelum dua jalur berikutnya dimulai.
+3. **Paralel setelah Core, dua jalur:**
+   - **Android:** T013g, T021 sampai T027, T027b, T023 sampai T026b. Tes memakai kontrak dan server tiruan (MockWebServer yang sudah ada di `PairingClientE2ETest`). Gerbang: `./gradlew testDebugUnitTest assembleDebug`.
+   - **Dashboard (Rust dan TypeScript):** sisa T004 sampai T028d, T027a, dan adaptor `pairing.rs` pada T017. Gerbang: `cargo test --lib`, `cargo clippy`, `cargo fmt`, `npm test`.
 
 Catatan ketergantungan:
-- Tidak ada tugas yang tidak bisa dibalik. Tugas Android yang bergantung pada kode dasbor (misalnya T028a, uji alur penuh) ditaruh di Dashboard, karena ia menguji kedua sisi sekaligus.
-- PR-1 (`/status`) dan PR-2 (pembatalan) tetap sesuai pembagian di atas. Urutan Core, Mobile, Dashboard berlaku di dalam tiap PR: Core dulu bila ada, lalu Mobile, lalu Dashboard.
+- Tidak ada tugas yang tidak bisa dibalik. T028a, yang menguji alur penuh dashboard dan perangkat anak, ditaruh di jalur dashboard karena ia menguji kedua sisi sekaligus.
+- PR-1 (`/status`) dan PR-2 (pembatalan) tetap sesuai pembagian di atas. Di dalam tiap PR, Core dulu bila ada, lalu Android dan dashboard paralel.
 - Pertanyaan Prinsip IX dan X masih menunggu jawaban Rezza. Urutan ini tidak mengubah keputusan itu.
