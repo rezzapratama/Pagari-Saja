@@ -48,7 +48,18 @@ func TestStartDisablesLogUploadBeforeUp(t *testing.T) {
 	}
 	disableAt, upAt := -1, -1
 	for i, stmt := range body.List {
+		// Only synchronous setup counts: defer, go, and uninvoked function
+		// literals run at another time, so a match inside them is not setup.
+		if _, ok := stmt.(*ast.DeferStmt); ok {
+			continue
+		}
+		if _, ok := stmt.(*ast.GoStmt); ok {
+			continue
+		}
 		ast.Inspect(stmt, func(n ast.Node) bool {
+			if _, ok := n.(*ast.FuncLit); ok {
+				return false
+			}
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
 				return true
