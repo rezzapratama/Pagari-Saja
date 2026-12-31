@@ -37,6 +37,7 @@ A parental control application functionally comparable to AirDroid Parental Cont
 
 - The coordinator (the agent leading the project) decides technical matters, records the assumption, and decides each merge.
 - The maintainer (Rezza, the repository owner) decides: constitution changes and gate exceptions, new architecture, new features, product goals, and irreversible steps other than merge.
+- When a new or additional feature or function would complete or fix something, propose it in plain language (problem, benefit, risk, options). Write no spec or code for it until the maintainer decides.
 
 ## Review and merge
 
