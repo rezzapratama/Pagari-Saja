@@ -67,7 +67,8 @@ Usulan (belum disetujui): tes unit yang membaca daftar layar pengaturan dan mema
 
 ## Keputusan yang dibawa ke Rezza
 
-Bentuk panduan di layar (format: penjelasan inti, rekomendasi utama, perbandingan tiga opsi). Dikirim sebagai kartu keputusan setelah spec ini dipush.
+- **Dipilih (2026-12-31, kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK34gHkFDuKQLJR84uUu7bzt)**: Opsi A, ikon ? di tiap pengaturan. Membuka lembar singkat berisi fungsi, kapan dipakai, langkah, dan dampak di HP anak. Pusat Bantuan dipakai sebagai daftar pintu masuk (opsi B sebagai pelengkap). Opsi C (tur) ditolak.
+- Lingkup pilihan ini hanya bentuk panduan di layar. Penambahan fitur atau perubahan arsitektur tetap perlu persetujuan terpisah.
 
 ## Di luar scope
 
