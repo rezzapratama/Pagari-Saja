@@ -191,6 +191,21 @@
 - [ ] T057 Uji pindah jaringan di vivo sungguhan dan pulihkan lewat Tailscale; izin Rezza wajib sebelum aplikasi dibuka dan ditutup berulang (SC-002, US3)
 - [ ] T073 Diagnosis TCP antar-perangkat di jaringan vivo. Pemilik: Rezza. Hasil dicatat di `local/research` sebelum T056 dimulai (SC-005)
 
+## Urutan per potongan (Core -> Mobile -> Dashboard, sejak 2026-12-31 08:17 UTC)
+
+Urutan ini menggantikan Core -> Dashboard -> Mobile. Aplikasi orang tua di Android didahulukan daripada dasbor desktop. Setiap potongan harus selesai dengan build dan tes hijau sebelum potongan berikutnya dimulai.
+
+1. **Potongan 1, Core (`opg-core`, `opg-net`)**: T001 sampai T006, T065, T067, T005, T008 sampai T013, T016 sampai T026, T035 sampai T043, T058, T075, T077, T020, T021, T031, T034, T044, T045, T046 sampai T050, T051 sampai T053. Build: `cargo test` dan `clippy` hijau.
+2. **Potongan 2, Mobile Android**: T076 (sebelum T015), T010, T011, T014, T014b, T015, T022, T027, T028, T059, T060 (bagian Android), T071, T074, T041, T081 (BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau. T076 harus gagal sebelum T015.
+3. **Potongan 3, Dashboard desktop (Tauri dan `main.ts`)**: T007 (ditunda sampai PR 162 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
+4. **Potongan 4, Uji fisik**: T056, T057, T073. Ini tidak bisa dibalik; lihat catatan di bawah.
+
+**Tugas yang tidak bisa dibalik atau butuh izin**
+- T057 (uji pindah jaringan di vivo dan pulih lewat Tailscale): butuh izin Rezza. Mengubah tailnet tidak bisa dibatalkan dari repo.
+- T073 (diagnosis TCP di jaringan vivo): pemilik Rezza. Tidak ada perubahan kode.
+- T015 (hapus logika `RemoteSupervisor`): bisa dibalik dengan revert, tetapi hanya setelah T076 merah dan T014 hijau. Tanpa itu, paritas tidak bisa dibuktikan.
+- T061 dan T062 (tulis `remote.json`): mengubah berkas di dasbor. Tes atomik sudah ada sebelum implementasi.
+
 ## Dependencies & Execution Order
 
 - Setup (T001 sampai T003) lalu Foundational (T004 sampai T006) harus selesai dulu. T007 ditunda dan tidak masuk hitungan fase. ID T070 tidak dipakai.
