@@ -44,9 +44,9 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
 - [ ] T013b [US1] [FR-004] Tes merah `orphan_device_rules_are_removed_on_load` di `sync.rs`: saat dasbor dimuat, aturan per perangkat yang tokennya tidak ada di daftar pairing dihapus (FR-004, H8-01). Tambahkan tes merah `orphan_rules_kept_when_pairing_file_unreadable` (R9-01). Fungsi `remove_device_rules` di `sync.rs`, dipanggil dari `setup` di `lib.rs` setelah kedua state dimuat (R9-13). Lalu implementasi
 - [ ] T013c [US1] [FR-004] Tes merah `cancel_refuses_pairing_with_parent_grant_with_409` di `pairing.rs`: pairing yang punya ParentGrant ditolak 409 tanpa mengubah pairing, grant, atau aturan. Pesan 409 berbahasa Indonesia menyebut pelepasan dari dasbor (HI-01, opsi A koordinator).
-- [ ] T013d [US1] [FR-004] Tes merah `failed_pairing_save_leaves_state_intact` di `pairing.rs`: bila langkah 3 gagal, daftar pairing, aturan, dan audit tidak berubah, dan jawaban 500 `cancel_not_saved` (HI-02).
-- [ ] T013e [US1] [FR-004] Tes merah `failed_audit_restores_pairing_and_answers_500` di `pairing.rs`: bila audit gagal, daftar pairing dikembalikan ke keadaan semula dan jawaban 500. Termasuk kasus rollback ikut gagal: pairing terhapus, galat dicatat tanpa token, jawaban 500, dan titik ini tercatat sebagai satu-satunya titik tidak atomik (HI-03 dan HI-02).
-- [ ] T013f [US1] [FR-004] Tes merah `failed_rule_removal_after_commit_is_inert` di `sync.rs`: bila langkah 5 gagal, jawaban tetap sukses, aturan yatim tidak dipakai untuk token itu, dan dibersihkan saat dasbor dimuat (HI-02).
+- [ ] T013d [US1] [FR-004] Tes merah `failed_pairing_save_leaves_state_intact` di `pairing.rs`: bila simpan daftar pairing (komit) gagal, daftar pairing, aturan, dan audit `cancel.ok` tidak berubah, dan jawaban 500 `cancel_not_saved` (keputusan koordinator 2026-12-31).
+- [ ] T013e [US1] [FR-004] Tes merah `failed_requested_audit_answers_500_before_commit` di `pairing.rs`: bila audit `cancel.requested` gagal, pairing tidak berubah dan jawaban 500. Tes `failed_ok_audit_after_commit_still_succeeds`: bila audit `cancel.ok` gagal, pembatalan tetap sah dan galat masuk log dengan Correlation ID. Tidak ada tes rollback karena rollback dihapus (HI-03, keputusan koordinator).
+- [ ] T013f [US1] [FR-004] Tes merah `failed_rule_removal_after_commit_is_inert` di `sync.rs`: bila penghapusan aturan gagal setelah komit, jawaban tetap sukses, aturan yatim tidak dipakai untuk token itu, dan dibersihkan saat dasbor dimuat (HI-02).
 - [ ] T013g [US1] [FR-005] Tes merah `phone_without_cert_pin_sends_no_cancel` di `CancelPairingTest.kt`: tanpa `certPin`, tidak ada permintaan jaringan, `LastErrorStore` terisi, dan pesan AMB-1 (AM-07).
 - [ ] T013h [US1] [FR-003] Tes merah `wrong_credentials_increment_shared_failure_counter` di `pairing.rs`: 401 pembatalan menambah penghitung gagal yang sama dengan `/pair` (AM-06).
 - [ ] T013i [US1] [FR-010] Tes merah `status_save_failure_logs_once_and_sets_last_error` di `pairing.rs` atau `sync.rs`: gagal menyimpan penanda menghasilkan tepat satu baris log dan `last_error` = `status_not_saved` (ME-02).
@@ -142,3 +142,9 @@ Tes Rust dan tes Kotlin (T021 sampai T026) berada di berkas berbeda dan boleh di
 
 - **MVP**: Phase 3 (US1). Pembatalan adalah risiko keamanan tertinggi.
 - **Berikutnya**: alasan kamera di spec 046 (terpisah, setelah 045 merge).
+
+
+## Pembagian PR (ME-04, keputusan koordinator 2026-12-31)
+
+- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T006, T007, T008, T012a, T012b, T013i, T028a, T028b, T028c, T028d. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest` sendiri.
+- **PR-2 (pembatalan pairing dan pembersihan aturan):** sisa tugas, termasuk T009a, T013 sampai T013k, T014 sampai T032. Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
