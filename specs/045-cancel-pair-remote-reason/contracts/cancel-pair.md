@@ -26,7 +26,7 @@
 3. Penyimpanan (500 `cancel_not_saved`): daftar tidak diubah, karena penyimpanan adalah satu-satunya komit dan tidak ada rollback.
 4. Audit `cancel.ok` dan penghapusan aturan terjadi setelah komit. Gagal di sana tidak mengubah jawaban 200.
 
-Hanya langkah pertama yang lolos yang mengubah daftar. Langkah 1 dan 2 tidak mengubah apa pun.
+Daftar pairing hanya diubah pada langkah 3 (komit). Langkah 2c hanya menulis audit percobaan dan tidak mengubah daftar. Langkah 1 dan 2 tidak mengubah apa pun.
 
 Di luar kontrak ini: GET, body terlalu besar (413), dan panjang tidak diketahui (411) yang dijawab sebelum routing. Jawaban itu tidak punya Correlation ID dan tidak dicatat.
 
@@ -39,6 +39,7 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | 200 | `cancelled` | pairing dihapus |
 | 401 | `unauthorized` | kredensial tidak cocok, release code kosong, atau pairing tidak ditemukan (termasuk pembatalan kedua) |
 | 409 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status |
+| sama dengan `/pair` | `locked_try_later` | terkunci sementara oleh penghitung gagal (5 kegagalan per sumber, 60 detik), pairing tidak berubah |
 | 409 | `parent_grant` | pairing punya izin orang tua aktif; dilepas lewat aplikasi orang tua yang memegangnya |
 | 500 | `cancel_not_saved` | penyimpanan gagal, daftar tidak diubah |
 
@@ -46,7 +47,7 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 
 | Status | Body | Arti |
 |--------|------|------|
-| 200 | sama seperti sebelumnya | status diterima dan penanda tersimpan |
+| 200 | sama seperti sebelumnya, ditambah field `"status_protocol": 2` | status diterima dan penanda tersimpan |
 | 500 | `status_not_saved` | penanda tidak tersimpan. Memori tidak berubah. Perangkat anak mencoba lagi pada tick berikutnya (`pushStatus`) |
 
 ## Kontrak galat seragam
