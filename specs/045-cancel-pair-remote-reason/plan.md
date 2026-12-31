@@ -24,7 +24,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 
 | Prinsip | Status | Catatan |
 |---------|--------|---------|
-| I. Inti Bersama, Shim Tipis | Lulus | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan bisnis di Kotlin. |
+| I. Inti Bersama, Shim Tipis | Lulus dengan catatan (lihat Complexity Tracking, H8-02) | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan bisnis di Kotlin. |
 | II. Tanpa Server Developer | Lulus | Semua lewat LAN. Tidak ada layanan baru. |
 | III. Local-First | Lulus | Tidak ada data baru yang keluar dari perangkat. |
 | IV. Enkripsi End-to-End | Lulus untuk 045, dengan catatan | Pembatalan lewat TLS yang dipin ke sertifikat pairing. Token dan release code di body, bukan di alamat. Pelanggaran lama `/rules` dan `/release` (token di alamat) sudah ada sebelum 045, tidak ditambah 045, dan tidak disetujui sebagai pengecualian. Perbaikannya dibereskan bersama protokol baru model C di spec 047. Rezza, 2026-12-29 18:23:58Z: "ini dibereskan bersama protokol baru model C" (keputusan 3, diteruskan koordinator). Lihat Catatan Risiko Residual. |
@@ -146,6 +146,7 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 ## Complexity Tracking
 
 | Prinsip X: `/status` menjawab 500 `status_not_saved` saat penanda gagal disimpan (D-04, non-aditif untuk semua telepon) | Perilaku disetujui Rezza, 2026-12-29, opsi A. Versi protokol status `2` ditambahkan sesuai Prinsip X (kartu 2026-12-31, "Tambah versi protokol"). Rollback di bagian Rencana rollback. |
+| Prinsip I: logika pembatalan ada di `pairing.rs` desktop, mengikuti pola `handle_pair` dan `handle_release` yang sudah ada, belum di `opg-core` (H8-02, keputusan koordinator 2026-12-31) | Alasan: pemindahan ke `opg-core` adalah perubahan batas arsitektur, butuh persetujuan Rezza dan spec sendiri (Prinsip XI). Alternatif ditolak: B pindah ke `opg-core` dalam 045 (perubahan batas tanpa persetujuan); C menunda 045 sampai logika `handle_pair` ikut pindah. Utang: peran orang tua di Android membutuhkan aturan pembatalan yang sama, jadi logika ini perlu pindah ke `opg-core` sebelum atau bersama pekerjaan itu. Status: menunggu persetujuan maintainer sebelum merge. Ditanyakan ke Rezza bersama merge PR 045 dan `/rules` serta `/release`. |
 | Prinsip IV: `/rules` dan `/release` menaruh token atau code di alamat (sudah ada sebelum 045, tidak ditambah 045, tidak disetujui sebagai pengecualian; perbaikan diusulkan di spec 047, keputusan koordinator 2026-12-29) | Bukan pengecualian. Dicatat sebagai utang lama. |
 | Prinsip XI: permintaan pembatalan baru pada server pairing TLS dasbor (H-03) | Disetujui maintainer Rezza, 2026-12-29 ("Pembatalan pairing: Ya boleh"), cakupan hanya permintaan ini. Model transport dan permukaan FFI tidak berubah. | Tanpa permintaan baru (ditolak: telepon tidak bisa membatalkan pairing). Rahasia di alamat (ditolak: Prinsip IV). |
 

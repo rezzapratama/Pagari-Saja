@@ -59,6 +59,9 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual lewat tombol hapus pairing yang sudah ada di dasbor. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
 - BATAL ditekan setelah 600 detik sejak pairing: dasbor menolak (409), pairing tetap ada, dan telepon tidak menyimpan token. Pairing itu tinggal di dasbor dan dihapus manual lewat tombol hapus pairing yang sudah ada. Ini risiko residual yang dicatat di plan.md. Keputusan koordinator, 2026-12-29: risiko ini diterima (opsi A).
 - Pembatalan ditolak atau gagal: telepon tidak menampilkan "Pairing dibatalkan". Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dasbor (AMB-1, keputusan koordinator 2026-12-29). Teks persis: "Pembatalan belum berhasil. Pairing masih ada di dasbor. Hapus dari dasbor." (A-3). Teks dasbor untuk 401: "Pembatalan belum berhasil. Pairing tidak diubah." (M8-01).
+- Correlation ID pembatalan (A8-01, keputusan koordinator 2026-12-31): dibuat dasbor untuk setiap permintaan pembatalan sebagai 16 karakter hex huruf kecil acak. Dikembalikan di header respons `X-Correlation-Id` dan muncul di baris log sebagai `cid=<id>`. Tidak pernah diturunkan dari token atau kode pembatalan. Tidak mengubah protokol `/status` atau `/pair`. Nama tanpa rujukan kode lama, karena repo belum punya Correlation ID.
+- Di telepon, satu galat pembatalan menghasilkan tepat satu panggilan `Log.w` dan satu `LastErrorStore.record` (A8-03). Yang dihitung sebagai baris log adalah panggilan `Log.w` itu.
+- ID dokumen seperti C-*, H-*, M-*, L-*, A-*, dan AMB-* adalah label peninjauan. Label itu tidak dipakai di produk dan tidak perlu didefinisikan di kode (A8-01).
 - Teks dan nilai yang ditetapkan (A-1 sampai A-4): 409 dasbor menampilkan "Pairing ini sudah terlalu lama atau sudah menerima status. Hapus dari dasbor."; 500 `cancel_not_saved` menampilkan "Pembatalan belum tersimpan. Pairing masih ada. Coba lagi."; ID pembatalan adalah 16 karakter hex acak yang dibuat dasbor; batas body sama dengan pembaca body yang ada; timeout `doCancel` 5000 ms seperti `pair`; teks sukses di telepon tetap "Pairing dibatalkan."
 - Dialog ditutup paksa setelah pairing dibuat: pairing tetap ada di dasbor dan telepon tidak memanggil pembatalan. Risiko residual yang sama dengan BATAL setelah 600 detik (keputusan koordinator 2026-12-29, opsi A, M-5).
 - Pairing lama tanpa release code tidak bisa dibatalkan dari telepon. Penghapusannya juga lewat tombol hapus pairing di dasbor.
@@ -91,7 +94,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 - **SC-001**: Pembatalan yang sah menghapus perangkat dari daftar dasbor dalam satu permintaan.
 - **SC-002**: Semua permintaan pembatalan yang tidak sah (kredensial salah, pairing lama, pairing sudah berjalan, release code kosong) ditolak tanpa mengubah daftar.
-- **SC-003**: Telepon versi lama tetap berhasil dipasangkan dan mengirim status tanpa perubahan perilaku, diuji di kedua arah.
+- **SC-003**: Telepon versi lama tetap berhasil dipasangkan dan mengirim status tanpa perubahan perilaku pada jalur sukses, diuji di kedua arah. Pada jalur penyimpanan gagal, perilaku mengikuti D-04 (A8-04).
 - **SC-004**: Setiap permintaan POST pembatalan (GET tidak termasuk, A-1) menghasilkan tepat satu baris log beriringan tanda pengenal permintaan, dan tidak ada baris log yang memuat token atau release code.
 - **SC-005**: Setiap permintaan status yang gagal disimpan dijawab gagal dan tidak mengubah penanda di memori.
 
