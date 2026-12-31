@@ -42,7 +42,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T012a [US1] [FR-010] Tes merah `a_failed_save_writes_exactly_one_log_line` di `pairing.rs`: saat simpan gagal, tepat satu baris log tercatat dan tidak ada baris cetak kedua dari fungsi simpan (H-B). Merah karena varian `save_json_quiet` belum ada
 - [ ] T012b [US1] [FR-010] Implementasi `save_json_quiet` (`pub(crate)`, tanpa `eprintln!`, mengembalikan galat) di `code/desktop-dashboard/src-tauri/src/persist.rs`, dipakai jalur pembatalan dan jalur status. Lalu T012a hijau (C-01)
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
-- [ ] T013a [US1] [FR-004] Tes merah `cancel_removes_device_rules_in_the_same_save` di `pairing.rs` (dan `sync.rs` untuk `device_rules`): pembatalan yang berhasil menghapus aturan per perangkat untuk token itu; bila simpan gagal, pairing dan aturan tidak berubah; log perangkat tidak dihapus (M-3, keputusan koordinator 2026-12-31). Lalu implementasi di `pairing.rs` dan `sync.rs`
+- [ ] T013a [US1] [FR-004] Tes merah di `pairing.rs` dan `sync.rs` (C-2, keputusan koordinator 2026-12-31): (a) `cancel_removes_device_rules_after_pairing_save`: pembatalan yang berhasil menghapus aturan per perangkat untuk token itu setelah pairing tersimpan; (b) `failed_rule_removal_keeps_cancel_and_logs_without_token`: bila penghapusan aturan gagal, pembatalan tetap berhasil dan tepat satu baris log tanpa token; (c) `orphan_rules_never_apply_to_cancelled_token`: aturan yatim tidak berlaku untuk token yang sudah dibatalkan; log perangkat tidak dihapus. Lalu implementasi di `pairing.rs` dan `sync.rs`
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima. GET menjawab 404 tanpa tanda pengenal dan tanpa baris log (A-01)
 - [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
@@ -70,7 +70,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T026a [US1] [FR-005] Tes merah lalu implementasi `ConsentChoice` (`NEGATIVE_BUTTON`, `DISMISSED`) dan `askParentConsent` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` (sekitar baris 448 sampai 460): tombol negatif memberi `NEGATIVE_BUTTON`, jalur `isFinishing` memberi `DISMISSED`, dan `onChoice(false)` diganti (H-4)
 - [ ] T026b [US1] [FR-005] Tes merah lalu implementasi string galat Indonesia di `code/android-agent/app/src/main/res/values/strings.xml`: pesan gagal baru untuk pembatalan, `pair_cancelled` tetap untuk sukses. Juga di `values-en/strings.xml` dan `values-ms-rMY/strings.xml` (M-4). Pesan persis: "Pembatalan belum berhasil. Pairing masih ada di dasbor. Hapus dari dasbor." (H-4, AMB-1, A-3)
 - [ ] T027 [US1] [FR-006] Verifikasi `pushStatus` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: non-2xx dilempar dan dicoba ulang di tick berikutnya. Hasilnya dicatat di `.specify/bugs/` (lokal). Bila tidak sesuai, tulis tes merah dulu, lalu perbaiki
-- [ ] T027a [US1] [FR-010] Pesan Indonesia di panel pairing dasbor untuk kegagalan pembatalan, sesuai D-02 (opsi 2): 409 dan 500 `cancel_not_saved` menampilkan pesan spesifik, 401 menampilkan pesan umum tanpa alasan (AMB-2). Berkas sasaran: `code/desktop-dashboard/src/main.ts` dan `code/desktop-dashboard/src/dom-i18n.ts` (panel pairing), serta `DESIGN.md` di root. Kerjakan dengan skill impeccable, cocokkan dengan DESIGN.md, dan perbarui DESIGN.md di PR yang sama (HIGH-1, AGENTS.md)
+- [ ] T027a [US1] [FR-010] Tes merah pemetaan teks per kode (401, 409, 500) di panel pairing dasbor, pola tes frontend yang ada (M-3). Pesan Indonesia di panel pairing dasbor untuk kegagalan pembatalan, sesuai D-02 (opsi 2): 409 dan 500 `cancel_not_saved` menampilkan pesan spesifik, 401 menampilkan pesan umum tanpa alasan (AMB-2). Berkas sasaran: `code/desktop-dashboard/src/main.ts` dan `code/desktop-dashboard/src/dom-i18n.ts` (panel pairing), serta `DESIGN.md` di root. Kerjakan dengan skill impeccable, cocokkan dengan DESIGN.md, dan perbarui DESIGN.md di PR yang sama (HIGH-1, AGENTS.md)
 
 ### Kompatibilitas pairing lama (FR-007, SC-003)
 
@@ -105,16 +105,16 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 | FR-001 | T014, T017 |
 | FR-002 | T009, T010, T011, T012, T015, T017 |
 | FR-003 | T006, T007, T008 |
-| FR-004 | T013, T016, T017 |
-| FR-005 | T021, T022, T025, T026 |
-| FR-006 | T027 |
+| FR-004 | T013, T013a, T016, T017 |
+| FR-005 | T021, T022, T025, T025b, T025c, T026, T026a, T026b |
+| FR-006 | T027, T028a |
 | FR-007 | T005, T008, T028 |
 | FR-008 | T018, T020 |
 | FR-009 | T023, T024 |
-| FR-010 | T019, T020 |
+| FR-010 | T012a, T012b, T019, T020, T026b, T027a |
 | SC-001 | T017, T029 |
 | SC-002 | T009, T010, T011, T015, T029 |
-| SC-003 | T004, T028, T031 |
+| SC-003 | T004, T028, T028b, T031 |
 | SC-004 | T017 (satu baris log per permintaan, dijamin tipe), T018 |
 | SC-005 | T007, T008 |
 
