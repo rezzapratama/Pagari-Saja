@@ -191,13 +191,13 @@
 - [ ] T057 Uji pindah jaringan di vivo sungguhan dan pulihkan lewat Tailscale; izin Rezza wajib sebelum aplikasi dibuka dan ditutup berulang (SC-002, US3)
 - [ ] T073 Diagnosis TCP antar-perangkat di jaringan vivo. Pemilik: Rezza. Hasil dicatat di `local/research` sebelum T056 dimulai (SC-005)
 
-## Urutan per potongan (Core -> Mobile -> Dashboard, sejak 2026-12-31 08:17 UTC)
+## Urutan per potongan (Core dulu, lalu Android dan dashboard orang tua paralel, sejak 2026-12-31 09:08 UTC)
 
-Urutan ini menggantikan Core -> Dashboard -> Mobile. Aplikasi orang tua di Android didahulukan daripada dasbor desktop. Setiap potongan harus selesai dengan build dan tes hijau sebelum potongan berikutnya dimulai.
+Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-net` hijau sebelum potongan lain dimulai. Potongan 2 (Android) dan potongan 3 (dashboard orang tua) boleh dikerjakan paralel setelah gerbang Core lulus. iOS tidak dikerjakan, kecuali diminta secara eksplisit. Istilah mengikuti `docs/GLOSSARY.md`: "dashboard orang tua", "kode pairing", "pemulihan".
 
 1. **Potongan 1, Core (`opg-core`, `opg-net`)**: T001 sampai T006, T065, T067, T005, T008 sampai T013, T016 sampai T026, T035 sampai T043, T058, T075, T077, T020, T021, T031, T034, T044, T045, T046 sampai T050, T051 sampai T053. Build: `cargo test` dan `clippy` hijau.
-2. **Potongan 2, Mobile Android**: T076 (sebelum T015), T010, T011, T014, T014b, T015, T022, T027, T028, T059, T060 (bagian Android), T071, T074, T041, T081 (BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau. T076 harus gagal sebelum T015.
-3. **Potongan 3, Dashboard desktop (Tauri dan `main.ts`)**: T007 (ditunda sampai PR 162 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
+2. **Potongan 2, Android, paralel dengan potongan 3**: T076 (sebelum T015), T010, T011, T014, T014b, T015, T022, T027, T028, T059, T060 (bagian Android), T071, T074, T041, T081 (BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau. T076 harus gagal sebelum T015.
+3. **Potongan 3, Dashboard orang tua (Tauri dan `main.ts`), paralel dengan potongan 2**: T007 (ditunda sampai PR 162 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
 4. **Potongan 4, Uji fisik**: T056, T057, T073. Ini tidak bisa dibalik; lihat catatan di bawah.
 
 **Tugas yang tidak bisa dibalik atau butuh izin**
