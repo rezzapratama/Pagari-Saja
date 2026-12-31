@@ -10,7 +10,7 @@
 
 ## Ringkasan Lingkup
 
-Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Satu-satunya tampilan baru di spec ini adalah baris peringatan FR-013 di daftar status per perangkat yang sudah ada.
+Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya dua: baris peringatan FR-013 dan tombol konfirmasi hapus jalur remote lama (FR-007) di daftar status per perangkat yang sudah ada.
 
 Sebagian pemilihan jalur sudah ada di perangkat Android. Yang baru di spec ini: pemantauan perubahan jaringan, pemilihan jalur di sisi backend, dan perlindungan agar pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi.
 
@@ -131,7 +131,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - **FR-004**: Sistem MUST mengenali dasbor dari ID dan sidik sertifikat, bukan dari alamat IP.
 - **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah.
-- **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa.
+- **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa, dan dasbor MUST menampilkan tanda itu di daftar status perangkat.
 - **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor.
 - **FR-008**: Setiap pemilihan dan pergantian jalur MUST dicatat dengan Correlation ID dan alasan hasilnya, tanpa token, kode pairing, atau data anak di log.
 - **FR-009**: Perubahan MUST bersifat aditif terhadap protokol. QR dan respons pairing dari versi sebelumnya MUST tetap diterima.
@@ -139,6 +139,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
 - **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tetap membiarkan jalur lokal berjalan. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
 - **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut) dengan alasan `key_rejected`, bukan `no_tailscale`, dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
+- **FR-014**: Pergantian jalur antara LAN dan Tailscale MUST berjarak minimal 10 detik dari pilihan sebelumnya, kecuali karena kegagalan dan coba ulang (lihat `contracts/path-events.md` bagian 3, R7).
 
 ### Key Entities *(include if feature involves data)*
 
@@ -157,6 +158,9 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan 10 dari 10 percobaan pemindaian berhasil.
 
 ## Assumptions
+
+- Kode alasan jalur dan teks tetapnya didefinisikan di `contracts/path-events.md` bagian 5 dan 5a. Keadaan `tailnet_state` ada di bagian 1.
+- Istilah: "jalur remote" dan "Tailscale" merujuk ke jalur yang sama. `remote.json` dan `remote_host` adalah nama teknis yang tetap.
 
 - Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini menunggu persetujuan Rezza (lihat plan, Complexity Tracking).
 

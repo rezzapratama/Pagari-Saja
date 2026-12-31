@@ -82,7 +82,7 @@ specs/036-jalur-koneksi-cerdas/
 ```text
 code/opg-net/src/
 ├── mdns.rs              # penemuan lokal (sudah ada); identitas dari ID dan sidik (US5)
-├── tcp.rs               # koneksi (sudah ada); batas waktu 3 detik
+├── tcp.rs               # koneksi (sudah ada); batas waktu 3 detik hanya untuk loopback uji. Socket LAN produksi ada di Android (lihat pembagian peran di contracts)
 ├── discovery.rs         # isi TXT (sudah ada)
 └── lib.rs               # daftar modul (tambah path)
 

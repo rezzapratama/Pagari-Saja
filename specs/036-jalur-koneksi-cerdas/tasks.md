@@ -88,8 +88,8 @@
 - [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-core/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih, alasan `key_rejected` (bukan `no_tailscale`) dicatat, dan `remote_host` serta `remote_authkey` tetap ada (FR-013, FR-012, E1)
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
 - [ ] T063 [US2] Refaktor tanpa perubahan perilaku: pindahkan pembentuk bagian status dari `code/desktop-dashboard/src/main.ts` ke `code/desktop-dashboard/src/status-parts.ts`. Uji status yang sudah ada tetap hijau. Konstitusi Prinsip VIII: refaktor dipisah dari perubahan perilaku.
-- [ ] T060 [US2] Laporkan penolakan kunci dari Android (`SyncClient.kt`, `strings.xml`) lewat `path_reason` (contracts bagian 6) dan tampilkan teks tetap bagian 5a sebagai baris peringatan di daftar status per perangkat yang sudah ada di `code/desktop-dashboard/src/main.ts`, hingga T059 dan T064 hijau (tanpa layar baru)
 - [ ] T064 [US2] Tes merah `key_relink_warning_listed_in_device_status` di `code/desktop-dashboard/src/status-parts.test.ts`: baris peringatan kunci ditolak muncul di daftar status per perangkat (FR-013). Dikerjakan setelah T063 selesai.
+- [ ] T060 [US2] Laporkan penolakan kunci dari Android (`SyncClient.kt`, `strings.xml`) lewat `path_reason` (contracts bagian 6) dan tampilkan teks tetap bagian 5a sebagai baris peringatan di daftar status per perangkat yang sudah ada di `code/desktop-dashboard/src/main.ts`, hingga T059 dan T064 hijau (tanpa layar baru)
 
 **Checkpoint**: US1 dan US2 berfungsi tanpa perangkat fisik (loopback dan JVM test).
 
@@ -109,7 +109,7 @@
 
 ### Implementasi US4
 
-- [ ] T032 [US4] Tambahkan field aditif `remote_carried` dan `remote_missing_reason` ke respons di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T029 hijau
+- [ ] T032 [US4] Tambahkan field aditif `remote_carried` dan `remote_missing_reason` ke respons di `code/desktop-dashboard/src-tauri/src/pairing.rs` dan tampilkan tanda itu di daftar status perangkat dasbor (FR-006) hingga T029 hijau
 - [ ] T033 [US4] Tahan penghapusan `remote_host` (jalur jarak jauh) sampai konfirmasi di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`merged`, `clear_remote_config`) hingga T030 hijau. Konfirmasi lewat parameter `confirm_remote_removal` (T069)
 - [ ] T034 [US4] Pastikan QR lama tetap diterima di `code/opg-core/src/pairing_qr.rs` hingga T031 hijau
 - [ ] T061 [US4] Tes merah `remote_json_write_is_atomic_on_failure` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: kegagalan tulis tidak meninggalkan `remote.json` setengah jadi (konstitusi: operasi yang mengubah state bersifat atomik)
@@ -187,7 +187,7 @@
 
 ## Dependencies & Execution Order
 
-- Setup (T001 sampai T003) lalu Foundational (T004 sampai T006) harus selesai dulu. T007 menunggu spec 045.
+- Setup (T001 sampai T003) lalu Foundational (T004 sampai T006) harus selesai dulu. T007 ditunda dan tidak masuk hitungan fase. ID T070 tidak dipakai.
 - US1 dan US2 (P1) setelah Foundational; US4 (P1) dan FR-011 paralel dengan keduanya.
 - US3 dan US5 (P2) setelah US1 dan US2.
 - Phase 10 setelah semua fase implementasi dan diagnosis TCP. SC-005 diblokir sampai diagnosis itu selesai.
@@ -197,4 +197,5 @@
 - Setiap tes ditulis dan dilihat gagal dulu sebelum implementasi.
 - Berkas `code/opg-core/src/path.rs` dipakai banyak tugas; kerjakan berurutan.
 - Sasaran sinkron adalah `SyncClient.kt` (Android), bukan `sync.rs`. Ini koreksi dari H1.
+- Dependensi eksternal: T073 (diagnosis vivo, pemilik Rezza) dan PR 162 (spec 045). Kondisi selesai: hasil T073 tercatat di `local/research`, dan PR 162 sudah masuk main.
 - Tidak ada tugas untuk layar baru. Tombol konfirmasi T069 adalah satu kontrol di dialog yang sudah ada. Referensi `000-peta-layar.md` belum ada di repo.
