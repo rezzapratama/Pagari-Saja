@@ -21,6 +21,7 @@
 
 1. Kredensial (401 `unauthorized`): body tidak valid, token tidak cocok dengan pairing mana pun, release code tidak cocok, atau release code kosong.
 2. Aturan pairing (409 `too_old`): pairing lebih dari 600 detik, atau sudah menerima status (`status_seen` atau token ada di `statuses`).
+2b. Izin orang tua (409 `parent_grant`): ada ParentGrant aktif (belum dicabut) dengan `parent_id` sama dengan `child_id` perangkat.
 3. Penyimpanan (500 `cancel_not_saved`): daftar dikembalikan ke keadaan semula.
 
 Hanya langkah pertama yang lolos yang mengubah daftar. Langkah 1 dan 2 tidak mengubah apa pun.
@@ -36,6 +37,7 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | 200 | `cancelled` | pairing dihapus |
 | 401 | `unauthorized` | kredensial tidak cocok, release code kosong, atau pairing tidak ditemukan (termasuk pembatalan kedua) |
 | 409 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status |
+| 409 | `parent_grant` | pairing punya izin orang tua aktif; dilepas lewat aplikasi orang tua yang memegangnya |
 | 500 | `cancel_not_saved` | penyimpanan gagal, daftar dikembalikan ke keadaan semula |
 
 ## Perubahan pada `/status` (FR-003)
@@ -55,7 +57,7 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | `status_not_saved` | penyimpanan penanda gagal | `status.error` |
 | `cancelled` | pairing dihapus | `cancel.ok` |
 
-Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi Correlation ID, nama peristiwa di atas, dan kode hasil. Tidak ada token, release code, atau data anak (FR-010). Catatan audit `record_audit` hanya untuk `cancelled` (FR-004).
+Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi Correlation ID, nama peristiwa di atas, dan kode hasil. Tidak ada token, release code, atau data anak (FR-010). Catatan audit `record_audit`: `cancel.requested` sebelum komit dan `cancel.ok` sesudah komit (FR-004).
 
 Sisi telepon: `PairingClient.doCancel` menangkap galat, mencatat kode tetap `cancel_failed` ke `LastErrorStore`, dan mengembalikan `false`.
 

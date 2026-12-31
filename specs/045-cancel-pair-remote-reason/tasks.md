@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup (baseline)
 
-- [ ] T001 Jalankan `cargo test --lib` di `code/desktop-dashboard/src-tauri/` dan catat jumlah lulus sebagai baseline
+- [ ] T001 Jalankan `cargo test --lib` di `code/desktop-dashboard/src-tauri/` dan `cargo test` di `code/opg-core/` (ANL-06), lalu catat jumlah lulus sebagai baseline
 - [ ] T002 [P] Siapkan JDK 17 untuk Gradle: pakai JBR Android Studio bila ada, bila tidak pasang `openjdk@17`. Catat lokasinya di `.specify/bugs/` (lokal)
 - [ ] T003 [P] Catat baseline `./gradlew testDebugUnitTest` di `code/android-agent/`. Bila lokal tidak bisa, CI pada PR menjadi bukti
 
@@ -41,13 +41,13 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T012 [US1] [FR-002] Tes merah `cancel_restores_devices_when_save_fails` di `pairing.rs`: simpan gagal menjawab 500 `cancel_not_saved` dan daftar di memori sama seperti sebelum permintaan
 - [ ] T012a [US1] [FR-010] Tes merah `a_failed_save_writes_exactly_one_log_line` di `pairing.rs`: saat simpan gagal, tepat satu baris log tercatat dan tidak ada baris cetak kedua dari fungsi simpan (H-B). Merah karena varian `save_json_quiet` belum ada
 - [ ] T012b [US1] [FR-010] Implementasi `save_json_quiet` (`pub(crate)`, tanpa `eprintln!`, mengembalikan galat) di `code/desktop-dashboard/src-tauri/src/persist.rs`, dipakai jalur pembatalan dan jalur status. Lalu T012a hijau (C-01)
-- [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
+- [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_two_audit_entries_without_secrets` di `pairing.rs`: `record_audit` ditulis dua kali (`cancel.requested` sebelum komit, `cancel.ok` sesudah komit), dan baris log tidak memuat token atau code (ANL-01)
 - [ ] T013b [US1] [FR-004] Tes merah `orphan_device_rules_are_removed_on_load` di `sync.rs`: saat dasbor dimuat, aturan per perangkat yang tokennya tidak ada di daftar pairing dihapus (FR-004, H8-01). Tambahkan tes merah `orphan_rules_kept_when_pairing_file_unreadable` (R9-01). Fungsi `remove_device_rules` di `sync.rs`, dipanggil dari `setup` di `lib.rs` setelah kedua state dimuat (R9-13). Lalu implementasi
 - [ ] T013c [US1] [FR-004] Tes merah `cancel_refuses_pairing_with_parent_grant_with_409` di `pairing.rs`: pairing yang punya ParentGrant ditolak 409 tanpa mengubah pairing, grant, atau aturan. Pesan 409 berbahasa Indonesia menyebut pelepasan lewat aplikasi orang tua yang memegangnya (HI-01, opsi A koordinator).
 - [ ] T013d [US1] [FR-004] Tes merah `failed_pairing_save_leaves_state_intact` di `pairing.rs`: bila simpan daftar pairing (komit) gagal, daftar pairing, aturan, dan audit `cancel.ok` tidak berubah, dan jawaban 500 `cancel_not_saved` (keputusan koordinator 2026-12-31).
 - [ ] T013e [US1] [FR-004] Tes merah `failed_requested_audit_answers_500_before_commit` di `pairing.rs`: bila audit `cancel.requested` gagal, pairing tidak berubah dan jawaban 500. Tes `failed_ok_audit_after_commit_still_succeeds`: bila audit `cancel.ok` gagal, pembatalan tetap sah dan galat masuk log dengan Correlation ID. Tidak ada tes rollback karena rollback dihapus (HI-03, keputusan koordinator).
 - [ ] T013f [US1] [FR-004] Tes merah `failed_rule_removal_after_commit_is_inert` di `sync.rs`: bila penghapusan aturan gagal setelah komit, jawaban tetap sukses, aturan yatim tidak dipakai untuk token itu, dan dibersihkan saat dasbor dimuat (HI-02).
-- [ ] T013g [US1] [FR-005] Tes merah `phone_without_cert_pin_sends_no_cancel` di `CancelPairingTest.kt`: tanpa `certPin`, tidak ada permintaan jaringan, `LastErrorStore` terisi, dan pesan AMB-1 (AM-07).
+- [ ] T013g [US1] [FR-005] Tes merah `phone_without_cert_pin_sends_no_cancel` dan `phone_without_release_code_sends_no_cancel` di `CancelPairingTest.kt`: tanpa `certPin` atau `releaseCode`, tidak ada permintaan jaringan, `LastErrorStore` terisi, dan pesan AMB-1 (AM-07, ANL-10).
 - [ ] T013h [US1] [FR-003] Tes merah `wrong_credentials_increment_shared_failure_counter` di `pairing.rs`: 401 pembatalan menambah penghitung gagal yang sama dengan `/pair` (AM-06).
 - [ ] T013i [US1] [FR-010] Tes merah `status_save_failure_logs_once_and_sets_last_error` di `pairing.rs` atau `sync.rs`: gagal menyimpan penanda menghasilkan tepat satu baris log dan `last_error` = `status_not_saved` (ME-02).
 - [ ] T013j [US1] [FR-002] Tes merah `backwards_clock_treated_as_zero_age` di `pairing.rs`: `now` lebih kecil dari `paired_at` tidak panik dan tidak membuat umur negatif (ME-01).
@@ -57,7 +57,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T016a [US1] [FR-001] Tes merah di `code/opg-core/src/cancel_pair.rs` (`mod tests`): fungsi murni `decide_cancel` memetakan jendela 600 detik, release code salah (401), status diterima (409), izin orang tua (409), dan jam mundur (umur nol) tanpa I/O. Merah karena modul belum ada (opsi B, Rezza 2026-12-31).
-- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/cancel_pair.rs`. Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `decide_cancel`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan satu baris log (Prinsip IX, M-4). Lalu T009 sampai T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2)
+- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/cancel_pair.rs`. Hijau juga: T013c sampai T013k (ANL-07). Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `decide_cancel`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan satu baris log (Prinsip IX, M-4). Lalu T009 sampai T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2)
 
 ### Correlation ID dan log (FR-008, FR-010)
 
@@ -95,7 +95,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 ## Final Phase: Polish & Verifikasi
 
 - [ ] T029 Jalankan quickstart bagian 3 (termasuk uji simpan gagal). Hasilnya bukti manual, bukan gate CI (M-07) dan catat hasilnya di `.specify/bugs/` (lokal)
-- [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, dan `npm test` di `code/desktop-dashboard/` (M8-02). Bandingkan dengan baseline T001
+- [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, serta `cargo test`, `cargo clippy -- -D warnings`, dan `cargo fmt --check` di `code/opg-core/` (ANL-06), dan `npm test` di `code/desktop-dashboard/` (M8-02). Bandingkan dengan baseline T001
 - [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
 
@@ -147,5 +147,5 @@ Tes Rust dan tes Kotlin (T021 sampai T026) berada di berkas berbeda dan boleh di
 
 ## Pembagian PR (ME-04, keputusan koordinator 2026-12-31)
 
-- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T006, T007, T008, T012a, T012b, T013i, T028a, T028b, T028c, T028d. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest` sendiri.
-- **PR-2 (pembatalan pairing dan pembersihan aturan):** sisa tugas, termasuk T009a, T013 sampai T013k, T014 sampai T032. Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
+- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T006, T007, T008, T012a, T012b, T013i, T028b, T028c, T028d. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest` sendiri.
+- **PR-2 (pembatalan pairing dan pembersihan aturan):** T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c sampai T013h, T013j, T013k, T014 sampai T032, dan T028a (dipindah dari PR-1, ANL-02). Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.

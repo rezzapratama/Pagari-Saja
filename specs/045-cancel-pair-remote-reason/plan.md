@@ -11,7 +11,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 **Language/Version**: Rust 2021 (desktop src-tauri); Kotlin (Android, minSdk 26, JDK 17)
 **Primary Dependencies**: tiny_http (TLS), serde, rustls-pki-types (desktop); `TlsPinning` (Android)
 **Storage**: `paired-devices.json` (berkas data pairing dasbor). Tidak ada migrasi: field baru memakai `#[serde(default)]`
-**Testing**: `cargo test --lib` (desktop src-tauri), `./gradlew testDebugUnitTest assembleDebug` (Android)
+**Testing**: `cargo test --lib` (desktop src-tauri), `cargo test` (opg-core, ANL-06), `./gradlew testDebugUnitTest assembleDebug` (Android)
 **Target Platform**: dasbor desktop (Tauri), telepon Android
 **Project Type**: monorepo multi-platform
 **Performance Goals**: pembatalan selesai dalam satu permintaan lokal (tidak diukur secara numerik; batas waktu tidak ditetapkan di spec)
@@ -24,7 +24,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 
 | Prinsip | Status | Catatan |
 |---------|--------|---------|
-| I. Inti Bersama, Shim Tipis | Lulus. Logika pembatalan jadi fungsi murni di `opg-core` (opsi B, Rezza 2026-12-31); `pairing.rs` hanya adaptor | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan pembatalan di Kotlin, hanya keputusan UI atas pilihan dialog (R9-03). |
+| I. Inti Bersama, Shim Tipis | Lulus. Logika pembatalan jadi fungsi murni di `opg-core` (opsi B, Rezza 2026-12-31); `pairing.rs` hanya adaptor | Aturan pembatalan (jendela, status, release code) ada di `opg-core` sebagai fungsi murni (`cancel_pair.rs`); handler di pairing dasbor hanya adaptor. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan pembatalan di Kotlin, hanya keputusan UI atas pilihan dialog (R9-03). |
 | II. Tanpa Server Developer | Lulus | Semua lewat LAN. Tidak ada layanan baru. |
 | III. Local-First | Lulus | Tidak ada data baru yang keluar dari perangkat. |
 | IV. Enkripsi End-to-End | Lulus untuk 045, dengan catatan | Pembatalan lewat TLS yang dipin ke sertifikat pairing. Token dan release code di body, bukan di alamat. Pelanggaran lama `/rules` dan `/release` (token di alamat) sudah ada sebelum 045, tidak ditambah 045, dan tidak disetujui sebagai pengecualian. Perbaikannya dibereskan bersama protokol baru model C di spec 047. Rezza, 2026-12-29 18:23:58Z: "ini dibereskan bersama protokol baru model C" (keputusan 3, diteruskan koordinator). Lihat Catatan Risiko Residual. |
@@ -107,13 +107,17 @@ specs/045-cancel-pair-remote-reason/
 
 ```text
 code/opg-core/src/cancel_pair.rs                   # fungsi murni decide_cancel, CancelError (opsi B)
-code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, mark_status_seen, decide_cancel, cancel_pair_at, route permintaan pembatalan
+code/opg-core/src/lib.rs                           # mod cancel_pair (ANL-05)
+code/android-agent/app/src/main/res/values-en/strings.xml      # ANL-16
+code/android-agent/app/src/main/res/values-ms-rMY/strings.xml  # ANL-16
+code/desktop-dashboard/src-tauri/src/lib.rs        # setup: remove_device_rules setelah state dimuat (ANL-16)
+code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, mark_status_seen, cancel_pair_at, route permintaan pembatalan
 code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
 code/desktop-dashboard/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
   pairing/PairingClient.kt                        # cancel, doCancel, shouldSendCancel
   MainActivity.kt                                 # ConsentChoice, panggil cancel saat BATAL, pesan gagal (H-1, H-4)
-  pairing/CancelPairingTest.kt                    # tes merah (test)
+  pairing/CancelPairingTest.kt                    # tes merah, di src/test (ANL-12)
   report/LastErrorStore.kt                        # dipakai doCancel (sudah ada)
 code/android-agent/app/src/main/res/values/strings.xml   # teks pesan gagal (Indonesia)
 code/desktop-dashboard/src/main.ts                 # panel pairing: pesan Indonesia untuk kegagalan pembatalan (T027a)
@@ -163,3 +167,5 @@ Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR
 - **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status, `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tugas: T001 sampai T004, T005 sampai T008, T012a, T012b, T013i, T028a, T028b, T028c, T028d. Tidak ada endpoint pembatalan di PR ini.
 - **PR-2: pembatalan pairing dan pembersihan aturan.** Endpoint `/cancel-pair`, audit, urutan atomik, pembersihan aturan yatim, telepon, dan dasbor. Tugas sisanya. PR-2 bergantung pada PR-1 (penanda status). Alasan dipisah: PR-1 mengubah perilaku `/status` untuk semua telepon (D-04), sehingga perlu ditinjau dan diuji sendiri.
 - Bagian yang tidak bisa dipisah tanpa merusak tes: tes `cancel_and_status_race_keeps_the_status_marker` (T009a) memakai dua sisi sekaligus. Ia masuk PR-2 dan ditulis di deskripsi PR.
+
+Catatan crate (AMB-01): `code/opg-core/src/pairing.rs` tidak diubah. Yang diubah adalah `cancel_pair.rs` (opg-core) dan `pairing.rs` (desktop, adaptor).

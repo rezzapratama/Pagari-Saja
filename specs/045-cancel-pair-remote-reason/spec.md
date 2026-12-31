@@ -127,12 +127,15 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Fondasi tanda pengenal permintaan dan logging terstruktur untuk seluruh repo belum ada. Spec ini hanya menerapkannya pada alur pembatalan. Penerapan ke alur lain dicatat sebagai spec terpisah.
 - Alasan kegagalan sesi kamera dipisah ke spec 046.
 
-- Keputusan koordinator 2026-12-31 untuk putaran kesepuluh (bukan persetujuan Rezza): pairing dengan izin orang tua ditolak 409 dan hanya bisa dilepas lewat aplikasi orang tua yang memegangnya (HI-01, opsi A). Pesan 409 memberi tahu orang tua untuk melepas pairing dari dasbor.
+- Keputusan koordinator 2026-12-31 untuk putaran kesepuluh (bukan persetujuan Rezza): pairing dengan izin orang tua ditolak 409 dan hanya bisa dilepas lewat aplikasi orang tua yang memegangnya (HI-01, opsi A). Pesan 409 memberi tahu orang tua untuk melepas pairing lewat aplikasi orang tua yang memegangnya.
 - Daftar pairing hilang, kosong, atau tidak terurai (AM-01): pembersihan aturan yatim dilewati, dan kejadian itu dicatat tanpa token.
 - Penambahan status protokol tidak memerlukan uji naik-versi berkas (AM-03): field `status_seen` baru bernilai default `false`, dan tes T004 memuat berkas lama tanpa field itu.
-- `child_id` tidak relevan untuk pembatalan pairing orang tua karena pembatalan ditolak (AM-04).
+- Kunci izin orang tua (AM-04, K-3 sementara): ParentGrant aktif (`revoked_at_ms` kosong) dengan `parent_id` sama dengan `child_id` perangkat. Grant yang sudah dicabut tidak dihitung (AMB-03). Kode galat `parent_grant` (409).
 - Dasbor hanya berbahasa Indonesia untuk pesan pembatalan (D-02). Tidak ada varian Inggris di `dom-i18n.ts` (AM-05). Teks Android untuk `values-en` dan `values-ms-rMY` mengikuti pola `pair_cancelled` yang sudah ada.
 - Permintaan pembatalan dengan token atau code salah (401) menambah penghitung gagal yang sama dengan `/pair` (AM-06). Tidak ada lockout baru.
 - Telepon tanpa `certPin` tidak mengirim pembatalan, mencatat galat ke `LastErrorStore`, dan menampilkan pesan AMB-1 (AM-07).
 - Jam mundur (`now` lebih kecil dari `paired_at`) dihitung dengan pengurangan jenuh, sehingga umur pairing nol (ME-01).
 - Gagal menyimpan penanda status di dasbor menghasilkan tepat satu baris log dan mengisi `last_error` dengan `status_not_saved` (ME-02).
+- Bila `cancel.ok` gagal dicatat, hanya satu baris galat yang masuk log dan pembatalan tetap sah (AMB-04, K-5 sementara). Ini sesuai SC-004.
+- Dialog BATAL hanya dipakai untuk pairing anak. Pairing orang tua tidak menampilkan BATAL (AMB-06, asumsi yang perlu dicek di uji vivo).
+- Kode respons berbahasa Inggris diterima sebagai bentuk teknis (AMB-05, K-6 sementara). Pesan untuk orang tua tetap Indonesia.

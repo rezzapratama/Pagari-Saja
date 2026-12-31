@@ -16,6 +16,9 @@ Pairing dihapus bila semua berlaku:
 2. `release_code` tidak kosong.
 3. `now - paired_at <= 600` detik.
 4. `status_seen` bernilai `false`, dan token tidak ada di `SyncState.statuses`.
+5. Tidak ada ParentGrant aktif (`revoked_at_ms` kosong) dengan `parent_id` sama dengan `child_id` perangkat (ditolak 409 `parent_grant`).
+
+Bentuk input `decide_cancel` (AMB-02): `token`, `code`, `now_ms`, `paired_at_ms`, `status_seen`, `has_status_in_memory`, `has_active_parent_grant`. Semua tipe primitif, tanpa `ParentGrant` dari desktop.
 
 Jawaban untuk tiap kegagalan ada di `contracts/cancel-pair.md`.
 
