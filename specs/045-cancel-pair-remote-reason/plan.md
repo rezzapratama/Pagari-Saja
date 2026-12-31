@@ -14,7 +14,7 @@ Dashboard orang tua menerima permintaan pembatalan pairing dengan token dan rele
 **Testing**: `cargo test --lib` (desktop src-tauri), `cargo test` (opg-core, ANL-06), `./gradlew testDebugUnitTest assembleDebug` (Android)
 **Target Platform**: dashboard orang tua desktop (Tauri), perangkat anak Android
 **Project Type**: monorepo multi-platform
-**Performance Goals**: pembatalan selesai dalam satu permintaan lokal. Batas waktu sisi perangkat anak 5000 ms (tes T034); dashboard tidak menambah batas
+**Performance Goals**: pembatalan selesai dalam satu permintaan lokal. Batas waktu sisi perangkat anak 5000 ms (tes T033); dashboard tidak menambah batas
 **Constraints**: kontrak aditif; tanpa server developer; tanpa rahasia di log
 **Scale/Scope**: satu permintaan baru, satu penanda baru di pairing, satu panggilan di aplikasi perangkat anak
 
@@ -57,7 +57,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 ## Keputusan Desain
 
 - **Pemisahan logika (putaran 17, keputusan koordinator 2026-12-31)**: `cancel_transition` (`opg-core`) menerima keadaan dan permintaan, lalu mengembalikan keadaan baru dan daftar langkah. `status_seen_transition` (`opg-core`) melakukan hal yang sama untuk penanda. Urutan adaptor mengikuti FR-004: (1) kunci sync lalu pairing, (2) panggil fungsi murni, (3) catat audit `cancel.requested` (percobaan), (4) simpan salinan daftar (satu-satunya komit), (5) ganti memori, (6) catat audit `cancel.ok`, (7) simpan aturan per perangkat tanpa token (terpisah; galat tidak mengubah jawaban). Tidak ada tipe desktop yang masuk inti.
-- **Pairing ulang dan BATAL (keputusan koordinator 2026-12-31)**: `handle_pair` (`pairing.rs`) menambah entri baru tanpa menghapus entri lama. BATAL hanya mencocokkan token dan release code entri itu, sehingga pairing lama yang masih sah tidak terpengaruh. Pairing lama tetap ada di dashboard sampai dihapus manual; utang yang sudah ada, tidak diubah 045. Perangkat anak hanya menyimpan token terbaru. Pairing pertama: token baru disimpan hanya setelah dialog disetujui (`MainActivity.kt` baris 203 sampai 215; `SyncClient.kt` baris 142). Tes: T037, T038.
+- **Pairing ulang dan BATAL (keputusan koordinator 2026-12-31)**: `handle_pair` (`pairing.rs`) menambah entri baru tanpa menghapus entri lama. BATAL hanya mencocokkan token dan release code entri itu, sehingga pairing lama yang masih sah tidak terpengaruh. Pairing lama tetap ada di dashboard sampai dihapus manual; utang yang sudah ada, tidak diubah 045. Perangkat anak hanya menyimpan token terbaru. Pairing pertama: token baru disimpan hanya setelah dialog disetujui (`MainActivity.kt` baris 203 sampai 215; `SyncClient.kt` baris 142). Tes: T036, T037.
 - **Cabang `isFinishing` (F-18)**: dipetakan ke `ConsentChoice.DISMISSED` dan diuji T025b. `shouldSendCancel` hanya benar untuk `NEGATIVE_BUTTON`.
 - **Istilah (F-20)**: `pembatalan` adalah aksi perangkat anak; `pelepasan` adalah unpair yang sudah ada (glosarium); `hapus pairing` adalah tombol manual di dashboard orang tua. Ketiganya sengaja dipisah. Glosarium belum memuat `pembatalan` dan `hapus pairing`; pembaruannya di PR terpisah.
 - **Bahasa galat (F-17, arahan koordinator 2026-12-31)**: kode mesin (`too_old`, `cancel_not_saved`, `CancelError`) tetap Inggris sebagai pesan sistem (Batasan Teknis). Pesan untuk orang tua ada di berkas string per locale: default Indonesia, `values-en` Inggris, `values-ms-rMY` Melayu (pola `pair_cancelled`).
@@ -67,7 +67,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Aturan per perangkat ikut dibersihkan (M-3, keputusan koordinator 2026-12-31 pilihan A; bukan jawaban Rezza)**: pembatalan menghapus entri aturan per perangkat untuk token itu (`device_rules`, lihat `set_device_rules` di `sync.rs`). Urutan (C-2, HI-02, keputusan koordinator 2026-12-31): cek, tolak 409 bila ada ParentGrant, catat audit `cancel.requested`, simpan pairing (satu-satunya komit), catat `cancel.ok`, lalu hapus aturan dengan simpan terpisah. Tidak ada rollback. Bila penghapusan aturan gagal, pembatalan tetap berhasil, kegagalan dicatat tanpa token, dan aturan yatim dibersihkan pada kesempatan berikutnya. Aturan yatim tidak berlaku karena token sudah tidak dikenal. Bila pembersihan ulang butuh mekanisme baru, itu menjadi risiko residual. Log perangkat tidak dihapus. Tes merah T013a.
 
 - **Penanda tahan restart (FR-003)**: `PairedDevice` mendapat `#[serde(default)] status_seen: bool`. Urutan saat permintaan status pertama diterima: (1) cek token, (2) salin daftar perangkat dan set penanda di salinan, (3) simpan ke berkas data pairing, (4) bila berhasil, ganti daftar di memori dan catat status, lalu jawab sukses. Bila (3) gagal, memori tidak berubah dan jawabannya gagal. Permintaan status berikutnya, saat penanda sudah `true`, tidak menulis berkas (A-02), sehingga kegagalan simpan hanya bisa terjadi pada status pertama.
-- **Kunci tunggal (H-D, H-02)**: `handle_status` dan `cancel_transition` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
+- **Kunci tunggal (H-D, H-02)**: `handle_status` dan `cancel_transition` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Tidak ada rollback: memori diganti hanya setelah simpan berhasil, dan seluruh langkah berjalan di bawah kunci yang sama.
 - **Pemeriksaan pembatalan**: `cancel_transition` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
 - **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori tidak pernah diubah (salinan dibuang) dan jawabannya gagal.
 - **Satu baris log saat simpan gagal (H-B)**: fungsi simpan yang ada mencetak sendiri. Untuk jalur pembatalan dan jalur status dibuat varian `save_json_quiet` yang tidak publik (`pub(crate)`). Varian itu mengembalikan galat tanpa mencetak, sehingga satu-satunya baris log berasal dari handler, dan galat tetap tercatat tepat sekali. Tugas T012a menguji hitungan ini.
@@ -112,12 +112,12 @@ specs/045-cancel-pair-remote-reason/
 ### Source Code (repository root)
 
 ```text
-code/opg-core/src/cancel_pair.rs                   # fungsi murni cancel_transition, CancelError (opsi B)
+code/opg-core/src/cancel_pair.rs                   # fungsi murni cancel_transition, status_seen_transition, CancelError (opsi B)
 code/opg-core/src/lib.rs                           # mod cancel_pair (ANL-05)
 code/android-agent/app/src/main/res/values-en/strings.xml      # ANL-16
 code/android-agent/app/src/main/res/values-ms-rMY/strings.xml  # ANL-16
 code/desktop-dashboard/src-tauri/src/lib.rs        # setup: remove_device_rules setelah state dimuat (ANL-16)
-code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, status_seen_transition, cancel_pair_at, route permintaan pembatalan
+code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, cancel_pair_at, route permintaan pembatalan
 code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
 code/desktop-dashboard/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
@@ -130,8 +130,8 @@ code/android-agent/app/src/main/res/values/strings.xml   # teks pesan gagal (Ind
 code/desktop-dashboard/src/main.ts                 # panel pairing: pesan Indonesia untuk kegagalan pembatalan (T027a)
 code/desktop-dashboard/src/dom-i18n.ts             # bila teks lewat kamus i18n (T027a)
 code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt   # pushStatus (T027, T027b)
-code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SosSender.kt       # SMS cadangan (T036, tanpa perubahan)
-code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SosSenderTest.kt   # tes merah T036
+code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SosSender.kt       # SMS cadangan (T035, tanpa perubahan)
+code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SosSenderTest.kt   # tes merah T035
 code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientTest.kt  # tes merah T027b (berkas baru)
 DESIGN.md                                          # root repo; diperbarui di PR yang sama (AGENTS.md)
 ```
@@ -166,7 +166,7 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 
 | Pelanggaran | Alasan dan persetujuan | Alternatif yang ditolak |
 |---|---|---|
-| Prinsip III: SMS cadangan SOS ikut terkirim saat `/status` menjawab 500, bila ada SOS tertunda | Dampak dijelaskan ke Rezza sebelum persetujuan, pesan cmsg_016kTmogb9rJ9QiMZT9oyoNK7enmwgZkZtt2uWjqLunykA (dicatat koordinator 2026-12-31). Pembatas di `SosSender.sendSmsFallback`: hanya SOS tertunda, sekali per SOS (`sms = true`), hanya ke nomor darurat yang diisi, hanya bila izin SMS diberikan. SMS cadangan sudah ada sebelum 045. Tes T036. | Ditolak: SMS untuk setiap kegagalan `/status` (berulang). Ditolak: jawab 200 walau gagal (melanggar FR-003). |
+| Prinsip III: SMS cadangan SOS ikut terkirim saat `/status` menjawab 500, bila ada SOS tertunda | Dampak dijelaskan ke Rezza sebelum persetujuan, pesan cmsg_016kTmogb9rJ9QiMZT9oyoNK7enmwgZkZtt2uWjqLunykA (dicatat koordinator 2026-12-31). Pembatas di `SosSender.sendSmsFallback`: hanya SOS tertunda, sekali per SOS (`sms = true`), hanya ke nomor darurat yang diisi, hanya bila izin SMS diberikan. SMS cadangan sudah ada sebelum 045. Tes T035. | Ditolak: SMS untuk setiap kegagalan `/status` (berulang). Ditolak: jawab 200 walau gagal (melanggar FR-003). |
 | Prinsip IV: `/rules` dan `/release` menaruh token atau code di path URL (utang lama, sebelum 045) | Bukan pengecualian; tidak ditambah 045. Kutipan koordinator 2026-12-31: "Dua permintaan lama masih menaruh kode rahasia di alamatnya. Saya usulkan ini dibereskan bersama protokol baru model C." Jawaban Rezza (2026-12-29 18:23:58Z): "Ya saya setuju" (cmsg_016kTmogb9rJ9QiMZT9oyoNK263aZLqhAVf1a1Xfs9PQuQ). Perbaikan terikat ke spec 047, tanpa tenggat tanggal. | Ditolak: memperbaikinya dalam 045 (di luar cakupan; keputusan koordinator 2026-12-29). |
 | Prinsip IX: `cancel.requested` tetap tercatat saat komit pairing gagal | Keputusan teknis koordinator 2026-12-31 (F-09), bukan jawaban Rezza. Audit mencatat percobaan, bukan state pairing. State pairing tetap utuh (T013d), dan `cancel.ok` tidak pernah tercatat saat komit gagal. Koordinator menilai ini tidak melanggar IX. | Ditolak: audit setelah komit (percobaan gagal tidak tercatat). |
 | Prinsip IX: pembersihan aturan per perangkat setelah simpan pairing adalah komit kedua | Catatan nomor 2, keputusan Rezza, pesan cmsg_016kTmogb9rJ9QiMZT9oyoNK7enmwgZkZtt2uWjqLunykA. Aman karena aturan yatim tidak berlaku tanpa token (T013f, T013l). Tidak mencakup perubahan state lain. | Ditolak: satu penyimpanan bersama daftar pairing (mengubah format berkas, non-aditif). Ditolak: aturan tanpa pembersihan (aturan menumpuk). |
@@ -179,7 +179,7 @@ Prinsip I dipenuhi lewat fungsi murni di `opg-core` (tanpa pengecualian). Kode m
 
 Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR harus lulus build dan tesnya sendiri.
 
-- **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status, `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tugas: T001, T002, T003, T004, T005, T007, T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d. Tidak ada endpoint pembatalan di PR ini.
+- **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status, `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tugas: T001, T002, T003, T004, T005, T007, T008, T016b, T012a, T012b, T013i, T027b, T028b, T028c, T028d. Tidak ada endpoint pembatalan di PR ini.
 - **PR-2: pembatalan pairing dan pembersihan aturan.** Endpoint `/cancel-pair`, audit, urutan atomik, pembersihan aturan yatim, perangkat anak, dan dashboard orang tua. Tugas sisanya. PR-2 bergantung pada PR-1 (penanda status). Alasan dipisah: PR-1 mengubah perilaku `/status` untuk semua perangkat anak (D-04), sehingga perlu ditinjau dan diuji sendiri.
 - Bagian yang tidak bisa dipisah tanpa merusak tes: tes `cancel_and_status_race_keeps_the_status_marker` (T009a) memakai dua sisi sekaligus. Ia masuk PR-2 dan ditulis di deskripsi PR.
 

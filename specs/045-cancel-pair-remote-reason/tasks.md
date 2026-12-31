@@ -28,7 +28,7 @@
 
 ### Implementasi penanda
 
-- [ ] T008 [SC-005] [US1] [FR-003] [FR-007] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (`pairing.rs:690` dan `1076`, R9-08), fungsi murni `status_seen_transition`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004, T005, T006, T007 hijau
+- [ ] T008 [SC-005] [US1] [FR-003] [FR-007] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (`pairing.rs:690` dan `1076`, R9-08), fungsi murni `status_seen_transition` di `code/opg-core/src/cancel_pair.rs`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004, T005, T006, T007 hijau
 
 ### Pembatalan (FR-001, FR-002, FR-004)
 
@@ -58,6 +58,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T015 [SC-002] [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T016a [US1] [FR-001] Tes merah di `code/opg-core/src/cancel_pair.rs` (`mod tests`): fungsi murni `cancel_transition` memetakan jendela 600 detik, release code salah (401), status diterima (409), izin orang tua (409), dan jam mundur (umur nol) tanpa I/O. Merah karena modul belum ada (opsi B, Rezza 2026-12-31).
+- [ ] T016b [US1] [FR-003] Tes merah `status_seen_transition_marks_only_the_given_token` di `code/opg-core/src/cancel_pair.rs` (`mod tests`): fungsi murni menandai `status_seen` hanya untuk token yang cocok, mengembalikan `None` untuk token yang tidak dikenal, dan tidak mengubah perangkat lain. Merah karena fungsi belum ada (kompilasi).
 - [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `cancel_transition` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/cancel_pair.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k (ANL-07). Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `cancel_transition`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =` (F-03).
 
 ### Correlation ID dan log (FR-008, FR-010)
@@ -100,18 +101,18 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, serta `cargo test`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/opg-core/` (ANL-06), dan `npm test` di `code/desktop-dashboard/` (M8-02). Bandingkan dengan baseline T001
 - [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
-- [ ] T034 [US1] [FR-005] Tes merah `cancel_request_times_out_after_5000_ms` di `CancelPairingTest.kt`: `doCancel` memakai batas 5000 ms; bila tidak dijawab, galat masuk `LastErrorStore` tanpa token (F-16).
-- [ ] T035 [US1] [FR-002] Tes merah `cancel_body_over_limit_is_refused` di `pairing.rs`: body di atas batas `MAX_BODY` dijawab sesuai kontrak dan daftar pairing tidak berubah (F-16).
-- [ ] T036 [US1] [FR-006] Tes merah `sos_sms_sent_once_across_repeated_status_failures` di `SosSenderTest.kt`: `sendSmsFallback` untuk satu SOS tertunda hanya menghasilkan satu `sendTextMessage` walau `/status` berulang menjawab 500 (Prinsip III, F-05).
-- [ ] T037 [US1] [FR-002] Tes merah `re_pairing_keeps_old_entry_and_cancel_targets_only_new` di `pairing.rs`: pairing ulang menambah entri baru tanpa menghapus entri lama, dan pembatalan entri baru tidak mengubah entri lama (`handle_pair`, keputusan koordinator 2026-12-31).
-- [ ] T038 [US1] [FR-005] Tes merah `consent_token_saved_only_after_positive_choice` di `CancelPairingTest.kt`: token baru disimpan ke preferensi hanya setelah dialog disetujui, sehingga pembatalan pairing pertama tidak pernah membawa token yang belum tersimpan (`MainActivity.kt` baris 203 sampai 215; `SyncClient.kt` baris 142).
+- [ ] T033 [US1] [FR-005] Tes merah `cancel_request_times_out_after_5000_ms` di `CancelPairingTest.kt`: `doCancel` memakai batas 5000 ms; bila tidak dijawab, galat masuk `LastErrorStore` tanpa token (F-16).
+- [ ] T034 [US1] [FR-002] Tes merah `cancel_body_over_limit_is_refused` di `pairing.rs`: body di atas batas `MAX_BODY` dijawab sesuai kontrak dan daftar pairing tidak berubah (F-16).
+- [ ] T035 [US1] [FR-006] Tes merah `sos_sms_sent_once_across_repeated_status_failures` di `SosSenderTest.kt`: `sendSmsFallback` untuk satu SOS tertunda hanya menghasilkan satu `sendTextMessage` walau `/status` berulang menjawab 500 (Prinsip III, F-05).
+- [ ] T036 [US1] [FR-002] Tes merah `re_pairing_keeps_old_entry_and_cancel_targets_only_new` di `pairing.rs`: pairing ulang menambah entri baru tanpa menghapus entri lama, dan pembatalan entri baru tidak mengubah entri lama (`handle_pair`, keputusan koordinator 2026-12-31).
+- [ ] T037 [US1] [FR-005] Tes merah `consent_token_saved_only_after_positive_choice` di `CancelPairingTest.kt`: token baru disimpan ke preferensi hanya setelah dialog disetujui, sehingga pembatalan pairing pertama tidak pernah membawa token yang belum tersimpan (`MainActivity.kt` baris 203 sampai 215; `SyncClient.kt` baris 142).
 
 ---
 
 ## Dependencies
 
 - Setup (Phase 1) sebelum semua. T002 sebelum T022 dan T031.
-- T004 (regresi) sebelum T008. T005, T006, T007 sebelum T008.
+- T004 (regresi) sebelum T008. T005, T006, T007, T016b sebelum T008.
 - T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a ada di PR-2 dan dijalankan setelah T017 (butuh rute 409 `too_old`), bukan sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
@@ -124,11 +125,11 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 | Kunci | Tugas (dibuat ulang dari tag dan referensi di baris tugas, F-07) |
 |-------|-------|
 | FR-001 | T014, T016a, T017 |
-| FR-002 | T009, T010, T011, T012, T013h, T013j, T015, T028, T035, T037 |
+| FR-002 | T009, T010, T011, T012, T013h, T013j, T015, T028, T034, T036 |
 | FR-003 | T006, T007, T008, T009a, T028a |
 | FR-004 | T013, T013b, T013c, T013d, T013e, T013f, T013k, T013l, T013a, T016 |
-| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T034, T038 |
-| FR-006 | T027, T028a, T027b, T036 |
+| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T033, T037 |
+| FR-006 | T027, T028a, T027b, T035 |
 | FR-007 | T005, T008, T028c, T028d |
 | FR-008 | T018, T020 |
 | FR-009 | T023, T024 |
@@ -154,8 +155,8 @@ Tes Rust dan tes Kotlin (T021, T022, T023, T024, T025, T025b, T025c, T026) berad
 
 ## Pembagian PR (ME-04, keputusan koordinator 2026-12-31)
 
-- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T007, T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d, T036. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest assembleDebug` sendiri (F-13).
-- **PR-2 (pembatalan pairing dan pembersihan aturan):** T006, T037, T038, T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k, T013l, T014, T015, T016, T016a, T017, T018, T019, T020, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027a, T028, T028a, T029, T030, T031, T032, T034, T035. Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
+- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T007, T008, T016b, T012a, T012b, T013i, T027b, T028b, T028c, T028d, T035. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest assembleDebug` sendiri (F-13).
+- **PR-2 (pembatalan pairing dan pembersihan aturan):** T006, T036, T037, T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k, T013l, T014, T015, T016, T016a, T017, T018, T019, T020, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027a, T028, T028a, T029, T030, T031, T032, T033, T034. Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
 
 ## Urutan pengerjaan: Core dulu, lalu Android dan dashboard orang tua paralel (instruksi proyek 2026-12-31 09:08 UTC)
 
