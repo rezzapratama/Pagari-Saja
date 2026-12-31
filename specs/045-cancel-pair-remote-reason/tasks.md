@@ -32,7 +32,7 @@
 
 ### Pembatalan (FR-001, FR-002, FR-004)
 
-Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris log (bukan daftar), sehingga jumlah baris log tepat satu secara struktur (SC-004).
+Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan daftar langkah berurutan. Adaptor menulis tepat satu baris log per permintaan dari hasil langkah, sehingga jumlah baris log tepat satu (SC-004).
 
 - [ ] T009 [SC-002] [US1] [FR-002] Tes merah `cancel_refuses_a_pairing_that_already_has_status` di `pairing.rs`: pairing dengan `status_seen` atau token di `statuses` ditolak 409 `too_old`, daftar utuh. Merah karena pemeriksaan belum ada
 - [ ] T009a [US1] [FR-003] Tes merah `cancel_and_status_race_keeps_the_status_marker` di `pairing.rs` dan `sync.rs`: pembatalan dan `/status` pertama yang berjalan bersamaan tidak menghasilkan pairing terhapus yang tetap menerima status (H-02). Urutan kunci sync lalu pairing
@@ -58,7 +58,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T015 [SC-002] [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T016a [US1] [FR-001] Tes merah di `code/opg-core/src/cancel_pair.rs` (`mod tests`): fungsi murni `decide_cancel` memetakan jendela 600 detik, release code salah (401), status diterima (409), izin orang tua (409), dan jam mundur (umur nol) tanpa I/O. Merah karena modul belum ada (opsi B, Rezza 2026-12-31).
-- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `decide_cancel` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/cancel_pair.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k (ANL-07). Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `decide_cancel`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan satu baris log (Prinsip IX, M-4). Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =` (F-03).
+- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `decide_cancel` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/cancel_pair.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k (ANL-07). Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `decide_cancel`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =` (F-03).
 
 ### Correlation ID dan log (FR-008, FR-010)
 
@@ -97,7 +97,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 ## Final Phase: Polish & Verifikasi
 
 - [ ] T029 [SC-001] [SC-002] Jalankan quickstart bagian 3 (termasuk uji simpan gagal). Hasilnya bukti manual, bukan gate CI (M-07) dan catat hasilnya di `.specify/bugs/` (lokal)
-- [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, serta `cargo test`, `cargo clippy -- -D warnings`, dan `cargo fmt --check` di `code/opg-core/` (ANL-06), dan `npm test` di `code/desktop-dashboard/` (M8-02). Bandingkan dengan baseline T001
+- [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, serta `cargo test`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/opg-core/` (ANL-06), dan `npm test` di `code/desktop-dashboard/` (M8-02). Bandingkan dengan baseline T001
 - [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
 
@@ -157,7 +157,7 @@ Tes Rust dan tes Kotlin (T021, T022, T023, T024, T025, T025b, T025c, T026) berad
 Istilah mengikuti `docs/GLOSSARY.md`. Repo harus selalu bisa di-build dan diuji setelah tiap potongan. ID tugas tidak berubah, hanya urutan eksekusinya.
 
 1. **Setup:** T001, T002, T003.
-2. **Core (`opg-core`), dengan gerbangnya sendiri:** T016a (tes merah `decide_cancel`), lalu bagian `opg-core` pada T017 (fungsi murni dan `CancelError`). Gerbang: `cargo test`, `cargo clippy -D warnings`, `cargo fmt --check` di `code/opg-core/`. Potongan ini selesai dulu sebelum dua jalur berikutnya dimulai.
+2. **Core (`opg-core`), dengan gerbangnya sendiri:** T016a (tes merah `decide_cancel`), lalu bagian `opg-core` pada T017 (fungsi murni dan `CancelError`). Gerbang: `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --all -- --check` di `code/opg-core/`. Potongan ini selesai dulu sebelum dua jalur berikutnya dimulai.
 3. **Paralel setelah Core, dua jalur:**
    - **Android:** T013g, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027b, T023, T024, T025, T025b, T025c, T026, T026a, T026b. Tes memakai kontrak dan server tiruan (MockWebServer yang sudah ada di `PairingClientE2ETest`). Gerbang: `./gradlew testDebugUnitTest assembleDebug`.
    - **Dashboard orang tua (Rust dan TypeScript):** sisa T004, T005, T006, T007, T008, T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016, T016a, T017, T018, T019, T020, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027a, T028, T028a, T028b, T028c, T028d, T027b, T027a, dan adaptor `pairing.rs` pada T017. Gerbang: `cargo test --lib`, `cargo clippy`, `cargo fmt`, `npm test`.
