@@ -40,7 +40,23 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Mark every principle from `.specify/memory/constitution.md`. Record each violation in Complexity Tracking with its reason and the rejected alternative.
+
+| Principle | Pass / Violation | Note |
+|---|---|---|
+| I. Inti Bersama, Shim Tipis | | |
+| II. Tanpa Server Developer | | |
+| III. Local-First | | |
+| IV. Enkripsi End-to-End | | |
+| V. Terbuka dan Dapat Diaudit | | |
+| VI. Test-First untuk Logika Inti | | |
+| VII. Tanpa Rahasia di Repositori | | |
+| VIII. Kode Rapi dan Modular | | |
+| IX. Penanganan Galat Konsisten | | |
+| X. Kompatibilitas Terjaga | | |
+| XI. Arsitektur Beku Tanpa Persetujuan | | |
+| XII. Pemisahan Folder | | |
+| XIII. Kebersihan Repositori | | |
 
 ## Project Structure
 

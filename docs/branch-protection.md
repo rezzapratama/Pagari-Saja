@@ -22,7 +22,7 @@ CodeQL (`.github/workflows/codeql.yml`) memakai advanced setup dan juga sengaja 
 - ✅ Require a pull request before merging — tanpa push langsung.
   - ⬜ Require approvals: **0**. Maintainer solo tidak bisa menyetujui PR sendiri. Naikkan ke 1 bila ada reviewer kedua.
   - ⬜ Dismiss stale approvals: tidak relevan selama approval 0.
-- ✅ Require status checks to pass — **`fmt · clippy · test`** (lihat catatan `build` di atas). Nama ini terikat ke nama job di `core-ci.yml`. Rename job = merge terblokir sampai daftar required diperbarui.
+- ✅ Require status checks to pass — **`fmt · clippy · test`** (lihat catatan `build` di atas). Nama ini terikat ke nama job di `core-ci.yml`. Rename job = merge terblokir sampai daftar required diperbarui. Daftar ini adalah batas minimum GitHub; syarat merge proyek lebih ketat dan ada di [AGENTS.md](../AGENTS.md).
   - ✅ Require branches to be up to date before merging.
 - ✅ Require conversation resolution before merging.
 - ✅ Block force pushes.
