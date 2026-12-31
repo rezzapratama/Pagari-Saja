@@ -36,6 +36,8 @@
 - Q: Pesan saat dialog ditutup paksa? → A: Pesan netral: "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan." Keputusan koordinator 2026-12-31 (K-4).
 - Q: Bila `cancel.ok` gagal dicatat, berapa baris log? → A: Satu baris galat. Keputusan koordinator 2026-12-31 (K-5).
 - Q: Kode respons berbahasa Inggris? → A: Diterima sesuai Batasan Teknis. Pesan untuk orang tua tetap Indonesia. Keputusan koordinator 2026-12-31 (K-6).
+- Q: Bila dasbor gagal menyimpan status, apa yang terjadi pada HP versi lama? → A: HP menerima jawaban gagal, mencoba lagi otomatis, dan datanya tidak hilang. Bila ada SOS tertunda, SMS cadangan ikut terkirim; pengecualian ini dicatat. Keputusan Rezza 2026-12-31 (opsi A, lewat koordinator).
+- Q: Kapan pembatalan pairing dianggap selesai? → A: Begitu penghapusan pairing tersimpan. Aturan lama di HP dibersihkan sesudahnya, diulang bila gagal, dan tidak berlaku lagi. Keputusan Rezza 2026-12-31 (opsi A, lewat koordinator).
 
 
 ## User Scenarios & Testing *(mandatory)*
