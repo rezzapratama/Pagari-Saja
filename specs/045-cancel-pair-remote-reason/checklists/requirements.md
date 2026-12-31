@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs). Belum lulus: spec memuat nama endpoint, berkas, dan fungsi di Clarifications dan Assumptions (F-19)
+- [x] No implementation details (languages, frameworks, APIs). Nama endpoint, berkas, dan fungsi sudah dipindah ke kontrak dan plan. Spec memakai istilah umum
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification (sama dengan item di atas, F-19)
+- [x] No implementation details leak into specification
 
 ## Notes
 

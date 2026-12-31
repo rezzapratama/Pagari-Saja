@@ -39,7 +39,7 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | 200 | `cancelled` | pairing dihapus |
 | 401 | `unauthorized` | kredensial tidak cocok, release code kosong, atau pairing tidak ditemukan (termasuk pembatalan kedua) |
 | 409 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status |
-| sama dengan `/pair` | `locked_try_later` | terkunci sementara oleh penghitung gagal (5 kegagalan per sumber, 60 detik), pairing tidak berubah |
+| sama dengan `/pair` | `locked_try_later` | terkunci sementara oleh penghitung gagal (5 kegagalan per sumber, 60 detik), pairing tidak berubah. Hanya 401 yang dihitung; 409 dan 500 tidak. Kunci berakhir 60 detik setelah kegagalan kelima, lalu hitungan direset |
 | 409 | `parent_grant` | pairing punya izin orang tua aktif; dilepas lewat aplikasi orang tua yang memegangnya |
 | 500 | `cancel_not_saved` | penyimpanan gagal, daftar tidak diubah |
 
@@ -63,6 +63,8 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | `cancelled` | pairing dihapus | `cancel.ok` |
 
 Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi Correlation ID, nama peristiwa di atas, dan kode hasil. Tidak ada token, release code, atau data anak (FR-010). Catatan audit `record_audit`: `cancel.requested` sebelum komit dan `cancel.ok` sesudah komit (FR-004).
+
+Hasil satu baris akhir (prioritas): `cancelled` bila komit dan audit `cancel.ok` berhasil. Bila audit `cancel.ok` gagal, `result` tetap `cancelled` dan baris memuat `audit=failed`. Bila penghapusan aturan gagal, `result` = `rules_cleanup_failed` dan baris memuat `audit=failed` bila audit juga gagal.
 
 Sisi perangkat anak: `PairingClient.doCancel` menangkap galat, mencatat kode tetap `cancel_failed` ke `LastErrorStore`, dan mengembalikan `false`.
 

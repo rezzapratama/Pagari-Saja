@@ -5,6 +5,7 @@
 | Field | Tipe | Catatan |
 |-------|------|---------|
 | token | String | sudah ada |
+| child_id | String | sudah ada (identitas anak). Perangkat lama tanpa field ini memakai token lewat `identity()` (F-12) |
 | release_code | String | sudah ada. Pairing lama tanpa field ini dibaca sebagai string kosong, sehingga pembatalannya ditolak |
 | paired_at | u64 (detik epoch) | sudah ada |
 | status_seen | bool, `#[serde(default)]` | baru. `false` untuk berkas lama. Diset `true` saat `/status` pertama diterima dan berhasil disimpan |
@@ -18,7 +19,8 @@ Pairing dihapus bila semua berlaku:
 4. `status_seen` bernilai `false`, dan token tidak ada di `SyncState.statuses`.
 5. Tidak ada ParentGrant aktif (`revoked_at_ms` kosong) dengan `parent_id` sama dengan `child_id` perangkat (ditolak 409 `parent_grant`).
 
-Bentuk input `decide_cancel` (AMB-02): `token`, `code`, `stored_token`, `stored_code` (nilai tersimpan, pembandingan di inti; F-03), `now_secs`, `paired_at_secs` (detik, sesuai `paired_at` di pairing.rs, F-11), `status_seen`, `has_status_in_memory`, `has_active_parent_grant`. Semua tipe primitif, tanpa `ParentGrant` dari desktop.
+Fungsi murni `cancel_transition` (`opg-core`, Prinsip I). Masukan: `state` berisi daftar perangkat (`token`, `release_code`, `paired_at_secs`, `status_seen`, `child_id`), daftar token yang sudah menerima status di memori, dan daftar `GrantView` (`parent_id`, `revoked`); `req` berisi `token`, `code`, dan `now_secs`. Keluaran: `Result<CancelOutcome, CancelError>`. `CancelOutcome` berisi `devices` (keadaan baru tanpa perangkat yang dibatalkan), `removed_token`, dan `steps` (daftar langkah berurutan). `CancelError` memakai `thiserror::Error` dengan varian `Unauthorized`, `TooOld`, dan `ParentGrant`.
+Pencocokan `parent_id` dengan `child_id` dilakukan di inti lewat `identity()`: `child_id` bila tidak kosong, selain itu token (perangkat lama tanpa `child_id`, F-12). Tidak ada tipe desktop yang masuk inti.
 
 Jawaban untuk tiap kegagalan ada di `contracts/cancel-pair.md`.
 
@@ -33,3 +35,7 @@ Urutan saat `/status` pertama diterima dengan token yang valid:
 Di luar spec ini: `RemoteFrame` dan `reason` (spec 046).
 
 Perbandingan `child_id` memakai `identity()` dengan fallback token untuk perangkat lama tanpa `child_id` (F-12).
+
+## Fungsi murni penanda status (Prinsip I)
+
+`status_seen_transition(devices, token) -> Option<Vec<DeviceState>>` di `opg-core`: mengembalikan salinan daftar dengan `status_seen = true` untuk token itu, atau `None` bila token tidak ditemukan. Adaptor menyimpan salinan itu, lalu mengganti memori. Tidak ada penulisan di dalam fungsi.
