@@ -1,15 +1,20 @@
 <!--
 Sync Impact Report
-Version change: 1.6.0 → 1.7.0
-Modified principles: tidak ada
+Version change: 1.7.0 → 2.0.0
+Modified principles:
+- II. Tanpa Server Developer: ruang lingkup diperluas dengan pengecualian terbatas untuk jalur Tailscale (opsional, mati secara bawaan, LAN tetap berjalan tanpanya)
+- IV. Enkripsi End-to-End: jalur Tailscale hanya boleh membawa daftar data teknis tertentu; isi data dan kunci privat tetap di perangkat
+- III. Local-First: diperiksa, tidak berubah. Isi data yang lewat Tailscale hanya ciphertext untuk perangkat yang sudah dipasangkan
 Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
 Modified sections:
+- Batasan Teknis: butir baru tentang paket Tailscale dan pembuat auth key
 - Alur SpecKit* (Wajib) → "Berkas lokal agen dan alat": pengecualian untuk AGENTS.md dan CLAUDE.md
 - Alur SpecKit* (Wajib) → "Urutan tahap": tiga butir tentang fitur berjalan (definisi, pemeriksaan ulang plan, analyze)
 - Governance: baris Version dan Last Amended
 Templates requiring updates:
+- ⚠ .specify/templates/plan-template.md dan docs/decisions.md: catat amendemen 2.0.0 dan alasannya (PR terpisah)
 - .gitignore: hapus baris AGENTS.md dan CLAUDE.md (PR kedua)
 - CONTRIBUTING.md baris 23: ubah kalimat tentang kedua berkas (PR kedua)
 - .governance/docs-map.json: periksa kunci "agents" (PR kedua bila perlu)
@@ -36,13 +41,14 @@ Rationale: satu implementasi mengurangi selisih perilaku antarplatform dan memud
 
 ### II. Tanpa Server Developer
 
-Antarperangkat terhubung langsung. Urutannya LAN lewat mDNS lebih dulu, lalu P2P terenkripsi. Tidak ada server milik pengembang dan tidak ada layanan berbayar yang wajib.
+Antarperangkat terhubung langsung. Urutannya LAN lewat mDNS lebih dulu, lalu P2P terenkripsi. Tidak ada server milik pengembang dan tidak ada layanan berbayar yang wajib. Satu-satunya layanan pihak ketiga yang diizinkan adalah jalur Tailscale pada butir pengecualian di bawah.
 
 - Fitur harus tetap berguna tanpa infrastruktur milik pengembang.
 - Jangan menambah backend, akun pusat, atau telemetri pusat.
 - Setiap layanan opsional harus jelas, mati secara bawaan, dan tidak mengunci fitur inti.
+- Pengecualian: layanan koordinasi dan relay Tailscale boleh dipakai sebagai jalur saat dua perangkat berada di jaringan berbeda, untuk semua fitur yang memakai jalur itu. Jalur ini opsional dan mati secara bawaan. LAN didahulukan dan tetap berjalan tanpanya. Layanan pihak ketiga lain tetap tidak diizinkan tanpa amandemen baru.
 
-Rationale: biaya nol dan kemandirian pengguna adalah tujuan proyek.
+Rationale: biaya nol dan kemandirian pengguna adalah tujuan proyek. Pengecualian Tailscale ada karena perangkat anak yang berada di luar jaringan rumah tidak dapat dijangkau lewat LAN; pengecualian ini tidak mengubah tujuan tersebut karena jalurnya opsional dan tidak mengunci fitur inti.
 
 ### III. Local-First
 
@@ -58,7 +64,9 @@ Rationale: data keluarga paling sensitif dan paling aman bila tetap di tangan pe
 
 Kunci dibuat saat pairing dan tidak pernah keluar dari perangkat. Transport antarperangkat memakai enkripsi end-to-end.
 
-- Jangan menambah jalur yang mengirim data ke pihak ketiga.
+- Jangan menambah jalur yang mengirim data ke pihak ketiga, kecuali jalur Tailscale yang diizinkan di Prinsip II.
+- Jalur Tailscale hanya boleh membawa data teknis berikut, tidak lebih: kunci publik, alamat IP, nama perangkat, sistem operasi dan versinya, identitas akun Tailscale, perangkat mana yang saling terhubung, dan auth key yang diterbitkan Tailscale.
+- Isi data yang lewat jalur Tailscale hanya boleh berupa ciphertext end-to-end untuk perangkat yang sudah dipasangkan. Data terbuka, termasuk lokasi anak, riwayat, laporan, dan obrolan, tidak boleh keluar lewat jalur itu. Kunci privat WireGuard Tailscale juga tetap di perangkat.
 - Perubahan protokol harus mempertahankan kerahasiaan dan keaslian pesan.
 - Rahasia tidak boleh masuk log, uji, atau dokumen publik.
 
@@ -186,6 +194,7 @@ Rationale: repositori publik yang bersih menjaga keamanan, auditabilitas, dan ke
 - Antarmuka utama berbahasa Indonesia. Istilah teknis, nama API, dan pesan sistem tetap dalam bentuk asli.
 - Lisensi proyek: MPL-2.0.
 - Jangan menambah dependensi yang menuntut server developer atau akun berbayar.
+- Jalur Tailscale (Prinsip II) hanya boleh memakai paket yang tidak mewajibkan biaya. Auth key dibuat oleh pemilik tailnet di konsol Tailscale, bukan oleh pengembang, dan kunci itu tidak boleh ditulis ke repositori.
 - `.so` per-ABI dibangun dan dikomit manual sampai otomasi `cargo-ndk` tersedia.
 
 ## Alur Kerja Pengembangan
@@ -261,7 +270,8 @@ Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
 - Versi memakai semver. MAJOR untuk penghapusan atau redefinisi prinsip. MINOR untuk prinsip atau bagian baru. PATCH untuk klarifikasi.
 - Tanggal memakai format ISO `YYYY-MM-DD`.
 - Setiap PR harus memeriksa kepatuhan. Ketidakpatuhan harus dijelaskan dan disetujui sebelum merge.
+- Daftar data teknis pada Prinsip IV berasal dari dokumentasi resmi Tailscale per tanggal amendemen. Bila dokumentasi berubah, daftar diperbarui lewat amendemen.
 - Perubahan arsitektur tanpa persetujuan maintainer adalah pelanggaran konstitusi.
 - Berkas ini dibagi lewat repo sebagai acuan kontributor. Amendemen masuk PR tersendiri yang hanya berisi perubahan konstitusi dan Sync Impact Report.
 
-**Version**: 1.7.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-29
+**Version**: 2.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-31
