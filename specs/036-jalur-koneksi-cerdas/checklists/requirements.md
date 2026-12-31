@@ -27,7 +27,7 @@
 - [x] Setiap FR punya kriteria penerimaan yang jelas
 - [x] Skenario pengguna mencakup alur utama
 - [x] Fitur memenuhi hasil terukur di Success Criteria
-- [x] Tidak ada detail implementasi yang bocor ke spec
+- [ ] Tidak ada detail implementasi yang bocor ke spec (spec masih memuat nama kelas dan parameter Android dan Rust; belum dipindah ke plan)
 
 ## Notes
 

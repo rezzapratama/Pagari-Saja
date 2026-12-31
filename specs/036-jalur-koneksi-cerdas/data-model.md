@@ -1,8 +1,8 @@
 # Data Model: Jalur Koneksi Cerdas (036)
 
-Keputusan: Rust memegang status jalur. Android memegang status shim Tailscale dan koneksinya. Lihat `contracts/path-events.md`.
+Keputusan: Rust menghitung keputusan dari masukan. Android menyimpan fakta status (keputusan terakhir dan waktunya, jumlah percobaan, status shim) dan mengirimkannya sebagai masukan. Lihat `contracts/path-events.md`.
 
-## Jalur koneksi (dipegang Rust)
+## Jalur koneksi (dihitung Rust, status disimpan Android)
 - `kind`: `lan`, `retry_lan`, `tailscale`, atau `offline` (sesuai contracts bagian 2)
 - `chosen_at_ms`: waktu pemilihan (monotonik)
 - `reason`: kode tetap dari `contracts/path-events.md`

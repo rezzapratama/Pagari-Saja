@@ -18,7 +18,7 @@ Sebagian pemilihan jalur sudah ada di perangkat Android. Yang baru di spec ini: 
 
 ### Session 2026-12-29
 
-Catatan: keputusan di bawah diambil sendiri oleh agen atas arahan koordinator, bukan jawaban Rezza. Bisa dikoreksi.
+Catatan: keputusan bertanda "Keputusan agen" atau "Keputusan koordinator" belum disetujui Rezza dan bisa dikoreksi. Keputusan lain bertanda "Disetujui" di plan, Complexity Tracking.
 
 - Q: Kapan jalur dievaluasi ulang setelah jaringan berganti? → A: Saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - Q: Siapa yang mengonfirmasi penghapusan jalur jarak jauh saat pairing ulang? → A: Orang tua di dasbor, bukan perangkat anak.
@@ -114,7 +114,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 ### Edge Cases
 
-- Jaringan berganti di tengah sinkron: sinkron yang sedang berjalan harus gagal dengan alasan tetap, lalu dicoba ulang di jalur baru.
+- Jaringan berganti di tengah sinkron: sinkron yang sedang berjalan harus gagal dengan alasan tetap, lalu keputusan ulang memperlakukan LAN sebagai gagal (R8), sehingga sinkron berikutnya memakai Tailscale bila tersedia.
 - Dua jalur sama-sama gagal dalam waktu singkat: perangkat ditandai offline, kebijakan terakhir tetap berlaku.
 - QR pairing lama (tanpa penanda baru) masih dipindai: harus tetap diterima.
 - Dasbor versi lama yang tidak mengirim Correlation ID: harus tetap bisa sinkron.
@@ -138,7 +138,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-010**: Kegagalan jalur MUST tetap membiarkan sinkronisasi kebijakan yang sudah tersimpan lokal berjalan.
 - **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
 - **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tetap membiarkan jalur lokal berjalan. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
-- **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut) dengan alasan `key_rejected`, bukan `no_tailscale`, dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
+- **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut) dengan alasan `key_rejected`, bukan `no_tailscale`, dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, kapan pun shim melaporkan `key_rejected`, termasuk saat sinkron lewat LAN berhasil, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
 - **FR-014**: Pergantian jalur antara LAN dan Tailscale MUST berjarak minimal 10 detik dari pilihan sebelumnya, kecuali karena kegagalan dan coba ulang (lihat `contracts/path-events.md` bagian 3, R7).
 
 ### Key Entities *(include if feature involves data)*
@@ -152,7 +152,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 ### Measurable Outcomes
 
 - **SC-001**: Sinkron dua perangkat di jaringan lokal yang sama berhasil pada 10 dari 10 percobaan uji loopback, tanpa Tailscale aktif.
-- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pertama yang memakai Tailscale berhasil setelah empat percobaan lokal gagal (satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Diukur pada 10 dari 10 percobaan uji loopback.
+- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pertama yang memakai Tailscale berhasil setelah empat percobaan lokal gagal (satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Diukur pada 10 dari 10 percobaan uji loopback. Bukti fisik di vivo menunggu T073 dan Phase 10 (risiko, lihat plan).
 - **SC-003**: Setiap pergantian jalur memiliki tepat satu baris log yang memuat Correlation ID dan alasan, tanpa data sensitif.
 - **SC-004**: Pairing ulang tanpa konfigurasi jalur jarak jauh tidak menghapus konfigurasi lama dalam 100% percobaan uji.
 - **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan 10 dari 10 percobaan pemindaian berhasil.
@@ -162,13 +162,13 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Kode alasan jalur dan teks tetapnya didefinisikan di `contracts/path-events.md` bagian 5 dan 5a. Keadaan `tailnet_state` ada di bagian 1.
 - Istilah: "jalur remote" dan "Tailscale" merujuk ke jalur yang sama. `remote.json` dan `remote_host` adalah nama teknis yang tetap.
 
-- Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini menunggu persetujuan Rezza (lihat plan, Complexity Tracking).
+- Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini disetujui Rezza (2026-12-31 03:31 UTC); pengecualian tertulisnya ada di plan, Complexity Tracking.
 
 - Urutan jalur LAN lalu Tailscale dipilih karena jalur lokal paling cepat dan tidak melibatkan pihak ketiga.
 - Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik berasal dari draf koordinator, mudah diubah.
 - Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai ID dan sidik.
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
-- Kunci sekali pakai berlaku sampai Tailscale menolaknya. Aplikasi tidak menebak masa berlakunya. Penolakan itu ditangani FR-013.
+- Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran ulang, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
 - Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Keputusan koordinator, bukan jawaban Rezza; bisa diubah.
 - Diagnosis TCP antar-perangkat di jaringan vivo belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
