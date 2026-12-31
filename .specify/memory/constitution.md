@@ -1,7 +1,8 @@
 <!--
 Sync Impact Report
 Version change: 2.0.0 → 2.1.0
-Alasan MINOR: menambah aturan baru pada Alur SpecKit* (Pengecualian disetujui). Tidak ada prinsip yang dihapus atau didefinisikan ulang, dan gate CRITICAL tetap berlaku untuk pelanggaran lain.
+Alasan MINOR (2.0.0 → 2.1.0): menambah aturan baru pada Alur SpecKit* (Pengecualian disetujui). Tidak ada prinsip yang dihapus atau didefinisikan ulang. Aturan ini mengubah klasifikasi hasil analyze untuk pelanggaran yang disetujui (dilaporkan sebagai "Pengecualian disetujui", bukan CRITICAL). Prinsip NON-NEGOTIABLE dikecualikan dari aturan ini, dan gate CRITICAL tetap berlaku untuk pelanggaran lain.
+Perubahan 2.1.0 saja: Alur SpecKit* (Pengecualian). Daftar prinsip dan bagian di bawah bersifat kumulatif sejak 1.7.0.
 Modified principles:
 - II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
 - IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat, isi data hanya boleh lewat sebagai ciphertext (tidak pernah terbuka), kunci privat tidak pernah keluar, dan kewajiban mematikan log klien
@@ -9,7 +10,7 @@ Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
 Modified sections:
-- Alur SpecKit* (Pengecualian): aturan "Pengecualian disetujui" untuk pelanggaran prinsip yang sudah disetujui maintainer dan dicatat di Complexity Tracking (disetujui Rezza, 2027-01-01 di thread, cmsg_016kTmogb9rJ9QiMZT9oyoNK9AxnFV3MMYEbxzZgNRjQe5)
+- Alur SpecKit* (Pengecualian): aturan "Pengecualian disetujui" untuk pelanggaran prinsip yang sudah disetujui maintainer dan dicatat di Complexity Tracking (disetujui Rezza, 2026-12-31 UTC di thread, cmsg_016kTmogb9rJ9QiMZT9oyoNK9AxnFV3MMYEbxzZgNRjQe5)
 - Batasan Teknis: butir baru tentang paket Tailscale dan pembuat auth key
 - Governance: butir baru bahwa perubahan sumber rincian metadata Tailscale wajib lewat amendemen
 Catatan kepatuhan (tidak mengubah bunyi Prinsip IV): kode tsnetshim yang ada belum mengatur TS_NO_LOGS_NO_SUPPORT; perbaikannya dilacak di spec 036 T078–T080 (BLOCKED-EXC). Aturan Prinsip IV tetap berlaku penuh tanpa pengecualian.
@@ -278,7 +279,7 @@ Setiap perubahan perilaku, kontrak publik (Prinsip X), atau arsitektur dasar (Pr
 - Hanya maintainer yang boleh menyetujui, dan setiap persetujuan berlaku untuk satu spec saja.
 - Pelanggaran tanpa persetujuan, tanpa catatan lengkap, atau yang melampaui batas yang dicatat tetap CRITICAL.
 - Laporan analyze tetap menyebut setiap pengecualian agar tidak tersembunyi.
-- Prinsip yang bertanda NON-NEGOTIABLE (saat ini Prinsip VII) tidak dapat dikecualikan dengan aturan ini.
+- Tidak ada jalur pengecualian mana pun, termasuk butir di atas dan butir "Hanya maintainer yang boleh mengecualikan", yang berlaku untuk prinsip yang bertanda NON-NEGOTIABLE (saat ini Prinsip VII).
 
 ## Governance
 
