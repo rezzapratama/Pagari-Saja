@@ -22,6 +22,16 @@
 - Q: Apa urutan cek bila lebih dari satu syarat gagal? → A: kredensial dulu (ditolak sebagai tidak sah), lalu aturan pairing (ditolak karena lewat batas atau sudah menerima status).
 - Q: Apa pemicu pembatalan dari telepon? → A: tombol BATAL di dialog konfirmasi setelah pairing berhasil. Tidak ada pemicu lain.
 
+### Session 2026-12-31
+
+- Q: Di mana aturan pembatalan (jendela 600 detik, penanda status, release code, izin orang tua, urutan komit) ditempatkan? → A: Fungsi murni di `opg-core` (`cancel_pair.rs`), `pairing.rs` hanya adaptor. Keputusan Rezza 2026-12-31 (pilihan B).
+- Q: Apa yang terjadi bila pairing punya izin orang tua (ParentGrant)? → A: Ditolak 409, pairing dan grant tidak berubah, dilepas lewat aplikasi orang tua yang memegangnya. Keputusan koordinator 2026-12-31 (HI-01, opsi A).
+- Q: Bagaimana urutan pembatalan agar tidak ada titik tidak atomik? → A: Audit `cancel.requested` sebelum komit, simpan daftar pairing sebagai satu-satunya titik komit, audit `cancel.ok` dan hapus aturan setelah komit tanpa rollback. Keputusan koordinator 2026-12-31 (HI-02, HI-03).
+- Q: Bagaimana pesan untuk orang tua bila pembatalan gagal? → A: Pesan Indonesia yang tidak mengandaikan desktop: "lewat aplikasi orang tua yang memegangnya". Keputusan koordinator 2026-12-31.
+- Q: Bagaimana pemisahan PR? → A: PR-1 jawaban gagal `/status` dan versi protokol, PR-2 pembatalan pairing dan pembersihan aturan (ME-04). Keputusan koordinator 2026-12-31.
+- Q: Bagaimana telepon tanpa certPin dan pembatalan dengan kredensial salah? → A: Tanpa certPin tidak ada pengiriman, galat ke LastErrorStore, pesan AMB-1. Kredensial salah (401) menambah penghitung gagal yang sama dengan `/pair`. Keputusan koordinator 2026-12-31 (AM-06, AM-07).
+
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Batalkan pairing yang salah (Priority: P1)
