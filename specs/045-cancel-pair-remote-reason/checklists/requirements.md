@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs). Terbuka: spec masih memuat kode galat `too_old` (LOW-3) Nama endpoint, berkas, dan kode galat dipindah ke kontrak dan plan
+- [x] No implementation details (languages, frameworks, APIs). Nama endpoint, berkas, dan kode galat dipindah ke kontrak dan plan
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
