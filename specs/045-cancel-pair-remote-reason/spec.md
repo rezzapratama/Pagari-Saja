@@ -16,7 +16,7 @@
 - Q: Apa jawaban untuk permintaan pembatalan kedua, atau untuk pairing yang sudah tidak ada? → A: ditolak sebagai tidak sah, dan daftar tidak berubah. Rincian kode ada di kontrak.
 - Q: Bagaimana jika penyimpanan penanda status gagal? → A: Penanda disimpan ke disk dulu, baru diubah di memori. Bila penyimpanan gagal, state lama tetap utuh dan permintaan status itu dijawab gagal. Keputusan koordinator, 2026-12-29.
 - Q: Apakah tidak ada pairing yang menerima status tanpa tersimpan? → A: Benar, karena status dianggap diterima hanya setelah penyimpanan berhasil. Telepon yang menerima jawaban gagal mencoba lagi pada tick berikutnya (lihat FR-006). Keputusan koordinator, 2026-12-29.
-- Q: Apakah kode galat untuk pairing yang sudah menerima status dipertahankan? → A: Ya. Kontrak ini aditif dan belum dirilis. Teks respons menjelaskan penyebab.
+- Q: Apakah kode galat untuk pairing yang sudah menerima status dipertahankan? → A: Ya. Kontrak ini aditif dan belum dirilis. Kode respons tetap; penjelasan untuk orang tua ada di panel dasbor (D-02).
 - Q: Cabang mana yang dimaksud spec ini? → A: `claude/spec-045-ulang`, dari `origin/main`. Cabang lama `claude/spec-045-redo` (PR 162) dibiarkan apa adanya.
 - Q: Di mana rahasia pembatalan dikirim? → A: di dalam body permintaan, bukan di alamat. Alamat tercatat di log akses dan proxy, sehingga melanggar Prinsip IV. Keputusan agen, disetujui koordinator, 2026-12-30.
 - Q: Apa urutan cek bila lebih dari satu syarat gagal? → A: kredensial dulu (ditolak sebagai tidak sah), lalu aturan pairing (ditolak karena lewat batas atau sudah menerima status).
@@ -59,7 +59,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual lewat tombol hapus pairing yang sudah ada di dasbor. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
 - BATAL ditekan setelah 600 detik sejak pairing: dasbor menolak (409), pairing tetap ada, dan telepon tidak menyimpan token. Pairing itu tinggal di dasbor dan dihapus manual lewat tombol hapus pairing yang sudah ada. Ini risiko residual yang dicatat di plan.md. Keputusan koordinator, 2026-12-29: risiko ini diterima (opsi A).
 - Pembatalan ditolak atau gagal: telepon tidak menampilkan "Pairing dibatalkan". Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dasbor (AMB-1, keputusan koordinator 2026-12-29). Teks persis: "Pembatalan belum berhasil. Pairing masih ada di dasbor. Hapus dari dasbor." (A-3).
-- Dialog ditutup paksa (`isFinishing`) setelah pairing dibuat: pairing tetap ada di dasbor dan telepon tidak memanggil pembatalan. Risiko residual yang sama dengan BATAL setelah 600 detik (keputusan koordinator 2026-12-29, opsi A, M-5).
+- Dialog ditutup paksa setelah pairing dibuat: pairing tetap ada di dasbor dan telepon tidak memanggil pembatalan. Risiko residual yang sama dengan BATAL setelah 600 detik (keputusan koordinator 2026-12-29, opsi A, M-5).
 - Pairing lama tanpa release code tidak bisa dibatalkan dari telepon. Penghapusannya juga lewat tombol hapus pairing di dasbor.
 - Release code kosong (perangkat lama yang dipasangkan sebelum release code ada): pembatalan ditolak.
 - Permintaan pembatalan dikirim dua kali: permintaan kedua ditolak sebagai tidak sah dan tidak mengubah daftar.

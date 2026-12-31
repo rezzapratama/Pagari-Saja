@@ -15,7 +15,7 @@
 
 ## R3. Pembatalan lewat jalur TLS yang dipin
 
-- **Decision**: telepon memakai `TlsPinning.applyPinned` dengan sidik dari hasil pairing, sama dengan jalur `/release`.
+- **Decision**: telepon memakai `TlsPinning.applyPinned` dengan `result.certPin` dari hasil pairing (bukan prefs `cert_pin`, yang belum terisi saat BATAL, H-1), sama dengan jalur `/release`.
 - **Rationale**: pola ini sudah dipakai dan diuji. Pin mencegah pembatalan ke dasbor lain.
 - **Alternatives considered**: tanpa pin (ditolak: membuka pembatalan ke server yang menyamar).
 

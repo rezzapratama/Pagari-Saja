@@ -1,6 +1,6 @@
 # Kontrak: POST /cancel-pair (dasbor, port pairing 48219, TLS)
 
-**Sifat**: aditif. Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
+**Sifat**: aditif, kecuali D-04 (`/status` menjawab 500 saat penanda gagal disimpan). D-04 bukan aditif, disetujui Rezza opsi A (2026-12-29), lihat plan Complexity Tracking. Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
 
 ## Kompatibilitas dua arah
 
@@ -68,4 +68,4 @@ Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iO
 
 ## Kompatibilitas
 
-Versi protokol tidak berubah. Perubahan ini aditif sesuai Prinsip X.
+Permintaan pembatalan aditif. D-04 bukan aditif dan tidak menaikkan versi protokol, karena `/status` tidak punya versi protokol. Pengecualian Prinsip X untuk D-04 menunggu persetujuan maintainer, lihat plan.

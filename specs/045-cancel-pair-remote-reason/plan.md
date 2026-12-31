@@ -60,7 +60,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Kunci tunggal (H-D, H-02)**: `handle_status` dan `decide_cancel` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
 - **Pemeriksaan pembatalan**: `decide_cancel` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
 - **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori dikembalikan dan jawabannya gagal.
-- **Satu baris log saat simpan gagal (H-B)**: fungsi simpan yang ada mencetak sendiri. Untuk jalur pembatalan dan jalur status dibuat varian `save_json_quiet` yang tidak publik (`pub(crate)`). Varian itu mengembalikan galat tanpa mencetak, sehingga satu-satunya baris log berasal dari handler, dan galat tetap tercatat tepat sekali. Tugas T011 dan T007 menguji hitungan ini.
+- **Satu baris log saat simpan gagal (H-B)**: fungsi simpan yang ada mencetak sendiri. Untuk jalur pembatalan dan jalur status dibuat varian `save_json_quiet` yang tidak publik (`pub(crate)`). Varian itu mengembalikan galat tanpa mencetak, sehingga satu-satunya baris log berasal dari handler, dan galat tetap tercatat tepat sekali. Tugas T012a menguji hitungan ini.
 - **Galat di telepon (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
 - **Sisi telepon saat status gagal (FR-006)**: `pushStatus` melempar galat non-2xx dan dicoba ulang pada tick berikutnya. Pairing di telepon tidak berubah. Diverifikasi pada T027.
 - **Hubungan dengan `unpair` yang ada (H-03)**: pola simpan-lalu-pulihkan sama dengan `PairingState::unpair`. Perbedaan yang disengaja: `unpair` menulis entri di `released` agar telepon menerima 410 dan melepas diri. Pembatalan tidak menulis `released`. Helper tidak dibagi, karena langkah tambahan kedua fungsi berbeda.
@@ -127,13 +127,15 @@ DESIGN.md                                          # root repo; diperbarui di PR
 
 ## Catatan Tambahan: Risiko Residual
 
+- **Utang pre-existing di jalur pairing (L-9, di luar 045)**: `handle_pair` mendorong perangkat ke memori dan merotasi kode sebelum simpan. Bila simpan gagal, perangkat tetap ada di memori. Tidak diubah 045. Perlu spec terpisah dan persetujuan Rezza.
+
 - Token dan release code dikirim di body, bukan di alamat. Keputusan agen, disetujui koordinator, 2026-12-30.
 - Jaringan putus saat BATAL: pairing tetap ada di dasbor sampai orang tua menghapusnya manual. Risiko residual yang diterima (lihat Edge Cases di spec).
 - Utang yang dicatat: `/release` dan `/rules` masih memakai token dan code di alamat. Itu di luar spec ini dan menjadi utang untuk spec berikutnya (Prinsip V).
 
 ## Catatan Tambahan: Istilah `too_old`
 
-Kode 409 `too_old` juga dipakai untuk pairing yang sudah menerima status. Nama dipertahankan karena kontrak ini aditif dan belum dirilis. Teks respons menjelaskan penyebab.
+Kode 409 `too_old` juga dipakai untuk pairing yang sudah menerima status. Nama dipertahankan karena kontrak ini aditif dan belum dirilis. Kode respons tetap; penjelasan untuk orang tua ada di panel dasbor (D-02).
 
 ## Catatan Tambahan: Urutan Tahap
 
