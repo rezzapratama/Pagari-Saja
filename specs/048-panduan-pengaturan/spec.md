@@ -5,7 +5,7 @@
 **Input**: Orang tua awam harus bisa memahami dan memakai setiap pengaturan di Pagari, bukan hanya langkah kunci Tailscale.
 **Scope prioritas**: Android (peran orang tua) dulu. Dashboard desktop opsional untuk orang tua.
 **Referensi**: spec 017 (Menu Bantuan, Laporan, Bahasa) untuk kanal bantuan; spec 047 (data anak model C) untuk pola panduan kunci Tailscale. Spec ini merujuk pola tersebut dan tidak menduplikasinya.
-**Inventaris per pengaturan**: `inventory.md` di folder ini (41 baris dasbor, 8 kemampuan, 6 layar Android).
+**Inventaris per pengaturan**: `inventory.md` di folder ini (42 baris dasbor, 8 kemampuan, 6 layar Android).
 
 ## Gate SpecKit* (status)
 
@@ -17,7 +17,7 @@
 
 Angka dihitung dari kode main, bukan dari perkiraan:
 
-- Dashboard: 41 baris pengaturan yang bisa diubah orang tua, 2 tampilan data, 36 judul bagian (`h2`), dan 16 `<section>`/`<dialog>` di `index.html`. Hanya 3 baris yang punya penjelasan (laporan, preferensi bahasa, Tentang). Sisanya tanpa penjelasan.
+- Dashboard: 42 baris (sebagian hanya tampilan data, 4 baris bertanda [lihat]), 36 judul bagian (`h2`), dan 16 `<section>`/`<dialog>` di `index.html`. Hanya 3 baris yang punya penjelasan (laporan, preferensi bahasa, Tentang). Sisanya tanpa penjelasan.
 - Kemampuan izin: 8 (4 inti, 4 opsional) di `permission/catalog.rs`, dan 8 baris `cap_*` di layar izin Android. Keduanya sama.
 - Android: 6 Activity di manifest. Hanya `PermissionActivity` yang memuat pengaturan orang tua (izin). `MainActivity` memuat pairing, SOS, dan ringkasan izin.
 - Layanan latar (accessibility, notifikasi, sinkronisasi, lokasi, panggilan, dan lain-lain) bukan layar dan tidak punya pengaturan sendiri. Pengaruhnya ke orang tua lewat izin.
@@ -59,7 +59,7 @@ Usulan: tes unit yang membaca daftar pengaturan (dari `inventory.md` atau kode) 
 ## Temuan yang tercatat
 
 - Dashboard hanya punya 96 kunci `help.*`. Teks lain tertulis langsung dalam bahasa Indonesia, sehingga FR-003 dan FR-018 spec 017 belum terpenuhi. Dicatat sebagai hutang, bukan diselesaikan di spec ini.
-- Dari 41 baris dasbor, 38 belum punya penjelasan sama sekali.
+- Dari 42 baris dasbor: 3 punya penjelasan, 1 sebagian, 4 hanya tampilan, dan 34 tanpa penjelasan sama sekali.
 
 ## Di luar scope
 
