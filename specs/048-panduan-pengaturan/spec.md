@@ -36,7 +36,7 @@ Catatan: string Android hanya 8 kunci `help.*` dan 237 string total. Teks Inggri
 
 ### Dashboard (`code/desktop-dashboard/`, opsional untuk orang tua)
 
-Sekitar 40 bagian pada `index.html` (dikutip dari `h2` dan `h3`), antara lain: Status anak, Perangkat terpasang, Pasangkan dan siap, Fitur pemantauan, Pengecualian, Peringatan kata kunci, Panggilan masuk, Aplikasi diblokir, Situs web diblokir, Katalog aplikasi, Daftar filter, Jam blokir, Mode fokus, Batas waktu harian, Zona lokasi, Peristiwa zona, Riwayat web, Laporan, Peta lokasi, Log audit, Notifikasi, Aktivitas mingguan, Panggilan dan SMS, Cadangan, Mode senyap, Bukti chat AI, Akses isi pesan, Sesi jarak jauh, Retensi data, Zona bahaya, Nomor SMS darurat, Frasa sandi dasbor, Preferensi, Tentang, Pusat Bantuan.
+36 bagian `h2` pada `index.html` (lihat inventaris terverifikasi) (dikutip dari `h2` dan `h3`), antara lain: Status anak, Perangkat terpasang, Pasangkan dan siap, Fitur pemantauan, Pengecualian, Peringatan kata kunci, Panggilan masuk, Aplikasi diblokir, Situs web diblokir, Katalog aplikasi, Daftar filter, Jam blokir, Mode fokus, Batas waktu harian, Zona lokasi, Peristiwa zona, Riwayat web, Laporan, Peta lokasi, Log audit, Notifikasi, Aktivitas mingguan, Panggilan dan SMS, Cadangan, Mode senyap, Bukti chat AI, Akses isi pesan, Sesi jarak jauh, Retensi data, Zona bahaya, Nomor SMS darurat, Frasa sandi dasbor, Preferensi, Tentang, Pusat Bantuan.
 
 Temuan penting: `src/i18n.ts` hanya memuat 96 kunci `help.*`. Teks lain di dashboard tertulis langsung dalam bahasa Indonesia dan belum dapat diterjemahkan. FR-018 spec 017 menuntut semua teks tampil dapat diterjemahkan. Ini perlu dicatat sebagai hutang, bukan diselesaikan di spec ini.
 
@@ -74,3 +74,26 @@ Bentuk panduan di layar (format: penjelasan inti, rekomendasi utama, perbandinga
 - Desain ulang layar Android yang sudah baik (batasan Rezza, 2026-12-28).
 - Tambahan fitur atau perubahan arsitektur (harus diputuskan Rezza dulu).
 - iOS (fokus Android dulu).
+
+## Inventaris terverifikasi (2026-12-31)
+
+Dihitung dari kode, bukan dari ingatan. Angka ini menggantikan perkiraan di atas.
+
+| Permukaan | Jumlah | Sudah ada penjelasan untuk orang tua |
+|---|---|---|
+| Dashboard: bagian `h2` di `index.html` | 36 | 1 (Pusat Bantuan, laporan, Tentang, Preferensi bahasa) |
+| Dashboard: dialog/section tambahan | 16 (`<section>`/`<dialog>`) | 0 |
+| Dashboard: kunci `help.*` di `i18n.ts` | 96 | hanya menu bantuan, bukan pengaturan |
+| Android: Activity di manifest | 6 (Main, QrScanner, Permission, About, Block, Report) | 2 (About, Report) |
+| Android: berkas string (id, en, ms-MY) | 237, 236, 236 | ada `pair_guide_*` untuk pairing saja |
+| Android: kunci string `help`, `perm`, `pair`, `block`, `focus`, dll. | 126 | 8 `help.*` untuk bantuan |
+| opg-core/Tauri: perintah `get_`/`set_`/`list_` dan lainnya | 77 | 0 |
+| opg-core: `set_*` yang mengubah pengaturan | 20 | 0 |
+
+Kesimpulan: dari sekitar 77 perintah dan 36 bagian dashboard, tidak ada pengaturan yang punya penjelasan khusus untuk orang tua. Satu-satunya contoh pola panduan ada di pairing Android (`pair_guide_*`) dan kunci Tailscale (spec 047).
+
+### Yang tidak bisa diperiksa di sesi ini
+- Tampilan layar Android (Compose) belum dirender. Jumlah layar Android dihitung dari manifest dan string, bukan dari navigasi nyata.
+- Keadaan Loading, Error/Offline, dan Tidak Didukung OS belum diuji di perangkat.
+- iOS (`code/ios-agent/`) belum diinventaris; fokus Android dulu.
+- Daftar `opg-core` diambil dari pola nama, bukan dari kebijakan lengkap. Pemetaan 1:1 ke layar perlu dilakukan di tahap plan.
