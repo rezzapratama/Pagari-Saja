@@ -21,7 +21,7 @@
 
 ## R4. Simpan gagal saat pembatalan
 
-- **Decision**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori dikembalikan dan jawabannya 500 `cancel_not_saved`.
+- **Decision**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori tidak pernah diubah (salinan dibuang) dan jawabannya 500 `cancel_not_saved`.
 - **Rationale**: pembatalan yang tidak tersimpan tidak boleh terlihat berhasil di dashboard orang tua.
 
 ## R5. Kompatibilitas

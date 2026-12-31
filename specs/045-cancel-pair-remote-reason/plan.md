@@ -63,7 +63,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Penanda tahan restart (FR-003)**: `PairedDevice` mendapat `#[serde(default)] status_seen: bool`. Urutan saat permintaan status pertama diterima: (1) cek token, (2) salin daftar perangkat dan set penanda di salinan, (3) simpan ke berkas data pairing, (4) bila berhasil, ganti daftar di memori dan catat status, lalu jawab sukses. Bila (3) gagal, memori tidak berubah dan jawabannya gagal. Permintaan status berikutnya, saat penanda sudah `true`, tidak menulis berkas (A-02), sehingga kegagalan simpan hanya bisa terjadi pada status pertama.
 - **Kunci tunggal (H-D, H-02)**: `handle_status` dan `decide_cancel` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `pelepasan` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
 - **Pemeriksaan pembatalan**: `decide_cancel` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
-- **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori dikembalikan dan jawabannya gagal.
+- **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori tidak pernah diubah (salinan dibuang) dan jawabannya gagal.
 - **Satu baris log saat simpan gagal (H-B)**: fungsi simpan yang ada mencetak sendiri. Untuk jalur pembatalan dan jalur status dibuat varian `save_json_quiet` yang tidak publik (`pub(crate)`). Varian itu mengembalikan galat tanpa mencetak, sehingga satu-satunya baris log berasal dari handler, dan galat tetap tercatat tepat sekali. Tugas T012a menguji hitungan ini.
 - **Galat di perangkat anak (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
 - **Sisi perangkat anak saat status gagal (FR-006)**: `pushStatus` melempar galat non-2xx dan dicoba ulang pada tick berikutnya. Pairing di perangkat anak tidak berubah. Diverifikasi pada T027.
@@ -170,4 +170,4 @@ Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR
 
 Catatan crate (AMB-01): `code/opg-core/src/pairing.rs` tidak diubah. Yang diubah adalah `cancel_pair.rs` (opg-core) dan `pairing.rs` (desktop, adaptor).
 
-Urutan langkah pembatalan dikembalikan `decide_cancel` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, adopsi sementara).
+Urutan langkah pembatalan dihasilkan `decide_cancel` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, adopsi sementara).

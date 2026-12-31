@@ -39,7 +39,6 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | 200 | `cancelled` | pairing dihapus |
 | 401 | `unauthorized` | kredensial tidak cocok, release code kosong, atau pairing tidak ditemukan (termasuk pembatalan kedua) |
 | 409 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status |
-| 409 | `parent_grant` | ada ParentGrant aktif; pairing tidak berubah |
 | 409 | `parent_grant` | pairing punya izin orang tua aktif; dilepas lewat aplikasi orang tua yang memegangnya |
 | 500 | `cancel_not_saved` | penyimpanan gagal, daftar tidak diubah |
 
