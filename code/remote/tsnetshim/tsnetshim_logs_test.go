@@ -47,6 +47,22 @@ func TestStartDisablesLogUploadBeforeUp(t *testing.T) {
 		t.Fatal("func Start not found")
 	}
 	disableAt, upAt := -1, -1
+	// anyUpAt is the first statement that calls srv.Up at any depth, including
+	// go and defer. An asynchronous Up that runs before setup would also break
+	// the switch, so every Up must come after the disable call.
+	anyUpAt := -1
+	for i, stmt := range body.List {
+		ast.Inspect(stmt, func(n ast.Node) bool {
+			if call, ok := n.(*ast.CallExpr); ok {
+				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+					if sel.Sel.Name == "Up" && anyUpAt < 0 {
+						anyUpAt = i
+					}
+				}
+			}
+			return true
+		})
+	}
 	for i, stmt := range body.List {
 		// Only synchronous setup counts: defer, go, and function literals run
 		// at another time, at any depth, so the walk does not enter them.
@@ -80,5 +96,8 @@ func TestStartDisablesLogUploadBeforeUp(t *testing.T) {
 	}
 	if disableAt >= upAt {
 		t.Fatalf("disableClientLogUpload at statement %d runs after srv.Up at %d", disableAt, upAt)
+	}
+	if anyUpAt >= 0 && disableAt > anyUpAt {
+		t.Fatalf("an srv.Up call (possibly asynchronous) at statement %d runs before disableClientLogUpload at %d", anyUpAt, disableAt)
 	}
 }
