@@ -30,6 +30,12 @@
 - Q: Bagaimana pesan untuk orang tua bila pembatalan gagal? → A: Pesan Indonesia yang tidak mengandaikan desktop: "lewat aplikasi orang tua yang memegangnya". Keputusan koordinator 2026-12-31.
 - Q: Bagaimana pemisahan PR? → A: PR-1 jawaban gagal `/status` dan versi protokol, PR-2 pembatalan pairing dan pembersihan aturan (ME-04). Keputusan koordinator 2026-12-31.
 - Q: Bagaimana telepon tanpa certPin dan pembatalan dengan kredensial salah? → A: Tanpa certPin tidak ada pengiriman, galat ke LastErrorStore, pesan AMB-1. Kredensial salah (401) menambah penghitung gagal yang sama dengan `/pair`. Keputusan koordinator 2026-12-31 (AM-06, AM-07).
+- Q: Apakah penghapusan aturan setelah komit melanggar atomisitas Prinsip IX? → A: Tidak. Operasi komit tunggal adalah simpan daftar pairing. Aturan yatim tidak berlaku dan dibuktikan T013f dan T013l. Keputusan koordinator 2026-12-31 (K-1).
+- Q: Apakah HP versi lama aman saat `/status` menjawab 500? → A: Ya. Jawaban non-2xx dianggap galat, dicoba lagi pada tick berikutnya, tanpa kehilangan data (`SyncClient.kt` baris 179 dan 366; T027b). Keputusan koordinator 2026-12-31 (K-2).
+- Q: Kode galat untuk izin orang tua? → A: Kode baru `parent_grant` dengan 409. Keputusan koordinator 2026-12-31 (K-3).
+- Q: Pesan saat dialog ditutup paksa? → A: Pesan netral: "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan." Keputusan koordinator 2026-12-31 (K-4).
+- Q: Bila `cancel.ok` gagal dicatat, berapa baris log? → A: Satu baris galat. Keputusan koordinator 2026-12-31 (K-5).
+- Q: Kode respons berbahasa Inggris? → A: Diterima sesuai Batasan Teknis. Pesan untuk orang tua tetap Indonesia. Keputusan koordinator 2026-12-31 (K-6).
 
 
 ## User Scenarios & Testing *(mandatory)*
@@ -127,15 +133,15 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - Fondasi tanda pengenal permintaan dan logging terstruktur untuk seluruh repo belum ada. Spec ini hanya menerapkannya pada alur pembatalan. Penerapan ke alur lain dicatat sebagai spec terpisah.
 - Alasan kegagalan sesi kamera dipisah ke spec 046.
 
-- Keputusan koordinator 2026-12-31 untuk putaran kesepuluh (bukan persetujuan Rezza): pairing dengan izin orang tua ditolak 409 dan hanya bisa dilepas lewat aplikasi orang tua yang memegangnya (HI-01, opsi A). Pesan 409 memberi tahu orang tua untuk melepas pairing lewat aplikasi orang tua yang memegangnya.
+- Keputusan koordinator 2026-12-31 (bukan persetujuan Rezza): pairing dengan izin orang tua ditolak 409 dan hanya bisa dilepas lewat aplikasi orang tua yang memegangnya (HI-01, opsi A). Pesan 409 memberi tahu orang tua untuk melepas pairing lewat aplikasi orang tua yang memegangnya.
 - Daftar pairing hilang, kosong, atau tidak terurai (AM-01): pembersihan aturan yatim dilewati, dan kejadian itu dicatat tanpa token.
 - Penambahan status protokol tidak memerlukan uji naik-versi berkas (AM-03): field `status_seen` baru bernilai default `false`, dan tes T004 memuat berkas lama tanpa field itu.
-- Kunci izin orang tua (AM-04, K-3 sementara): ParentGrant aktif (`revoked_at_ms` kosong) dengan `parent_id` sama dengan `child_id` perangkat. Grant yang sudah dicabut tidak dihitung (AMB-03). Kode galat `parent_grant` (409).
+- Kunci izin orang tua (K-3): ParentGrant aktif (`revoked_at_ms` kosong) dengan `parent_id` sama dengan `child_id` perangkat. Grant yang sudah dicabut tidak dihitung . Kode galat `parent_grant` (409).
 - Dasbor hanya berbahasa Indonesia untuk pesan pembatalan (D-02). Tidak ada varian Inggris di `dom-i18n.ts` (AM-05). Teks Android untuk `values-en` dan `values-ms-rMY` mengikuti pola `pair_cancelled` yang sudah ada.
 - Permintaan pembatalan dengan token atau code salah (401) menambah penghitung gagal yang sama dengan `/pair` (AM-06). Tidak ada lockout baru.
 - Telepon tanpa `certPin` tidak mengirim pembatalan, mencatat galat ke `LastErrorStore`, dan menampilkan pesan AMB-1 (AM-07).
 - Jam mundur (`now` lebih kecil dari `paired_at`) dihitung dengan pengurangan jenuh, sehingga umur pairing nol (ME-01).
 - Gagal menyimpan penanda status di dasbor menghasilkan tepat satu baris log dan mengisi `last_error` dengan `status_not_saved` (ME-02).
-- Bila `cancel.ok` gagal dicatat, hanya satu baris galat yang masuk log dan pembatalan tetap sah (AMB-04, K-5 sementara). Ini sesuai SC-004.
+- Bila `cancel.ok` gagal dicatat, hanya satu baris galat yang masuk log dan pembatalan tetap sah (K-5). Ini sesuai SC-004.
 - Dialog BATAL hanya dipakai untuk pairing anak. Pairing orang tua tidak menampilkan BATAL (AMB-06, asumsi yang perlu dicek di uji vivo).
-- Kode respons berbahasa Inggris diterima sebagai bentuk teknis (AMB-05, K-6 sementara). Pesan untuk orang tua tetap Indonesia.
+- Kode respons berbahasa Inggris diterima sebagai bentuk teknis (K-6). Pesan untuk orang tua tetap Indonesia.

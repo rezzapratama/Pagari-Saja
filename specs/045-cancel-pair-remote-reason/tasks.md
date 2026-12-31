@@ -52,6 +52,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T013i [US1] [FR-010] Tes merah `status_save_failure_logs_once_and_sets_last_error` di `pairing.rs` atau `sync.rs`: gagal menyimpan penanda menghasilkan tepat satu baris log dan `last_error` = `status_not_saved` (ME-02).
 - [ ] T013j [US1] [FR-002] Tes merah `backwards_clock_treated_as_zero_age` di `pairing.rs`: `now` lebih kecil dari `paired_at` tidak panik dan tidak membuat umur negatif (ME-01).
 - [ ] T013k [US1] [FR-004] Tes merah `unreadable_pairing_file_skips_orphan_cleanup` di `sync.rs`: file hilang, kosong, atau rusak melewati pembersihan aturan (AM-01, R9-01).
+- [ ] T013l [US1] [FR-004] Tes merah `repaired_phone_gets_no_old_rules` di `sync.rs`: setelah pembatalan lalu pairing ulang HP yang sama (token baru), aturan lama untuk token lama tidak berlaku pada token baru. Pembersihan saat dimuat tetap berjalan (K-1).
 - [ ] T013a [US1] [FR-004] Tes merah di `pairing.rs` dan `sync.rs` (C-2, keputusan koordinator 2026-12-31): (a) `cancel_removes_device_rules_after_pairing_save`: pembatalan yang berhasil menghapus aturan per perangkat untuk token itu setelah pairing tersimpan; (b) `failed_rule_removal_keeps_cancel_and_logs_without_token`: bila penghapusan aturan gagal, pembatalan tetap berhasil dan tepat satu baris log tanpa token; (c) `orphan_rules_never_apply_to_cancelled_token`: aturan yatim tidak berlaku untuk token yang sudah dibatalkan; log perangkat tidak dihapus. Lalu implementasi di `pairing.rs` dan `sync.rs`
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima. GET menjawab 404 tanpa tanda pengenal dan tanpa baris log (A-01)
 - [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
@@ -91,6 +92,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 - [ ] T028c [US1] [FR-007] Tes merah `status_reply_carries_status_protocol_version` di `sync.rs`: jawaban sukses `/status` memuat `"status_protocol": 2`; jawaban dengan galat tidak memuatnya (Prinsip X, keputusan Rezza 2026-12-31)
 - [ ] T028d [US1] [FR-007] Implementasi field `status_protocol` di jawaban sukses `handle_status` dalam `sync.rs`. Lalu T028c hijau. Tidak ada perubahan di telepon di 045. Rollback: hapus field
+- [ ] T027b [US1] [FR-006] Tes merah `status_non2xx_is_retried_next_tick_without_losing_state` di tes unit sinkron Android (sasaran: `sync/SyncClient.kt`): jawaban non-2xx dari `/status` dicatat sebagai galat, sinkronisasi tidak ditandai berhasil, dan dicoba lagi pada tick berikutnya tanpa kehilangan state lokal (K-2, bukti `SyncClient.kt` baris 179 dan 366).
 
 ## Final Phase: Polish & Verifikasi
 
@@ -147,5 +149,5 @@ Tes Rust dan tes Kotlin (T021 sampai T026) berada di berkas berbeda dan boleh di
 
 ## Pembagian PR (ME-04, keputusan koordinator 2026-12-31)
 
-- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T006, T007, T008, T012a, T012b, T013i, T028b, T028c, T028d. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest` sendiri.
-- **PR-2 (pembatalan pairing dan pembersihan aturan):** T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c sampai T013h, T013j, T013k, T014 sampai T032, dan T028a (dipindah dari PR-1, ANL-02). Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
+- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T006, T007, T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest` sendiri.
+- **PR-2 (pembatalan pairing dan pembersihan aturan):** T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c sampai T013h, T013j, T013k, T013l, T014 sampai T032, dan T028a (dipindah dari PR-1, ANL-02). Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
