@@ -8,7 +8,7 @@
 ## 1. Uji Rust (desktop)
 
 ```bash
-cargo test --manifest-path code/desktop-dashboard orang tua/src-tauri/Cargo.toml --lib
+cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml --lib
 ```
 
 Yang diharapkan: semua lulus, termasuk tes `cancel_*`, `handle_status_saves_the_marker_before_it_changes_memory`, dan `a_device_that_sent_a_status_stays_cancel_proof_after_restart`.
