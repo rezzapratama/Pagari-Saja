@@ -33,7 +33,7 @@ object PairingProtocol {
      * yang dihubungi dan potongan sidik jari sertifikat yang dipin.
      */
     fun parentIdentityLabel(host: String, port: String, certPin: String?): String {
-        val pin = certPin?.take(12)?.ifEmpty { null } ?: "-"
+        val pin = certPin?.take(32)?.ifEmpty { null } ?: "-"
         return "$host:$port · sertifikat $pin"
     }
 

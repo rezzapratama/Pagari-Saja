@@ -61,7 +61,7 @@ object PagariViews {
             )
         }
 
-    /** Ikon menu 24 dp dengan tint dari warna tema dan contentDescription wajib. */
+    /** Ikon 24 dp dengan tint dari warna tema. Tanpa deskripsi, ikon dekoratif dan dilewati TalkBack. */
     fun icon(
         context: Context,
         iconRes: Int,
@@ -73,7 +73,12 @@ object PagariViews {
             setImageResource(effectiveIcon)
             val tint = ContextCompat.getColor(context, tintRes)
             setColorFilter(tint)
-            this.contentDescription = if (contentDescription.isNotEmpty()) contentDescription else context.getString(R.string.icon_desc_fallback)
+            this.contentDescription = contentDescription.ifEmpty { null }
+            importantForAccessibility = if (contentDescription.isEmpty()) {
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            } else {
+                View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            }
             scaleType = ImageView.ScaleType.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 context.resources.getDimensionPixelSize(R.dimen.icon_menu),

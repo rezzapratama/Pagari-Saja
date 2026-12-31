@@ -32,6 +32,8 @@
     <string name="pair_invalid_code">Kod tidak sepadan. Periksa papan pemuka.</string>
     <string name="pair_expired">Kod tamat tempoh. Minta kod baharu.</string>
     <string name="pair_unreachable">Papan pemuka tidak dapat dihubungi. Periksa alamat dan port.</string>
+    <string name="pair_tls_failed">Sambungan selamat ke papan pemuka gagal. Pastikan papan pemuka dibuka, kemudian cuba lagi.</string>
+    <string name="pair_wrong_purpose">Kod ini bukan untuk peranti anak. Jana kod pasangan anak dalam papan pemuka.</string>
 
     <string name="qr_camera_hint">Halakan kamera ke QR pada papan pemuka.</string>
     <string name="qr_manual">Isi secara manual</string>
@@ -239,7 +241,6 @@
     <string name="icon_about_privacy">Dasar privasi</string>
     <string name="icon_about_language">Bahasa</string>
     <!-- Fallback -->
-    <string name="icon_desc_fallback">Ikon menu</string>
     <!-- Optimistic UI -->
     <string name="sos_sending">Menghantar SOS…</string>
     <string name="sos_sent">SOS dihantar</string>
