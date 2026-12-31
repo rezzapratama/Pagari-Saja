@@ -132,6 +132,7 @@
 
 - [ ] T039 [US3] Implementasikan evaluasi ulang pada peristiwa di `code/opg-core/src/path.rs` hingga T035 hijau
 - [ ] T040 [US3] Implementasikan jarak minimum 10 detik di `code/opg-core/src/path.rs` hingga T037 hijau
+- [ ] T074 [P] [US3] Tes JVM merah `SyncPathTest.networkCallbacksMapToEvents` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pemetaan callback ke peristiwa perubahan jaringan (B3)
 - [ ] T041 [US3] Tambahkan peristiwa perubahan jaringan dari Android (`onAvailable`, `onLost`, `onCapabilitiesChanged` bila transport berubah) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (hanya peristiwa; tes JVM T074)
 - [ ] T075 [US3] Tes merah `r8_interrupted_sync_counts_as_lan_failure` di `code/opg-core/src/path.rs`: bila `sync_interrupted` = true, `lan_reachable` diperlakukan false. R1 sampai R6 berlaku apa adanya dan tidak ada kode alasan baru (contracts bagian 3, R8). Urutan: dikerjakan sebelum T042.
 - [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (disetujui Rezza 2026-12-29 18:04 UTC, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 dan T075 hijau
@@ -161,7 +162,6 @@
 - [ ] T047 [P] [US5] Tes merah `rediscovers_dashboard_after_ip_change` di `code/opg-net/src/mdns.rs` (FR-005)
 - [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_id` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
 - [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-net/src/mdns.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2). Diimplementasikan lewat T024 (E2)
-- [ ] T074 [P] [US3] Tes JVM merah `SyncPathTest.networkCallbacksMapToEvents` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pemetaan callback ke peristiwa perubahan jaringan (B3)
 
 ### Implementasi US5
 

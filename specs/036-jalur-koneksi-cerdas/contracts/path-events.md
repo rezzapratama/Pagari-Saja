@@ -131,4 +131,4 @@ Kanal status di bagian 6 bukan FFI. Kanal itu memakai protokol sinkron yang suda
 
 **Disetujui (Rezza, 2026-12-29 18:04 UTC):** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan empat field masukan `previous_kind`, `previous_chosen_at_ms`, `now_ms`, dan `sync_interrupted`. `last_choice_at_ms` berganti nama menjadi `previous_chosen_at_ms`.
 
-**Belum disetujui:** status `key_rejected` di dasbor (FR-013). Koordinator membawanya ke Rezza. Sampai ada keputusan, status itu tidak dianggap sudah diputuskan.
+**Disetujui (Rezza, 2026-12-31 03:15 UTC, kartu keputusan, saran 4):** status `key_rejected` di dasbor (FR-013).

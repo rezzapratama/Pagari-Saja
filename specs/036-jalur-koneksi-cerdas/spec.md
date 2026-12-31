@@ -62,7 +62,7 @@ Jaringan lokal terlihat sama, tetapi koneksi tertahan atau gagal. Sistem mencoba
 
 **Acceptance Scenarios**:
 
-1. **Given** koneksi lokal gagal tiga kali dengan jeda bertingkat, **When** Tailscale aktif, **Then** sistem memakai Tailscale dan mencatat alasan pindah.
+1. **Given** koneksi lokal gagal empat kali (satu percobaan awal dan tiga coba ulang) dengan jeda bertingkat, **When** Tailscale aktif, **Then** sistem memakai Tailscale dan mencatat alasan pindah.
 2. **Given** koneksi lokal gagal dan Tailscale tidak aktif, **When** percobaan habis, **Then** perangkat ditandai offline dengan alasan yang jelas, tanpa kegagalan diam-diam.
 
 ---
