@@ -3,7 +3,7 @@ Sync Impact Report
 Version change: 1.7.0 → 2.0.0
 Modified principles:
 - II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
-- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat, larangan mutlak untuk isi data dan kunci privat, dan kewajiban mematikan log klien
+- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat, isi data hanya boleh lewat sebagai ciphertext (tidak pernah terbuka), kunci privat tidak pernah keluar, dan kewajiban mematikan log klien
 Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
