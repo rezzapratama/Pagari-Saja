@@ -22,7 +22,7 @@
 
 ### Migrasi dan penanda status (FR-007, FR-003)
 
-- [ ] T005 [US1] [FR-007] Tes merah `devices_saved_before_status_tracking_still_load` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`mod tests`): berkas pairing tanpa `status_seen` terbaca dengan `status_seen == false`. Merah karena field belum ada
+- [ ] T005 [US1] [FR-007] Tes merah naik-versi di `pairing.rs` (`mod tests`): (a) berkas versi lama tanpa `status_seen` dibuka kode baru dengan `status_seen == false`; (b) disimpan ulang, lalu dibuka lagi dan semua field lama tetap lengkap; (c) arah rollback: berkas versi baru dibuka oleh struct lama (fixture tanpa field itu) tanpa galat, karena field tak dikenal diabaikan dan tidak ada `deny_unknown_fields`. Merah karena field belum ada (koordinator 2026-12-31, nomor 3).
 - [ ] T006 [US1] [FR-003] Tes merah `a_device_that_sent_a_status_stays_cancel_proof_after_restart` di `pairing.rs`: setelah `mark_status_seen` dan simpan, muat ulang berkas dan pembatalan ditolak. Merah karena belum ada
 - [ ] T007 [US1] [FR-003] Tes merah `handle_status_saves_the_marker_before_it_changes_memory` di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): dengan simpan gagal, jawaban 500 `status_not_saved`, `status_seen` tetap `false`, `statuses` tidak bertambah, dan `weekly_usage`, lokasi, komunikasi, SOS, keyword alert, kunjungan domain, zona, serta audit tidak berubah. Merah karena alur belum ada. Uji simpan gagal memakai direktori di tempat berkas data (A2)
 
@@ -48,7 +48,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T013e [US1] [FR-004] Tes merah `failed_requested_audit_answers_500_before_commit` di `pairing.rs`: bila audit `cancel.requested` gagal, pairing tidak berubah dan jawaban 500. Tes `failed_ok_audit_after_commit_still_succeeds`: bila audit `cancel.ok` gagal, pembatalan tetap sah dan galat masuk log dengan Correlation ID. Tidak ada tes rollback karena rollback dihapus (HI-03, keputusan koordinator). Jalur `record_audit` yang mengembalikan `Result` untuk pembatalan (F-03).
 - [ ] T013f [US1] [FR-004] Tes merah `failed_rule_removal_after_commit_is_inert` di `sync.rs`: bila penghapusan aturan gagal setelah komit, jawaban tetap sukses, aturan yatim tidak dipakai untuk token itu, dan dibersihkan saat dasbor dimuat (HI-02).
 - [ ] T013g [US1] [FR-005] Tes merah `phone_without_cert_pin_sends_no_cancel` dan `phone_without_release_code_sends_no_cancel` di `CancelPairingTest.kt`: tanpa `certPin` atau `releaseCode`, tidak ada permintaan jaringan, `LastErrorStore` terisi, dan pesan AMB-1 (AM-07, ANL-10).
-- [ ] T013h [US1] [FR-003] Tes merah `wrong_credentials_increment_shared_failure_counter` di `pairing.rs`: 401 pembatalan menambah penghitung gagal yang sama dengan `/pair` (AM-06).
+- [ ] T013h [US1] [FR-003] Tes merah `cancel_failures_use_separate_counter` di `pairing.rs`: 401 pembatalan memakai penghitung terpisah dari `/pair`, sehingga percobaan pembatalan yang salah tidak bisa mengunci pairing baru (koordinator 2026-12-31, nomor 4; AM-06 direvisi).
 - [ ] T013i [US1] [FR-010] Tes merah `status_save_failure_logs_once_and_sets_last_error` di `pairing.rs` atau `sync.rs`: gagal menyimpan penanda menghasilkan tepat satu baris log dan `last_error` = `status_not_saved` (ME-02).
 - [ ] T013j [US1] [FR-002] Tes merah `backwards_clock_treated_as_zero_age` di `pairing.rs`: `now` lebih kecil dari `paired_at` tidak panik dan tidak membuat umur negatif (ME-01).
 - [ ] T013k [US1] [FR-004] Tes merah `unreadable_pairing_file_skips_orphan_cleanup` di `sync.rs`: file hilang, kosong, atau rusak melewati pembersihan aturan (AM-01, R9-01).
@@ -116,23 +116,23 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 ## Coverage (FR dan SC)
 
-| Kunci | Tugas |
+| Kunci | Tugas (dibuat ulang dari tag dan referensi di baris tugas, F-07) |
 |-------|-------|
-| FR-001 | T014, T017 |
-| FR-002 | T009, T010, T011, T012, T015, T017 |
-| FR-003 | T006, T007, T008 |
-| FR-004 | T013, T013a, T013b, T016, T017 |
-| FR-005 | T021, T022, T025, T025b, T025c, T026, T026a, T026b |
-| FR-006 | T027, T028a |
-| FR-007 | T005, T008, T028 |
+| FR-001 | T014, T016a, T017 |
+| FR-002 | T009, T010, T011, T012, T013j, T015 |
+| FR-003 | T006, T007, T008, T009a, T013h, T028a |
+| FR-004 | T013, T013b, T013c, T013d, T013e, T013f, T013k, T013l, T013a, T016 |
+| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b |
+| FR-006 | T027, T028a, T027b |
+| FR-007 | T005, T008, T028, T028c, T028d |
 | FR-008 | T018, T020 |
-| FR-009 | T011, T012, T017, T023, T024 |
-| FR-010 | T012a, T012b, T019, T020, T026b, T027a |
-| SC-001 | T017, T029 |
-| SC-002 | T009, T010, T011, T015, T029 |
-| SC-003 | T004, T028, T028b, T031 |
-| SC-004 | T017 (satu baris log per permintaan, dijamin tipe), T018 |
-| SC-005 | T007, T008 |
+| FR-009 | T023, T024 |
+| FR-010 | T012a, T012b, T013i, T019, T020, T027a |
+| SC-001 | (tanpa tugas) |
+| SC-002 | (tanpa tugas) |
+| SC-003 | T004, T028b |
+| SC-004 | (tanpa tugas) |
+| SC-005 | (tanpa tugas) |
 
 ## Parallel Example
 
