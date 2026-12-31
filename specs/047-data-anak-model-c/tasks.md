@@ -56,6 +56,15 @@
 - [ ] T028 Verifikasi lint dan build: `cargo test --manifest-path code/opg-core/Cargo.toml`, `cargo clippy ... -D warnings`, dan `./gradlew testDebugUnitTest` hijau
 - [ ] T029 [BLOCKED-EXC] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail, `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-019)
 
+## Urutan per potongan (Core -> Mobile -> Dashboard, sejak 2026-12-31 08:17 UTC)
+
+1. **Potongan 1, Core (`opg-core`)**: T001, T002, T004, T005, T006, T007, T008 (dengan T010 untuk ekspor), T009, T010, T011 (Android uji instrumentasi, ikut potongan 2), T012 sampai T016 sampai T018 (migrasi), T020 sampai T022 (kode pemulihan). Build: `cargo test` hijau.
+2. **Potongan 2, Mobile Android (aplikasi orang tua dan anak)**: T003, T011, T029 (bila Tailscale), T026 (`RemoteNode.kt`, BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau.
+3. **Potongan 3, Dashboard desktop**: T019 (migrasi tanda versi lama), T023, T024 (BLOCKED-EXC). Dikerjakan setelah Android.
+4. **Potongan 4, Uji fisik**: T027 (vivo). Pemilik Rezza. Tidak bisa dibalik.
+
+**Tugas yang butuh izin atau tidak bisa dibalik**: T027 (uji fisik), T023 sampai T026 (Tailscale, BLOCKED-EXC sampai amandemen konstitusi di-merge), dan migrasi T016 sampai T018 (mengubah data penyimpanan lama; dijalankan hanya setelah catatan audit dan salinan terverifikasi, FR-011).
+
 ## Dependensi
 
 - Fase 1 sebelum fase lain. Fase 2 sampai 6 bisa berurutan tanpa pengecualian. Fase 7 **[BLOCKED-EXC]** menunggu persetujuan pengecualian.
