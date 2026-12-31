@@ -1,7 +1,7 @@
 # Implementation Plan: Data Anak Tersimpan di HP Anak, Dibaca di HP Orang Tua
 
 **Branch**: `claude/spec-047-data-anak-model-c` | **Spec**: [spec.md](spec.md) | **Catatan teknis**: [plan-notes.md](plan-notes.md)
-**Status**: Draf. Ditulis sebelum gate clarify tercatat (perekam ditolak; lihat laporan). Belum boleh dijadikan dasar implementasi sampai gate lulus.
+**Status**: Gate plan lulus. Clarify tercatat ulang setelah jawaban Rezza (2026-12-31 04:22 UTC). Pengecualian Tailscale untuk Prinsip II dan IV menunggu persetujuan pengecualian; implementasi belum boleh dimulai sebelum itu.
 
 ## Ringkasan
 
@@ -19,17 +19,17 @@ Model C: HP anak menyimpan catatan terenkripsi untuk setiap perangkat orang tua 
 
 | Prinsip | Status | Catatan |
 |---|---|---|
-| IV. Enkripsi End-to-End | Lulus | Catatan dienkripsi ke kunci publik orang tua (FR-002). Desain penyimpanan sekarang belum memenuhi FR-002 dan FR-003: ini perubahan yang harus dikerjakan, bukan pengecualian. |
-| II. Tanpa Server Developer | Perlu verifikasi | Jalur Tailscale memakai layanan koordinasi Tailscale (disetujui Rezza, 2026-12-31 03:31 UTC, lihat spec 036 Complexity Tracking). Berlaku untuk jalur Tailscale saja. |
+| IV. Enkripsi End-to-End | Menunggu persetujuan pengecualian | Catatan dienkripsi ke kunci publik orang tua (FR-002). Jalur Tailscale mengirim kunci publik node, metadata perangkat, dan kunci sekali pakai ke layanan koordinasi (FR-016). Kunci privat dan isi data tidak keluar. Pengecualian belum disetujui. |
+| II. Tanpa Server Developer | Menunggu persetujuan pengecualian | Jalur Tailscale memakai layanan koordinasi Tailscale (FR-016). Kartu 03:31 UTC menyetujui pemakaian, tetapi pengecualian tertulis terhadap prinsip ini belum disetujui. Jalur Tailscale nonaktif secara bawaan dan LAN tetap berjalan tanpanya. |
 | VI. Paritas | Perlu tugas | Bila logika penegakan atau keputusan dipindah ke inti, wajib uji paritas (sama seperti spec 036, T076). |
 
 ## Phase 0: Hal yang belum terjawab (perlu keputusan)
 
 Daftar ini belum diputuskan dan dibawa ke Rezza lewat koordinator (aturan: perubahan arsitektur dan fitur baru tidak diputuskan sendiri):
 
-1. **Format dan migrasi penyimpanan lama** (FR-011): dimigrasikan ke model kunci publik, atau dihapus setelah persetujuan orang tua. Pilihan: migrasi otomatis (rumit, risiko data hilang), atau hapus dengan persetujuan (sederhana, data lama hilang). Rekomendasi: hapus dengan persetujuan orang tua, karena data lama bisa dibuka anak dan itu yang harus dihentikan.
-2. **Perilaku HP versi lama** (spec 047 dan catatan prototipe): bagaimana HP anak yang masih memakai format lama diperlakukan. Pilihan: paksa pembaruan, atau tandai sebagai tidak terlindungi di dasbor. Rekomendasi: tandai di dasbor dan minta pembaruan.
-3. **Kunci pemulihan** (FR-014): format dan tempat pencatatan kode pemulihan oleh orang tua. Ini keputusan Rezza (kartu 03:15 UTC) tetapi formatnya belum ditetapkan.
+1. **Migrasi penyimpanan lama** (FR-011, diputuskan Rezza 04:22 UTC): migrasi dulu, hapus setelah salinan baru terverifikasi.
+2. **Perilaku HP versi lama** (diputuskan Rezza 04:22 UTC): dasbor menandai bahwa aplikasi perlu diperbarui.
+3. **Kunci pemulihan** (FR-014, diputuskan Rezza 04:22 UTC): kunci cadangan. HP anak hanya menyimpan kunci publik, sehingga tidak ada kunci pembuka di HP anak.
 
 ## Phase 1: Desain (ringkas)
 
