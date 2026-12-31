@@ -69,10 +69,10 @@ Aturan dan batas waktu (penegakan) terbaca di HP anak agar tetap berlaku saat of
 - **FR-008**: Jalur koneksi (LAN, lalu Tailscale) MUST dipakai bersama spec 036. Tailscale MUST berjalan di dalam aplikasi lewat library tsnet, bukan daemon sistem.
 - **FR-009**: Perubahan konfigurasi tailnet (tag, auth key, kebijakan) MUST NOT dilakukan tanpa persetujuan Rezza.
 - **FR-010**: Desktop MUST opsional untuk orang tua. Tidak ada fitur yang hanya bisa dijalankan di desktop.
-- **FR-011**: Setiap penyimpanan lama yang kuncinya diturunkan dari kunci penyimpanan lokal MUST, setelah pembaruan aplikasi, berada dalam salah satu keadaan: sudah dimigrasikan ke model kunci publik (catatan audit memuat hasil migrasi), atau dihapus setelah persetujuan orang tua (catatan audit memuat persetujuan).
+- **FR-011**: Penyimpanan lama yang kuncinya diturunkan dari kunci penyimpanan lokal MUST dimigrasikan lebih dulu: catatan dibuka di HP anak lalu dienkripsi ulang ke kunci publik setiap perangkat orang tua yang berhak. Data lama MUST dihapus hanya setelah salinan baru terverifikasi. Penghapusan tanpa migrasi hanya boleh bila migrasi gagal dan orang tua menyetujuinya. Hasil migrasi, verifikasi, dan persetujuan MUST tercatat di catatan audit. HP dengan aplikasi versi lama MUST ditandai di dasbor sebagai perlu pembaruan, tanpa kegagalan diam-diam.
 - **FR-012**: Pergantian peran oleh anak MUST ditolak. Pergantian oleh orang tua MUST tercatat di audit.
 - **FR-013**: HP anak MUST masuk tailnet dengan kunci sekali pakai saat pairing. Pasang ulang memerlukan kunci baru. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC.)
-- **FR-014**: Kunci data MUST dicadangkan dengan kode pemulihan yang dicatat orang tua. Bila semua HP orang tua dan kode pemulihan hilang, data lama tidak bisa dibuka. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC.)
+- **FR-014**: Kunci data MUST dicadangkan dengan kode pemulihan yang dicatat orang tua. Kode pemulihan menjadi kunci cadangan: HP anak hanya menyimpan kunci publiknya, sehingga tidak ada kunci pembuka di HP anak (FR-002). Bila semua HP orang tua dan kode pemulihan hilang, data lama tidak bisa dibuka. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC, dan jawaban Rezza di thread 2026-12-31 04:22 UTC.)
 - **FR-015**: Bila Tailscale menolak kunci sekali pakai dengan alasan `key_rejected`, dasbor MUST menampilkan pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC.)
 - **FR-017**: Aplikasi MUST menampilkan panduan pembuatan kunci di langkah pairing, dalam bahasa Indonesia untuk orang awam. Panduan mencakup: membuat atau masuk akun Tailscale, membuka halaman kunci, mengatur kunci sekali pakai dengan masa berlaku 1 hari, menyalin lalu menempelkan kunci ke dasbor, apa yang dilakukan bila kunci ditolak atau kedaluwarsa, dan peringatan agar kunci tidak dibagikan. Nama menu dan tombol dicocokkan dengan dokumentasi resmi Tailscale saat ditulis. (Keputusan Rezza, 2026-12-31 04:02 UTC.)
 - **FR-018**: Kunci dimasukkan oleh orang tua ke dasbor, tidak disimpan di aplikasi maupun di HP anak sebelum dipakai. Kunci tidak boleh muncul di log atau di alamat (sejalan dengan Prinsip IV). (Keputusan Rezza, 2026-12-31 04:02 UTC.)
@@ -123,6 +123,9 @@ Pembagian ini masih usulan untuk klarifikasi 1 dan perlu dikonfirmasi Rezza.
 - Q: Pemulihan kunci data bila HP orang tua hilang? → A: Kode pemulihan dicatat orang tua (FR-014). Keputusan Rezza, kartu 2026-12-31 03:15 UTC.
 - Q: Peringatan kunci ditolak Tailscale? → A: Dasbor menampilkan pesan tetap dan meminta kunci baru (FR-015). Keputusan Rezza, kartu 2026-12-31 03:15 UTC.
 - Q: Layanan koordinasi Tailscale? → A: Pakai layanan Tailscale (FR-016). Keputusan Rezza, kartu 2026-12-31 03:31 UTC.
+- Q: Kode pemulihan: kunci data atau kunci cadangan? → A: Kunci cadangan. HP anak hanya menyimpan kunci publik (FR-014). Jawaban Rezza di thread, 2026-12-31 04:22 UTC.
+- Q: Data lama dimigrasikan atau dihapus? → A: Dimigrasikan dulu, dihapus setelah terverifikasi (FR-011). Jawaban Rezza di thread, 2026-12-31 04:22 UTC.
+- Q: HP dengan aplikasi versi lama? → A: Ditandai di dasbor (FR-011). Jawaban Rezza di thread, 2026-12-31 04:22 UTC.
 
 #### Keputusan Rezza (2026-12-31 04:02 UTC, pesan di thread)
 
