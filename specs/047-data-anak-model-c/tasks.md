@@ -56,11 +56,13 @@
 - [ ] T028 Verifikasi lint dan build: `cargo test --manifest-path code/opg-core/Cargo.toml`, `cargo clippy ... -D warnings`, dan `./gradlew testDebugUnitTest` hijau
 - [ ] T029 [BLOCKED-EXC] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail, `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-019)
 
-## Urutan per potongan (Core -> Mobile -> Dashboard, sejak 2026-12-31 08:17 UTC)
+## Urutan per potongan (Core dulu, lalu Android dan dashboard orang tua paralel, sejak 2026-12-31 09:08 UTC)
+
+Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` hijau sebelum potongan lain dimulai. Potongan 2 (Android) dan potongan 3 (dashboard orang tua) boleh paralel setelah gerbang Core lulus. iOS tidak dikerjakan, kecuali diminta. Istilah mengikuti `docs/GLOSSARY.md`.
 
 1. **Potongan 1, Core (`opg-core`)**: T001, T002, T004, T005, T006, T007, T008 (dengan T010 untuk ekspor), T009, T010, T011 (Android uji instrumentasi, ikut potongan 2), T012 sampai T016 sampai T018 (migrasi), T020 sampai T022 (kode pemulihan). Build: `cargo test` hijau.
-2. **Potongan 2, Mobile Android (aplikasi orang tua dan anak)**: T003, T011, T029 (bila Tailscale), T026 (`RemoteNode.kt`, BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau.
-3. **Potongan 3, Dashboard desktop**: T019 (migrasi tanda versi lama), T023, T024 (BLOCKED-EXC). Dikerjakan setelah Android.
+2. **Potongan 2, Android (aplikasi orang tua dan anak), paralel dengan potongan 3**: T003, T011, T029 (bila Tailscale), T026 (`RemoteNode.kt`, BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau.
+3. **Potongan 3, Dashboard orang tua, paralel dengan potongan 2**: T019 (migrasi tanda versi lama), T023, T024 (BLOCKED-EXC).
 4. **Potongan 4, Uji fisik**: T027 (vivo). Pemilik Rezza. Tidak bisa dibalik.
 
 **Tugas yang butuh izin atau tidak bisa dibalik**: T027 (uji fisik), T023 sampai T026 (Tailscale, BLOCKED-EXC sampai amandemen konstitusi di-merge), dan migrasi T016 sampai T018 (mengubah data penyimpanan lama; dijalankan hanya setelah catatan audit dan salinan terverifikasi, FR-011).
