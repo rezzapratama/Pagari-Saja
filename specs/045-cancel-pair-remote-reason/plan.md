@@ -57,6 +57,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 ## Keputusan Desain
 
 - **Pemisahan logika (putaran 17, keputusan koordinator 2026-12-31)**: `cancel_transition` (`opg-core`) menerima keadaan dan permintaan, lalu mengembalikan keadaan baru dan daftar langkah. `status_seen_transition` (`opg-core`) melakukan hal yang sama untuk penanda. Urutan adaptor mengikuti FR-004: (1) kunci sync lalu pairing, (2) panggil fungsi murni, (3) catat audit `cancel.requested` (percobaan), (4) simpan salinan daftar (satu-satunya komit), (5) ganti memori, (6) catat audit `cancel.ok`, (7) simpan aturan per perangkat tanpa token (terpisah; galat tidak mengubah jawaban). Tidak ada tipe desktop yang masuk inti.
+- **Pairing ulang dan BATAL (keputusan koordinator 2026-12-31)**: `handle_pair` (`pairing.rs`) menambah entri baru tanpa menghapus entri lama. BATAL hanya mencocokkan token dan release code entri itu, sehingga pairing lama yang masih sah tidak terpengaruh. Pairing lama tetap ada di dashboard sampai dihapus manual; utang yang sudah ada, tidak diubah 045. Perangkat anak hanya menyimpan token terbaru. Pairing pertama: token baru disimpan hanya setelah dialog disetujui (`MainActivity.kt` baris 203 sampai 215; `SyncClient.kt` baris 142). Tes: T037, T038.
 - **Cabang `isFinishing` (F-18)**: dipetakan ke `ConsentChoice.DISMISSED` dan diuji T025b. `shouldSendCancel` hanya benar untuk `NEGATIVE_BUTTON`.
 - **Istilah (F-20)**: `pembatalan` adalah aksi perangkat anak; `pelepasan` adalah unpair yang sudah ada (glosarium); `hapus pairing` adalah tombol manual di dashboard orang tua. Ketiganya sengaja dipisah. Glosarium belum memuat `pembatalan` dan `hapus pairing`; pembaruannya di PR terpisah.
 - **Bahasa galat (F-17, arahan koordinator 2026-12-31)**: kode mesin (`too_old`, `cancel_not_saved`, `CancelError`) tetap Inggris sebagai pesan sistem (Batasan Teknis). Pesan untuk orang tua ada di berkas string per locale: default Indonesia, `values-en` Inggris, `values-ms-rMY` Melayu (pola `pair_cancelled`).
@@ -151,7 +152,7 @@ DESIGN.md                                          # root repo; diperbarui di PR
 - Token dan release code dikirim di body, bukan di path URL. Keputusan agen, disetujui koordinator, 2026-12-30.
 - Jaringan putus saat BATAL: pairing tetap ada di dashboard orang tua sampai orang tua menghapusnya manual. Risiko residual yang diterima (lihat Edge Cases di spec).
 - Utang yang dicatat: `/release` dan `/rules` masih memakai token dan code di path URL. Itu di luar spec ini dan menjadi utang untuk spec berikutnya (Prinsip V).
-- **M-06 (dashboard lama menghapus `status_seen` saat simpan ulang)**: bila dashboard orang tua diturunkan versi, penanda hilang dan pairing yang sudah menerima status bisa dibatalkan selama ada permintaan pembatalan. Ini risiko keamanan (Prinsip V). Diterima hanya selama rollback dijalankan atas keputusan maintainer.
+- **M-06 (dashboard lama menghapus `status_seen` saat simpan ulang)**: bila dashboard orang tua diturunkan versi, penanda hilang dan pairing yang sudah menerima status bisa dibatalkan selama ada permintaan pembatalan. Ini risiko keamanan (Prinsip V). Risiko residual. 045 tidak menjalankan rollback yang menghapus penanda; rollback hanya boleh dijalankan setelah Rezza menyetujuinya pada saat itu (keputusan koordinator 2026-12-31).
 
 ## Catatan Tambahan: Istilah `too_old`
 
@@ -184,4 +185,4 @@ Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR
 
 Catatan crate (AMB-01): `code/opg-core/src/pairing.rs` tidak diubah. Yang diubah adalah `cancel_pair.rs` (opg-core) dan `pairing.rs` (desktop, adaptor).
 
-Urutan langkah pembatalan dihasilkan `cancel_transition` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, adopsi sementara).
+Urutan langkah pembatalan dihasilkan `cancel_transition` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, keputusan koordinator 2026-12-31).

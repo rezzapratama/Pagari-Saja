@@ -103,6 +103,8 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T034 [US1] [FR-005] Tes merah `cancel_request_times_out_after_5000_ms` di `CancelPairingTest.kt`: `doCancel` memakai batas 5000 ms; bila tidak dijawab, galat masuk `LastErrorStore` tanpa token (F-16).
 - [ ] T035 [US1] [FR-002] Tes merah `cancel_body_over_limit_is_refused` di `pairing.rs`: body di atas batas `MAX_BODY` dijawab sesuai kontrak dan daftar pairing tidak berubah (F-16).
 - [ ] T036 [US1] [FR-006] Tes merah `sos_sms_sent_once_across_repeated_status_failures` di `SosSenderTest.kt`: `sendSmsFallback` untuk satu SOS tertunda hanya menghasilkan satu `sendTextMessage` walau `/status` berulang menjawab 500 (Prinsip III, F-05).
+- [ ] T037 [US1] [FR-002] Tes merah `re_pairing_keeps_old_entry_and_cancel_targets_only_new` di `pairing.rs`: pairing ulang menambah entri baru tanpa menghapus entri lama, dan pembatalan entri baru tidak mengubah entri lama (`handle_pair`, keputusan koordinator 2026-12-31).
+- [ ] T038 [US1] [FR-005] Tes merah `consent_token_saved_only_after_positive_choice` di `CancelPairingTest.kt`: token baru disimpan ke preferensi hanya setelah dialog disetujui, sehingga pembatalan pairing pertama tidak pernah membawa token yang belum tersimpan (`MainActivity.kt` baris 203 sampai 215; `SyncClient.kt` baris 142).
 
 ---
 
@@ -122,10 +124,10 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 | Kunci | Tugas (dibuat ulang dari tag dan referensi di baris tugas, F-07) |
 |-------|-------|
 | FR-001 | T014, T016a, T017 |
-| FR-002 | T009, T010, T011, T012, T013h, T013j, T015, T028, T035 |
+| FR-002 | T009, T010, T011, T012, T013h, T013j, T015, T028, T035, T037 |
 | FR-003 | T006, T007, T008, T009a, T028a |
 | FR-004 | T013, T013b, T013c, T013d, T013e, T013f, T013k, T013l, T013a, T016 |
-| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T034 |
+| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T034, T038 |
 | FR-006 | T027, T028a, T027b, T036 |
 | FR-007 | T005, T008, T028c, T028d |
 | FR-008 | T018, T020 |
@@ -153,7 +155,7 @@ Tes Rust dan tes Kotlin (T021, T022, T023, T024, T025, T025b, T025c, T026) berad
 ## Pembagian PR (ME-04, keputusan koordinator 2026-12-31)
 
 - **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T007, T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d, T036. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest assembleDebug` sendiri (F-13).
-- **PR-2 (pembatalan pairing dan pembersihan aturan):** T006, T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k, T013l, T014, T015, T016, T016a, T017, T018, T019, T020, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027a, T028, T028a, T029, T030, T031, T032, T034, T035. Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
+- **PR-2 (pembatalan pairing dan pembersihan aturan):** T006, T037, T038, T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k, T013l, T014, T015, T016, T016a, T017, T018, T019, T020, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027a, T028, T028a, T029, T030, T031, T032, T034, T035. Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
 
 ## Urutan pengerjaan: Core dulu, lalu Android dan dashboard orang tua paralel (instruksi proyek 2026-12-31 09:08 UTC)
 
