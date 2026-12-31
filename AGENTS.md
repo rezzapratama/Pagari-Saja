@@ -84,6 +84,9 @@ cargo run --manifest-path code/opg-cli/Cargo.toml -- keygen
 # Desktop / Tauri (experimental)
 (cd code/desktop-dashboard/src-tauri && cargo test)
 
+# Desktop dashboard frontend (run for frontend-only changes)
+(cd code/desktop-dashboard && npm test && npm run build)
+
 # Android (experimental): build host opg-core lib first; use --rerun so Gradle does not skip tests as UP-TO-DATE
 cargo build --manifest-path code/opg-core/Cargo.toml --lib
 cd code/android-agent && ./gradlew testDebugUnitTest --rerun
