@@ -44,17 +44,17 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 
 | Prinsip | Status | Catatan |
 |---|---|---|
-| I. Inti Bersama, Shim Tipis | Lulus | Keputusan jalur ditulis di Rust (`opg-core/src/path.rs`). Kotlin hanya menyediakan keadaan jaringan dan menjalankan koneksi lewat shim. Tidak ada logika keputusan di Kotlin. |
-| II. Tanpa Server Developer | Lulus dengan Complexity Tracking | Hanya LAN dan Tailscale yang sudah opsional. Tidak ada relay Pagari. Koordinasi Tailscale memakai layanan pihak ketiga (lihat Complexity Tracking). |
+| I. Inti Bersama, Shim Tipis | Lulus | Keputusan jalur dihitung di Rust (`opg-core/src/path.rs`). Android menyimpan fakta status (keputusan terakhir, waktunya, jumlah percobaan, dan apakah sinkron terputus) dan mengirimkannya sebagai masukan. Android tidak punya logika keputusan. Penyimpanan ini adalah penyimpanan status, bukan keputusan (H2, lihat Complexity Tracking). |
+| II. Tanpa Server Developer | Menunggu amandemen konstitusi | Tidak ada relay atau server Pagari. Satu-satunya ketergantungan pihak ketiga adalah layanan koordinasi Tailscale untuk jalur Tailscale (opsi B: amandemen konstitusi, PR terpisah). Jalur Tailscale nonaktif secara bawaan, dan LAN tetap berjalan tanpanya (FR-012). |
 | III. Local-First | Lulus | Penemuan, kebijakan, dan status jalur tetap lokal. |
-| IV. Enkripsi End-to-End | Lulus dengan Complexity Tracking | Semua jalur memakai kanal terenkripsi yang sama. Tidak ada jalur baru tanpa enkripsi. Koordinasi Tailscale melewati layanan pihak ketiga (lihat Complexity Tracking). |
+| IV. Enkripsi End-to-End | Menunggu amandemen konstitusi | Semua data sinkron tetap terenkripsi end-to-end. Layanan koordinasi Tailscale menerima metadata dan kunci sekali pakai, sehingga Prinsip IV perlu amandemen (opsi B). Analisa ditahan sampai amandemen di-merge. |
 | V. Terbuka dan Dapat Diaudit | Lulus | Setiap pemilihan dan pergantian jalur dicatat (FR-008, SC-003). |
 | VI. Test-First untuk Logika Inti | Lulus | Logika pemilihan dan coba ulang diuji dulu di `opg-net` dan `opg-net/tests/`. Logika Kotlin diuji dengan JVM unit test. Uji vivo fisik ditandai terpisah (Phase 10). |
 | VII. Tanpa Rahasia di Repositori | Lulus | Kunci Tailscale tidak masuk log, tidak masuk repo, dan tidak ikut keadaan yang dikirim ke Rust. |
 | VIII. Kode Rapi dan Modular | Lulus | Logika jalur dipisah dari penemuan (`mdns.rs`) dan dari TCP (`tcp.rs`). |
 | IX. Penanganan Galat Konsisten | Lulus | Kode alasan jalur masuk peta galat yang sudah ada. Tidak ada `catch` diam. |
 | X. Kompatibilitas Terjaga | Lulus | QR dan respons pairing lama tetap diterima (FR-009). Field baru bersifat aditif. |
-| XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Perluasan FFI (contracts bagian 8), penempatan di `opg-core`, dan empat field masukan disetujui Rezza (2026-12-29 18:04 UTC). Status `key_rejected` (FR-013, R6, T058) disetujui Rezza lewat kartu keputusan (2026-12-31 03:15 UTC, pilihan "Ya, setuju keempatnya", saran 4). |
+| XI. Migrasi dan Rollback | Lulus | Perubahan aditif: field opsional dan kode alasan baru. Tidak ada format data yang berubah, sehingga tidak perlu rencana migrasi (M7). Rollback: revert commit fitur. |
 | XII. Pemisahan Folder Berdasarkan Tanggung Jawab | Lulus | Modul jalur di `opg-core`; pairing tetap di `pairing.rs`; sinkron Android tetap di `SyncClient.kt`. |
 | XIII. Kebersihan Repositori | Lulus | Hanya berkas `specs/036-*` dan berkas yang disebut tugas. Perubahan Rezza yang belum di-commit tidak ikut. |
 
