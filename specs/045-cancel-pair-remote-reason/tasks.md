@@ -28,7 +28,7 @@
 
 ### Implementasi penanda
 
-- [ ] T008 [US1] [FR-003] [FR-007] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice` (`pairing.rs`), dan perbarui lima literal `PairedDevice { ... }` di `src-tauri/src` (L8-03), fungsi murni `mark_status_seen`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004 sampai T007 hijau
+- [ ] T008 [US1] [FR-003] [FR-007] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (`pairing.rs:690` dan `1076`, R9-08), fungsi murni `mark_status_seen`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004 sampai T007 hijau
 
 ### Pembatalan (FR-001, FR-002, FR-004)
 
@@ -42,16 +42,16 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T012a [US1] [FR-010] Tes merah `a_failed_save_writes_exactly_one_log_line` di `pairing.rs`: saat simpan gagal, tepat satu baris log tercatat dan tidak ada baris cetak kedua dari fungsi simpan (H-B). Merah karena varian `save_json_quiet` belum ada
 - [ ] T012b [US1] [FR-010] Implementasi `save_json_quiet` (`pub(crate)`, tanpa `eprintln!`, mengembalikan galat) di `code/desktop-dashboard/src-tauri/src/persist.rs`, dipakai jalur pembatalan dan jalur status. Lalu T012a hijau (C-01)
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_line_without_secrets` di `pairing.rs`: `record_audit` ditulis tepat satu kali, dan baris log tidak memuat token atau code
-- [ ] T013b [US1] [FR-004] Tes merah `orphan_device_rules_are_removed_on_load` di `sync.rs`: saat dasbor dimuat, aturan per perangkat yang tokennya tidak ada di daftar pairing dihapus (FR-004, H8-01). Lalu implementasi di jalur load
+- [ ] T013b [US1] [FR-004] Tes merah `orphan_device_rules_are_removed_on_load` di `sync.rs`: saat dasbor dimuat, aturan per perangkat yang tokennya tidak ada di daftar pairing dihapus (FR-004, H8-01). Tambahkan tes merah `orphan_rules_kept_when_pairing_file_unreadable` (R9-01). Fungsi `remove_device_rules` di `sync.rs`, dipanggil dari `setup` di `lib.rs` setelah kedua state dimuat (R9-13). Lalu implementasi
 - [ ] T013a [US1] [FR-004] Tes merah di `pairing.rs` dan `sync.rs` (C-2, keputusan koordinator 2026-12-31): (a) `cancel_removes_device_rules_after_pairing_save`: pembatalan yang berhasil menghapus aturan per perangkat untuk token itu setelah pairing tersimpan; (b) `failed_rule_removal_keeps_cancel_and_logs_without_token`: bila penghapusan aturan gagal, pembatalan tetap berhasil dan tepat satu baris log tanpa token; (c) `orphan_rules_never_apply_to_cancelled_token`: aturan yatim tidak berlaku untuk token yang sudah dibatalkan; log perangkat tidak dihapus. Lalu implementasi di `pairing.rs` dan `sync.rs`
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima. GET menjawab 404 tanpa tanda pengenal dan tanpa baris log (A-01)
 - [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
-- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan route `/cancel-pair` di `pairing.rs`: baca body JSON, cek 401 lalu 409, salin daftar, simpan, lalu jawab. Kembalikan satu baris log. Galat sebagai enum `CancelError` dengan `thiserror::Error` (Prinsip IX, M-4). Tambahkan `thiserror` ke `code/desktop-dashboard/src-tauri/Cargo.toml` (sudah dipakai `opg-core`, bukan dependensi baru). Lalu T009 sampai T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2)
+- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan route `/cancel-pair` di `pairing.rs`: baca body JSON, cek 401 lalu 409, salin daftar, simpan, lalu jawab. Kembalikan satu baris log. Galat sebagai enum `CancelError` dengan `thiserror::Error` (Prinsip IX, M-4). Tambahkan `thiserror` ke `code/desktop-dashboard/src-tauri/Cargo.toml` (dependensi baru untuk crate desktop, versi 1 seperti `opg-core`, R9-09). Lalu T009 sampai T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2)
 
 ### Correlation ID dan log (FR-008, FR-010)
 
-- [ ] T018 [US1] [FR-008] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs`: header `X-Correlation-Id` pada setiap jawaban sama dengan ID di baris log
+- [ ] T018 [US1] [FR-008] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs` (ID juga memenuhi `^[0-9a-f]{16}$`, R9-07): header `X-Correlation-Id` pada setiap jawaban sama dengan ID di baris log
 - [ ] T019 [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau code. Tambahkan: body JSON yang rusak tidak membuat isi body masuk log
 - [ ] T020 [US1] [FR-008] [FR-010] Implementasi Correlation ID dan `cancel_log_line`. Lalu T018 dan T019 hijau
 
@@ -68,7 +68,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 ### Telepon saat `/status` gagal (FR-006)
 
-- [ ] T026a [US1] [FR-005] Tes merah lalu implementasi `ConsentChoice` (`NEGATIVE_BUTTON`, `DISMISSED`) dan `askParentConsent` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` (sekitar baris 448 sampai 460): tombol negatif memberi `NEGATIVE_BUTTON`, jalur `isFinishing` memberi `DISMISSED`, dan `onChoice(false)` diganti (H-4)
+- [ ] T026a [US1] [FR-005] Tes merah lalu implementasi `ConsentChoice` (`NEGATIVE_BUTTON`, `DISMISSED`) dan `askParentConsent` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` (sekitar baris 448 sampai 460): tombol negatif memberi `NEGATIVE_BUTTON`, jalur `isFinishing` memberi `DISMISSED`, dan `onChoice(false)` diganti (H-4). `DISMISSED` menampilkan pesan AMB-1, bukan "Pairing dibatalkan." (R9-12)
 - [ ] T026b [US1] [FR-005] Tes merah lalu implementasi string galat Indonesia di `code/android-agent/app/src/main/res/values/strings.xml`: pesan gagal baru untuk pembatalan, `pair_cancelled` tetap untuk sukses. Juga di `values-en/strings.xml` dan `values-ms-rMY/strings.xml` (M-4). Pesan persis: "Pembatalan belum berhasil. Pairing masih ada di dasbor. Hapus dari dasbor." (H-4, AMB-1, A-3)
 - [ ] T027 [US1] [FR-006] Verifikasi `pushStatus` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: non-2xx dilempar dan dicoba ulang di tick berikutnya. Hasilnya dicatat di `.specify/bugs/` (lokal). Bila tidak sesuai, tulis tes merah dulu, lalu perbaiki
 - [ ] T027a [US1] [FR-010] Tes merah pemetaan teks per kode (401, 409, 500) di panel pairing dasbor, pola tes frontend yang ada (M-3). Pesan Indonesia di panel pairing dasbor untuk kegagalan pembatalan, sesuai D-02 (opsi 2): 409 dan 500 `cancel_not_saved` menampilkan pesan spesifik, 401 menampilkan pesan umum tanpa alasan (AMB-2). Berkas sasaran: `code/desktop-dashboard/src/main.ts` dan `code/desktop-dashboard/src/dom-i18n.ts` (panel pairing), serta `DESIGN.md` di root. Kerjakan dengan skill impeccable, cocokkan dengan DESIGN.md, dan perbarui DESIGN.md di PR yang sama (HIGH-1, AGENTS.md)
@@ -109,12 +109,12 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 | FR-001 | T014, T017 |
 | FR-002 | T009, T010, T011, T012, T015, T017 |
 | FR-003 | T006, T007, T008 |
-| FR-004 | T013, T013a, T016, T017 |
+| FR-004 | T013, T013a, T013b, T016, T017 |
 | FR-005 | T021, T022, T025, T025b, T025c, T026, T026a, T026b |
 | FR-006 | T027, T028a |
 | FR-007 | T005, T008, T028 |
 | FR-008 | T018, T020 |
-| FR-009 | T023, T024 |
+| FR-009 | T011, T012, T017, T023, T024 |
 | FR-010 | T012a, T012b, T019, T020, T026b, T027a |
 | SC-001 | T017, T029 |
 | SC-002 | T009, T010, T011, T015, T029 |

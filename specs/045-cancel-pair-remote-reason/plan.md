@@ -24,7 +24,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 
 | Prinsip | Status | Catatan |
 |---------|--------|---------|
-| I. Inti Bersama, Shim Tipis | Lulus dengan catatan (lihat Complexity Tracking, H8-02) | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan bisnis di Kotlin. |
+| I. Inti Bersama, Shim Tipis | Lulus dengan catatan (lihat Complexity Tracking, H8-02) | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan pembatalan di Kotlin, hanya keputusan UI atas pilihan dialog (R9-03). |
 | II. Tanpa Server Developer | Lulus | Semua lewat LAN. Tidak ada layanan baru. |
 | III. Local-First | Lulus | Tidak ada data baru yang keluar dari perangkat. |
 | IV. Enkripsi End-to-End | Lulus untuk 045, dengan catatan | Pembatalan lewat TLS yang dipin ke sertifikat pairing. Token dan release code di body, bukan di alamat. Pelanggaran lama `/rules` dan `/release` (token di alamat) sudah ada sebelum 045, tidak ditambah 045, dan tidak disetujui sebagai pengecualian. Perbaikannya dibereskan bersama protokol baru model C di spec 047. Rezza, 2026-12-29 18:23:58Z: "ini dibereskan bersama protokol baru model C" (keputusan 3, diteruskan koordinator). Lihat Catatan Risiko Residual. |
@@ -38,7 +38,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 | XII. Pemisahan Folder | Lulus | Berkas berada di folder yang sudah ada. |
 | XIII. Kebersihan Repositori | Lulus | Laporan uji lokal tetap di `.specify/bugs/` yang diabaikan git. |
 
-**Hasil**: semua prinsip lulus kecuali XI, yang menunggu persetujuan maintainer.
+**Hasil**: semua prinsip lulus, kecuali Prinsip I (H8-02) yang lulus dengan catatan dan menunggu persetujuan maintainer sebelum merge. Prinsip XI sudah disetujui.
 
 ## Usulan Prinsip XI
 
