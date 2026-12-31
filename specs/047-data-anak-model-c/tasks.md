@@ -54,6 +54,7 @@
 
 - [ ] T027 Uji fisik di vivo (SC-002 dan SC-001 di perangkat nyata): belum diuji, dicatat sebagai batasan di plan. Pemilik: Rezza
 - [ ] T028 Verifikasi lint dan build: `cargo test --manifest-path code/opg-core/Cargo.toml`, `cargo clippy ... -D warnings`, dan `./gradlew testDebugUnitTest` hijau
+- [ ] T029 [BLOCKED-EXC] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail, `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-019)
 
 ## Dependensi
 

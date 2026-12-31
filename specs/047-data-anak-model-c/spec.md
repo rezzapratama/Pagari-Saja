@@ -76,6 +76,7 @@ Aturan dan batas waktu (penegakan) terbaca di HP anak agar tetap berlaku saat of
 - **FR-015**: Bila Tailscale menolak kunci sekali pakai dengan alasan `key_rejected`, dasbor MUST menampilkan pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC.)
 - **FR-017**: Aplikasi MUST menampilkan panduan pembuatan kunci di langkah pairing, dalam bahasa Indonesia untuk orang awam. Panduan mencakup: membuat atau masuk akun Tailscale, membuka halaman kunci, mengatur kunci sekali pakai dengan masa berlaku 1 hari, menyalin lalu menempelkan kunci ke dasbor, apa yang dilakukan bila kunci ditolak atau kedaluwarsa, dan peringatan agar kunci tidak dibagikan. Nama menu dan tombol dicocokkan dengan dokumentasi resmi Tailscale saat ditulis. (Keputusan Rezza, 2026-12-31 04:02 UTC.)
 - **FR-018**: Kunci dimasukkan oleh orang tua ke dasbor, tidak disimpan di aplikasi maupun di HP anak sebelum dipakai. Kunci tidak boleh muncul di log atau di alamat (sejalan dengan Prinsip IV). (Keputusan Rezza, 2026-12-31 04:02 UTC.)
+- **FR-019**: Shim Tailscale MUST mematikan unggahan log ke layanan Tailscale (build tanpa `ts_omit_logtail` dan `TS_NO_LOGS_NO_SUPPORT` aktif sebelum server dijalankan). Nama node MUST netral dan tidak memuat nama anak atau data pribadi. Keduanya dibuktikan lewat tes (T029).
 - **FR-016**: Jalur Tailscale MUST memakai layanan koordinasi Tailscale. Satu Wi-Fi tetap memakai LAN langsung. Catatan terenkripsi tidak dikirim ke layanan koordinasi. (Keputusan Rezza, kartu 2026-12-31 03:31 UTC.)
 
 ## Key Entities
@@ -104,6 +105,8 @@ Pembagian ini masih usulan untuk klarifikasi 1 dan perlu dikonfirmasi Rezza.
 | Kunci | Kunci pembuka orang tua | Tidak ada | Ada, tidak keluar |
 
 ## Assumptions
+
+- Metadata yang diterima layanan koordinasi Tailscale, menurut dokumentasi resmi: kunci publik node dan mesin, alamat IP, versi klien, sistem operasi, model perangkat, lokasi geografis, dan log koneksi antarperangkat (pasangan node dan alamat IP publik). Log klien tidak diunggah ke log.tailscale.com (FR-019).
 
 - Enkripsi memakai pustaka kripto yang sudah ada di inti (lihat catatan plan). Tidak ada pustaka kripto baru.
 - Desain penyimpanan sekarang tidak memenuhi FR-002 dan FR-003. Ini temuan dari kode yang ada (lihat catatan plan), bukan keputusan.
