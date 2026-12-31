@@ -1,6 +1,9 @@
 package tsnetshim
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"testing"
 
@@ -23,5 +26,53 @@ func TestDisableClientLogUploadSetsSwitch(t *testing.T) {
 	}
 	if !envknob.NoLogsNoSupport() {
 		t.Fatal("envknob.NoLogsNoSupport() = false; logpolicy would still upload")
+	}
+}
+
+// Start must switch the upload off before srv.Up. Starting a real node needs
+// the network, so this checks the order of the calls in Start's own body.
+func TestStartDisablesLogUploadBeforeUp(t *testing.T) {
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "tsnetshim.go", nil, 0)
+	if err != nil {
+		t.Fatalf("parse tsnetshim.go: %v", err)
+	}
+	var body *ast.BlockStmt
+	for _, decl := range file.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "Start" {
+			body = fn.Body
+		}
+	}
+	if body == nil {
+		t.Fatal("func Start not found")
+	}
+	disableAt, upAt := -1, -1
+	for i, stmt := range body.List {
+		ast.Inspect(stmt, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+			switch fun := call.Fun.(type) {
+			case *ast.Ident:
+				if fun.Name == "disableClientLogUpload" && disableAt < 0 {
+					disableAt = i
+				}
+			case *ast.SelectorExpr:
+				if x, ok := fun.X.(*ast.Ident); ok && x.Name == "srv" && fun.Sel.Name == "Up" && upAt < 0 {
+					upAt = i
+				}
+			}
+			return true
+		})
+	}
+	if disableAt < 0 {
+		t.Fatal("Start does not call disableClientLogUpload")
+	}
+	if upAt < 0 {
+		t.Fatal("Start does not call srv.Up")
+	}
+	if disableAt >= upAt {
+		t.Fatalf("disableClientLogUpload at statement %d runs after srv.Up at %d", disableAt, upAt)
 	}
 }
