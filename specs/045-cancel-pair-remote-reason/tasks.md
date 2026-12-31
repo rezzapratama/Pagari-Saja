@@ -78,6 +78,9 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T028a [US1] [FR-003] [FR-006] Tes merah `failed_status_then_retry_then_cancel_is_refused` di `sync.rs` dan `pairing.rs`: `/status` pertama gagal disimpan (500), `/status` berikutnya tersimpan (200), lalu pembatalan ditolak 409 `too_old`. Merah karena alur penanda belum ada. Skenario ini menjadi acceptance scenario 6 di spec
 - [ ] T028b [US1] [SC-003] Tes regresi `pair_response_wire_format_matches_agent_parser` (sudah ada di `pairing.rs`) dijalankan eksplisit sebagai bukti telepon lama bisa dipasangkan (M-05). Lulus sebelum dan sesudah perubahan
 
+- [ ] T028c [US1] [FR-007] Tes merah `status_reply_carries_status_protocol_version` di `sync.rs`: jawaban sukses `/status` memuat `"status_protocol": 2`; jawaban dengan galat tidak memuatnya (Prinsip X, keputusan Rezza 2026-12-31)
+- [ ] T028d [US1] [FR-007] Implementasi field `status_protocol` di jawaban sukses `handle_status` dalam `sync.rs`. Lalu T028c hijau. Tidak ada perubahan di telepon di 045. Rollback: hapus field
+
 ## Final Phase: Polish & Verifikasi
 
 - [ ] T029 Jalankan quickstart bagian 3 (termasuk uji simpan gagal). Hasilnya bukti manual, bukan gate CI (M-07) dan catat hasilnya di `.specify/bugs/` (lokal)

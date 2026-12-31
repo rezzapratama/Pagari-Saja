@@ -1,6 +1,6 @@
 # Kontrak: POST /cancel-pair (dasbor, port pairing 48219, TLS)
 
-**Sifat**: aditif, kecuali D-04 (`/status` menjawab 500 saat penanda gagal disimpan). D-04 bukan aditif, disetujui Rezza opsi A (2026-12-29), lihat plan Complexity Tracking. Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
+**Sifat**: aditif, kecuali D-04 (`/status` menjawab 500 saat penanda gagal disimpan). D-04 bukan aditif, disetujui Rezza opsi A (2026-12-29), dan dinaikkan dengan versi protokol status `2` (keputusan Rezza 2026-12-31). Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
 
 ## Kompatibilitas dua arah
 
@@ -68,4 +68,4 @@ Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iO
 
 ## Kompatibilitas
 
-Permintaan pembatalan aditif. D-04 bukan aditif dan tidak menaikkan versi protokol, karena `/status` tidak punya versi protokol. Pengecualian Prinsip X untuk D-04 menunggu persetujuan maintainer, lihat plan.
+Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dasbor lama tidak mengirim field ini (versi 1). Telepon versi lama tetap menerima 500 saat penyimpanan gagal, sesuai D-04. Rollback: hapus field dan jalur 500, lihat plan.
