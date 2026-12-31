@@ -47,6 +47,7 @@
 - [ ] T008 [US1] Tes merah `path_selects_lan_first` di `code/opg-core/src/path.rs` (FR-001)
 - [ ] T009 [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-core/src/path.rs` (FR-008): panggilan runtime `choose_path` menghasilkan `log_line` yang memuat `cid`, `event`, dan `reason`. Gagal sebelum T013 (D1).
 - [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10`, `paired_device_syncs_without_repairing`, dan `old_dashboard_without_cid_still_syncs` di `code/opg-net/tests/sync_loopback.rs` (SC-001 tanpa Tailscale; edge case perangkat sudah dipasangkan dan dasbor versi lama tanpa Correlation ID)
+- [ ] T076 [P] [US1] Tes paritas merah `PathParityTest` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/PathParityTest.kt`: untuk tabel kasus R0 sampai R8 (contracts bagian 3), keputusan dari logika `RemoteSupervisor` lama dan dari `choose_path` harus sama. Prinsip VI mewajibkan uji paritas saat logika dipindahkan ke inti. Harus gagal sebelum T015.
 - [ ] T011 [P] [US1] Tes merah `SyncPathTest.lanFirstWithoutTailnet` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (memanggil keputusan Rust dan tidak menyentuh shim saat LAN berhasil)
 
 ### Implementasi US1
@@ -103,7 +104,7 @@
 - [ ] T029 [P] [US4] Tes merah `pairing_without_remote_file_marks_remote_not_carried` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (FR-006)
 - [ ] T030 [P] [US4] Tes merah `reconnect_keeps_remote_until_confirmed` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (FR-007, SC-004)
 - [ ] T031 [P] [US4] Tes merah `old_qr_still_parses` di `code/opg-core/src/pairing_qr.rs` (FR-009)
-- [ ] T066 [P] [US4] Tes merah `remote_hilang_event_logged_on_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: peristiwa `pairing.remote_hilang` dengan result `confirm_required` lalu `confirmed` tercatat dengan `cid` (contract bagian 7; US4 skenario 2; FR-008). Ditunda bersama T007 sampai helper spec 045 masuk (E3)
+- [ ] T066 [P] [US4] (Ditunda sampai spec 045: skenario US4-2 belum selesai sebelum itu) Tes merah `remote_hilang_event_logged_on_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: peristiwa `pairing.remote_hilang` dengan result `confirm_required` lalu `confirmed` tercatat dengan `cid` (contract bagian 7; US4 skenario 2; FR-008). Ditunda bersama T007 sampai helper spec 045 masuk (E3)
 - [ ] T068 [US4] Tes merah `remote_host_removed_only_after_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: `remote_host` terhapus hanya bila `confirm_remote_removal` = true (FR-007, US4 skenario 2)
 
 ### Implementasi US4

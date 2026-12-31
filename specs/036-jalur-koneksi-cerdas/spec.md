@@ -126,7 +126,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 ### Functional Requirements
 
-- **FR-001**: Sistem MUST memilih jalur lokal terlebih dahulu, lalu Tailscale bila jalur lokal gagal dan Tailscale tersedia.
+- **FR-001**: Sistem MUST memilih jalur lokal terlebih dahulu, lalu Tailscale bila jalur lokal gagal dan Tailscale tersedia (status shim `up`, lihat `contracts/path-events.md` bagian 1).
 - **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali (empat percobaan termasuk percobaan awal) dengan jeda 2, 5, dan 10 detik dan batas waktu 3 detik per percobaan, sebelum pindah atau menandai offline.
 - **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - **FR-004**: Sistem MUST mengenali dasbor dari ID dan sidik sertifikat, bukan dari alamat IP.
@@ -135,9 +135,9 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor.
 - **FR-008**: Setiap pemilihan dan pergantian jalur MUST dicatat dengan Correlation ID dan alasan hasilnya, tanpa token, kode pairing, atau data anak di log.
 - **FR-009**: Perubahan MUST bersifat aditif terhadap protokol. QR dan respons pairing dari versi sebelumnya MUST tetap diterima.
-- **FR-010**: Kegagalan jalur MUST tidak menghentikan sinkronisasi kebijakan yang sudah tersimpan lokal.
+- **FR-010**: Kegagalan jalur MUST tetap membiarkan sinkronisasi kebijakan yang sudah tersimpan lokal berjalan.
 - **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
-- **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tidak menghentikan jalur lokal. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
+- **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tetap membiarkan jalur lokal berjalan. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
 - **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut) dengan alasan `key_rejected`, bukan `no_tailscale`, dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
 
 ### Key Entities *(include if feature involves data)*
@@ -154,9 +154,11 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pertama yang memakai Tailscale berhasil setelah empat percobaan lokal gagal (satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Diukur pada 10 dari 10 percobaan uji loopback.
 - **SC-003**: Setiap pergantian jalur memiliki tepat satu baris log yang memuat Correlation ID dan alasan, tanpa data sensitif.
 - **SC-004**: Pairing ulang tanpa konfigurasi jalur jarak jauh tidak menghapus konfigurasi lama dalam 100% percobaan uji.
-- **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan minimal sepuluh percobaan berhasil dari sepuluh percobaan pemindaian.
+- **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan 10 dari 10 percobaan pemindaian berhasil.
 
 ## Assumptions
+
+- Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini menunggu persetujuan Rezza (lihat plan, Complexity Tracking).
 
 - Urutan jalur LAN lalu Tailscale dipilih karena jalur lokal paling cepat dan tidak melibatkan pihak ketiga.
 - Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik berasal dari draf koordinator, mudah diubah.
