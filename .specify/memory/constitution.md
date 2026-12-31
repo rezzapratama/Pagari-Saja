@@ -2,19 +2,18 @@
 Sync Impact Report
 Version change: 1.7.0 → 2.0.0
 Modified principles:
-- II. Tanpa Server Developer: ruang lingkup diperluas dengan pengecualian terbatas untuk jalur Tailscale (opsional, mati secara bawaan, LAN tetap berjalan tanpanya)
-- IV. Enkripsi End-to-End: jalur Tailscale hanya boleh membawa daftar data teknis tertentu; isi data dan kunci privat tetap di perangkat
-- III. Local-First: diperiksa, tidak berubah. Isi data yang lewat Tailscale hanya ciphertext untuk perangkat yang sudah dipasangkan
+- II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
+- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat, larangan mutlak untuk isi data dan kunci privat, dan kewajiban mematikan log klien
 Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
 Modified sections:
 - Batasan Teknis: butir baru tentang paket Tailscale dan pembuat auth key
-- Alur SpecKit* (Wajib) → "Berkas lokal agen dan alat": pengecualian untuk AGENTS.md dan CLAUDE.md
-- Alur SpecKit* (Wajib) → "Urutan tahap": tiga butir tentang fitur berjalan (definisi, pemeriksaan ulang plan, analyze)
-- Governance: baris Version dan Last Amended
-Templates requiring updates:
+Diperiksa tanpa perubahan: Prinsip III (Local-First), Prinsip XI (Arsitektur Beku). Keduanya tetap berlaku untuk setiap spec yang memakai jalur Tailscale.
+Riwayat versi sebelumnya (1.7.0, 2026-12-29, sudah di main, tidak diubah di sini): Alur SpecKit* "Berkas lokal agen dan alat" dan "Urutan tahap" serta baris Governance.
+Templates requiring updates (dari amendemen 2.0.0):
 - ⚠ .specify/templates/plan-template.md dan docs/decisions.md: catat amendemen 2.0.0 dan alasannya (PR terpisah)
+Templates requiring updates (sisa dari 1.7.0, belum dikerjakan):
 - .gitignore: hapus baris AGENTS.md dan CLAUDE.md (PR kedua)
 - CONTRIBUTING.md baris 23: ubah kalimat tentang kedua berkas (PR kedua)
 - .governance/docs-map.json: periksa kunci "agents" (PR kedua bila perlu)
@@ -41,7 +40,7 @@ Rationale: satu implementasi mengurangi selisih perilaku antarplatform dan memud
 
 ### II. Tanpa Server Developer
 
-Antarperangkat terhubung langsung. Urutannya LAN lewat mDNS lebih dulu, lalu P2P terenkripsi. Tidak ada server milik pengembang dan tidak ada layanan berbayar yang wajib. Satu-satunya layanan pihak ketiga yang diizinkan adalah jalur Tailscale pada butir pengecualian di bawah.
+Antarperangkat terhubung langsung. Urutannya LAN lewat mDNS lebih dulu, lalu P2P terenkripsi. Tidak ada server milik pengembang dan tidak ada layanan berbayar yang wajib. Untuk jalur antarperangkat, satu-satunya layanan pihak ketiga yang diizinkan adalah jalur Tailscale pada butir pengecualian di bawah.
 
 - Fitur harus tetap berguna tanpa infrastruktur milik pengembang.
 - Jangan menambah backend, akun pusat, atau telemetri pusat.
@@ -65,8 +64,15 @@ Rationale: data keluarga paling sensitif dan paling aman bila tetap di tangan pe
 Kunci dibuat saat pairing dan tidak pernah keluar dari perangkat. Transport antarperangkat memakai enkripsi end-to-end.
 
 - Jangan menambah jalur yang mengirim data ke pihak ketiga, kecuali jalur Tailscale yang diizinkan di Prinsip II.
-- Jalur Tailscale hanya boleh membawa data teknis berikut, tidak lebih: kunci publik, alamat IP, nama perangkat, sistem operasi dan versinya, identitas akun Tailscale, perangkat mana yang saling terhubung, dan auth key yang diterbitkan Tailscale.
-- Isi data yang lewat jalur Tailscale hanya boleh berupa ciphertext end-to-end untuk perangkat yang sudah dipasangkan. Data terbuka, termasuk lokasi anak, riwayat, laporan, dan obrolan, tidak boleh keluar lewat jalur itu. Kunci privat WireGuard Tailscale juga tetap di perangkat.
+- Jalur Tailscale boleh membawa metadata teknis yang dibutuhkan klien Tailscale untuk bekerja, dalam tiga kategori:
+  - Identitas perangkat dan akun: nama perangkat, nama host, alamat IP, kunci publik, identitas login Tailscale, dan tag perangkat.
+  - Informasi klien: jenis dan versi sistem operasi, versi Tailscale yang terpasang, pengaturan bahasa, user agent, dan model atau arsitektur perangkat.
+  - Catatan koneksi: waktu akses, perangkat mana yang terhubung ke perangkat mana, percobaan koneksi, dan statistik jumlah data antarperangkat.
+- Auth key terbitan Tailscale hanya dipakai saat pendaftaran perangkat dan tidak boleh dicatat atau disimpan di repositori.
+- Nama perangkat dan nama host tidak boleh memuat nama anak, nama keluarga, atau data pribadi lain.
+- Isi data yang lewat jalur Tailscale hanya boleh berupa ciphertext end-to-end untuk perangkat yang sudah dipasangkan.
+- Mutlak tidak boleh keluar lewat jalur Tailscale, dalam bentuk apa pun: isi data, data lokasi anak, riwayat, laporan, obrolan, dan kunci privat, termasuk kunci privat WireGuard Tailscale.
+- Log klien Tailscale wajib dimatikan di setiap perangkat Pagari dengan `TS_NO_LOGS_NO_SUPPORT` sebelum node Tailscale dijalankan. Tanpa itu klien mengunggah log ke `log.tailscale.com`, yang bertentangan dengan Prinsip II.
 - Perubahan protokol harus mempertahankan kerahasiaan dan keaslian pesan.
 - Rahasia tidak boleh masuk log, uji, atau dokumen publik.
 
@@ -270,7 +276,7 @@ Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
 - Versi memakai semver. MAJOR untuk penghapusan atau redefinisi prinsip. MINOR untuk prinsip atau bagian baru. PATCH untuk klarifikasi.
 - Tanggal memakai format ISO `YYYY-MM-DD`.
 - Setiap PR harus memeriksa kepatuhan. Ketidakpatuhan harus dijelaskan dan disetujui sebelum merge.
-- Daftar data teknis pada Prinsip IV berasal dari dokumentasi resmi Tailscale per tanggal amendemen. Bila dokumentasi berubah, daftar diperbarui lewat amendemen.
+- Rincian metadata pada Prinsip IV mengikuti kebijakan privasi dan dokumentasi Tailscale per tanggal amendemen. Bila sumber itu berubah, rincian diperbarui lewat amendemen.
 - Perubahan arsitektur tanpa persetujuan maintainer adalah pelanggaran konstitusi.
 - Berkas ini dibagi lewat repo sebagai acuan kontributor. Amendemen masuk PR tersendiri yang hanya berisi perubahan konstitusi dan Sync Impact Report.
 
