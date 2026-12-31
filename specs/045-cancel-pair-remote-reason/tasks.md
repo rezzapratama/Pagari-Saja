@@ -22,22 +22,22 @@
 
 ### Migrasi dan penanda status (FR-007, FR-003)
 
-- [ ] T005 [US1] [FR-007] Tes merah naik-versi di `pairing.rs` (`mod tests`): (a) berkas versi lama tanpa `status_seen` dibuka kode baru dengan `status_seen == false`; (b) disimpan ulang, lalu dibuka lagi dan semua field lama tetap lengkap; (c) arah rollback: berkas versi baru dibuka oleh struct lama (fixture tanpa field itu) tanpa galat, karena field tak dikenal diabaikan dan tidak ada `deny_unknown_fields`. Merah karena field belum ada (koordinator 2026-12-31, nomor 3).
+- [ ] T005 [US1] [FR-007] Tes merah naik-versi di `pairing.rs` (`mod tests`): (a) berkas versi lama tanpa `status_seen` dibuka kode baru dengan `status_seen == false`; (b) disimpan ulang, lalu dibuka lagi dan semua field lama tetap lengkap; (c) arah rollback: berkas yang ditulis versi baru (memuat `status_seen`) dibaca struct lama (fixture tanpa field itu) tanpa galat, karena field tak dikenal diabaikan dan tidak ada `deny_unknown_fields`. Merah karena field belum ada (koordinator 2026-12-31, nomor 3).
 - [ ] T006 [US1] [FR-003] Tes merah `a_device_that_sent_a_status_stays_cancel_proof_after_restart` di `pairing.rs`: setelah `mark_status_seen` dan simpan, muat ulang berkas dan pembatalan ditolak. Merah karena belum ada
-- [ ] T007 [US1] [FR-003] Tes merah `handle_status_saves_the_marker_before_it_changes_memory` di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): dengan simpan gagal, jawaban 500 `status_not_saved`, `status_seen` tetap `false`, `statuses` tidak bertambah, dan `weekly_usage`, lokasi, komunikasi, SOS, keyword alert, kunjungan domain, zona, serta audit tidak berubah. Merah karena alur belum ada. Uji simpan gagal memakai direktori di tempat berkas data (A2)
+- [ ] T007 [SC-005] [US1] [FR-003] Tes merah `handle_status_saves_the_marker_before_it_changes_memory` di `code/desktop-dashboard/src-tauri/src/sync.rs` (`mod tests`): dengan simpan gagal, jawaban 500 `status_not_saved`, `status_seen` tetap `false`, `statuses` tidak bertambah, dan `weekly_usage`, lokasi, komunikasi, SOS, keyword alert, kunjungan domain, zona, serta audit tidak berubah. Merah karena alur belum ada. Uji simpan gagal memakai direktori di tempat berkas data (A2)
 
 ### Implementasi penanda
 
-- [ ] T008 [US1] [FR-003] [FR-007] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (`pairing.rs:690` dan `1076`, R9-08), fungsi murni `mark_status_seen`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004 sampai T007 hijau
+- [ ] T008 [SC-005] [US1] [FR-003] [FR-007] Implementasi: `status_seen` dengan `#[serde(default)]` di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (`pairing.rs:690` dan `1076`, R9-08), fungsi murni `mark_status_seen`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004 sampai T007 hijau
 
 ### Pembatalan (FR-001, FR-002, FR-004)
 
 Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris log (bukan daftar), sehingga jumlah baris log tepat satu secara struktur (SC-004).
 
-- [ ] T009 [US1] [FR-002] Tes merah `cancel_refuses_a_pairing_that_already_has_status` di `pairing.rs`: pairing dengan `status_seen` atau token di `statuses` ditolak 409 `too_old`, daftar utuh. Merah karena pemeriksaan belum ada
+- [ ] T009 [SC-002] [US1] [FR-002] Tes merah `cancel_refuses_a_pairing_that_already_has_status` di `pairing.rs`: pairing dengan `status_seen` atau token di `statuses` ditolak 409 `too_old`, daftar utuh. Merah karena pemeriksaan belum ada
 - [ ] T009a [US1] [FR-003] Tes merah `cancel_and_status_race_keeps_the_status_marker` di `pairing.rs` dan `sync.rs`: pembatalan dan `/status` pertama yang berjalan bersamaan tidak menghasilkan pairing terhapus yang tetap menerima status (H-02). Urutan kunci sync lalu pairing
-- [ ] T010 [US1] [FR-002] Tes merah `cancel_window_accepts_600_seconds_and_refuses_601` di `pairing.rs`. Merah karena fungsi belum ada
-- [ ] T011 [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409). Body JSON rusak dan body yang bukan UTF-8 juga 401 `unauthorized` dengan tanda pengenal dan tepat satu baris log tanpa isi body (H-F, C-02). Pembaca body khusus pembatalan, bukan `read_body` yang menjawab 400 (MED-3). Assert memakai baris log yang dikembalikan, bukan `eprintln!` (MED-5)
+- [ ] T010 [SC-002] [US1] [FR-002] Tes merah `cancel_window_accepts_600_seconds_and_refuses_601` di `pairing.rs`. Merah karena fungsi belum ada
+- [ ] T011 [SC-002] [US1] [FR-002] Tes merah `cancel_refuses_missing_or_wrong_code_and_empty_code` di `pairing.rs`: body tanpa `code`, `code` salah, dan `code` kosong menjawab 401 `unauthorized`, daftar utuh, dan urutan cek mengikuti contracts (401 sebelum 409). Body JSON rusak dan body yang bukan UTF-8 juga 401 `unauthorized` dengan tanda pengenal dan tepat satu baris log tanpa isi body (H-F, C-02). Pembaca body khusus pembatalan, bukan `read_body` yang menjawab 400 (MED-3). Assert memakai baris log yang dikembalikan, bukan `eprintln!` (MED-5)
 - [ ] T012 [US1] [FR-002] Tes merah `cancel_restores_devices_when_save_fails` di `pairing.rs`: simpan gagal menjawab 500 `cancel_not_saved` dan daftar di memori sama seperti sebelum permintaan
 - [ ] T012a [US1] [FR-010] Tes merah `a_failed_save_writes_exactly_one_log_line` di `pairing.rs`: saat simpan gagal, tepat satu baris log tercatat dan tidak ada baris cetak kedua dari fungsi simpan (H-B). Merah karena varian `save_json_quiet` belum ada
 - [ ] T012b [US1] [FR-010] Implementasi `save_json_quiet` (`pub(crate)`, tanpa `eprintln!`, mengembalikan galat) di `code/desktop-dashboard/src-tauri/src/persist.rs`, dipakai jalur pembatalan dan jalur status. Lalu T012a hijau (C-01)
@@ -55,15 +55,15 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T013l [US1] [FR-004] Tes merah `repaired_phone_gets_no_old_rules` di `sync.rs`: setelah pembatalan lalu pairing ulang HP yang sama (token baru), aturan lama untuk token lama tidak berlaku pada token baru. Pembersihan saat dimuat tetap berjalan (K-1).
 - [ ] T013a [US1] [FR-004] Tes merah di `pairing.rs` dan `sync.rs` (C-2, keputusan koordinator 2026-12-31): (a) `cancel_removes_device_rules_after_pairing_save`: pembatalan yang berhasil menghapus aturan per perangkat untuk token itu setelah pairing tersimpan; (b) `failed_rule_removal_keeps_cancel_and_logs_without_token`: bila penghapusan aturan gagal, pembatalan tetap berhasil dan tepat satu baris log tanpa token; (c) `orphan_rules_never_apply_to_cancelled_token`: aturan yatim tidak berlaku untuk token yang sudah dibatalkan; log perangkat tidak dihapus. Lalu implementasi di `pairing.rs` dan `sync.rs`
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima. GET menjawab 404 tanpa tanda pengenal dan tanpa baris log (A-01)
-- [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
+- [ ] T015 [SC-002] [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T016a [US1] [FR-001] Tes merah di `code/opg-core/src/cancel_pair.rs` (`mod tests`): fungsi murni `decide_cancel` memetakan jendela 600 detik, release code salah (401), status diterima (409), izin orang tua (409), dan jam mundur (umur nol) tanpa I/O. Merah karena modul belum ada (opsi B, Rezza 2026-12-31).
-- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/cancel_pair.rs`. Hijau juga: T013c sampai T013k (ANL-07). Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `decide_cancel`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan satu baris log (Prinsip IX, M-4). Lalu T009 sampai T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =` (F-03).
+- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `decide_cancel` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/cancel_pair.rs`. Hijau juga: T013c sampai T013k (ANL-07). Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `decide_cancel`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan satu baris log (Prinsip IX, M-4). Lalu T009 sampai T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =` (F-03).
 
 ### Correlation ID dan log (FR-008, FR-010)
 
-- [ ] T018 [US1] [FR-008] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs` (ID juga memenuhi `^[0-9a-f]{16}$`, R9-07): header `X-Correlation-Id` pada setiap jawaban sama dengan ID di baris log
-- [ ] T019 [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau code. Tambahkan: body JSON yang rusak tidak membuat isi body masuk log
+- [ ] T018 [SC-004] [US1] [FR-008] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs` (ID juga memenuhi `^[0-9a-f]{16}$`, R9-07): header `X-Correlation-Id` pada setiap jawaban sama dengan ID di baris log
+- [ ] T019 [SC-004] [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau code. Tambahkan: body JSON yang rusak tidak membuat isi body masuk log
 - [ ] T020 [US1] [FR-008] [FR-010] Implementasi Correlation ID dan `cancel_log_line`. Lalu T018 dan T019 hijau
 
 ### Telepon Android (FR-005, FR-009)
@@ -96,7 +96,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 ## Final Phase: Polish & Verifikasi
 
-- [ ] T029 Jalankan quickstart bagian 3 (termasuk uji simpan gagal). Hasilnya bukti manual, bukan gate CI (M-07) dan catat hasilnya di `.specify/bugs/` (lokal)
+- [ ] T029 [SC-001] [SC-002] Jalankan quickstart bagian 3 (termasuk uji simpan gagal). Hasilnya bukti manual, bukan gate CI (M-07) dan catat hasilnya di `.specify/bugs/` (lokal)
 - [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, serta `cargo test`, `cargo clippy -- -D warnings`, dan `cargo fmt --check` di `code/opg-core/` (ANL-06), dan `npm test` di `code/desktop-dashboard/` (M8-02). Bandingkan dengan baseline T001
 - [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
@@ -128,11 +128,11 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 | FR-008 | T018, T020 |
 | FR-009 | T023, T024 |
 | FR-010 | T012a, T012b, T013i, T019, T020, T027a |
-| SC-001 | (tanpa tugas) |
-| SC-002 | (tanpa tugas) |
+| SC-001 | T017, T029 |
+| SC-002 | T009, T010, T011, T015, T029 |
 | SC-003 | T004, T028b |
-| SC-004 | (tanpa tugas) |
-| SC-005 | (tanpa tugas) |
+| SC-004 | T017, T018, T019 |
+| SC-005 | T007, T008 |
 
 ## Parallel Example
 
