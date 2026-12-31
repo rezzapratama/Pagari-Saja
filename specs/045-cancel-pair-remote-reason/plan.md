@@ -24,7 +24,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 
 | Prinsip | Status | Catatan |
 |---------|--------|---------|
-| I. Inti Bersama, Shim Tipis | Lulus dengan catatan (lihat Complexity Tracking, H8-02) | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan pembatalan di Kotlin, hanya keputusan UI atas pilihan dialog (R9-03). |
+| I. Inti Bersama, Shim Tipis | Lulus. Logika pembatalan jadi fungsi murni di `opg-core` (opsi B, Rezza 2026-12-31); `pairing.rs` hanya adaptor | Aturan pembatalan (jendela, status, release code) ada di handler pairing dasbor (Rust), sama seperti pairing yang sudah ada. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan pembatalan di Kotlin, hanya keputusan UI atas pilihan dialog (R9-03). |
 | II. Tanpa Server Developer | Lulus | Semua lewat LAN. Tidak ada layanan baru. |
 | III. Local-First | Lulus | Tidak ada data baru yang keluar dari perangkat. |
 | IV. Enkripsi End-to-End | Lulus untuk 045, dengan catatan | Pembatalan lewat TLS yang dipin ke sertifikat pairing. Token dan release code di body, bukan di alamat. Pelanggaran lama `/rules` dan `/release` (token di alamat) sudah ada sebelum 045, tidak ditambah 045, dan tidak disetujui sebagai pengecualian. Perbaikannya dibereskan bersama protokol baru model C di spec 047. Rezza, 2026-12-29 18:23:58Z: "ini dibereskan bersama protokol baru model C" (keputusan 3, diteruskan koordinator). Lihat Catatan Risiko Residual. |
@@ -38,9 +38,11 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 | XII. Pemisahan Folder | Lulus | Berkas berada di folder yang sudah ada. |
 | XIII. Kebersihan Repositori | Lulus | Laporan uji lokal tetap di `.specify/bugs/` yang diabaikan git. |
 
-**Hasil**: semua prinsip lulus, kecuali Prinsip I (H8-02) yang lulus dengan catatan dan menunggu persetujuan maintainer sebelum merge. Prinsip XI sudah disetujui.
+**Hasil**: Prinsip I dipenuhi lewat opsi B. Prinsip XI sudah disetujui. Prinsip IX dan X lulus dengan catatan (lihat Complexity Tracking).
 
 ## Usulan Prinsip XI
+
+- **Keputusan lokasi logika (H8-02, 2026-12-31)**: Keputusan Rezza 2026-12-31 (kartu, pilihan B): "Sepertinya B, persoalannya jika orang tua tidak memiliki pc/desktop artinya orang tua hanya menggunakan android/ios, namun kita fokus dulu pada android agar satu2 persatu terselesaikan". Konsekuensi: aturan pembatalan (jendela 600 detik, penanda status, release code, izin orang tua, urutan komit) ada di `code/opg-core/src/cancel_pair.rs` sebagai fungsi murni. `pairing.rs` hanya adaptor HTTP, penyimpanan, dan log. Cakupan 045 tetap pembatalan saja. `handle_pair` dan `handle_release` dipindah nanti bersama spec peran orang tua di Android (utang, koordinator 2026-12-31). Permukaan UniFFI tidak ditambah di 045. Bila ternyata perlu, dilaporkan dulu sebagai perubahan arsitektur tersendiri.
 
 Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomor>-<fitur>/` dan persetujuan maintainer sebelum penulisan kode." Daftar yang termasuk arsitektur dasar mencakup permukaan FFI dan model transport.
 
@@ -104,7 +106,8 @@ specs/045-cancel-pair-remote-reason/
 ### Source Code (repository root)
 
 ```text
-code/desktop-dashboard/src-tauri/src/pairing.rs   # PairedDevice.status_seen, mark_status_seen, decide_cancel, cancel_pair_at, route permintaan pembatalan
+code/opg-core/src/cancel_pair.rs                   # fungsi murni decide_cancel, CancelError (opsi B)
+code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, mark_status_seen, decide_cancel, cancel_pair_at, route permintaan pembatalan
 code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
 code/desktop-dashboard/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
@@ -148,11 +151,10 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 | Prinsip X: `/status` menjawab 500 `status_not_saved` saat penanda gagal disimpan (D-04, non-aditif untuk semua telepon) | Perilaku disetujui Rezza, 2026-12-29, opsi A. Versi protokol status `2` ditambahkan sesuai Prinsip X (kartu 2026-12-31, "Tambah versi protokol"). Rollback di bagian Rencana rollback. HI-04: tidak ada jalur migrasi untuk telepon lama, karena telepon lama tidak membaca versi protokol dan tetap menerima 500, sesuai D-04. Telepon lama tidak dipaksa diperbarui dalam 045. |
 | Prinsip IX: urutan pembatalan (HI-02, HI-03, keputusan koordinator 2026-12-31). Simpan daftar pairing adalah satu-satunya titik komit. Audit `cancel.requested` dicatat sebelum komit. Bila gagal, jawab 500 dan pairing utuh. Audit `cancel.ok` dan penghapusan aturan dicatat setelah komit. Galat di sana tidak membatalkan pembatalan, dicatat ke log dengan Correlation ID. Tidak ada rollback daftar pairing, sehingga tidak ada titik tidak atomik. | Alasan: operasi lintas beberapa berkas tidak bisa satu transaksi tanpa format penyimpanan baru (Prinsip X). Alternatif ditolak: A satu berkas gabungan (perubahan format, Prinsip X), B hapus aturan dulu lalu pairing (galat pemulihan aturan merusak data orang tua), C rollback pairing (galat pemulihan bisa gagal dan meninggalkan state yang tidak diketahui). Tes T013c sampai T013f mengunci tiap titik gagal. Status: menunggu persetujuan maintainer sebelum merge. |
 | Prinsip V dan IX: galat simpan audit (HI-03). Audit `cancel.requested` gagal membuat pembatalan gagal sebelum komit. Audit `cancel.ok` gagal tidak membatalkan pembatalan dan masuk log. Penyimpanan audit memakai varian yang mengembalikan galat, bukan `let _ =` seperti sekarang. | Alasan: FR-004 mewajibkan jejak, dan galat tidak boleh ditelan. Alternatif ditolak: pembatalan sukses dengan log saja (jejak hilang diam-diam). Tes merah T013e. |
-| Prinsip I: logika pembatalan ada di `pairing.rs` desktop, mengikuti pola `handle_pair` dan `handle_release` yang sudah ada, belum di `opg-core` (H8-02, keputusan koordinator 2026-12-31) | Alasan: pemindahan ke `opg-core` adalah perubahan batas arsitektur, butuh persetujuan Rezza dan spec sendiri (Prinsip XI). Alternatif ditolak: B pindah ke `opg-core` dalam 045 (perubahan batas tanpa persetujuan); C menunda 045 sampai logika `handle_pair` ikut pindah. Utang: peran orang tua di Android membutuhkan aturan pembatalan yang sama, jadi logika ini perlu pindah ke `opg-core` sebelum atau bersama pekerjaan itu. Status: menunggu persetujuan maintainer sebelum merge. Ditanyakan ke Rezza bersama merge PR 045 dan `/rules` serta `/release`. |
 | Prinsip IV: `/rules` dan `/release` menaruh token atau code di alamat (sudah ada sebelum 045, tidak ditambah 045, tidak disetujui sebagai pengecualian; perbaikan diusulkan di spec 047, keputusan koordinator 2026-12-29) | Bukan pengecualian. Dicatat sebagai utang lama. |
 | Prinsip XI: permintaan pembatalan baru pada server pairing TLS dasbor (H-03) | Disetujui maintainer Rezza, 2026-12-29 ("Pembatalan pairing: Ya boleh"), cakupan hanya permintaan ini. Model transport dan permukaan FFI tidak berubah. | Tanpa permintaan baru (ditolak: telepon tidak bisa membatalkan pairing). Rahasia di alamat (ditolak: Prinsip IV). |
 
-Belum ada persetujuan maintainer untuk Prinsip I (H8-02) dan Prinsip XI menuntut persetujuan sebelum penulisan kode (HI-05). Keduanya ditanyakan ke Rezza sebelum tes merah. Catatan HI-02 dan HI-04 dicatat sebagai pelanggaran yang perlu disetujui sebelum merge.
+Prinsip I dipenuhi lewat opsi B, dan persetujuan Rezza untuk lokasi logika sudah ada (2026-12-31). Prinsip XI menuntut persetujuan sebelum penulisan kode (HI-05), dan persetujuan itu kini tercakup oleh keputusan lokasi di atas. Catatan HI-02 dan HI-04 dicatat sebagai pelanggaran yang perlu disetujui sebelum merge.
 
 ## Pembagian PR (ME-04, keputusan koordinator 2026-12-31)
 
