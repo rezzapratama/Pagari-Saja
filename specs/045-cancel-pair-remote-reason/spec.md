@@ -58,7 +58,8 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 
 - Telepon menekan BATAL tetapi jaringan putus: pairing tetap ada di dasbor sampai orang tua menghapusnya manual lewat tombol hapus pairing yang sudah ada di dasbor. Ini diterima sebagai risiko residual (lihat plan.md, Catatan Risiko Residual).
 - BATAL ditekan setelah 600 detik sejak pairing: dasbor menolak (409), pairing tetap ada, dan telepon tidak menyimpan token. Pairing itu tinggal di dasbor dan dihapus manual lewat tombol hapus pairing yang sudah ada. Ini risiko residual yang dicatat di plan.md. Keputusan koordinator, 2026-12-29: risiko ini diterima (opsi A).
-- Pembatalan ditolak atau gagal: telepon tidak menampilkan "Pairing dibatalkan". Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dasbor (AMB-1, keputusan koordinator 2026-12-29).
+- Pembatalan ditolak atau gagal: telepon tidak menampilkan "Pairing dibatalkan". Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dasbor (AMB-1, keputusan koordinator 2026-12-29). Teks persis: "Pembatalan belum berhasil. Pairing masih ada di dasbor. Hapus dari dasbor." (A-3).
+- Dialog ditutup paksa (`isFinishing`) setelah pairing dibuat: pairing tetap ada di dasbor dan telepon tidak memanggil pembatalan. Risiko residual yang sama dengan BATAL setelah 600 detik (keputusan koordinator 2026-12-29, opsi A, M-5).
 - Pairing lama tanpa release code tidak bisa dibatalkan dari telepon. Penghapusannya juga lewat tombol hapus pairing di dasbor.
 - Release code kosong (perangkat lama yang dipasangkan sebelum release code ada): pembatalan ditolak.
 - Permintaan pembatalan dikirim dua kali: permintaan kedua ditolak sebagai tidak sah dan tidak mengubah daftar.
@@ -75,7 +76,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - **FR-005**: Telepon MUST memanggil pembatalan saat orang tua menekan BATAL setelah pairing berhasil, lewat koneksi yang dipin ke sertifikat pairing.
 - **FR-006**: Telepon yang menerima jawaban gagal untuk permintaan status (lihat FR-003) MUST mencoba lagi pada tick berikutnya, sesuai perilaku pengiriman status yang sudah ada. Pairing dan token di telepon tidak berubah. Penolakan pembatalan tidak bergantung pada telepon, karena penanda disimpan di dasbor (FR-003).
 - **FR-007**: Dasbor MUST menyimpan penanda status bersama data pairing yang sudah ada. Data lama tanpa penanda MUST tetap terbaca dengan penanda belum diset.
-- **FR-008**: Setiap permintaan pembatalan MUST membawa tanda pengenal permintaan (Correlation ID) yang dibuat dasbor, dikembalikan kepada pemanggil, dan dicatat di tepat satu baris log untuk permintaan itu.
+- **FR-008**: Setiap permintaan pembatalan MUST menghasilkan tanda pengenal permintaan (Correlation ID) yang dibuat dasbor sendiri (telepon tidak mengirim ID), dikembalikan kepada pemanggil, dan dicatat di tepat satu baris log untuk permintaan itu.
 - **FR-009**: Galat MUST tidak ditelan diam-diam. Setiap jalur galat pembatalan MUST menghasilkan kode tetap (lihat kontrak) dan tepat satu baris log, dan tidak boleh berakhir pada blok kosong.
 - **FR-010**: Log MUST tidak memuat token, release code, PIN, atau data anak. Log hanya memuat tanda pengenal permintaan, nama peristiwa, dan kode hasil. Setiap permintaan pembatalan menghasilkan tepat satu baris log, termasuk saat penyimpanan gagal. Catatan audit hanya untuk pembatalan yang berhasil (FR-004), dan bukan pengganti baris log.
 
@@ -90,7 +91,7 @@ Tidak semua telepon dan dasbor diperbarui bersamaan. Telepon versi lama harus te
 - **SC-001**: Pembatalan yang sah menghapus perangkat dari daftar dasbor dalam satu permintaan.
 - **SC-002**: Semua permintaan pembatalan yang tidak sah (kredensial salah, pairing lama, pairing sudah berjalan, release code kosong) ditolak tanpa mengubah daftar.
 - **SC-003**: Telepon versi lama tetap berhasil dipasangkan dan mengirim status tanpa perubahan perilaku, diuji di kedua arah.
-- **SC-004**: Setiap permintaan pembatalan menghasilkan tepat satu baris log beriringan tanda pengenal permintaan, dan tidak ada baris log yang memuat token atau release code.
+- **SC-004**: Setiap permintaan POST pembatalan (GET tidak termasuk, A-1) menghasilkan tepat satu baris log beriringan tanda pengenal permintaan, dan tidak ada baris log yang memuat token atau release code.
 - **SC-005**: Setiap permintaan status yang gagal disimpan dijawab gagal dan tidak mengubah penanda di memori.
 
 ## Assumptions

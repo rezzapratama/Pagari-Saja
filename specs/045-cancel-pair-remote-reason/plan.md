@@ -33,7 +33,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 | VII. Tanpa Rahasia di Repositori (NON-NEGOTIABLE) | Lulus | Tes memakai nilai contoh. Tidak ada rahasia baru di repo. |
 | VIII. Kode Rapi dan Modular | Lulus | Satu tujuan: pembatalan pairing. Alasan kamera dipisah ke spec 046. |
 | IX. Penanganan Galat Konsisten | Lulus | `doCancel` mencatat galat ke `LastErrorStore` lalu mengembalikan `false` (T023 sampai T024). Simpan gagal memakai varian tanpa cetak, sehingga galat tercatat tepat satu kali (H-B). Kode respons tetap Inggris seperti kode lain di repo. Teks untuk orang tua ada di dasbor berbahasa Indonesia (keputusan 4 = opsi A, 2026-12-29). Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil, bukan "Pairing dibatalkan" (AMB-1). |
-| X. Kompatibilitas Terjaga | Lulus | Perubahan aditif, tidak memutus. Telepon lama tidak memanggil permintaan baru. Regresi status (T004). Pairing lama tanpa release code tetap terbaca dan ditolak (T028). Rollback dijelaskan di bagian Usulan XI. |
+| X. Kompatibilitas Terjaga | Lulus dengan catatan | D-04 bukan aditif: `/status` menjawab 500 saat simpan gagal, untuk semua telepon. Disetujui Rezza (opsi A, 2026-12-29), dicatat di Complexity Tracking (H-3). Selebihnya perubahan aditif, tidak memutus. Telepon lama tidak memanggil permintaan baru. Regresi status (T004). Pairing lama tanpa release code tetap terbaca dan ditolak (T028). Rollback dijelaskan di bagian Usulan XI. |
 | XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Permintaan pembatalan disetujui maintainer Rezza (2026-12-29), cakupan hanya permintaan ini. Usulan, dampak, alternatif, dan rollback ada di bagian Usulan Prinsip XI. |
 | XII. Pemisahan Folder | Lulus | Berkas berada di folder yang sudah ada. |
 | XIII. Kebersihan Repositori | Lulus | Laporan uji lokal tetap di `.specify/bugs/` yang diabaikan git. |
@@ -105,8 +105,13 @@ code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penand
 code/desktop-dashboard/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
   pairing/PairingClient.kt                        # cancel, doCancel, shouldSendCancel
-  MainActivity.kt                                 # panggil cancel saat BATAL
+  MainActivity.kt                                 # ConsentChoice, panggil cancel saat BATAL, pesan gagal (H-1, H-4)
+  pairing/CancelPairingTest.kt                    # tes merah (test)
   report/LastErrorStore.kt                        # dipakai doCancel (sudah ada)
+code/android-agent/app/src/main/res/values/strings.xml   # teks pesan gagal (Indonesia)
+code/desktop-dashboard/src/main.ts                 # panel pairing: pesan Indonesia untuk kegagalan pembatalan (T027a)
+code/desktop-dashboard/src/dom-i18n.ts             # bila teks lewat kamus i18n (T027a)
+DESIGN.md                                          # root repo; diperbarui di PR yang sama (AGENTS.md)
 ```
 
 **Structure Decision**: tetap pada batas folder yang ada. Tidak ada modul baru.
@@ -134,6 +139,7 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 
 ## Complexity Tracking
 
+| Prinsip X: `/status` menjawab 500 `status_not_saved` saat penanda gagal disimpan (D-04, non-aditif untuk semua telepon) | Disetujui Rezza, 2026-12-29, opsi A. Rollback di bagian Rencana rollback. Efek sampingnya (coba lagi dan SMS SOS tertunda) diterima Rezza. |
 | Prinsip IV: `/rules` dan `/release` menaruh token atau code di alamat (sudah ada sebelum 045, tidak ditambah 045, tidak disetujui sebagai pengecualian; perbaikan diusulkan di spec 047, keputusan koordinator 2026-12-29) | Bukan pengecualian. Dicatat sebagai utang lama. |
 | Prinsip XI: permintaan pembatalan baru pada server pairing TLS dasbor (H-03) | Disetujui maintainer Rezza, 2026-12-29 ("Pembatalan pairing: Ya boleh"), cakupan hanya permintaan ini. Model transport dan permukaan FFI tidak berubah. | Tanpa permintaan baru (ditolak: telepon tidak bisa membatalkan pairing). Rahasia di alamat (ditolak: Prinsip IV). |
 

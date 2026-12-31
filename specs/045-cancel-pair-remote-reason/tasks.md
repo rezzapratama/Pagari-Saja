@@ -45,7 +45,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima. GET menjawab 404 tanpa tanda pengenal dan tanpa baris log (A-01)
 - [ ] T015 [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401 (M-02)
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
-- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan route `/cancel-pair` di `pairing.rs`: baca body JSON, cek 401 lalu 409, salin daftar, simpan, lalu jawab. Kembalikan satu baris log. Galat sebagai enum kecil `CancelError` dengan `Display`, tanpa menambah `thiserror` (tidak ada di Cargo.toml, HIGH-6). Lalu T009 sampai T016 hijau, termasuk T009a dan T028a yang tidak punya langkah hijau terpisah (M-06)
+- [ ] T017 [US1] [FR-001] Implementasi `decide_cancel` dan route `/cancel-pair` di `pairing.rs`: baca body JSON, cek 401 lalu 409, salin daftar, simpan, lalu jawab. Kembalikan satu baris log. Galat sebagai enum `CancelError` dengan `thiserror::Error` (Prinsip IX, M-4). Tambahkan `thiserror` ke `code/desktop-dashboard/src-tauri/Cargo.toml` (sudah dipakai `opg-core`, bukan dependensi baru). Lalu T009 sampai T016 hijau, termasuk T009a dan T028a yang tidak punya langkah hijau terpisah (M-06)
 
 ### Correlation ID dan log (FR-008, FR-010)
 
@@ -56,7 +56,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 ### Telepon Android (FR-005, FR-009)
 
 - [ ] T021 [US1] [FR-005] Tes merah `cancelPostsTokenAndCodeAsJsonBody` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/CancelPairingTest.kt`. Merah karena `cancel` belum ada (kompilasi)
-- [ ] T022 [US1] [FR-005] Implementasi `PairingClient.cancel` dan `doCancel` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt`: body JSON, `TlsPinning.applyPinned`. Lalu T021 hijau
+- [ ] T022 [US1] [FR-005] Implementasi `PairingClient.cancel` dan `doCancel` (pola `pair`: Thread, lalu callback di main thread, M-6) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt`: body JSON, `TlsPinning.applyPinned`. Lalu T021 hijau
 - [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Tambahkan respons non-2xx (404 dari dasbor lama, 401, 500) yang juga mencatat `cancel_failed` (H-F). Merah karena asersi (catch belum mencatat)
 - [ ] T024 [US1] [FR-009] Perbaiki `doCancel`: catch mencatat `cancel_failed` ke `LastErrorStore.record` dan tetap mengembalikan `false`. Lalu T023 hijau
 - [ ] T025 [US1] [FR-005] Tes merah `shouldSendCancelOnlyWhenPairedAndBatal` di `CancelPairingTest.kt` untuk fungsi murni `shouldSendCancel(choice: ConsentChoice): Boolean`: `true` hanya bila `choice` adalah `NEGATIVE_BUTTON` (H-03, H-04). Merah karena fungsi belum ada (kompilasi)
@@ -66,8 +66,10 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 
 ### Telepon saat `/status` gagal (FR-006)
 
+- [ ] T026a [US1] [FR-005] Tes merah lalu implementasi `ConsentChoice` (`NEGATIVE_BUTTON`, `DISMISSED`) dan `askParentConsent` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` (sekitar baris 448 sampai 460): tombol negatif memberi `NEGATIVE_BUTTON`, jalur `isFinishing` memberi `DISMISSED`, dan `onChoice(false)` diganti (H-4)
+- [ ] T026b [US1] [FR-010] Tes merah lalu implementasi string galat Indonesia di `code/android-agent/app/src/main/res/values/strings.xml`: pesan gagal baru untuk pembatalan, `pair_cancelled` tetap untuk sukses. Pesan persis: "Pembatalan belum berhasil. Pairing masih ada di dasbor. Hapus dari dasbor." (H-4, AMB-1, A-3)
 - [ ] T027 [US1] [FR-006] Verifikasi `pushStatus` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: non-2xx dilempar dan dicoba ulang di tick berikutnya. Hasilnya dicatat di `.specify/bugs/` (lokal). Bila tidak sesuai, tulis tes merah dulu, lalu perbaiki
-- [ ] T027a [US1] [FR-010] Pesan Indonesia di panel pairing dasbor untuk kegagalan pembatalan, sesuai D-02 (opsi 2): 409 dan 500 `cancel_not_saved` menampilkan pesan spesifik, 401 menampilkan pesan umum tanpa alasan (AMB-2). Kerjakan dengan skill impeccable, cocokkan dengan DESIGN.md, dan perbarui DESIGN.md di PR yang sama (HIGH-1, AGENTS.md)
+- [ ] T027a [US1] [FR-010] Pesan Indonesia di panel pairing dasbor untuk kegagalan pembatalan, sesuai D-02 (opsi 2): 409 dan 500 `cancel_not_saved` menampilkan pesan spesifik, 401 menampilkan pesan umum tanpa alasan (AMB-2). Berkas sasaran: `code/desktop-dashboard/src/main.ts` dan `code/desktop-dashboard/src/dom-i18n.ts` (panel pairing), serta `DESIGN.md` di root. Kerjakan dengan skill impeccable, cocokkan dengan DESIGN.md, dan perbarui DESIGN.md di PR yang sama (HIGH-1, AGENTS.md)
 
 ### Kompatibilitas pairing lama (FR-007, SC-003)
 
@@ -91,7 +93,7 @@ Semua tes di bagian ini memakai `decide_cancel` yang mengembalikan satu baris lo
 - T009 sampai T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
-- T012b sebelum T017 (T012a hijau setelah T012b). T027a setelah T017.
+- T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026a sebelum T026b dan T026. T027a setelah T017.
 - T009a deterministik: thread status menahan kunci sync sampai thread batal mencoba masuk, dengan `Barrier` (MED-8).
 - Final Phase setelah semua.
 
