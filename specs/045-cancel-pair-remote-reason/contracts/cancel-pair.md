@@ -1,12 +1,12 @@
-# Kontrak: POST /cancel-pair (dasbor, port pairing 48219, TLS)
+# Kontrak: POST /cancel-pair (dashboard orang tua, port pairing 48219, TLS)
 
 **Sifat**: aditif, kecuali D-04 (`/status` menjawab 500 saat penanda gagal disimpan). D-04 bukan aditif, disetujui Rezza opsi A (2026-12-29), dan dinaikkan dengan versi protokol status `2` (keputusan Rezza 2026-12-31). Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
 
 ## Kompatibilitas dua arah
 
-- Telepon lama dengan dasbor baru: telepon lama tidak memanggil `/cancel-pair`. Pairing dan `/status` tetap bekerja seperti sebelumnya.
-- Telepon baru dengan dasbor lama: dasbor lama menjawab 404 untuk `/cancel-pair`. `doCancel` mengembalikan `false` dan mencatat `cancel_failed`. Pairing di telepon tidak berubah.
-- Dasbor baru dengan telepon lama: tidak ada permintaan pembatalan. Pairing lama tanpa release code ditolak 401 bila telepon tetap memanggil.
+- Perangkat anak lama dengan dashboard orang tua baru: perangkat anak lama tidak memanggil `/cancel-pair`. Pairing dan `/status` tetap bekerja seperti sebelumnya.
+- Perangkat anak baru dengan dashboard orang tua lama: dashboard orang tua lama menjawab 404 untuk `/cancel-pair`. `doCancel` mengembalikan `false` dan mencatat `cancel_failed`. Pairing di perangkat anak tidak berubah.
+- Dashboard orang tua baru dengan perangkat anak lama: tidak ada permintaan pembatalan. Pairing lama tanpa release code ditolak 401 bila perangkat anak tetap memanggil.
 - Keamanan body: body tidak pernah dicatat. Galat parsing body mencatat kode tetap (`unauthorized`), bukan isi body.
 
 ## Permintaan
@@ -15,14 +15,16 @@
 - Path: `/cancel-pair`
 - Header: `Content-Type: application/json`
 - Body: `{"token": "<token>", "code": "<release_code>"}`. Rahasia tidak di query string, sehingga tidak tercatat di log akses (Prinsip IV).
-- Versi ini tidak membaca header Correlation ID dari telepon. Dasbor membuat ID sendiri dan mengembalikannya di header respons `X-Correlation-Id`.
+- Versi ini tidak membaca header Correlation ID dari perangkat anak. Dashboard orang tua membuat ID sendiri dan mengembalikannya di header respons `X-Correlation-Id`.
 
 ## Urutan cek
 
-1. Kredensial (401 `unauthorized`): body tidak valid, token tidak cocok dengan pairing mana pun, release code tidak cocok, atau release code kosong.
+1. Kredensial (401 `unauthorized`): body tidak valid atau bukan UTF-8 (tidak dibedakan, agar tidak membocorkan keberadaan pairing), token tidak cocok dengan pairing mana pun, release code tidak cocok, atau release code kosong.
 2. Aturan pairing (409 `too_old`): pairing lebih dari 600 detik, atau sudah menerima status (`status_seen` atau token ada di `statuses`).
 2b. Izin orang tua (409 `parent_grant`): ada ParentGrant aktif (belum dicabut) dengan `parent_id` sama dengan `child_id` perangkat.
-3. Penyimpanan (500 `cancel_not_saved`): daftar dikembalikan ke keadaan semula.
+2c. Audit `cancel.requested` gagal dicatat (500 `cancel_not_saved`): daftar tidak diubah.
+3. Penyimpanan (500 `cancel_not_saved`): daftar tidak diubah, karena penyimpanan adalah satu-satunya komit dan tidak ada rollback.
+4. Audit `cancel.ok` dan penghapusan aturan terjadi setelah komit. Gagal di sana tidak mengubah jawaban 200.
 
 Hanya langkah pertama yang lolos yang mengubah daftar. Langkah 1 dan 2 tidak mengubah apa pun.
 
@@ -30,7 +32,7 @@ Di luar kontrak ini: GET, body terlalu besar (413), dan panjang tidak diketahui 
 
 ## Respons
 
-Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang tua di dasbor berbahasa Indonesia dan ada di sisi dasbor, bukan di respons ini.
+Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang tua di dashboard orang tua berbahasa Indonesia dan ada di sisi dashboard orang tua, bukan di respons ini.
 
 | Status | Body | Arti |
 |--------|------|------|
@@ -38,14 +40,14 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | 401 | `unauthorized` | kredensial tidak cocok, release code kosong, atau pairing tidak ditemukan (termasuk pembatalan kedua) |
 | 409 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status |
 | 409 | `parent_grant` | pairing punya izin orang tua aktif; dilepas lewat aplikasi orang tua yang memegangnya |
-| 500 | `cancel_not_saved` | penyimpanan gagal, daftar dikembalikan ke keadaan semula |
+| 500 | `cancel_not_saved` | penyimpanan gagal, daftar tidak diubah |
 
 ## Perubahan pada `/status` (FR-003)
 
 | Status | Body | Arti |
 |--------|------|------|
 | 200 | sama seperti sebelumnya | status diterima dan penanda tersimpan |
-| 500 | `status_not_saved` | penanda tidak tersimpan. Memori tidak berubah. Telepon mencoba lagi pada tick berikutnya (`pushStatus`) |
+| 500 | `status_not_saved` | penanda tidak tersimpan. Memori tidak berubah. Perangkat anak mencoba lagi pada tick berikutnya (`pushStatus`) |
 
 ## Kontrak galat seragam
 
@@ -53,13 +55,13 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 |------|------|------------------|
 | `unauthorized` | kredensial tidak cocok, release code kosong, atau pairing tidak ada | `cancel.refused` |
 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status | `cancel.refused` |
-| `cancel_not_saved` | penyimpanan gagal, daftar dikembalikan | `cancel.error` |
+| `cancel_not_saved` | penyimpanan gagal, daftar tidak diubah | `cancel.error` |
 | `status_not_saved` | penyimpanan penanda gagal | `status.error` |
 | `cancelled` | pairing dihapus | `cancel.ok` |
 
 Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi Correlation ID, nama peristiwa di atas, dan kode hasil. Tidak ada token, release code, atau data anak (FR-010). Catatan audit `record_audit`: `cancel.requested` sebelum komit dan `cancel.ok` sesudah komit (FR-004).
 
-Sisi telepon: `PairingClient.doCancel` menangkap galat, mencatat kode tetap `cancel_failed` ke `LastErrorStore`, dan mengembalikan `false`.
+Sisi perangkat anak: `PairingClient.doCancel` menangkap galat, mencatat kode tetap `cancel_failed` ke `LastErrorStore`, dan mengembalikan `false`.
 
 Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iOS dibuat (di luar spec ini).
 
@@ -70,4 +72,4 @@ Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iO
 
 ## Kompatibilitas
 
-Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dasbor lama tidak mengirim field ini (versi 1). Telepon versi lama tetap menerima 500 saat penyimpanan gagal, sesuai D-04. Rollback: hapus field dan jalur 500, lihat plan.
+Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini (versi 1). Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal, sesuai D-04. Rollback: hapus field dan jalur 500, lihat plan.

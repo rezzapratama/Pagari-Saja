@@ -1,22 +1,22 @@
-# Implementation Plan: Pembatalan pairing dari telepon
+# Implementation Plan: Pembatalan pairing dari perangkat anak
 
 **Branch**: `claude/spec-045-ulang` | **Date**: 2026-12-29 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
-Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lalu menghapus pairing yang baru dibuat dan belum pernah menerima status. Penanda "sudah menerima status" disimpan ke disk sebelum diubah di memori. Alasan kegagalan sesi kamera dipisah ke spec 046. Cabang ini dimulai ulang dari `origin/main` (`6ddc0fe`). Tidak ada kode lama yang dibawa. Setiap perubahan kode ditulis setelah tes merah.
+Dashboard orang tua menerima permintaan pembatalan pairing dengan token dan release code, lalu menghapus pairing yang baru dibuat dan belum pernah menerima status. Penanda "sudah menerima status" disimpan ke disk sebelum diubah di memori. Alasan kegagalan sesi kamera dipisah ke spec 046. Cabang ini dimulai ulang dari `origin/main` (`6ddc0fe`). Tidak ada kode lama yang dibawa. Setiap perubahan kode ditulis setelah tes merah.
 
 ## Technical Context
 
 **Language/Version**: Rust 2021 (desktop src-tauri); Kotlin (Android, minSdk 26, JDK 17)
 **Primary Dependencies**: tiny_http (TLS), serde, rustls-pki-types (desktop); `TlsPinning` (Android)
-**Storage**: `paired-devices.json` (berkas data pairing dasbor). Tidak ada migrasi: field baru memakai `#[serde(default)]`
+**Storage**: `paired-devices.json` (berkas data pairing dashboard orang tua). Tidak ada migrasi: field baru memakai `#[serde(default)]`
 **Testing**: `cargo test --lib` (desktop src-tauri), `cargo test` (opg-core, ANL-06), `./gradlew testDebugUnitTest assembleDebug` (Android)
-**Target Platform**: dasbor desktop (Tauri), telepon Android
+**Target Platform**: dashboard orang tua desktop (Tauri), perangkat anak Android
 **Project Type**: monorepo multi-platform
 **Performance Goals**: pembatalan selesai dalam satu permintaan lokal (tidak diukur secara numerik; batas waktu tidak ditetapkan di spec)
 **Constraints**: kontrak aditif; tanpa server developer; tanpa rahasia di log
-**Scale/Scope**: satu permintaan baru, satu penanda baru di pairing, satu panggilan di aplikasi telepon
+**Scale/Scope**: satu permintaan baru, satu penanda baru di pairing, satu panggilan di aplikasi perangkat anak
 
 ## Constitution Check
 
@@ -24,7 +24,7 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 
 | Prinsip | Status | Catatan |
 |---------|--------|---------|
-| I. Inti Bersama, Shim Tipis | Lulus. Logika pembatalan jadi fungsi murni di `opg-core` (opsi B, Rezza 2026-12-31); `pairing.rs` hanya adaptor | Aturan pembatalan (jendela, status, release code) ada di `opg-core` sebagai fungsi murni (`cancel_pair.rs`); handler di pairing dasbor hanya adaptor. Telepon hanya memanggil dan mencatat galat. Tidak ada aturan pembatalan di Kotlin, hanya keputusan UI atas pilihan dialog (R9-03). |
+| I. Inti Bersama, Shim Tipis | Lulus. Logika pembatalan jadi fungsi murni di `opg-core` (opsi B, Rezza 2026-12-31); `pairing.rs` hanya adaptor | Aturan pembatalan (jendela, status, release code) ada di `opg-core` sebagai fungsi murni (`cancel_pair.rs`); handler di pairing dashboard orang tua hanya adaptor. Perangkat anak hanya memanggil dan mencatat galat. Tidak ada aturan pembatalan di Kotlin, hanya keputusan UI atas pilihan dialog (R9-03). |
 | II. Tanpa Server Developer | Lulus | Semua lewat LAN. Tidak ada layanan baru. |
 | III. Local-First | Lulus | Tidak ada data baru yang keluar dari perangkat. |
 | IV. Enkripsi End-to-End | Lulus untuk 045, dengan catatan | Pembatalan lewat TLS yang dipin ke sertifikat pairing. Token dan release code di body, bukan di alamat. Pelanggaran lama `/rules` dan `/release` (token di alamat) sudah ada sebelum 045, tidak ditambah 045, dan tidak disetujui sebagai pengecualian. Perbaikannya dibereskan bersama protokol baru model C di spec 047. Rezza, 2026-12-29 18:23:58Z: "ini dibereskan bersama protokol baru model C" (keputusan 3, diteruskan koordinator). Lihat Catatan Risiko Residual. |
@@ -32,13 +32,13 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 | VI. Test-First untuk Logika Inti | Lulus | Setiap perubahan kode didahului tes merah. Tidak ada pengecualian. |
 | VII. Tanpa Rahasia di Repositori (NON-NEGOTIABLE) | Lulus | Tes memakai nilai contoh. Tidak ada rahasia baru di repo. |
 | VIII. Kode Rapi dan Modular | Lulus | Satu tujuan: pembatalan pairing. Alasan kamera dipisah ke spec 046. |
-| IX. Penanganan Galat Konsisten | Lulus | Operasi komit tunggal: simpan daftar pairing. Sebelum titik itu, state lama utuh (T013c sampai T013e). Setelah itu, hapus aturan bisa diulang dan aturan yatim tidak berlaku (T013f, T013l). Kode respons mesin berbahasa Inggris sesuai Batasan Teknis, pesan untuk orang tua Indonesia (D-02, R9-16). Keputusan koordinator 2026-12-31 (K-1). |
-| X. Kompatibilitas Terjaga | Bersyarat (menunggu keputusan maintainer D-2, F-05) | D-04 (`/status` menjawab 500 saat simpan gagal) disetujui Rezza 2026-12-29 opsi A. Jalur migrasi telepon lama: jawaban non-2xx dianggap galat, dicoba lagi pada tick berikutnya tanpa kehilangan data (`SyncClient.kt` baris 179 dan 366; tes T027b). Versi protokol status `2` (T028c sampai T028d), rollback ada di plan. Keputusan koordinator 2026-12-31 (K-2). |
+| IX. Penanganan Galat Konsisten | Lulus | Operasi komit tunggal: simpan daftar pairing. Sebelum titik itu, state lama utuh (T013c, T013d, T013e). Setelah itu, hapus aturan bisa diulang dan aturan yatim tidak berlaku (T013f, T013l). Kode respons mesin berbahasa Inggris sesuai Batasan Teknis, pesan untuk orang tua Indonesia (D-02, R9-16). Keputusan koordinator 2026-12-31 (K-1). Pembersihan aturan setelah komit: catatan nomor 2, keputusan Rezza (lihat Complexity Tracking). |
+| X. Kompatibilitas Terjaga | Lulus dengan jalur migrasi eksplisit | D-04 (`/status` menjawab 500 saat simpan gagal) disetujui Rezza 2026-12-29 opsi A. Jalur migrasi perangkat anak lama: jawaban non-2xx dianggap galat, dicoba lagi pada tick berikutnya tanpa kehilangan data (`SyncClient.kt` baris 179 dan 366; tes T027b). Versi protokol status `2` (T028c, T028d), rollback ada di plan. Keputusan koordinator 2026-12-31 (K-2). Jalur migrasi eksplisit (F-02, opsi A): perangkat versi lama menerima 500 dan mencoba lagi; bila ada SOS tertunda, SMS cadangan ikut terkirim, dicatat sebagai pengecualian di Complexity Tracking. Rujukan persetujuan Rezza: cmsg_016kTmogb9rJ9QiMZT9oyoNK7enmwgZkZtt2uWjqLunykA. |
 | XI. Arsitektur Beku Tanpa Persetujuan | Lulus | Permintaan pembatalan disetujui maintainer Rezza (2026-12-29), cakupan hanya permintaan ini. Usulan, dampak, alternatif, dan rollback ada di bagian Usulan Prinsip XI. |
 | XII. Pemisahan Folder | Lulus | Berkas berada di folder yang sudah ada. |
 | XIII. Kebersihan Repositori | Lulus | Laporan uji lokal tetap di `.specify/bugs/` yang diabaikan git. |
 
-**Hasil**: Prinsip I dipenuhi lewat opsi B. Prinsip XI sudah disetujui. Prinsip IX dan X lulus dengan catatan (lihat Complexity Tracking).
+**Hasil**: Prinsip I dipenuhi lewat opsi B. Prinsip IX dan X lulus. Prinsip XI sudah disetujui. Keputusan Rezza yang dipakai: F-02 opsi A dan catatan nomor 2 untuk pembersihan aturan (lihat Complexity Tracking).
 
 ## Usulan Prinsip XI
 
@@ -47,16 +47,16 @@ Dasbor menerima permintaan pembatalan pairing dengan token dan release code, lal
 Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomor>-<fitur>/` dan persetujuan maintainer sebelum penulisan kode." Daftar yang termasuk arsitektur dasar mencakup permukaan FFI dan model transport.
 
 - **Alasan**: fitur pembatalan butuh satu permintaan baru di jalur pairing yang sudah ada, dengan penanda status tahan restart.
-- **Dampak**: ada satu permintaan baru di server pairing TLS dasbor. Tidak ada perubahan permukaan FFI (`RemoteFrame` dan UniFFI tidak disentuh). Tidak ada model transport atau penyimpanan yang baru, hanya satu field opsional di data pairing.
-- **Alternatif yang ditolak**: tanpa permintaan baru (ditolak: tidak ada cara lain bagi telepon untuk membatalkan pairing dari sisi telepon). Rahasia di alamat (ditolak: Prinsip IV).
+- **Dampak**: ada satu permintaan baru di server pairing TLS dashboard orang tua. Tidak ada perubahan permukaan FFI (`RemoteFrame` dan UniFFI tidak disentuh). Tidak ada model transport atau penyimpanan yang baru, hanya satu field opsional di data pairing.
+- **Alternatif yang ditolak**: tanpa permintaan baru (ditolak: tidak ada cara lain bagi perangkat anak untuk membatalkan pairing dari sisi perangkat anak). Rahasia di alamat (ditolak: Prinsip IV).
 - **Rencana migrasi**: tidak ada migrasi storage. Field `status_seen` memakai `#[serde(default)]`.
-- **Rencana rollback**: hapus penanganan permintaan baru. Arah rollback berkas: berkas versi baru dibuka kode lama tanpa galat, karena field tak dikenal diabaikan dan tidak ada `deny_unknown_fields` (tes T005c). Kode lama tidak punya endpoint pembatalan, jadi tidak ada pembatalan yang bisa terjadi setelah rollback (koordinator 2026-12-31, nomor 3). Berkas data yang sudah berisi `status_seen` tetap terbaca oleh dasbor lama, karena deserialisasi mengabaikan field tak dikenal. Telepon yang sudah memanggil permintaan baru akan menerima 404 dan mencatat galat (lihat kompatibilitas di kontrak). Rollback D-04 (MED-1): kembalikan jawaban `/status` lama, yaitu 200 walau penanda gagal disimpan, dan hapus jalur 500 `status_not_saved`. Tes T012a sampai T028a ikut dihapus dengan jalur itu. Dasbor lama yang menyimpan ulang berkas data menghapus `status_seen`, sehingga pairing baru yang kurang dari 600 detik dan sudah menerima status bisa dibatalkan selama jendela itu (M-06). Risiko ini dibatasi oleh jendela 600 detik.
-- **Persetujuan maintainer**: Rezza, 2026-12-29 (dibalas di thread 17:28:51Z). Pertanyaan koordinator: "bolehkah dasbor menerima permintaan pembatalan dari HP?" Jawaban Rezza: "Pembatalan pairing: Ya boleh". Cakupan: hanya permintaan pembatalan pairing ini. Perubahan arsitektur atau fitur lain harus didiskusikan dulu dengan Rezza, termasuk spec 046.
-- **Rincian yang ikut disetujui (kartu keputusan, 2026-12-31 03:12:06Z, pilihan "Ya, setuju ketiganya")**: pertanyaan "apakah tiga rincian ini termasuk pembatalan pairing yang sudah Anda setujui?" dijawab Rezza dengan "Ya, setuju ketiganya". Tiga rincian itu: (1) dasbor menyimpan `status_seen`, sehingga HP tidak bisa membatalkan sendiri setelah pernah melapor; (2) kode pembatalan di isi permintaan, bukan di alamat; (3) dasbor menyimpan ke disk dulu baru menganggap berhasil. Ketiganya termasuk cakupan persetujuan Prinsip XI ini (CRITICAL-1 dari analisa putaran kelima).
+- **Rencana rollback**: hapus penanganan permintaan baru. Arah rollback berkas: berkas versi baru dibuka kode lama tanpa galat, karena field tak dikenal diabaikan dan tidak ada `deny_unknown_fields` (tes T005c). Kode lama tidak punya endpoint pembatalan, jadi tidak ada pembatalan yang bisa terjadi setelah rollback (koordinator 2026-12-31, nomor 3). Berkas data yang sudah berisi `status_seen` tetap terbaca oleh dashboard orang tua lama, karena deserialisasi mengabaikan field tak dikenal. Perangkat anak yang sudah memanggil permintaan baru akan menerima 404 dan mencatat galat (lihat kompatibilitas di kontrak). Rollback D-04 (MED-1, penerima risiko: Rezza sebagai pemilik proyek; dijalankan hanya atas keputusan maintainer): kembalikan jawaban `/status` lama, yaitu 200 walau penanda gagal disimpan, dan hapus jalur 500 `status_not_saved`. Tes T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016, T016a, T017, T018, T019, T020, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027a, T028, T028a, T027b ikut dihapus dengan jalur itu. Dashboard orang tua lama yang menyimpan ulang berkas data menghapus `status_seen`, sehingga pairing baru yang kurang dari 600 detik dan sudah menerima status bisa dibatalkan selama jendela itu (M-06). Risiko ini dibatasi oleh jendela 600 detik.
+- **Persetujuan maintainer**: Rezza, 2026-12-29 (dibalas di thread 17:28:51Z). Pertanyaan koordinator: "bolehkah dashboard orang tua menerima permintaan pembatalan dari perangkat anak?" Jawaban Rezza: "Pembatalan pairing: Ya boleh". Cakupan: hanya permintaan pembatalan pairing ini. Perubahan arsitektur atau fitur lain harus didiskusikan dulu dengan Rezza, termasuk spec 046.
+- **Rincian yang ikut disetujui (kartu keputusan, 2026-12-31 03:12:06Z, pilihan "Ya, setuju ketiganya")**: pertanyaan "apakah tiga rincian ini termasuk pembatalan pairing yang sudah Anda setujui?" dijawab Rezza dengan "Ya, setuju ketiganya". Tiga rincian itu: (1) dashboard orang tua menyimpan `status_seen`, sehingga perangkat anak tidak bisa membatalkan sendiri setelah pernah melapor; (2) kode pembatalan di isi permintaan, bukan di alamat; (3) dashboard orang tua menyimpan ke disk dulu baru menganggap berhasil. Ketiganya termasuk cakupan persetujuan Prinsip XI ini (CRITICAL-1 dari analisa putaran kelima).
 
 ## Keputusan Desain
 
-- **Versi protokol status (Prinsip X, keputusan Rezza 2026-12-31 "Tambah versi protokol")**: jawaban sukses `/status` memuat `"status_protocol": 2`. Dasbor lama tidak mengirim field ini, jadi telepon menganggapnya versi `1`. Telepon tidak perlu membaca versi di 045. Tes merah T028c membuktikan dasbor mengirimnya. Bentuk ini bisa diteruskan protokol model C di spec 047 tanpa membangun 047 sekarang. Telepon versi lama tetap menerima 500 saat penyimpanan gagal (D-04, keputusan Rezza 2026-12-29), dan tidak ada jawaban lama yang dipertahankan.
+- **Versi protokol status (Prinsip X, keputusan Rezza 2026-12-31 "Tambah versi protokol")**: jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini, jadi perangkat anak menganggapnya versi `1`. Perangkat anak tidak perlu membaca versi di 045. Tes merah T028c membuktikan dashboard orang tua mengirimnya. Bentuk ini bisa diteruskan protokol model C di spec 047 tanpa membangun 047 sekarang. Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal (D-04, keputusan Rezza 2026-12-29), dan tidak ada jawaban lama yang dipertahankan.
 
 - **Aturan per perangkat ikut dibersihkan (M-3, keputusan koordinator 2026-12-31 pilihan A; bukan jawaban Rezza)**: pembatalan menghapus entri aturan per perangkat untuk token itu (`device_rules`, lihat `set_device_rules` di `sync.rs`). Urutan (C-2, HI-02, keputusan koordinator 2026-12-31): cek, tolak 409 bila ada ParentGrant, catat audit `cancel.requested`, simpan pairing (satu-satunya komit), catat `cancel.ok`, lalu hapus aturan dengan simpan terpisah. Tidak ada rollback. Bila penghapusan aturan gagal, pembatalan tetap berhasil, kegagalan dicatat tanpa token, dan aturan yatim dibersihkan pada kesempatan berikutnya. Aturan yatim tidak berlaku karena token sudah tidak dikenal. Bila pembersihan ulang butuh mekanisme baru, itu menjadi risiko residual. Log perangkat tidak dihapus. Tes merah T013a.
 
@@ -65,27 +65,27 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Pemeriksaan pembatalan**: `decide_cancel` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
 - **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori dikembalikan dan jawabannya gagal.
 - **Satu baris log saat simpan gagal (H-B)**: fungsi simpan yang ada mencetak sendiri. Untuk jalur pembatalan dan jalur status dibuat varian `save_json_quiet` yang tidak publik (`pub(crate)`). Varian itu mengembalikan galat tanpa mencetak, sehingga satu-satunya baris log berasal dari handler, dan galat tetap tercatat tepat sekali. Tugas T012a menguji hitungan ini.
-- **Galat di telepon (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
-- **Sisi telepon saat status gagal (FR-006)**: `pushStatus` melempar galat non-2xx dan dicoba ulang pada tick berikutnya. Pairing di telepon tidak berubah. Diverifikasi pada T027.
-- **Hubungan dengan `unpair` yang ada (H-03)**: pola simpan-lalu-pulihkan sama dengan `PairingState::unpair`. Perbedaan yang disengaja: `unpair` menulis entri di `released` agar telepon menerima 410 dan melepas diri. Pembatalan tidak menulis `released`. Helper tidak dibagi, karena langkah tambahan kedua fungsi berbeda.
-- **Pemicu pembatalan (FR-005)**: tombol negatif BATAL di dialog konfirmasi setelah pairing berhasil. Jalur dialog yang ditutup paksa (`isFinishing`) tidak memanggil `cancel` (H-04). Fungsi murni `shouldSendCancel(choice: ConsentChoice): Boolean = choice == NEGATIVE_BUTTON` (T025 sampai T026, T025b) memastikan hanya kasus itu yang memanggil `cancel` (H-03, H-04). Callback dialog membawa `ConsentChoice` dengan nilai `NEGATIVE_BUTTON` atau `DISMISSED`, sehingga dua boolean tidak diperlukan. Kabel UI di `MainActivity` tidak diuji unit dan diverifikasi manual di quickstart bagian 3.
-- **Pesan untuk orang tua (D-02, opsi 2)**: respons pembatalan tetap berisi kode mesin tetap. Dasbor menampilkan pesan berbahasa Indonesia untuk kegagalan pembatalan ini saja, di panel pairing. UI dikerjakan dengan skill impeccable sesuai AGENTS.md, dan DESIGN.md diperbarui dalam PR yang sama. Ini memenuhi janji spec dan Prinsip IX, bukan fitur baru.
-- **Pemetaan galat sisi dasbor untuk permintaan pembatalan (C-02)**: body yang bukan UTF-8 dan body yang rusak dipetakan ke 401 `unauthorized` dengan satu baris log dan tanda pengenal, tanpa isi body.
-- **Pairing lama dan pembatalan terlambat (M-04)**: bila tombol BATAL ditekan setelah 600 detik, dasbor menolak dengan 409 dan pairing tetap ada, sedangkan telepon tidak menyimpan token pairing. Pairing itu menjadi perangkat hantu yang hanya bisa dihapus manual dari dasbor. Cara menghapusnya: tombol hapus pairing yang sudah ada di panel pairing dasbor (jalur unpair yang berlaku sekarang). Risiko ini dicatat di Catatan Risiko Residual.
-- **Pesan di telepon saat pembatalan gagal (AMB-1)**: telepon tidak menampilkan "Pairing dibatalkan" bila dasbor menolak atau tidak bisa dihubungi. Telepon menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dasbor. Hanya teksnya yang berubah. Tampilan Android yang ada dipertahankan.
-- **Pesan di dasbor (AMB-2, keputusan koordinator 2026-12-29)**: 409 (pairing sudah lewat 600 detik atau sudah menerima status) dan 500 (`cancel_not_saved`) menampilkan pesan Indonesia. 401 (kode salah, kosong, atau body rusak) menampilkan pesan umum "Pembatalan belum berhasil. Pairing tidak diubah." tanpa alasan, supaya tidak membocorkan detail kredensial.
-- **Alasan kamera**: tidak ada di spec ini. Dipindah ke spec 046 (`reason`, pemilihan alasan di inti, pesan dasbor). Nomor 046 dicek belum dipakai di repo dan `opg-notes/drafts`.
+- **Galat di perangkat anak (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
+- **Sisi perangkat anak saat status gagal (FR-006)**: `pushStatus` melempar galat non-2xx dan dicoba ulang pada tick berikutnya. Pairing di perangkat anak tidak berubah. Diverifikasi pada T027.
+- **Hubungan dengan `unpair` yang ada (H-03)**: pola simpan-lalu-pulihkan sama dengan `PairingState::unpair`. Perbedaan yang disengaja: `unpair` menulis entri di `released` agar perangkat anak menerima 410 dan melepas diri. Pembatalan tidak menulis `released`. Helper tidak dibagi, karena langkah tambahan kedua fungsi berbeda.
+- **Pemicu pembatalan (FR-005)**: tombol negatif BATAL di dialog konfirmasi setelah pairing berhasil. Jalur dialog yang ditutup paksa (`isFinishing`) tidak memanggil `cancel` (H-04). Fungsi murni `shouldSendCancel(choice: ConsentChoice): Boolean = choice == NEGATIVE_BUTTON` (T025, T025b, T025c, T026, T025b) memastikan hanya kasus itu yang memanggil `cancel` (H-03, H-04). Callback dialog membawa `ConsentChoice` dengan nilai `NEGATIVE_BUTTON` atau `DISMISSED`, sehingga dua boolean tidak diperlukan. Kabel UI di `MainActivity` tidak diuji unit dan diverifikasi manual di quickstart bagian 3.
+- **Pesan untuk orang tua (D-02, opsi 2)**: respons pembatalan tetap berisi kode mesin tetap. Dashboard orang tua menampilkan pesan berbahasa Indonesia untuk kegagalan pembatalan ini saja, di panel pairing. UI dikerjakan dengan skill impeccable sesuai AGENTS.md, dan DESIGN.md diperbarui dalam PR yang sama. Ini memenuhi janji spec dan Prinsip IX, bukan fitur baru.
+- **Pemetaan galat sisi dashboard orang tua untuk permintaan pembatalan (C-02)**: body yang bukan UTF-8 dan body yang rusak dipetakan ke 401 `unauthorized` dengan satu baris log dan tanda pengenal, tanpa isi body.
+- **Pairing lama dan pembatalan terlambat (M-04)**: bila tombol BATAL ditekan setelah 600 detik, dashboard orang tua menolak dengan 409 dan pairing tetap ada, sedangkan perangkat anak tidak menyimpan token pairing. Pairing itu menjadi perangkat hantu yang hanya bisa dihapus manual dari dashboard orang tua. Cara menghapusnya: tombol hapus pairing yang sudah ada di panel pairing dashboard orang tua (jalur unpair yang berlaku sekarang). Risiko ini dicatat di Catatan Risiko Residual.
+- **Pesan di perangkat anak saat pembatalan gagal (AMB-1)**: perangkat anak tidak menampilkan "Pairing dibatalkan" bila dashboard orang tua menolak atau tidak bisa dihubungi. Perangkat anak menampilkan pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dihapus dari dashboard orang tua. Hanya teksnya yang berubah. Tampilan Android yang ada dipertahankan.
+- **Pesan di dashboard orang tua (AMB-2, keputusan koordinator 2026-12-29)**: 409 (pairing sudah lewat 600 detik atau sudah menerima status) dan 500 (`cancel_not_saved`) menampilkan pesan Indonesia. 401 (kode salah, kosong, atau body rusak) menampilkan pesan umum "Pembatalan belum berhasil. Pairing tidak diubah." tanpa alasan, supaya tidak membocorkan detail kredensial.
+- **Alasan kamera**: tidak ada di spec ini. Dipindah ke spec 046 (`reason`, pemilihan alasan di inti, pesan dashboard orang tua). Nomor 046 dicek belum dipakai di repo dan `opg-notes/drafts`.
 
-## Perubahan Perilaku `/status` untuk Semua Telepon (D-04): Disetujui Rezza
+## Perubahan Perilaku `/status` untuk Semua Perangkat anak (D-04): Disetujui Rezza
 
-Penyimpanan penanda yang gagal menjawab 500 `status_not_saved`, untuk semua telepon. Keputusan Rezza, 2026-12-29 (dibalas di thread lewat koordinator 17:49): "kalau status dari HP tidak berhasil disimpan? A. Berlaku untuk semua HP". Rezza juga sudah diberi tahu efek sampingnya: telepon mencoba lagi, peringatan yang tertunda tidak hilang, dan SOS yang belum terkirim lewat LAN juga dikirim sebagai SMS ke nomor darurat. Pemeriksaan kode yang hanya membaca, pada `6ddc0fe`:
+Penyimpanan penanda yang gagal menjawab 500 `status_not_saved`, untuk semua perangkat anak. Keputusan Rezza, 2026-12-29 (dibalas di thread lewat koordinator 17:49): "kalau status dari perangkat anak tidak berhasil disimpan? A. Berlaku untuk semua perangkat anak". Rezza juga sudah diberi tahu efek sampingnya: perangkat anak mencoba lagi, peringatan yang tertunda tidak hilang, dan SOS yang belum terkirim lewat LAN juga dikirim sebagai SMS ke nomor darurat. Pemeriksaan kode yang hanya membaca, pada `6ddc0fe`:
 
-- **Jalur LAN** (`SyncClient.kt`): `pushStatus` membaca `conn.inputStream`, yang melempar `IOException` untuk status 500. Pemanggil di baris 83 menangkapnya: `LastErrorStore.record`, log "LAN sync failed; retrying next tick", dan `SosSender.sendSmsFallback`. Fungsi SMS hanya mengirim bila ada peringatan SOS yang belum terkirim ke nomor darurat. Tidak ada galat tampak ke pengguna. Telepon tidak menandai dirinya sebagai terputus.
-- **Jalur Tailscale** (`viaNode`): `pushStatus` melempar `IOException("dashboard returned 500")`, ditangkap di sekitar baris 215. Hanya `LastErrorStore.record` dan log. Tidak ada SMS.
+- **Jalur LAN** (`SyncClient.kt`): `pushStatus` membaca `conn.inputStream`, yang melempar `IOException` untuk status 500. Pemanggil di baris 83 menangkapnya: `LastErrorStore.record`, log "LAN sync failed; retrying next tick", dan `SosSender.sendSmsFallback`. Fungsi SMS hanya mengirim bila ada peringatan SOS yang belum terkirim ke nomor darurat. Tidak ada galat tampak ke pengguna. Perangkat anak tidak menandai dirinya sebagai terputus.
+- **Jalur Tailscale** (`viaNode`): `pushStatus` melempar `IOException("dashboard orang tua returned 500")`, ditangkap di sekitar baris 215. Hanya `LastErrorStore.record` dan log. Tidak ada SMS.
 - **Pemantau izin** (`pushStatusNow`): galat ditangkap dan dicatat sebagai "Immediate permission push failed". Tidak ada galat tampak ke pengguna.
-- **Hasil**: telepon mencoba lagi pada tick berikutnya. `pushes` tidak bertambah, dan peringatan yang belum terkirim tetap di antrean dan dikirim ulang. Tidak ada tampilan "koneksi putus" di telepon.
+- **Hasil**: perangkat anak mencoba lagi pada tick berikutnya. `pushes` tidak bertambah, dan peringatan yang belum terkirim tetap di antrean dan dikirim ulang. Tidak ada tampilan "koneksi putus" di perangkat anak.
 
-Perilaku di atas diterima sebagai bagian dari keputusan ini. Telepon tidak mendapat perubahan kode untuk menampilkan galat, karena tidak diminta.
+Perilaku di atas diterima sebagai bagian dari keputusan ini. Perangkat anak tidak mendapat perubahan kode untuk menampilkan galat, karena tidak diminta.
 
 ## Project Structure
 
@@ -110,10 +110,10 @@ code/opg-core/src/cancel_pair.rs                   # fungsi murni decide_cancel,
 code/opg-core/src/lib.rs                           # mod cancel_pair (ANL-05)
 code/android-agent/app/src/main/res/values-en/strings.xml      # ANL-16
 code/android-agent/app/src/main/res/values-ms-rMY/strings.xml  # ANL-16
-code/desktop-dashboard/src-tauri/src/lib.rs        # setup: remove_device_rules setelah state dimuat (ANL-16)
-code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, mark_status_seen, cancel_pair_at, route permintaan pembatalan
-code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
-code/desktop-dashboard/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
+code/desktop-dashboard orang tua/src-tauri/src/lib.rs        # setup: remove_device_rules setelah state dimuat (ANL-16)
+code/desktop-dashboard orang tua/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, mark_status_seen, cancel_pair_at, route permintaan pembatalan
+code/desktop-dashboard orang tua/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
+code/desktop-dashboard orang tua/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
   pairing/PairingClient.kt                        # cancel, doCancel, shouldSendCancel
   MainActivity.kt                                 # ConsentChoice, panggil cancel saat BATAL, pesan gagal (H-1, H-4)
@@ -121,8 +121,8 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/
   pairing/CancelPairingTest.kt                    # tes merah, src/test (F-10)
   report/LastErrorStore.kt                        # dipakai doCancel (sudah ada)
 code/android-agent/app/src/main/res/values/strings.xml   # teks pesan gagal (Indonesia)
-code/desktop-dashboard/src/main.ts                 # panel pairing: pesan Indonesia untuk kegagalan pembatalan (T027a)
-code/desktop-dashboard/src/dom-i18n.ts             # bila teks lewat kamus i18n (T027a)
+code/desktop-dashboard orang tua/src/main.ts                 # panel pairing: pesan Indonesia untuk kegagalan pembatalan (T027a)
+code/desktop-dashboard orang tua/src/dom-i18n.ts             # bila teks lewat kamus i18n (T027a)
 DESIGN.md                                          # root repo; diperbarui di PR yang sama (AGENTS.md)
 ```
 
@@ -130,7 +130,7 @@ DESIGN.md                                          # root repo; diperbarui di PR
 
 ## Catatan Tambahan: Observabilitas (FR-008, FR-010)
 
-- Belum ada fondasi Correlation ID di repo. Dasbor membuat Correlation ID per permintaan pembatalan, mengembalikannya di header respons, dan memakainya di baris log. Fungsi murni `cancel_log_line(cid, peristiwa, kode)` membentuk baris log tanpa token atau release code.
+- Belum ada fondasi Correlation ID di repo. Dashboard orang tua membuat Correlation ID per permintaan pembatalan, mengembalikannya di header respons, dan memakainya di baris log. Fungsi murni `cancel_log_line(cid, peristiwa, kode)` membentuk baris log tanpa token atau release code.
 - Log memakai `eprintln!` sesuai pola yang ada.
 - Dasar: instruksi proyek Rezza, Prinsip Teknis butir 2 (structured logging dengan Correlation ID pada alur penting, termasuk pairing). Cakupan hanya permintaan pembatalan (opsi 1, keputusan koordinator 2026-12-29 17:37). Ini bukan konvensi lintas repo. Penerapan ke alur lain, dan konvensi repo secara umum, berada di spec terpisah.
 - Uji log lain: `GET` pada alamat pembatalan dijawab 404 oleh routing yang ada, tanpa tanda pengenal dan tanpa baris log (A-01). Kontrak mencatat ini sebagai perilaku, dan T014 mengujinya.
@@ -140,12 +140,12 @@ DESIGN.md                                          # root repo; diperbarui di PR
 - **Utang pre-existing di jalur pairing (L-9, di luar 045)**: `handle_pair` mendorong perangkat ke memori dan merotasi kode sebelum simpan. Bila simpan gagal, perangkat tetap ada di memori. Tidak diubah 045. Perlu spec terpisah dan persetujuan Rezza.
 
 - Token dan release code dikirim di body, bukan di alamat. Keputusan agen, disetujui koordinator, 2026-12-30.
-- Jaringan putus saat BATAL: pairing tetap ada di dasbor sampai orang tua menghapusnya manual. Risiko residual yang diterima (lihat Edge Cases di spec).
+- Jaringan putus saat BATAL: pairing tetap ada di dashboard orang tua sampai orang tua menghapusnya manual. Risiko residual yang diterima (lihat Edge Cases di spec).
 - Utang yang dicatat: `/release` dan `/rules` masih memakai token dan code di alamat. Itu di luar spec ini dan menjadi utang untuk spec berikutnya (Prinsip V).
 
 ## Catatan Tambahan: Istilah `too_old`
 
-Kode 409 `too_old` juga dipakai untuk pairing yang sudah menerima status. Nama dipertahankan karena kontrak ini aditif dan belum dirilis. Kode respons tetap; penjelasan untuk orang tua ada di panel dasbor (D-02).
+Kode 409 `too_old` juga dipakai untuk pairing yang sudah menerima status. Nama dipertahankan karena kontrak ini aditif dan belum dirilis. Kode respons tetap; penjelasan untuk orang tua ada di panel dashboard orang tua (D-02).
 
 ## Catatan Tambahan: Urutan Tahap
 
@@ -153,9 +153,10 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 
 ## Complexity Tracking
 
-| Prinsip X: `/status` menjawab 500 `status_not_saved` saat penanda gagal disimpan (D-04, non-aditif untuk semua telepon) | Perilaku disetujui Rezza, 2026-12-29, opsi A. Versi protokol status `2` ditambahkan sesuai Prinsip X (kartu 2026-12-31, "Tambah versi protokol"). Rollback di bagian Rencana rollback. HI-04: tidak ada jalur migrasi untuk telepon lama, karena telepon lama tidak membaca versi protokol dan tetap menerima 500, sesuai D-04. Telepon lama tidak dipaksa diperbarui dalam 045. |
+| Prinsip X: `/status` menjawab 500 `status_not_saved` saat penanda gagal disimpan (D-04, non-aditif untuk semua perangkat anak) | Perilaku disetujui Rezza, 2026-12-29, opsi A. Versi protokol status `2` ditambahkan sesuai Prinsip X (kartu 2026-12-31, "Tambah versi protokol"). Rollback di bagian Rencana rollback. Jalur migrasi eksplisit untuk perangkat versi lama ada di Prinsip X (F-02, opsi A). Perangkat lama tidak dipaksa diperbarui dalam 045. |
+| Prinsip IX: pembersihan aturan per perangkat setelah simpan pairing adalah komit kedua, tidak atomik dengan komit pertama | Catatan nomor 2 keputusan Rezza, pesan cmsg_016kTmogb9rJ9QiMZT9oyoNK7enmwgZkZtt2uWjqLunykA (dicatat koordinator 2026-12-31). Selisih dari IX: state kedua berubah setelah komit pertama. Aman karena aturan yatim tidak berlaku tanpa token (T013f, T013l). Tidak mencakup perubahan state lain. | Satu penyimpanan bersama dengan daftar pairing (ditolak: mengubah format berkas, non-aditif); aturan tanpa pembersihan (ditolak: aturan menumpuk). |
 | Prinsip IV: `/rules` dan `/release` menaruh token atau code di alamat (sudah ada sebelum 045, tidak ditambah 045, tidak disetujui sebagai pengecualian; perbaikan diusulkan di spec 047, keputusan koordinator 2026-12-29) | Bukan pengecualian. Dicatat sebagai utang lama. |
-| Prinsip XI: permintaan pembatalan baru pada server pairing TLS dasbor (H-03) | Disetujui maintainer Rezza, 2026-12-29 ("Pembatalan pairing: Ya boleh"), cakupan hanya permintaan ini. Model transport dan permukaan FFI tidak berubah. | Tanpa permintaan baru (ditolak: telepon tidak bisa membatalkan pairing). Rahasia di alamat (ditolak: Prinsip IV). |
+| Prinsip XI: permintaan pembatalan baru pada server pairing TLS dashboard orang tua (H-03) | Disetujui maintainer Rezza, 2026-12-29 ("Pembatalan pairing: Ya boleh"), cakupan hanya permintaan ini. Model transport dan permukaan FFI tidak berubah. | Tanpa permintaan baru (ditolak: perangkat anak tidak bisa membatalkan pairing). Rahasia di alamat (ditolak: Prinsip IV). |
 
 Prinsip I dan XI dipenuhi. Persetujuan Rezza untuk lokasi logika ada (2026-12-31, opsi B), dan Prinsip XI disetujui untuk permintaan pembatalan (2026-12-29).
 
@@ -163,8 +164,8 @@ Prinsip I dan XI dipenuhi. Persetujuan Rezza untuk lokasi logika ada (2026-12-31
 
 Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR harus lulus build dan tesnya sendiri.
 
-- **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status, `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tugas: T001 sampai T004, T005 sampai T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d. Tidak ada endpoint pembatalan di PR ini.
-- **PR-2: pembatalan pairing dan pembersihan aturan.** Endpoint `/cancel-pair`, audit, urutan atomik, pembersihan aturan yatim, telepon, dan dasbor. Tugas sisanya. PR-2 bergantung pada PR-1 (penanda status). Alasan dipisah: PR-1 mengubah perilaku `/status` untuk semua telepon (D-04), sehingga perlu ditinjau dan diuji sendiri.
+- **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status, `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tugas: T001, T002, T003, T004, T005, T006, T007, T008, T012a, T012b, T013i, T027b, T028b, T028c, T028d. Tidak ada endpoint pembatalan di PR ini.
+- **PR-2: pembatalan pairing dan pembersihan aturan.** Endpoint `/cancel-pair`, audit, urutan atomik, pembersihan aturan yatim, perangkat anak, dan dashboard orang tua. Tugas sisanya. PR-2 bergantung pada PR-1 (penanda status). Alasan dipisah: PR-1 mengubah perilaku `/status` untuk semua perangkat anak (D-04), sehingga perlu ditinjau dan diuji sendiri.
 - Bagian yang tidak bisa dipisah tanpa merusak tes: tes `cancel_and_status_race_keeps_the_status_marker` (T009a) memakai dua sisi sekaligus. Ia masuk PR-2 dan ditulis di deskripsi PR.
 
 Catatan crate (AMB-01): `code/opg-core/src/pairing.rs` tidak diubah. Yang diubah adalah `cancel_pair.rs` (opg-core) dan `pairing.rs` (desktop, adaptor).
