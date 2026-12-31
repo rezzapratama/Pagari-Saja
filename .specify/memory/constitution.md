@@ -9,6 +9,7 @@ Added sections: tidak ada
 Removed sections: tidak ada
 Modified sections:
 - Batasan Teknis: butir baru tentang paket Tailscale dan pembuat auth key
+- Governance: butir baru bahwa perubahan sumber rincian metadata Tailscale wajib lewat amendemen
 Diperiksa tanpa perubahan: Prinsip III (Local-First), Prinsip XI (Arsitektur Beku). Keduanya tetap berlaku untuk setiap spec yang memakai jalur Tailscale.
 Riwayat versi sebelumnya (1.7.0, 2026-12-29, sudah di main, tidak diubah di sini): Alur SpecKit* "Berkas lokal agen dan alat" dan "Urutan tahap" serta baris Governance.
 Templates requiring updates (dari amendemen 2.0.0):
