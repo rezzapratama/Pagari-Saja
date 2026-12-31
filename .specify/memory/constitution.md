@@ -45,7 +45,7 @@ Antarperangkat terhubung langsung. Urutannya LAN lewat mDNS lebih dulu, lalu P2P
 - Fitur harus tetap berguna tanpa infrastruktur milik pengembang.
 - Jangan menambah backend, akun pusat, atau telemetri pusat.
 - Setiap layanan opsional harus jelas, mati secara bawaan, dan tidak mengunci fitur inti.
-- Pengecualian: layanan koordinasi dan relay Tailscale boleh dipakai sebagai jalur saat dua perangkat berada di jaringan berbeda, untuk semua fitur yang memakai jalur itu. Jalur ini opsional dan mati secara bawaan. LAN didahulukan dan tetap berjalan tanpanya. Layanan pihak ketiga lain tetap tidak diizinkan tanpa amandemen baru.
+- Pengecualian: layanan koordinasi dan relay Tailscale boleh dipakai sebagai jalur saat dua perangkat berada di jaringan berbeda, untuk semua fitur yang memakai jalur itu. Jalur ini opsional dan mati secara bawaan. LAN didahulukan dan tetap berjalan tanpanya. Untuk jalur antarperangkat, layanan pihak ketiga lain tetap tidak diizinkan tanpa amandemen baru.
 
 Rationale: biaya nol dan kemandirian pengguna adalah tujuan proyek. Pengecualian Tailscale ada karena perangkat anak yang berada di luar jaringan rumah tidak dapat dijangkau lewat LAN; pengecualian ini tidak mengubah tujuan tersebut karena jalurnya opsional dan tidak mengunci fitur inti.
 
@@ -70,8 +70,8 @@ Kunci dibuat saat pairing dan tidak pernah keluar dari perangkat. Transport anta
   - Catatan koneksi: waktu akses, perangkat mana yang terhubung ke perangkat mana, percobaan koneksi, dan statistik jumlah data antarperangkat.
 - Auth key terbitan Tailscale hanya dipakai saat pendaftaran perangkat dan tidak boleh dicatat atau disimpan di repositori.
 - Nama perangkat dan nama host tidak boleh memuat nama anak, nama keluarga, atau data pribadi lain.
-- Isi data yang lewat jalur Tailscale hanya boleh berupa ciphertext end-to-end untuk perangkat yang sudah dipasangkan.
-- Mutlak tidak boleh keluar lewat jalur Tailscale, dalam bentuk apa pun: isi data, data lokasi anak, riwayat, laporan, obrolan, dan kunci privat, termasuk kunci privat WireGuard Tailscale.
+- Isi data (termasuk data lokasi anak, riwayat, laporan, dan obrolan) yang lewat jalur Tailscale hanya boleh berupa ciphertext end-to-end untuk perangkat yang sudah dipasangkan, tidak pernah dalam bentuk terbuka.
+- Kunci privat, termasuk kunci privat WireGuard Tailscale, tidak boleh keluar dari perangkat dalam bentuk apa pun.
 - Log klien Tailscale wajib dimatikan di setiap perangkat Pagari dengan `TS_NO_LOGS_NO_SUPPORT` sebelum node Tailscale dijalankan. Tanpa itu klien mengunggah log ke `log.tailscale.com`, yang bertentangan dengan Prinsip II.
 - Perubahan protokol harus mempertahankan kerahasiaan dan keaslian pesan.
 - Rahasia tidak boleh masuk log, uji, atau dokumen publik.
