@@ -56,7 +56,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 
 ## Keputusan Desain
 
-- **Pemisahan logika (putaran 17, keputusan koordinator 2026-12-31)**: `cancel_transition` (`opg-core`) menerima keadaan dan permintaan, lalu mengembalikan keadaan baru dan daftar langkah. `status_seen_transition` (`opg-core`) melakukan hal yang sama untuk penanda. Adaptor desktop: (1) kunci sync lalu pairing, (2) panggil fungsi murni, (3) tulis salinan keadaan baru ke berkas (satu-satunya komit), (4) ganti memori, (5) catat audit dan log. Tidak ada tipe desktop yang masuk inti.
+- **Pemisahan logika (putaran 17, keputusan koordinator 2026-12-31)**: `cancel_transition` (`opg-core`) menerima keadaan dan permintaan, lalu mengembalikan keadaan baru dan daftar langkah. `status_seen_transition` (`opg-core`) melakukan hal yang sama untuk penanda. Urutan adaptor mengikuti FR-004: (1) kunci sync lalu pairing, (2) panggil fungsi murni, (3) catat audit `cancel.requested` (percobaan), (4) simpan salinan daftar (satu-satunya komit), (5) ganti memori, (6) catat audit `cancel.ok`, (7) simpan aturan per perangkat tanpa token (terpisah; galat tidak mengubah jawaban). Tidak ada tipe desktop yang masuk inti.
 - **Cabang `isFinishing` (F-18)**: dipetakan ke `ConsentChoice.DISMISSED` dan diuji T025b. `shouldSendCancel` hanya benar untuk `NEGATIVE_BUTTON`.
 - **Istilah (F-20)**: `pembatalan` adalah aksi perangkat anak; `pelepasan` adalah unpair yang sudah ada (glosarium); `hapus pairing` adalah tombol manual di dashboard orang tua. Ketiganya sengaja dipisah. Glosarium belum memuat `pembatalan` dan `hapus pairing`; pembaruannya di PR terpisah.
 - **Bahasa galat (F-17, arahan koordinator 2026-12-31)**: kode mesin (`too_old`, `cancel_not_saved`, `CancelError`) tetap Inggris sebagai pesan sistem (Batasan Teknis). Pesan untuk orang tua ada di berkas string per locale: default Indonesia, `values-en` Inggris, `values-ms-rMY` Melayu (pola `pair_cancelled`).
@@ -66,8 +66,8 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Aturan per perangkat ikut dibersihkan (M-3, keputusan koordinator 2026-12-31 pilihan A; bukan jawaban Rezza)**: pembatalan menghapus entri aturan per perangkat untuk token itu (`device_rules`, lihat `set_device_rules` di `sync.rs`). Urutan (C-2, HI-02, keputusan koordinator 2026-12-31): cek, tolak 409 bila ada ParentGrant, catat audit `cancel.requested`, simpan pairing (satu-satunya komit), catat `cancel.ok`, lalu hapus aturan dengan simpan terpisah. Tidak ada rollback. Bila penghapusan aturan gagal, pembatalan tetap berhasil, kegagalan dicatat tanpa token, dan aturan yatim dibersihkan pada kesempatan berikutnya. Aturan yatim tidak berlaku karena token sudah tidak dikenal. Bila pembersihan ulang butuh mekanisme baru, itu menjadi risiko residual. Log perangkat tidak dihapus. Tes merah T013a.
 
 - **Penanda tahan restart (FR-003)**: `PairedDevice` mendapat `#[serde(default)] status_seen: bool`. Urutan saat permintaan status pertama diterima: (1) cek token, (2) salin daftar perangkat dan set penanda di salinan, (3) simpan ke berkas data pairing, (4) bila berhasil, ganti daftar di memori dan catat status, lalu jawab sukses. Bila (3) gagal, memori tidak berubah dan jawabannya gagal. Permintaan status berikutnya, saat penanda sudah `true`, tidak menulis berkas (A-02), sehingga kegagalan simpan hanya bisa terjadi pada status pertama.
-- **Kunci tunggal (H-D, H-02)**: `handle_status` dan `decide_cancel` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
-- **Pemeriksaan pembatalan**: `decide_cancel` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
+- **Kunci tunggal (H-D, H-02)**: `handle_status` dan `cancel_transition` memegang kunci sync lalu kunci pairing (urutan yang sama dengan `handle_status`) sepanjang cek token, baca `statuses`, salin, simpan, ganti daftar, dan tulis audit. Urutan sync lalu pairing mencegah deadlock. Tes balapan ditulis sebagai T009a. Tidak ada jeda di antara keduanya, sehingga `handle_pair` atau `unpair` tidak bisa menyisipkan perubahan di tengah. Rollback saat simpan gagal dilakukan di bawah kunci yang sama.
+- **Pemeriksaan pembatalan**: `cancel_transition` menolak pairing yang lewat batas atau sudah menerima status bila `status_seen` atau token ada di `SyncState.statuses`. Kedua sumber dicek agar pengaman di memori tetap berlaku.
 - **Simpan gagal saat batal**: salinan daftar dibuat sebelum penghapusan. Bila simpan gagal, daftar di memori tidak pernah diubah (salinan dibuang) dan jawabannya gagal.
 - **Satu baris log saat simpan gagal (H-B)**: fungsi simpan yang ada mencetak sendiri. Untuk jalur pembatalan dan jalur status dibuat varian `save_json_quiet` yang tidak publik (`pub(crate)`). Varian itu mengembalikan galat tanpa mencetak, sehingga satu-satunya baris log berasal dari handler, dan galat tetap tercatat tepat sekali. Tugas T012a menguji hitungan ini.
 - **Galat di perangkat anak (FR-009)**: `PairingClient.doCancel` menangkap `Exception`, mencatat kode tetap ke `LastErrorStore.record`, lalu mengembalikan `false`. Tidak ada blok kosong.
@@ -111,12 +111,12 @@ specs/045-cancel-pair-remote-reason/
 ### Source Code (repository root)
 
 ```text
-code/opg-core/src/cancel_pair.rs                   # fungsi murni decide_cancel, CancelError (opsi B)
+code/opg-core/src/cancel_pair.rs                   # fungsi murni cancel_transition, CancelError (opsi B)
 code/opg-core/src/lib.rs                           # mod cancel_pair (ANL-05)
 code/android-agent/app/src/main/res/values-en/strings.xml      # ANL-16
 code/android-agent/app/src/main/res/values-ms-rMY/strings.xml  # ANL-16
 code/desktop-dashboard/src-tauri/src/lib.rs        # setup: remove_device_rules setelah state dimuat (ANL-16)
-code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, mark_status_seen, cancel_pair_at, route permintaan pembatalan
+code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, status_seen_transition, cancel_pair_at, route permintaan pembatalan
 code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
 code/desktop-dashboard/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
@@ -128,6 +128,10 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/
 code/android-agent/app/src/main/res/values/strings.xml   # teks pesan gagal (Indonesia)
 code/desktop-dashboard/src/main.ts                 # panel pairing: pesan Indonesia untuk kegagalan pembatalan (T027a)
 code/desktop-dashboard/src/dom-i18n.ts             # bila teks lewat kamus i18n (T027a)
+code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt   # pushStatus (T027, T027b)
+code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SosSender.kt       # SMS cadangan (T036, tanpa perubahan)
+code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SosSenderTest.kt   # tes merah T036
+code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientTest.kt  # tes merah T027b (berkas baru)
 DESIGN.md                                          # root repo; diperbarui di PR yang sama (AGENTS.md)
 ```
 
@@ -180,4 +184,4 @@ Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR
 
 Catatan crate (AMB-01): `code/opg-core/src/pairing.rs` tidak diubah. Yang diubah adalah `cancel_pair.rs` (opg-core) dan `pairing.rs` (desktop, adaptor).
 
-Urutan langkah pembatalan dihasilkan `decide_cancel` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, adopsi sementara).
+Urutan langkah pembatalan dihasilkan `cancel_transition` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, adopsi sementara).
