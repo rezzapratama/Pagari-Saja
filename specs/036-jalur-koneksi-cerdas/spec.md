@@ -23,7 +23,7 @@ Catatan: keputusan di bawah diambil sendiri oleh agen atas arahan koordinator, b
 - Q: Kapan jalur dievaluasi ulang setelah jaringan berganti? → A: Saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - Q: Siapa yang mengonfirmasi penghapusan jalur jarak jauh saat pairing ulang? → A: Orang tua di dasbor, bukan perangkat anak.
 - Q: Apa yang terjadi setelah tiga kali coba ulang gagal di kedua jalur? → A: Perangkat ditandai offline dengan alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya, bukan dengan timer.
-- Q: Siapa yang memutuskan jalur, Rust atau Android? → A: Rust (`opg-net/src/path.rs`) memutuskan jalur. Shim Tailscale di Android menjalankan koneksi Tailscale dan melaporkan statusnya ke Rust. Kontrak ada di `contracts/path-events.md`. (Keputusan koordinator, 2026-12-29.)
+- Q: Siapa yang memutuskan jalur, Rust atau Android? → A: Rust (`opg-core/src/path.rs`) memutuskan jalur. Shim Tailscale di Android menjalankan koneksi Tailscale dan melaporkan statusnya ke Rust. Kontrak ada di `contracts/path-events.md`. (Keputusan koordinator, 2026-12-29.)
 - Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
 - Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu dicatat tetapi tidak memicu pindah jalur.
 - Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).

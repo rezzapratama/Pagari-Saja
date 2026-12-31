@@ -19,17 +19,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Buat berkas modul kosong `code/opg-net/src/path.rs` dan daftarkan di `code/opg-net/src/lib.rs`
+- [ ] T001 Buat berkas modul kosong `code/opg-core/src/path.rs` dan daftarkan di `code/opg-core/src/lib.rs`
 - [ ] T004 Tes merah: kode alasan dan nama peristiwa tetap sesuai kontrak di tes modul `code/opg-core/src/events/remote.rs`
 - [ ] T002 [P] Tambahkan kode alasan jalur tetap dari `contracts/path-events.md` ke `code/opg-core/src/events/remote.rs`
 - [ ] T003 [P] Buat folder uji integrasi `code/opg-net/tests/` dengan berkas kosong `sync_loopback.rs`, `sync_fallback.rs`, dan `path_events.rs`
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T006 Tes merah: baris log menolak field di luar daftar putih (token, PIN, kode pairing, nama Wi-Fi) di `code/opg-net/src/path.rs`
-- [ ] T065 [US1] Tes merah `log_decision_never_drops_error_silently` di `code/opg-net/src/path.rs` PERTAMA, dengan asersi bahwa masukan di luar kontrak (`attempts_done` > 4) dipetakan ke `reason = unknown` dan dicatat `jalur.offline`, tidak diabaikan diam-diam (Prinsip IX). Tes harus gagal karena asersi sebelum implementasi `log_decision` ditulis. Penulisan `remote.json` diuji di T061.
-- [ ] T067 Tes merah `cid_is_16_chars_hex_and_differs_per_choice` di `code/opg-net/src/path.rs`: Correlation ID pemilihan berisi 16 karakter huruf kecil hex dan berbeda untuk setiap pemilihan (keputusan agen, pembangkit sementara sampai helper spec 045 masuk)
-- [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `reason`, `komponen`) dan pembangkit `cid` (T067 hijau), dengan field `reason` di `code/opg-net/src/path.rs`
+- [ ] T006 Tes merah: baris log menolak field di luar daftar putih (token, PIN, kode pairing, nama Wi-Fi) di `code/opg-core/src/path.rs`
+- [ ] T065 [US1] Tes merah `log_decision_never_drops_error_silently` di `code/opg-core/src/path.rs` PERTAMA, dengan asersi bahwa masukan di luar kontrak (`attempts_done` > 4) dipetakan ke `reason = unknown` dan dicatat `jalur.offline`, tidak diabaikan diam-diam (Prinsip IX). Tes harus gagal karena asersi sebelum implementasi `log_decision` ditulis. Penulisan `remote.json` diuji di T061.
+- [ ] T067 Tes merah `cid_is_16_chars_hex_and_differs_per_choice` di `code/opg-core/src/path.rs`: Correlation ID pemilihan berisi 16 karakter huruf kecil hex dan berbeda untuk setiap pemilihan (keputusan agen, pembangkit sementara sampai helper spec 045 masuk)
+- [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `reason`, `komponen`) dan pembangkit `cid` (T067 hijau), dengan field `reason` di `code/opg-core/src/path.rs`
 - [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru. Ketergantungan: helper Correlation ID dari spec 045 (PR 162). Selama PR 162 belum masuk main, pembangkit di `path.rs` (T067) dipakai dan tidak ada helper baru di dashboard.
 
 **Urutan eksekusi (nomor tetap)**: T004 merah → T002 → T006 merah → T065 merah → T067 merah → T005. Setiap tes harus gagal karena asersi sebelum implementasinya.
@@ -44,17 +44,17 @@
 
 ### Tes merah US1
 
-- [ ] T008 [US1] Tes merah `path_selects_lan_first` di `code/opg-net/src/path.rs` (FR-001)
-- [ ] T009 [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-net/src/path.rs` (FR-008): panggilan runtime `choose_path` menghasilkan `log_line` yang memuat `cid`, `event`, dan `reason`. Gagal sebelum T013 (D1).
+- [ ] T008 [US1] Tes merah `path_selects_lan_first` di `code/opg-core/src/path.rs` (FR-001)
+- [ ] T009 [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-core/src/path.rs` (FR-008): panggilan runtime `choose_path` menghasilkan `log_line` yang memuat `cid`, `event`, dan `reason`. Gagal sebelum T013 (D1).
 - [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10`, `paired_device_syncs_without_repairing`, dan `old_dashboard_without_cid_still_syncs` di `code/opg-net/tests/sync_loopback.rs` (SC-001 tanpa Tailscale; edge case perangkat sudah dipasangkan dan dasbor versi lama tanpa Correlation ID)
 - [ ] T011 [P] [US1] Tes merah `SyncPathTest.lanFirstWithoutTailnet` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (memanggil keputusan Rust dan tidak menyentuh shim saat LAN berhasil)
 
 ### Implementasi US1
 
-- [ ] T012 [US1] Implementasikan pemilihan LAN pertama di `code/opg-net/src/path.rs` hingga T008 hijau
-- [ ] T013 [US1] Catat `jalur.pilih` dengan `cid` di `code/opg-net/src/path.rs` hingga T009 hijau
+- [ ] T012 [US1] Implementasikan pemilihan LAN pertama di `code/opg-core/src/path.rs` hingga T008 hijau
+- [ ] T013 [US1] Catat `jalur.pilih` dengan `cid` di `code/opg-core/src/path.rs` hingga T009 hijau
 - [ ] T014 [US1] Ekspos keputusan Rust ke Kotlin lewat jembatan `opg-core` di `code/opg-core/src/lib.rs`; `cargo test --manifest-path code/opg-core/Cargo.toml` hijau
-- [ ] T015 [US1] Pakai keputusan Rust sebelum sinkron LAN di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T011 hijau. Catatan: berkas ini menggantikan sasaran lama `sync.rs` (H1)
+- [ ] T015 [US1] Hapus logika keputusan LAN lalu remote dari `RemoteSupervisor` (sekitar baris 149 sampai 205) dan pakai keputusan Rust (`choose_path`) sebelum sinkron LAN di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T011 hijau. Catatan: berkas ini menggantikan sasaran lama `sync.rs` (H1)
 
 ## Phase 4: User Story 2 - Pindah ke Tailscale saat LAN gagal (P1)
 
@@ -64,10 +64,10 @@
 
 ### Tes merah US2
 
-- [ ] T016 [US2] Tes merah `retries_three_times_with_2_5_10_second_backoff` di `code/opg-net/src/path.rs` (FR-002: empat percobaan, jeda 2000, 5000, dan 10000 ms; contracts 2a)
-- [ ] T017 [US2] Tes merah `falls_back_to_tailscale_after_lan_fails` di `code/opg-net/src/path.rs` (FR-001, SC-002)
-- [ ] T018 [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-net/src/path.rs` (edge case, FR-010). Siklus kedua dimulai dari `attempts_done` = 0 pada sinkron berikutnya (C2)
-- [ ] T019 [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-net/src/path.rs` (FR-012)
+- [ ] T016 [US2] Tes merah `retries_three_times_with_2_5_10_second_backoff` di `code/opg-core/src/path.rs` (FR-002: empat percobaan, jeda 2000, 5000, dan 10000 ms; contracts 2a)
+- [ ] T017 [US2] Tes merah `falls_back_to_tailscale_after_lan_fails` di `code/opg-core/src/path.rs` (FR-001, SC-002)
+- [ ] T018 [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-core/src/path.rs` (edge case, FR-010). Siklus kedua dimulai dari `attempts_done` = 0 pada sinkron berikutnya (C2)
+- [ ] T019 [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-core/src/path.rs` (FR-012)
 - [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas waktu 3 detik per percobaan)
 - [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002: 10 dari 10 percobaan loopback, bukan satu percobaan)
 - [ ] T022 [P] [US2] Tes JVM merah `SyncPathTest.shimDownKeepsLanAndPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (FR-010, FR-012)
@@ -75,16 +75,16 @@
 
 ### Implementasi US2
 
-- [ ] T023 [US2] Implementasikan coba ulang bertingkat (2, 5, 10 detik) di `code/opg-net/src/path.rs` hingga T016 hijau
-- [ ] T024 [US2] Implementasikan pindah ke Tailscale dan status offline dengan alasan di `code/opg-net/src/path.rs` hingga T017 dan T018 hijau
-- [ ] T025 [US2] Implementasikan `no_tailscale` saat `tailnet_state` = `not_ready` atau `down` di `code/opg-net/src/path.rs` hingga T019 dan T058 hijau
+- [ ] T023 [US2] Implementasikan coba ulang bertingkat (2, 5, 10 detik) di `code/opg-core/src/path.rs` hingga T016 hijau
+- [ ] T024 [US2] Implementasikan pindah ke Tailscale dan status offline dengan alasan di `code/opg-core/src/path.rs` hingga T017 dan T018 hijau
+- [ ] T025 [US2] Implementasikan `no_tailscale` saat `tailnet_state` = `not_ready` atau `down` di `code/opg-core/src/path.rs` hingga T019 dan T058 hijau
 - [ ] T026 [US2] Tambahkan batas waktu koneksi 3000 ms di `code/opg-net/src/tcp.rs` hingga T020 hijau (untuk loopback Rust, T021; socket LAN produksi di Android, T027 dan T071)
 - [ ] T027 [US2] Jalankan sinkron Android melalui keputusan Rust dan laporkan `tailnet_state` dari shim `tsnetshim` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T021, T022, dan T071 hijau; `connect_timeout_ms` diterapkan ke socket LAN
 - [ ] T028 [US2] Pastikan kegagalan jalur tidak menghentikan kebijakan tersimpan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (FR-010), hingga T022 hijau
 
 ### FR-013: kunci Tailscale ditolak (kedaluwarsa atau dicabut)
 
-- [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-net/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih, alasan `key_rejected` (bukan `no_tailscale`) dicatat, dan `remote_host` serta `remote_authkey` tetap ada (FR-013, FR-012, E1)
+- [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-core/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih, alasan `key_rejected` (bukan `no_tailscale`) dicatat, dan `remote_host` serta `remote_authkey` tetap ada (FR-013, FR-012, E1)
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
 - [ ] T063 [US2] Refaktor tanpa perubahan perilaku: pindahkan pembentuk bagian status dari `code/desktop-dashboard/src/main.ts` ke `code/desktop-dashboard/src/status-parts.ts`. Uji status yang sudah ada tetap hijau. Konstitusi Prinsip VIII: refaktor dipisah dari perubahan perilaku.
 - [ ] T060 [US2] Laporkan penolakan kunci dari Android (`SyncClient.kt`, `strings.xml`) lewat `path_reason` (contracts bagian 6) dan tampilkan teks tetap bagian 5a sebagai baris peringatan di daftar status per perangkat yang sudah ada di `code/desktop-dashboard/src/main.ts`, hingga T059 dan T064 hijau (tanpa layar baru)
@@ -123,18 +123,19 @@
 
 ### Tes merah US3
 
-- [ ] T035 [US3] Tes merah `reselects_on_network_change_event` di `code/opg-net/src/path.rs` (FR-003)
-- [ ] T036 [US3] Tes merah `no_polling_timer_is_started` di `code/opg-net/src/path.rs` (FR-003, Assumptions)
-- [ ] T037 [US3] Tes merah `min_gap_defers_switch_within_10s` di `code/opg-net/src/path.rs` (klarifikasi 10 detik, `deferred_min_gap`)
+- [ ] T035 [US3] Tes merah `reselects_on_network_change_event` di `code/opg-core/src/path.rs` (FR-003)
+- [ ] T036 [US3] Tes merah `no_polling_timer_is_started` di `code/opg-core/src/path.rs` (FR-003, Assumptions)
+- [ ] T037 [US3] Tes merah `min_gap_defers_switch_within_10s` di `code/opg-core/src/path.rs` (klarifikasi 10 detik, `deferred_min_gap`)
 - [ ] T038 [P] [US3] Tes merah `mid_sync_network_change_fails_with_reason_then_retries` dan `one_log_line_per_switch` di `code/opg-net/tests/path_events.rs` (edge case FR-003; SC-003, tepat satu baris log per pergantian)
 
 ### Implementasi US3
 
-- [ ] T039 [US3] Implementasikan evaluasi ulang pada peristiwa di `code/opg-net/src/path.rs` hingga T035 hijau
-- [ ] T040 [US3] Implementasikan jarak minimum 10 detik di `code/opg-net/src/path.rs` hingga T037 hijau
+- [ ] T039 [US3] Implementasikan evaluasi ulang pada peristiwa di `code/opg-core/src/path.rs` hingga T035 hijau
+- [ ] T040 [US3] Implementasikan jarak minimum 10 detik di `code/opg-core/src/path.rs` hingga T037 hijau
 - [ ] T041 [US3] Tambahkan peristiwa perubahan jaringan dari Android (`onAvailable`, `onLost`, `onCapabilitiesChanged` bila transport berubah) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (hanya peristiwa; tes JVM T074)
-- [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (menunggu persetujuan, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 hijau
-- [ ] T043 [US3] Pastikan tidak ada timer di `code/opg-net/src/path.rs` hingga T036 hijau
+- [ ] T073 [US3] Tes merah `r8_interrupted_sync_counts_as_lan_failure` di `code/opg-core/src/path.rs`: bila `sync_interrupted` = true, `lan_reachable` diperlakukan false. R1 sampai R6 berlaku apa adanya dan tidak ada kode alasan baru (contracts bagian 3, R8). Urutan: dikerjakan sebelum T042.
+- [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (disetujui Rezza 2026-12-29 18:04 UTC, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 dan T073 hijau
+- [ ] T043 [US3] Pastikan tidak ada timer di `code/opg-core/src/path.rs` hingga T036 hijau
 
 ## Phase 7: FR-011 dan QR (P1, pelengkap pairing)
 
@@ -193,6 +194,6 @@
 ## Notes
 
 - Setiap tes ditulis dan dilihat gagal dulu sebelum implementasi.
-- Berkas `code/opg-net/src/path.rs` dipakai banyak tugas; kerjakan berurutan.
+- Berkas `code/opg-core/src/path.rs` dipakai banyak tugas; kerjakan berurutan.
 - Sasaran sinkron adalah `SyncClient.kt` (Android), bukan `sync.rs`. Ini koreksi dari H1.
 - Tidak ada tugas untuk layar baru. Tombol konfirmasi T069 adalah satu kontrol di dialog yang sudah ada. Referensi `000-peta-layar.md` belum ada di repo.
