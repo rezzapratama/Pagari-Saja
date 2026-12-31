@@ -2,7 +2,7 @@
 
 **Feature Branch**: `claude/spec-047-data-anak-model-c`
 **Created**: 2026-12-29
-**Status**: Draf. Clarify belum selesai (satu klarifikasi terbuka). Plan menunggu hasil prototipe dan pembahasan dengan Rezza.
+**Status**: Draf. Clarify belum selesai: dua pertanyaan menunggu keputusan Rezza (lihat Clarifications). Plan menunggu keputusan itu.
 **Nomor**: 046 sudah dicadangkan untuk spec kegagalan kamera, jadi spec ini memakai 047.
 **Input**: Keputusan Rezza (2026-12-29): model C. HP anak menyimpan data. Aplikasi orang tua menyimpan salinan data yang sudah diambil. Data tidak bisa dibuka di HP anak, hanya di perangkat orang tua. Fokus Android dulu. Desktop opsional untuk orang tua.
 
@@ -71,6 +71,10 @@ Aturan dan batas waktu (penegakan) terbaca di HP anak agar tetap berlaku saat of
 - **FR-010**: Desktop MUST opsional untuk orang tua. Tidak ada fitur yang hanya bisa dijalankan di desktop.
 - **FR-011**: Penyimpanan lama yang kuncinya diturunkan dari `pairing_secret` MUST dimigrasikan ke model kunci publik, atau dihapus dengan persetujuan orang tua. Migrasi tercatat di audit.
 - **FR-012**: Pergantian peran oleh anak MUST ditolak. Pergantian oleh orang tua MUST tercatat di audit.
+- **FR-013**: HP anak MUST masuk tailnet dengan kunci sekali pakai saat pairing. Pasang ulang memerlukan kunci baru. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC.)
+- **FR-014**: Kunci data MUST dicadangkan dengan kode pemulihan yang dicatat orang tua. Bila semua HP orang tua dan kode pemulihan hilang, data lama tidak bisa dibuka. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC.)
+- **FR-015**: Bila Tailscale menolak kunci sekali pakai dengan alasan `key_rejected`, dasbor MUST menampilkan pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang. (Keputusan Rezza, kartu 2026-12-31 03:15 UTC.)
+- **FR-016**: Jalur Tailscale MUST memakai layanan koordinasi Tailscale. Satu Wi-Fi tetap memakai LAN langsung. Catatan terenkripsi tidak dikirim ke layanan koordinasi. (Keputusan Rezza, kartu 2026-12-31 03:31 UTC.)
 
 ## Key Entities
 
@@ -100,6 +104,7 @@ Pembagian ini masih usulan untuk klarifikasi 1 dan perlu dikonfirmasi Rezza.
 
 - Enkripsi memakai pustaka yang sudah ada di `opg-core` (`x25519-dalek`, `chacha20poly1305`, `hkdf`). Tidak ada pustaka kripto baru.
 - Desain penyimpanan sekarang tidak memenuhi FR-002 dan FR-003. Ini temuan dari `opg-core/src/storage/crypto.rs`, bukan keputusan.
+- Uji Tailscale tiruan (prototipe, folder terpisah): kunci sekali pakai valid menghasilkan Running, dan kunci salah ditolak. Uji hanya memakai kontrol dan DERP lokal. Belum ada bukti untuk jaringan nyata atau HP.
 - Tailscale di aplikasi memakai pola tsnet (`.agents/skills/tailscale/references/tsnet.md`). Library tsnet hanya untuk Go. Android sudah memakai shim Go lewat `RemoteNode.kt`.
 - Repo `tailscale/tailscale-android` (commit `a160125`) dijadikan acuan, tidak di-fork. Kode yang disalin wajib menyertakan lisensi BSD-3-Clause dan asal-usulnya.
 - Pengujian di emulator belum membuktikan perilaku di vivo.
@@ -110,4 +115,20 @@ Pembagian ini masih usulan untuk klarifikasi 1 dan perlu dikonfirmasi Rezza.
 
 - Q: Data penegakan harus berfungsi di HP anak, tetapi FR-002 melarang HP anak membuka data. Bagaimana? → A: Pisahkan data. Aturan dan batas waktu boleh dibaca anak untuk penegakan. Riwayat tetap terenkripsi ke kunci orang tua. (Usulan koordinator, disetujui Rezza pada model C.)
 - Q: Bila HP anak tidak terjangkau, perintah disimpan di mana? → A: Antre di HP orang tua sampai tersambung. Perilaku usang dan berlawanan ada di User Story 4. (Usulan koordinator, disetujui Rezza pada model C.)
-- Q: Bagaimana HP anak mendapat identitas tailnet dari dalam aplikasi? → A: [NEEDS CLARIFICATION: perbandingan auth key per perangkat dengan OAuth client bertag, ditambah siapa yang membuat kunci tanpa server, masa berlaku auth key, dan apa yang terjadi bila kunci diambil dari HP anak. Ini menyangkut akun Tailscale Rezza, dibahas bersama hasil prototipe.]
+- Q: Bagaimana HP anak mendapat identitas tailnet dari dalam aplikasi? → A: Kunci sekali pakai saat pairing, satu per perangkat anak (FR-013). Keputusan ini sudah disetujui Rezza pada kartu 2026-12-31 03:15 UTC. Pertanyaan lanjutan di bawah belum diputuskan.
+- Q: Pembatalan pairing dan dasbor: apakah jawaban gagal dari dasbor memakai versi protokol baru? → A: Tidak di spec 047. Keputusan "tambah versi protokol" (kartu 2026-12-31 03:32 UTC) berlaku untuk spec 045 dan tidak dimasukkan ke spec ini.
+- Q: Pemulihan kunci data bila HP orang tua hilang? → A: Kode pemulihan dicatat orang tua (FR-014). Keputusan Rezza, kartu 2026-12-31 03:15 UTC.
+- Q: Peringatan kunci ditolak Tailscale? → A: Dasbor menampilkan pesan tetap dan meminta kunci baru (FR-015). Keputusan Rezza, kartu 2026-12-31 03:15 UTC.
+- Q: Layanan koordinasi Tailscale? → A: Pakai layanan Tailscale (FR-016). Keputusan Rezza, kartu 2026-12-31 03:31 UTC.
+
+#### Keputusan Rezza yang masih dibutuhkan (belum dijawab)
+
+Dua hal ini menyangkut akun Tailscale dan kredensial, jadi tidak saya putuskan sendiri:
+
+1. **Siapa yang membuat kunci sekali pakai, tanpa server developer?**
+   - A. Dasbor orang tua menyimpan OAuth client Tailscale bertag dan membuat kunci sendiri. Kelebihan: otomatis. Kekurangan: kredensial OAuth tersimpan di HP orang tua.
+   - B. Orang tua membuat kunci di konsol Tailscale lalu menempelkannya ke dasbor. Kelebihan: tidak ada kredensial tersimpan di aplikasi. Kekurangan: manual dan rawan salah tempel.
+   - C. Orang tua membuat kunci di konsol Tailscale untuk setiap pairing lewat tautan singkat. Kelebihan: kunci sekali pakai dan tidak tersimpan. Kekurangan: lebih banyak langkah.
+   - **Rekomendasi: B.** Kredensial tidak tersimpan di aplikasi, dan jalurnya paling sederhana untuk tahap prototipe. Ini mengubah cara kerja dan butuh persetujuan.
+2. **Masa berlaku kunci sekali pakai?** Pilihannya: 1 jam, 24 jam, atau sampai dipakai. Rekomendasi: sampai dipakai, dengan batas 1 jam bila tidak dipakai. Ini menentukan kapan pairing harus selesai.
+
