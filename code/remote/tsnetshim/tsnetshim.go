@@ -50,6 +50,13 @@ func SetNetworkUp(up bool) {
 	os.Setenv(assumeNetworkUpEnv, value)
 }
 
+// disableClientLogUpload turns off tailscale's client log upload to
+// log.tailscale.com. It must run before the server starts: logpolicy reads
+// the switch when it builds the upload transport.
+func disableClientLogUpload() error {
+	return os.Setenv("TS_NO_LOGS_NO_SUPPORT", "true")
+}
+
 // Start brings a node up and returns its handle. dir holds the node state;
 // authKey is consumed by tsnet and never logged. controlURL may be empty for
 // the Tailscale default or set to a Headscale server.
@@ -74,6 +81,9 @@ func Start(dir, authKey, hostname, controlURL string) (int64, error) {
 		if err := os.Setenv(assumeNetworkUpEnv, "1"); err != nil {
 			return 0, fmt.Errorf("network env: %w", err)
 		}
+	}
+	if err := disableClientLogUpload(); err != nil {
+		return 0, fmt.Errorf("log upload env: %w", err)
 	}
 	srv := &tsnetpatch.Server{
 		Dir:        dir,
