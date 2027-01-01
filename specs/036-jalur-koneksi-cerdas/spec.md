@@ -158,6 +158,13 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **SC-004**: Pairing ulang tanpa konfigurasi jalur jarak jauh tidak menghapus konfigurasi lama dalam 100% percobaan uji.
 - **SC-005**: Pairing Wi-Fi ke perangkat Android fisik berhasil dan tercatat, dengan 10 dari 10 percobaan pemindaian berhasil.
 
+### Rujukan persetujuan untuk jawaban di atas
+
+- **Rust memutuskan jalur:** disetujui Rezza, "Ya setuju" pada 2026-12-29 18:04 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKEYV9TQbCoKkeCGWh7EV3YS), dan kartu cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M nomor 4 (2027-01-01 07.28 UTC).
+- **Jalur Tailscale nonaktif secara bawaan, dan pengecualian Prinsip II dan IV:** disetujui Rezza lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6pqbMojWvSPZvv4fcUh1Ce, ditambah kartu cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M nomor 4. "Mati secara bawaan" tertulis di Prinsip II konstitusi 2.1.0.
+- **Orang tua mengonfirmasi penghapusan jalur remote di dasbor:** keputusan koordinator, bukan persetujuan Rezza. Anak tidak boleh menjadi pihak yang mengonfirmasi.
+- Jawaban teknis lain di sesi ini (batas waktu, jeda, jarak minimum, alasan `no_tailscale` dan `key_rejected`, socket LAN, Correlation ID sementara) adalah keputusan koordinator atau agen, bukan persetujuan Rezza.
+
 ## Assumptions
 
 - Kode alasan jalur dan teks tetapnya didefinisikan di `contracts/path-events.md` bagian 5 dan 5a. Keadaan `tailnet_state` ada di bagian 1.

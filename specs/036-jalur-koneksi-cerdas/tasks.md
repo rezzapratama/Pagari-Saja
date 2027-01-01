@@ -10,7 +10,7 @@
 
 **Dependensi eksternal**:
 - Spec 045 (helper Correlation ID). T006 tidak menunggu helper: tes daftar putih memakai pembangkit sementara di `path.rs` (T067). Helper 045 hanya dipakai di T007.
-- Diagnosis TCP antar-perangkat vivo. Phase 10 (SC-005) menunggu hasilnya.
+- Diagnosis TCP antar-perangkat di perangkat Android fisik. Phase 10 (SC-005) menunggu hasilnya.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -117,6 +117,44 @@
 - [ ] T062 [US4] Pastikan penulisan `remote.json` memakai `write_atomic` di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T061 hijau
 - [ ] T069 [US4] Tambahkan parameter `confirm_remote_removal` di `handle_pair` (`code/desktop-dashboard/src-tauri/src/pairing.rs`) dan satu tombol "Hapus jalur jarak jauh lama" di dialog pairing ulang yang sudah ada di `code/desktop-dashboard/src/main.ts` (tanpa layar baru) hingga T068 hijau
 
+## Phase 7: FR-011 dan QR (P1, pelengkap pairing)
+
+**Goal**: IP dalam QR bukan satu-satunya tujuan. QR memuat ID dasbor dan sidik, lalu perangkat mencari dasbor lewat penemuan bila IP berubah.
+
+### Tes merah FR-011
+
+- [ ] T044 [P] [US4] Tes merah `qr_ip_is_not_sole_target` di `code/opg-core/src/pairing_qr.rs` (FR-011)
+
+### Implementasi FR-011
+
+- [ ] T045 [US4] Tambahkan `dashboard_id` dan sidik ke isi QR di `code/opg-core/src/pairing_qr.rs` hingga T044 hijau
+- [ ] T086 [P] [FR-011] Tes merah `lan_ip_without_default_route_shows_clear_error` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: tanpa rute keluar, QR tidak memuat `127.0.0.1`; dasbor menampilkan pesan jelas bahwa jaringan tidak ada
+- [ ] T087 [P] [FR-011] Tes merah `lan_ip_ignores_vpn_and_tailscale_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: antarmuka VPN dan Tailscale (alamat 100.x) tidak dipilih sebagai alamat LAN
+- [ ] T088 [P] [FR-011] Tes merah `lan_ip_picks_active_lan_with_multiple_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: dengan lebih dari satu antarmuka, dipilih antarmuka LAN yang aktif, bukan yang mati
+- [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:42` dan `lib.rs:151`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
+
+## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P1)
+
+**Goal**: Dasbor dikenali dari ID dan sidik, bukan IP.
+
+**Independent Test**: ubah IP dasbor; perangkat anak menemukannya lagi.
+
+### Tes merah US5
+
+- [ ] T046 [P] [US5] Tes merah `identity_uses_id_and_cert_fingerprint_not_ip` di `code/opg-net/src/mdns.rs` (FR-004; sidik sertifikat, bukan PIN pairing)
+- [ ] T047 [P] [US5] Tes merah `rediscovers_dashboard_after_ip_change` di `code/opg-net/src/mdns.rs` (FR-005)
+- [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_id` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
+- [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-net/src/mdns.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2). Diimplementasikan lewat T024 (E2)
+
+### Implementasi US5
+
+- [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
+- [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
+- [ ] T082 [P] [US5] Tes merah `android_rejects_fake_dashboard_with_wrong_fingerprint` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (dasbor palsu: sidik tidak cocok, host tersimpan tidak berubah; FR-004, FR-005)
+- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_verified_dashboard` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (IP berubah; host tersimpan diperbarui hanya setelah ID dan sidik dasbor asli terverifikasi; hasil mDNS saja tidak dipercaya)
+- [ ] T084 [US5] Browse mDNS di Android (izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
+- [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah Rust memverifikasi ID dan sidik, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T083 hijau
+
 ## Phase 6: User Story 3 - Memilih ulang saat jaringan berganti (P2)
 
 **Goal**: Evaluasi ulang pada peristiwa jaringan dan sinkron berikutnya, tanpa timer polling. Jarak minimum 10 detik antar pemilihan.
@@ -145,40 +183,6 @@
 - [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (disetujui Rezza 2026-12-29 18:04 UTC, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 dan T075 hijau
 - [ ] T043 [US3] Pastikan tidak ada timer di `code/opg-core/src/path.rs` hingga T036 hijau
 
-## Phase 7: FR-011 dan QR (P1, pelengkap pairing)
-
-**Goal**: IP dalam QR bukan satu-satunya tujuan. QR memuat ID dasbor dan sidik, lalu perangkat mencari dasbor lewat penemuan bila IP berubah.
-
-### Tes merah FR-011
-
-- [ ] T044 [P] [US4] Tes merah `qr_ip_is_not_sole_target` di `code/opg-core/src/pairing_qr.rs` (FR-011)
-
-### Implementasi FR-011
-
-- [ ] T045 [US4] Tambahkan `dashboard_id` dan sidik ke isi QR di `code/opg-core/src/pairing_qr.rs` hingga T044 hijau
-
-## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P1)
-
-**Goal**: Dasbor dikenali dari ID dan sidik, bukan IP.
-
-**Independent Test**: ubah IP dasbor; perangkat anak menemukannya lagi.
-
-### Tes merah US5
-
-- [ ] T046 [P] [US5] Tes merah `identity_uses_id_and_cert_fingerprint_not_ip` di `code/opg-net/src/mdns.rs` (FR-004; sidik sertifikat, bukan PIN pairing)
-- [ ] T047 [P] [US5] Tes merah `rediscovers_dashboard_after_ip_change` di `code/opg-net/src/mdns.rs` (FR-005)
-- [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_id` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
-- [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-net/src/mdns.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2). Diimplementasikan lewat T024 (E2)
-
-### Implementasi US5
-
-- [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
-- [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
-- [ ] T082 [P] [US5] Tes merah `android_rejects_fake_dashboard_with_wrong_fingerprint` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (dasbor palsu: sidik tidak cocok, host tersimpan tidak berubah; FR-004, FR-005)
-- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_verified_dashboard` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (IP berubah; host tersimpan diperbarui hanya setelah ID dan sidik dasbor asli terverifikasi; hasil mDNS saja tidak dipercaya)
-- [ ] T084 [US5] Browse mDNS di Android (izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
-- [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah Rust memverifikasi ID dan sidik, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T083 hijau
-
 ## Phase 9: Polish & verifikasi
 
 - [ ] T051 [P] Jalankan `cargo clippy --all-targets -- -D warnings` untuk `code/opg-core`, `code/opg-net`, dan `code/desktop-dashboard/src-tauri` (konstitusi: gerbang Rust dan gerbang dashboard)
@@ -187,13 +191,13 @@
 - [ ] T054 Jalankan `./gradlew testDebugUnitTest` dan `./gradlew assembleDebug` di `code/android-agent` (konstitusi: gerbang Android)
 - [ ] T055 Perbarui `specs/036-jalur-koneksi-cerdas/checklists/requirements.md` sesuai hasil akhir
 
-## Phase 10: Uji fisik vivo (SC-002 dan SC-005, terpisah, tidak bisa diganti loopback)
+## Phase 10: Uji fisik perangkat Android fisik (SC-002 dan SC-005, terpisah, tidak bisa diganti loopback)
 
 **Catatan**: tugas ini hanya bisa dijalankan setelah diagnosis TCP antar-perangkat selesai dan Rezza mengizinkan pengujian fisik. Diagnosis itu memblokir SC-005.
 
-- [ ] T056 Pasangkan vivo lewat Wi-Fi ke dasbor; ulangi sepuluh kali; catat `cid` tiap percobaan di `local/research` (SC-005)
-- [ ] T057 Uji pindah jaringan di vivo sungguhan dan pulihkan lewat Tailscale; izin Rezza wajib sebelum aplikasi dibuka dan ditutup berulang (SC-002, US3)
-- [ ] T073 Diagnosis TCP antar-perangkat di jaringan vivo. Pemilik: Rezza. Hasil dicatat di `local/research` sebelum T056 dimulai (SC-005)
+- [ ] T056 Pasangkan perangkat Android fisik lewat Wi-Fi ke dasbor; ulangi sepuluh kali; catat `cid` tiap percobaan di `local/research` (SC-005)
+- [ ] T057 Uji pindah jaringan di perangkat Android fisik dan pulihkan lewat Tailscale; izin Rezza wajib sebelum aplikasi dibuka dan ditutup berulang (SC-002, US3)
+- [ ] T073 Diagnosis TCP antar-perangkat di jaringan perangkat Android fisik. Pemilik: Rezza. Hasil dicatat di `local/research` sebelum T056 dimulai (SC-005)
 
 ## Urutan per potongan (Core dulu, lalu Android dan dashboard orang tua paralel, sejak 2026-12-31 09:08 UTC)
 
@@ -205,8 +209,8 @@ Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-ne
 4. **Potongan 4, Uji fisik**: T056, T057, T073. Ini tidak bisa dibalik; lihat catatan di bawah.
 
 **Tugas yang tidak bisa dibalik atau butuh izin**
-- T057 (uji pindah jaringan di vivo dan pulih lewat Tailscale): butuh izin Rezza. Mengubah tailnet tidak bisa dibatalkan dari repo.
-- T073 (diagnosis TCP di jaringan vivo): pemilik Rezza. Tidak ada perubahan kode.
+- T057 (uji pindah jaringan di perangkat Android fisik dan pulih lewat Tailscale): butuh izin Rezza. Mengubah tailnet tidak bisa dibatalkan dari repo.
+- T073 (diagnosis TCP di jaringan perangkat Android fisik): pemilik Rezza. Tidak ada perubahan kode.
 - T015 (hapus logika `RemoteSupervisor`): bisa dibalik dengan revert, tetapi hanya setelah T076 merah dan T014 hijau. Tanpa itu, paritas tidak bisa dibuktikan.
 - T061 dan T062 (tulis `remote.json`): mengubah berkas di dasbor. Tes atomik sudah ada sebelum implementasi.
 
@@ -222,5 +226,5 @@ Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-ne
 - Setiap tes ditulis dan dilihat gagal dulu sebelum implementasi.
 - Berkas `code/opg-core/src/path.rs` dipakai banyak tugas; kerjakan berurutan.
 - Sasaran sinkron adalah `SyncClient.kt` (Android), bukan `sync.rs`. Ini koreksi dari H1.
-- Dependensi eksternal: T073 (diagnosis vivo, pemilik Rezza) dan PR 162 (spec 045). Kondisi selesai: hasil T073 tercatat di `local/research`, dan PR 162 sudah masuk main.
+- Dependensi eksternal: T073 (diagnosis perangkat Android fisik, pemilik Rezza) dan PR 162 (spec 045). Kondisi selesai: hasil T073 tercatat di `local/research`, dan PR 162 sudah masuk main.
 - Tidak ada tugas untuk layar baru. Tombol konfirmasi T069 adalah satu kontrol di dialog yang sudah ada. Referensi `000-peta-layar.md` belum ada di repo.
