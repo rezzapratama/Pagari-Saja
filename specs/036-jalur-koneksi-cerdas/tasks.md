@@ -157,7 +157,7 @@
 
 - [ ] T045 [US4] Tambahkan `dashboard_id` dan sidik ke isi QR di `code/opg-core/src/pairing_qr.rs` hingga T044 hijau
 
-## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P2)
+## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P1)
 
 **Goal**: Dasbor dikenali dari ID dan sidik, bukan IP.
 
@@ -174,6 +174,10 @@
 
 - [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
 - [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
+- [ ] T082 [P] [US5] Tes merah `android_rejects_fake_dashboard_with_wrong_fingerprint` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (dasbor palsu: sidik tidak cocok, host tersimpan tidak berubah; FR-004, FR-005)
+- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_verified_dashboard` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (IP berubah; host tersimpan diperbarui hanya setelah ID dan sidik dasbor asli terverifikasi; hasil mDNS saja tidak dipercaya)
+- [ ] T084 [US5] Browse mDNS di Android (izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
+- [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah Rust memverifikasi ID dan sidik, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T083 hijau
 
 ## Phase 9: Polish & verifikasi
 

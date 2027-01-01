@@ -97,7 +97,7 @@ Orang tua memasangkan ulang perangkat. Bila pairing ulang tidak membawa konfigur
 
 ---
 
-### User Story 5 - Penemuan dasbor tanpa mengetik alamat (Priority: P2)
+### User Story 5 - Penemuan dasbor tanpa mengetik alamat (Priority: P1)
 
 Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yang berubah tidak memutus identitas.
 
