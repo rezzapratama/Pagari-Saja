@@ -189,3 +189,4 @@ Tidak semua perangkat anak dan dashboard orang tua diperbarui bersamaan. Perangk
 - Kode respons berbahasa Inggris diterima sebagai pengenal API. Pesan untuk orang tua tetap Indonesia.
 - Lockout berlaku untuk permintaan pembatalan dengan penghitung terpisah dari permintaan pairing (A-4, D-7 opsi a, keputusan koordinator 2026-12-31; saran koordinator).
 - Teks galat izin orang tua memakai kalimat di tugas terkait (tasks.md) (keputusan koordinator 2026-12-31).
+- Di luar cakupan 045 (keputusan koordinator 2027-01-01): host LAN yang tidak diperbarui saat IP berubah, dan cara pengambilan alamat QR. Keduanya masuk spec 036, bukan 045.
