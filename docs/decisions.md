@@ -15,7 +15,7 @@ something that looks wrong — it may be intentional.**
 
 **WHY:** Folder `.archify/` menyimpan hasil generate berulang (21 file, 3,7 MB). Repositori hanya perlu gambar dan diagram interaktif terbaru untuk tautan README; Prinsip XIII menuntut berkas kerja tidak masuk repo.
 
-**Impact:** `.archify/` masuk `.gitignore`. Hanya `.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.png` dan `.html` yang dilacak lewat `git add -f`. Tautan README tidak berubah. Berkas usang dan folder `architecture-yfKlze/` tetap di disk lokal tanpa dilacak. Refresh diagram berikutnya wajib memperbarui path README dan menjalankan `git add -f` untuk dua berkas baru. Riwayat git lama tidak ditulis ulang.
+**Impact:** `.archify/` masuk `.gitignore`. Hanya `.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.png` dan `.html` yang dilacak lewat `git add -f`. Tautan README tidak berubah. Berkas usang dan folder `architecture-yfKlze/` tetap di disk lokal tanpa dilacak. Refresh diagram berikutnya wajib memperbarui path README dan menjalankan `git add -f` untuk dua berkas baru. Riwayat git lama tidak ditulis ulang. Diperbarui 2027-01-01: pasangan yang dilacak sekarang ada di `.archify/architecture-pagari-runtime-20270101-080223/`.
 
 **Status:** active
 

@@ -1,12 +1,13 @@
 # android-agent
 
 Kotlin Android app that runs on the child's device, syncs rules with the
-parent dashboard, and enforces them — over the local network (MVP: LAN only).
+parent dashboard, and enforces them — over the local network, with an optional Tailscale path when the LAN is away.
 
 ## Status: functional MVP
 
 What's here:
-- `MainActivity` — manual LAN pairing screen (dashboard IP, port, 6-digit code);
+- `MainActivity` — pairing screen: scan the dashboard QR, or type its address,
+  port and 6-digit code;
   while the phone is paired it pairs again only with the same dashboard.
 - `pairing/PairingClient` — pairs with the dashboard, stores the issued token.
 - `sync/SyncClient` — polls the dashboard every 30s: pushes this device's
