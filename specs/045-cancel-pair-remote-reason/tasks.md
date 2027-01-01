@@ -79,7 +79,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T025 [US1] [FR-005] Tes merah `dialog_allows_cancel_only_for_negative_button` di `code/opg-core/src/pairing.rs` (`mod tests`) untuk fungsi murni `dialog_allows_cancel(choice: DialogChoice) -> bool`: `true` hanya bila `choice` adalah `NegativeButton` (K1, koordinator 2027-01-01). Merah karena fungsi belum ada (kompilasi)
 - [ ] T025b [US1] [FR-005] Tes merah `dialog_choice_dismissed_never_cancels` di `code/opg-core/src/pairing.rs` (`mod tests`): `DialogChoice::Dismissed` (dialog ditutup paksa) memberi `false`; `NegativeButton` memberi `true`. Merah karena fungsi belum ada (H-03, H-04; C2 koordinator 2027-01-01).
 - [ ] T025c [US1] [FR-005] Tes merah `cancel_failure_shows_indonesian_not_done_message` di `CancelPairingTest.kt`: saat `doCancel` mengembalikan `false`, teks yang tampil adalah pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dilepas lewat aplikasi orang tua yang memegangnya. Teks "Pairing dibatalkan" tidak tampil. Tampilan Android tetap, hanya teks yang berubah
-- [ ] T026 [US1] [FR-005] Implementasi `dialog_allows_cancel` dan `DialogChoice` di `code/opg-core/src/pairing.rs` (`pub`, diekspor lewat UniFFI; bindings Kotlin dibangkitkan ulang). Lalu T025 dan T025b hijau. Di `PairingClient.kt`, tambahkan pemetaan tombol ke `DialogChoice` dan panggil `cancel` hanya bila `dialog_allows_cancel(...)` bernilai true. Panggilan dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Sambungan dites lewat T026c (A1, K1 2027-01-01).
+- [ ] T026 [US1] [FR-005] Implementasi `dialog_allows_cancel` dan `DialogChoice` di `code/opg-core/src/pairing.rs` (`pub`, diekspor lewat UniFFI; bindings Kotlin dibangkitkan ulang). Lalu T025 dan T025b hijau. Di `PairingClient.kt`, tambahkan pemetaan tombol ke `DialogChoice` dan panggil `cancel` hanya bila `dialog_allows_cancel(...)` dari inti bernilai true. Kotlin tidak menilai sendiri. Panggilan dari `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` saat BATAL. Sambungan dites lewat T026c (A1, K1 2027-01-01).
 
 ### Perangkat anak saat `/status` gagal (FR-006)
 
@@ -102,7 +102,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 ## Final Phase: Polish & Verifikasi
 
 - [ ] T029 [SC-001] [SC-002] Uji pembatalan di emulator Android: adb, tes instrumentasi `./gradlew connectedDebugAndroidTest`, dan tangkapan layar, sesuai quickstart bagian 3. Wajib sebelum merge. Hasilnya bukti manual, bukan gate CI, dicatat: ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git). Perangkat vivo sudah tidak ada; hasil uji lama di vivo tetap apa adanya (koordinator 2026-12-31).
-- [ ] T029b [SC-001] [SC-002] Uji di perangkat Android fisik, hanya untuk perilaku yang tidak bisa dibuktikan emulator (penutupan paksa oleh sistem merek tertentu, Wi-Fi nyata antar perangkat). Status: MENUNGGU PERANGKAT FISIK. Tidak dinyatakan lulus dari emulator. T029b tidak menahan merge spec 045, tetapi spec 045 belum dinyatakan selesai untuk rilis sebelum T029b lulus di HP Android fisik (koordinator 2026-12-31).
+- [ ] T029b [SC-001] [SC-002] Uji di perangkat Android fisik, hanya untuk perilaku yang tidak bisa dibuktikan emulator (penutupan paksa oleh sistem pabrikan tertentu, Wi-Fi nyata antar perangkat). Status: MENUNGGU PERANGKAT FISIK. Tidak dinyatakan lulus dari emulator. T029b tidak menahan merge spec 045, tetapi spec 045 belum dinyatakan selesai untuk rilis sebelum T029b lulus di HP Android fisik (koordinator 2026-12-31).
 - [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, serta `cargo test`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/opg-core/`, dan `npm test` di `code/desktop-dashboard/`. Bandingkan dengan baseline T001 Ulangi T028b dan T043 (regresi jawaban `/pair`, M-9).
 - [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
@@ -113,7 +113,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T036b [FR-012] PR-2. Tes merah `cancel_targets_only_the_new_entry` di `pairing.rs` (dashboard, mod tests): pembatalan entri baru tidak mengubah entri lama.
 - [ ] T037 [FR-005] Tes merah `consent_token_saved_only_after_positive_choice` di `CancelPairingTest.kt`: token baru disimpan ke preferensi hanya setelah dialog disetujui, sehingga pembatalan pairing pertama tidak pernah membawa token yang belum tersimpan (blok konsen di `MainActivity.kt`; fungsi sinkron di `SyncClient.kt`).
 
-- [ ] T038 [US1] [FR-005] [FR-013] Tes merah `first_pairing_flow_end_to_end` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/PairingClientE2ETest.kt`: pasangkan, setujui dialog, lalu status terkirim, dengan MockWebServer yang sudah ada di dependensi tes. Alur pairing pertama lama tetap berurutan (G2, koordinator 2026-12-31). PR-1b.
+- [ ] T038 [US1] [FR-005] [FR-013] Tes merah `first_pairing_flow_end_to_end` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/PairingClientE2ETest.kt`: pasangkan, setujui dialog, lalu status terkirim, dengan MockWebServer yang sudah ada di dependensi tes. Alur pairing pertama lama tetap berurutan (G2, koordinator 2026-12-31). PR-2 (H3: butuh T037 dari PR-2).
 - [ ] T039 [US1] [FR-010] Tes merah `a_successful_cancel_writes_exactly_one_log_line` di `pairing.rs` (desktop): jalur sukses menghasilkan tepat satu baris log (G1, koordinator 2026-12-31). PR-2.
 - [ ] T040 [US1] [FR-007] Verifikasi rollback (PR-1: rollback perubahan 500; H1, 2027-01-01; rollback 045 penuh di T040b): ekspor kode basis 6ddc0fe lewat `git archive` ke folder scratchpad (bukan worktree), lalu `cargo test` di `code/desktop-dashboard/src-tauri` hijau pada kode lama, dan berkas hasil T005 bagian (c) dibuka tanpa galat. Hasilnya dicatat: ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git) (G3, koordinator 2026-12-31; H1, 2027-01-01). PR-1.
 - [ ] T040b [US1] [FR-007] PR-2. Verifikasi rollback seluruh 045: ekspor kode basis 6ddc0fe lewat `git archive` ke folder scratchpad, lalu `cargo test` di `code/desktop-dashboard/src-tauri` hijau pada kode lama, dan berkas hasil T005 bagian (c) dibuka tanpa galat. Hasilnya dicatat di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal). Dijalankan setelah T043 dan T028a.
@@ -139,7 +139,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a ada di PR-2 dan dijalankan setelah T017 (butuh rute 409 `too_old`), bukan sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
-- T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026 dan T026c sebelum T026a, dan T026a sebelum T026b (M-03, K2).
+- T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026 dan T026c sebelum T026a (M-03, K2). T026b hanya bergantung pada T025c.
 - T009a deterministik: thread status menahan kunci sync sampai thread batal mencoba masuk, dengan `Barrier`.
 - Final Phase setelah semua.
 
@@ -149,20 +149,20 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 |-------|-------|
 | FR-001 | T014, T016a, T017, T044 |
 | FR-002 | T009, T010, T011, T012, T013h, T013j, T015, T028, T034, T046 |
-| FR-003 | T006, T007, T008, T009a, T016b, T028a, T045 |
+| FR-003 | T006, T007, T008, T009a, T016b, T028a, T045, T045b |
 | FR-004 | T013, T013b, T042a, T013c, T013d, T013e, T013f, T013k, T013l, T013a, T016, T042, T043 |
-| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T033, T037, T038 |
+| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T026d, T033, T037, T038 |
 | FR-006 | T027, T028a, T027b, T035 |
-| FR-007 | T005, T005a, T008, T028c, T028d, T040 |
+| FR-007 | T005, T005a, T008, T028c, T028d, T040, T040b |
 | FR-008 | T018, T020 |
 | FR-009 | T023, T024, T043a |
 | FR-010 | T012a, T012b, T013i, T019, T020, T039 |
 | FR-011 | T043 |
 | FR-012 | T036, T036b |
-| FR-013 | T038 |
+| FR-013 | T037, T038 |
 | SC-001 | T017, T029, T029b (manual) |
 | SC-002 | T009, T010, T011, T015, T029 |
-| SC-003 | T004, T028b |
+| SC-003 | T004, T023, T028b |
 | SC-004 | T017, T018, T019, T039 |
 | SC-005 | T007, T008 |
 
@@ -220,7 +220,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T028b | PR-1b | T001 | dash/pairing.rs |
 | T043 | PR-1b | T001 | dash/pairing.rs |
 | T043a | PR-1b | T043 | dash/pairing.rs, test/pairing/PairingClientE2ETest.kt |
-| T038 | PR-1b | T002 | test/pairing/PairingClientE2ETest.kt |
+| T038 | PR-2 | T037 | test/pairing/PairingClientE2ETest.kt |
 | T016a | PR-2 | T001 | core/pairing.rs |
 | T009 | PR-2 | T016a | core/pairing.rs |
 | T009a | PR-2 | T016a, T008 | dash/pairing.rs, dash/sync.rs |

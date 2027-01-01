@@ -49,7 +49,7 @@ Simpan tangkapan layar setiap langkah: ringkasan hasil tanpa data pribadi di `sp
 
 ## 3b. Menunggu perangkat Android fisik (tidak lulus dari emulator)
 
-- Perilaku yang hanya bisa dibuktikan di HP: penutupan paksa aplikasi oleh sistem merek tertentu, dan Wi-Fi nyata antar perangkat.
+- Perilaku yang hanya bisa dibuktikan di HP: penutupan paksa aplikasi oleh sistem pabrikan tertentu, dan Wi-Fi nyata antar perangkat.
 - Langkah fisik ini adalah T029b di tasks.md (status menunggu perangkat fisik). Spec 045 belum dinyatakan selesai untuk rilis sebelum T029b lulus di HP Android fisik.
 
 Alasan kegagalan sesi kamera tidak diuji di spec ini. Itu ada di spec 046.
