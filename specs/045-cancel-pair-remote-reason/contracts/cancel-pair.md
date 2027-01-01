@@ -33,9 +33,9 @@ Di luar kontrak ini: GET, body terlalu besar (413), dan panjang tidak diketahui 
 
 ## Respons
 
-Body galat `/cancel-pair` berbentuk JSON `{"code": <kode mesin>, "message": <teks Indonesia>}` untuk semua jawaban galat di tabel. `/status` dan `/pair` tetap body teks polos (kode saja), seperti sebelumnya (keputusan agen 2027-01-01, H-1). Kode mesin tetap sebagai pengenal API. Pesan hanya untuk ditampilkan dan tidak pernah dibaca sebagai kode (C4, koordinator 2026-12-31). Jawaban `locked_try_later` memakai HTTP 429 dengan body ini (U1, koordinator 2026-12-31). HP menganggap 429 sebagai gagal (T046).
+Body galat `/cancel-pair` berbentuk JSON `{"code": <kode mesin>, "message": <teks Indonesia>}` untuk semua jawaban galat di tabel. `/status` 500 `status_not_saved` (baru, 045) memakai JSON dengan pesan Indonesia (D2, 2027-01-01). Jawaban `/status` lain dan `/pair` tetap body teks polos (kode saja), seperti sebelumnya (keputusan agen 2027-01-01, H-1; utang, lihat plan). Kode mesin tetap sebagai pengenal API. Pesan hanya untuk ditampilkan dan tidak pernah dibaca sebagai kode (C4, koordinator 2026-12-31). Jawaban `locked_try_later` memakai HTTP 429 dengan body ini (U1, koordinator 2026-12-31). HP menganggap 429 sebagai gagal (T046).
 
-Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indonesia dan sama dengan teks yang ditampilkan dashboard orang tua untuk kode itu (teks di spec.md, Edge Cases).
+Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indonesia. Kontrak ini satu-satunya sumber teks untuk body galat. Perangkat anak memakai teks tampilan dari berkas string (T026b) per kode (D6, 2027-01-01).
 
 | Status | Body | Arti |
 |--------|------|------|
@@ -51,7 +51,7 @@ Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indone
 | Status | Body | Arti |
 |--------|------|------|
 | 200 | sama seperti sebelumnya, ditambah field `"status_protocol": 2` | status diterima dan penanda tersimpan |
-| 500 | `status_not_saved` | penanda tidak tersimpan. Memori tidak berubah. Perangkat anak mencoba lagi pada tick berikutnya (`pushStatus`) |
+| 500 | `{"code": "status_not_saved", "message": "Status belum tersimpan. Coba lagi pada sinkronisasi berikutnya."}` | penanda tidak tersimpan. Memori tidak berubah. Perangkat anak mencoba lagi pada tick berikutnya (`pushStatus`) |
 
 ## Kontrak galat seragam
 
@@ -102,4 +102,4 @@ Setiap hasil yang terlihat pengguna di spec punya tepat satu pasangan di sini. T
 
 ## Kompatibilitas
 
-Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini (versi 1). Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal, sesuai keputusan status 500. Rollback: satu jalur, lihat plan (Rencana rollback). Jawaban `/status` kembali seperti semula.
+Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini (versi 1). Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal, sesuai keputusan status 500. Rollback: satu jalur, lihat plan (Rencana rollback). Jawaban `/status` kembali seperti semula. Perangkat anak lama membaca 500 sebagai gagal tanpa membaca body (`pushStatus`), sehingga body JSON baru aman (D2; tes T008a).

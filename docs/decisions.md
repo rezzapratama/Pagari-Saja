@@ -3,6 +3,16 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2027-01-01 — Pengecualian Prinsip IV di spec 045 ditindaklanjuti oleh spec 047
+**Why:** token dan kode dikirim di alamat `/rules` dan `/release` untuk HP lama. Spec 045 tidak mengubah dua endpoint itu, karena mengubahnya memperluas kontrak yang dipakai perangkat lama.
+**Impact:** pengecualian hanya berlaku untuk spec 045. Spec 047 tidak boleh selesai sebelum token dan kode dipindah dari alamat, termasuk untuk HP lama. Tenggat ditetapkan maintainer saat spec 047 dibuka (belum ada tanggal).
+**Status:** active
+
+## 2027-01-01 — Wewenang keputusan perilaku (Decision Rights)
+**Why:** spec 045 merujuk ke aturan "Decision Rights" yang tidak tertulis di repo. Keputusan perilaku pembatalan (HI-01, kekuatan lockout, AM-06 dan AM-07) perlu bisa ditelusuri.
+**Impact:** keputusan perilaku yang bukan arsitektur diambil koordinator proyek dan dicatat di spec. Pengecualian prinsip dan perubahan arsitektur tetap milik maintainer. Berlaku untuk spec 045; perluasan ke spec lain perlu keputusan tertulis baru.
+**Status:** active
+
 ## 2026-12-27 — `.archify/` hanya melacak diagram final terbaru
 
 **WHY:** Folder `.archify/` menyimpan hasil generate berulang (21 file, 3,7 MB). Repositori hanya perlu gambar dan diagram interaktif terbaru untuk tautan README; Prinsip XIII menuntut berkas kerja tidak masuk repo.

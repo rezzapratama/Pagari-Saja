@@ -30,6 +30,7 @@
 ### Implementasi penanda
 
 - [ ] T008 [SC-005] [US1] [FR-003] [FR-007] Implementasi: `status_seen: Option<bool>` dengan `#[serde(default)]` eksplisit di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (dua literal `PairedDevice { ... }` di `pairing.rs`, dicari dengan grep, R9-08), fungsi murni `status_seen_transition` di `code/opg-core/src/pairing.rs`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004, T005, T006, T007 hijau
+- [ ] T008a [FR-003] PR-1 (D2, koordinator 2027-01-01). Tes merah `status_500_body_is_json_with_indonesian_message` di `pairing.rs`: body 500 `/status` (`status_not_saved`) memuat `code` dan `message` Indonesia sesuai kontrak. Tes `old_phone_treats_status_500_as_failure_without_reading_body` di `SyncClientTest.kt`: perangkat lama tetap menganggap 500 sebagai gagal tanpa membaca body.
 
 ### Pembatalan (FR-001, FR-002, FR-004)
 
@@ -46,12 +47,12 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T013 [US1] [FR-004] Tes merah `a_successful_cancel_writes_one_audit_entry_without_secrets` di `pairing.rs`: `record_audit` ditulis sekali setelah komit (`cancel.ok`), dan baris log tidak memuat token atau kode pembatalan
 - [ ] T013a [US1] [FR-004] Tes merah di `pairing.rs` dan `sync.rs` (C-2, keputusan koordinator 2026-12-31): (a) `cancel_removes_device_rules_after_pairing_save`: pembatalan yang berhasil menghapus aturan per perangkat untuk token itu setelah pairing tersimpan; (b) `failed_rule_removal_keeps_cancel_and_logs_without_token`: bila penghapusan aturan gagal, pembatalan tetap berhasil dan tepat satu baris log tanpa token; (c) `orphan_rules_never_apply_to_cancelled_token`: aturan yatim tidak berlaku untuk token yang sudah dibatalkan; log perangkat tidak dihapus. Lalu implementasi di `pairing.rs` dan `sync.rs`
 - [ ] T013b [US1] [FR-004] Tes merah `orphan_device_rules_are_removed_on_load` di `sync.rs`: saat dashboard orang tua dimuat, aturan per perangkat yang tokennya tidak ada di daftar pairing dihapus (FR-004, H8-01). Pemilihan aturan yatim dilakukan fungsi murni `orphan_rule_tokens` di `pairing.rs` opg-core (H3, 2027-01-01). `remove_device_rules` di `sync.rs` hanya I/O: menghapus hasil fungsi itu, dipanggil dari `setup` di `lib.rs` setelah kedua state dimuat. Lalu implementasi
-- [ ] T013c [US1] [FR-004] Tes merah `cancel_refuses_pairing_with_parent_grant_with_409` di `pairing.rs`: pairing yang punya ParentGrant ditolak 409 tanpa mengubah pairing, grant, atau aturan. Pesan 409 berbahasa Indonesia menyebut pelepasan lewat aplikasi orang tua yang memegangnya (HI-01, opsi A koordinator). Tes `parent_grant_matches_legacy_device_by_token`: perangkat lama tanpa child_id dicocokkan lewat token, dan grant tetap terdeteksi sehingga jawaban 409 (U-2, 2027-01-01).
+- [ ] T013c [US1] [FR-004] Tes merah `cancel_refuses_pairing_with_parent_grant_with_409` di `pairing.rs`: pairing yang punya ParentGrant ditolak 409 tanpa mengubah pairing, grant, atau aturan. Pesan 409 berbahasa Indonesia menyebut pelepasan lewat aplikasi orang tua yang memegangnya (HI-01, opsi A koordinator). Tes `parent_grant_matches_legacy_device_by_token`: perangkat lama tanpa child_id dicocokkan lewat token, dan grant tetap terdeteksi sehingga jawaban 409 (U-2, 2027-01-01). Tes `revoked_grant_does_not_block_cancel`: grant yang sudah dicabut tidak dihitung, pembatalan diterima (C-01, 2027-01-01).
 - [ ] T013d [US1] [FR-004] Tes merah `failed_pairing_save_leaves_state_intact` di `pairing.rs`: bila simpan daftar pairing (komit) gagal, daftar pairing, aturan, dan audit `cancel.ok` tidak berubah, dan jawaban 500 `cancel_not_saved` (keputusan koordinator 2026-12-31). `cancel.ok` tidak tercatat saat komit gagal (keputusan koordinator 2026-12-31).
 - [ ] T013e [US1] [FR-004] Tes merah `no_audit_written_when_commit_fails` di `pairing.rs`: bila komit gagal, tidak ada catatan audit yang ditulis dan tepat satu baris log dengan tanda pengenal permintaan tercatat. Tes `failed_ok_audit_after_commit_still_succeeds`: bila penulisan `cancel.ok` gagal setelah komit berhasil, pembatalan tetap 200, daftar tanpa perangkat itu, dan satu baris log memuat audit=gagal. Tidak ada tes rollback. Jalur `record_audit` yang mengembalikan `Result` untuk pembatalan.
 - [ ] T013f [US1] [FR-004] Tes merah `failed_rule_removal_after_commit_is_inert` di `sync.rs`: bila penghapusan aturan gagal setelah komit, jawaban tetap sukses, aturan yatim tidak dipakai untuk token itu, dan dibersihkan saat dashboard orang tua dimuat.
 - [ ] T013g [US1] [FR-005] Tes merah `phone_without_cert_pin_sends_no_cancel` dan `phone_without_release_code_sends_request_and_gets_401` di `CancelPairingTest.kt`: tanpa `certPin` tidak ada permintaan jaringan; tanpa `releaseCode` permintaan tetap dikirim dan jawaban 401 dicatat di `LastErrorStore`, `LastErrorStore` terisi, dan pesan AMB-1 (AM-07, ANL-10).
-- [ ] T013h [US1] [FR-002] Tes merah `cancel_failures_use_separate_counter` di `pairing.rs`: 401 pembatalan memakai penghitung terpisah dari `/pair`, sehingga percobaan pembatalan yang salah tidak bisa mengunci pairing baru (koordinator 2026-12-31, nomor 4; AM-06 direvisi). Ambang 5 kegagalan per sumber, kunci 60 detik, dan reset setelah kunci berakhir.
+- [ ] T013h [US1] [FR-002] Tes merah `cancel_failures_use_separate_counter` di `pairing.rs`: 401 pembatalan memakai penghitung terpisah dari `/pair`, sehingga percobaan pembatalan yang salah tidak bisa mengunci pairing baru (koordinator 2026-12-31, nomor 4; AM-06 direvisi). Ambang 5 kegagalan per sumber, kunci 60 detik, dan reset setelah kunci berakhir. Asersi tambahan (L-05): penghitung tidak dihapus saat pembatalan sukses.
 - [ ] T013i [US1] [FR-010] Tes merah `status_save_failure_logs_once_and_sets_last_error` di `pairing.rs` atau `sync.rs`: gagal menyimpan penanda menghasilkan tepat satu baris log dan `last_error` = `status_not_saved`.
 - [ ] T013j [US1] [FR-002] Tes merah `backwards_clock_treated_as_zero_age` di `pairing.rs`: `now` lebih kecil dari `paired_at` tidak panik dan tidak membuat umur negatif.
 - [ ] T013k [US1] [FR-004] Tes merah `unreadable_pairing_file_skips_orphan_cleanup` di `sync.rs`: file hilang, kosong, atau rusak melewati pembersihan aturan (AM-01, R9-01).
@@ -66,14 +67,14 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 ### Tanda pengenal permintaan dan log (FR-008, FR-010)
 
 - [ ] T018 [SC-004] [US1] [FR-008] Tes merah `every_cancel_answer_carries_a_correlation_id` di `pairing.rs` (ID juga memenuhi `^[0-9a-f]{16}$`, R9-07): header `X-Correlation-Id` pada setiap jawaban sama dengan ID di baris log
-- [ ] T019 [SC-004] [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau kode pembatalan. Tambahkan: body JSON yang rusak tidak membuat isi body masuk log. Tambahkan: data anak (nama dan id anak) tidak muncul di baris log (U5, FR-010)
+- [ ] T019 [SC-004] [US1] [FR-010] Tes merah `cancel_log_line_never_contains_the_token_or_the_code` di `pairing.rs`: fungsi `cancel_log_line(cid, peristiwa, kode)` tidak memuat token atau kode pembatalan. Tambahkan: body JSON yang rusak tidak membuat isi body masuk log. Tambahkan: data anak (nama dan id anak) tidak muncul di baris log (U5, FR-010). Data anak di sini: nama dan id anak, isi pesan atau notifikasi, lokasi (L-01).
 - [ ] T020 [US1] [FR-008] [FR-010] Implementasi tanda pengenal permintaan dan `cancel_log_line`. Lalu T018 dan T019 hijau
 
 ### Perangkat anak Android (FR-005, FR-009)
 
 - [ ] T021 [US1] [FR-005] Tes merah `cancelPostsTokenAndCodeAsJsonBody` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/CancelPairingTest.kt`. Merah karena `cancel` belum ada (kompilasi)
 - [ ] T022 [US1] [FR-005] Implementasi `PairingClient.cancel(host, port, token, releaseCode, certPin)` dan `doCancel` (pin dari `PairingResult.certPin`, H-1; pola `pair`: Thread, lalu callback di main thread, M-6) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/pairing/PairingClient.kt`: body JSON, `TlsPinning.applyPinned`. Lalu T021 hijau
-- [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Tambahkan respons non-2xx (404 dari dashboard orang tua lama, 401, 500) yang juga mencatat `cancel_failed`. Merah karena asersi (catch belum mencatat) Tambahkan asersi jumlah `Log.w` tepat satu kali.
+- [ ] T023 [US1] [FR-009] Tes merah `cancelFailureIsRecordedInLastErrorStore` di `CancelPairingTest.kt`: pin tidak cocok (`"00".repeat(32)`) membuat `doCancel` mengembalikan `false`, dan `LastErrorStore.read()` tidak null. Tambahkan respons non-2xx (404 dari dashboard orang tua lama, 401, 500) yang juga mencatat `cancel_failed`. Merah karena asersi (catch belum mencatat) Tambahkan asersi jumlah `Log.w` tepat satu kali. Tambahkan asersi: pairing tetap utuh setelah galat (SC-003 b, L-06).
 - [ ] T024 [US1] [FR-009] Perbaiki `doCancel`: catch mencatat `cancel_failed` ke `LastErrorStore.record` dan tetap mengembalikan `false`. Tes jalur galat: pesan galat tidak boleh kosong (FR-009, U6). Lalu T023 hijau
 - [ ] T025 [US1] [FR-005] Tes merah `shouldSendCancelOnlyForNegativeButton` di `CancelPairingTest.kt` untuk fungsi murni `shouldSendCancel(choice: ConsentChoice): Boolean`: `true` hanya bila `choice` adalah `NEGATIVE_BUTTON` (H-03, H-04). Merah karena fungsi belum ada (kompilasi)
 - [ ] T025b [US1] [FR-005] Tes merah `consent_choice_of` di `CancelPairingTest.kt` untuk fungsi murni `consentChoiceOf(negativeClicked: Boolean, isFinishing: Boolean): ConsentChoice` di `PairingClient.kt`: tombol negatif tanpa `isFinishing` memberi `NEGATIVE_BUTTON`; `isFinishing` bernilai true memberi `DISMISSED` walau tombol negatif ditekan; tombol lain memberi `DISMISSED`. Merah karena fungsi belum ada (H-03, H-04; C2 koordinator 2027-01-01).
@@ -87,7 +88,6 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T026d [US1] [FR-005] PR-2 (M-7, 2027-01-01). Uji manual tampilan: pairing orang tua tidak menampilkan BATAL (spec, Assumptions). Hasil di `uji/` (terlacak). Prasyarat T026c.
 - [ ] T026b [US1] [FR-005] Tes merah lalu implementasi string galat Indonesia di `code/android-agent/app/src/main/res/values/strings.xml`: pesan gagal baru untuk pembatalan, `pair_cancelled` tetap untuk sukses. Juga di `values-en/strings.xml` dan `values-ms-rMY/strings.xml` dengan terjemahan, bukan teks Indonesia: en: "Cancellation did not succeed. Pairing is still active. Try again, or remove the pairing from the parent app that holds it."; ms: "Pembatalan belum berjaya. Pemasangan masih aktif. Cuba lagi, atau lepaskan pemasangan melalui aplikasi ibu bapa yang memegangnya." Untuk K-4 di tiga berkas: en "Pairing is still active. Remove it from the parent app if you do not want it."; ms "Pemasangan masih aktif. Lepaskan melalui aplikasi ibu bapa jika tidak diingini." Teks Indonesia persis hanya ada di spec.md (Edge Cases) (H-4, AMB-1, A-3), satu sumber (D1) Juga string netral K-4 untuk `DISMISSED`: "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan."
 - [ ] T027 [US1] [FR-006] PR-1 (dipindah dari PR-2, H-2 2027-01-01). Verifikasi `pushStatus` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: non-2xx dilempar dan dicoba ulang di tick berikutnya. Hasilnya dicatat: ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git). Bila tidak sesuai, tulis tes merah dulu, lalu perbaiki
-- [ ] T027a [US1] [FR-010] Tes merah pemetaan teks per kode (401, 409, 500) di panel pairing dashboard orang tua, pola tes frontend yang ada. Pesan Indonesia di panel pairing dashboard orang tua untuk kegagalan pembatalan, sesuai D-02 (opsi 2): 409 dan 500 `cancel_not_saved` menampilkan pesan spesifik, 401 menampilkan teks "Pembatalan belum berhasil. Pairing tidak diubah." tanpa alasan (A-6). Berkas sasaran: `code/desktop-dashboard/src/main.ts` (panel pairing; teks langsung, tanpa kamus i18n karena dashboard satu bahasa), serta `DESIGN.md` di root. Kerjakan dengan skill impeccable, cocokkan dengan DESIGN.md, dan perbarui DESIGN.md di PR yang sama (HIGH-1, AGENTS.md) Teks 409 dan 500 ada di spec.md (Edge Cases). Pemetaan per kode, bukan per status HTTP.
 
 ### Kompatibilitas pairing lama (FR-007, SC-003)
 
@@ -108,7 +108,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
 - [ ] T033 [FR-005] Tes merah `cancel_request_times_out_after_5000_ms` di `CancelPairingTest.kt`: `doCancel` memakai batas 5000 ms; bila tidak dijawab, galat masuk `LastErrorStore` tanpa token.
 - [ ] T034 [FR-002] Tes merah `cancel_body_over_limit_is_refused` di `pairing.rs`: body di atas batas `MAX_BODY` (1 MiB) dijawab 413 tanpa tanda pengenal dan tanpa baris log, dan daftar pairing tidak berubah (U2). Asersi tambahan (U-6): body tanpa panjang yang diketahui (411) dijawab sesuai routing yang ada, tanpa baris log.
-- [ ] T035 [FR-006] Tes merah `sos_sms_sent_once_across_repeated_status_failures` di `SosSenderTest.kt`: `sendSmsFallback` untuk satu SOS tertunda hanya menghasilkan satu `sendTextMessage` walau `/status` berulang menjawab 500 (Prinsip III, F-05). Asersi tambahan (U-3, 2027-01-01): tanpa izin SMS tidak ada `sendTextMessage`; tanpa nomor darurat yang diisi tidak ada `sendTextMessage`.
+- [ ] T035 [FR-006] Tes merah `sos_sms_sent_once_across_repeated_status_failures` di `SosSenderTest.kt` (berkas baru, L-04): `sendSmsFallback` untuk satu SOS tertunda hanya menghasilkan satu `sendTextMessage` walau `/status` berulang menjawab 500 (Prinsip III, F-05). Asersi tambahan (U-3, 2027-01-01): tanpa izin SMS tidak ada `sendTextMessage`; tanpa nomor darurat yang diisi tidak ada `sendTextMessage`.
 - [ ] T036 [FR-002] PR-1b. Tes merah `re_pairing_keeps_old_entry` di `pairing.rs` (dashboard, mod tests): pairing ulang menambah entri baru tanpa menghapus entri lama (`handle_pair`, keputusan koordinator 2026-12-31). Bagian pembatalan dipindah ke T036b.
 - [ ] T036b [FR-002] PR-2. Tes merah `cancel_targets_only_the_new_entry` di `pairing.rs` (dashboard, mod tests): pembatalan entri baru tidak mengubah entri lama.
 - [ ] T037 [FR-005] Tes merah `consent_token_saved_only_after_positive_choice` di `CancelPairingTest.kt`: token baru disimpan ke preferensi hanya setelah dialog disetujui, sehingga pembatalan pairing pertama tidak pernah membawa token yang belum tersimpan (blok konsen di `MainActivity.kt`; fungsi sinkron di `SyncClient.kt`).
@@ -138,7 +138,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a ada di PR-2 dan dijalankan setelah T017 (butuh rute 409 `too_old`), bukan sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
-- T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026a sebelum T026b dan T026. T027a setelah T017.
+- T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026a sebelum T026b dan T026.
 - T009a deterministik: thread status menahan kunci sync sampai thread batal mencoba masuk, dengan `Barrier`.
 - Final Phase setelah semua.
 
@@ -155,7 +155,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 | FR-007 | T005, T005a, T008, T028c, T028d, T040 |
 | FR-008 | T018, T020 |
 | FR-009 | T023, T024 |
-| FR-010 | T012a, T012b, T013i, T019, T020, T027a, T039 |
+| FR-010 | T012a, T012b, T013i, T019, T020, T039 |
 | SC-001 | T017, T029, T029b (manual) |
 | SC-002 | T009, T010, T011, T015, T029 |
 | SC-003 | T004, T028b |
@@ -202,6 +202,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T012b | PR-1 | T012a | dash/persist.rs |
 | T016b | PR-1 | T001 | core/pairing.rs |
 | T008 | PR-1 | T004, T005, T007, T012b, T016b | core/pairing.rs, dash/pairing.rs, dash/sync.rs |
+| T008a | PR-1 | T008 | dash/pairing.rs, test/sync/SyncClientTest.kt |
 | T013i | PR-1 | T008, T012b | dash/sync.rs, dash/pairing.rs |
 | T027 | PR-1 | T001 | android/sync/SyncClient.kt |
 | T027b | PR-1 | T027 | test/sync/SyncClientTest.kt, android/sync/SyncClient.kt |
@@ -265,7 +266,6 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T026d | PR-2 | T026c | uji/ (ringkasan, terlacak) |
 | T033 | PR-2 | T022 | test/pairing/CancelPairingTest.kt, android/pairing/PairingClient.kt |
 | T037 | PR-2 | T026 | test/pairing/CancelPairingTest.kt, android/MainActivity.kt, android/sync/SyncClient.kt |
-| T027a | PR-2 | T017 | ui/main.ts, DESIGN.md |
 | T029 | PR-2 | T026c, T031, T037 | uji/ (ringkasan), `.specify/bugs/` (lokal) |
 | T029b | PR-2 | T029 | uji/ (bukti manual, tidak menahan merge) |
 | T040b | PR-2 | T017, T043, T028a, T034 | uji/ (ringkasan, terlacak) |
