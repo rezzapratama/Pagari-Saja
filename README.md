@@ -69,7 +69,7 @@ Yang sudah ada:
 | Inti kripto E2E (X25519 + XChaCha20-Poly1305, HKDF) | selesai, teruji; belum dipakai alur aplikasi |
 | Pairing inti (SPAKE2, kode 6 digit, lockout) | selesai, teruji; belum dipakai alur aplikasi |
 | Transport LAN inti (TCP + framing, mDNS) | inti selesai; multicast live belum diuji; belum dipakai alur aplikasi |
-| Pairing dan sync aplikasi (QR atau kode 6 digit lewat HTTPS, sertifikat di-pin, token perangkat) | berjalan: Android/iOS ke dashboard desktop |
+| Pairing dan sync aplikasi (kode 6 digit lewat HTTPS, atau pindai QR di Android; sertifikat di-pin, token perangkat) | berjalan: Android/iOS ke dashboard desktop |
 | Jalur Tailscale (fallback di luar LAN, `code/remote/tsnetshim/`) | ada di agen Android, opsional |
 | Dashboard desktop (Tauri) | tertaut ke `opg-core` dan `opg-net` |
 | Android agent | sedang berjalan |

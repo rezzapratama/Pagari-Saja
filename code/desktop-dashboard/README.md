@@ -2,8 +2,8 @@
 
 Tauri (Rust + TypeScript) parent dashboard app for Windows, macOS and Linux.
 One codebase for all three platforms. Not a monitored/child agent — pairs with
-`android-agent/` over the local network, or over a tailnet (see "Remote path"),
-to show device status and push rules.
+`android-agent/` over the local network to show device status and push rules.
+After pairing, syncing can also go over a tailnet (see "Remote path").
 
 ## Status: functional MVP
 
@@ -14,7 +14,7 @@ What's here:
 - Rules/status server (`src-tauri/src/sync.rs`), same port: `GET /rules`
   (blocked-app list) and `POST /status` (device's foreground app + screen
   time), both token-authenticated against paired devices, plus `POST /release`
-  (release a paired device with its release code) and `GET /ping`.
+  (a phone the parent has unpaired reports its release, with its release code) and `GET /ping`.
 - UI (`index.html` / `src/main.ts`): shows the pairing QR and code/address, paired
   devices with live status, a blocked-apps editor, and per-device unpair (asks to confirm first).
 
