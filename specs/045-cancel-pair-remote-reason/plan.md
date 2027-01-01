@@ -193,3 +193,5 @@ Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR
 Catatan crate: `code/opg-core/src/pairing.rs` berubah, tanpa modul baru. Adaptor desktop juga diubah di `code/desktop-dashboard/src-tauri/src/pairing.rs`.
 
 Urutan langkah pembatalan dihasilkan `cancel_transition` sebagai daftar langkah murni, dan adaptor hanya mengeksekusi (F-01, D-1 opsi a, keputusan koordinator 2026-12-31).
+
+- **Tes alur pairing Android (Clarifications 2026-12-31, G2)**: dibangun dengan server uji tiruan (MockWebServer) yang sudah ada di dependensi tes `code/android-agent/app/build.gradle.kts`. Tanpa dependensi baru.

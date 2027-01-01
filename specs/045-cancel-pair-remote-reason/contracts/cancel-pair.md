@@ -74,6 +74,23 @@ Sisi perangkat anak: `PairingClient.doCancel` menangkap galat, mencatat kode tet
 
 Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iOS dibuat (di luar spec ini).
 
+## Pemetaan hasil ke kode (dari spec 045)
+
+Setiap hasil yang terlihat pengguna di spec punya tepat satu pasangan di sini.
+
+| Hasil di spec | Kode di kontrak |
+|---|---|
+| Pembatalan berhasil | 200 `cancelled` |
+| Kredensial salah, kode pembatalan kosong, pairing tidak ada, pembatalan kedua | 401 `unauthorized` |
+| Lewat 600 detik atau sudah menerima status | 409 `too_old` |
+| Pairing punya izin orang tua aktif | 409 `parent_grant` |
+| Terkunci sementara | 429 `locked_try_later` |
+| Penyimpanan pembatalan gagal | 500 `cancel_not_saved` |
+| Penyimpanan penanda status gagal | 500 `status_not_saved` (`/status`) |
+| Penulisan catatan audit gagal setelah komit | 200 `cancelled`, log dengan `audit=gagal` |
+| Penghapusan aturan gagal setelah komit | 200 `cancelled`, hanya log (`rules_cleanup_failed`) |
+| Body terlalu besar, panjang tidak diketahui | 413 dan 411, di luar kontrak |
+
 ## Keamanan
 
 - Hanya dipanggil lewat TLS yang dipin ke sertifikat pairing.
