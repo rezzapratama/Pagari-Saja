@@ -1,0 +1,29 @@
+# Tasks: Kunci dashboard dengan PIN
+
+`core` = `code/opg-core/src`, `tauri` = `code/desktop-dashboard/src-tauri/src`, `web` = `code/desktop-dashboard/src`. Uji ditulis dan gagal dulu.
+
+## Phase 1: Brankas di inti
+
+- [ ] T001 Uji gagal di `core/vault.rs`: buat, buka dengan PIN dan kode, salah PIN, dengan dan tanpa rahasia perangkat, entri atau slot ditukar, berkas tak terurai, pembungkus tambahan dipertahankan saat ditulis ulang, ganti PIN tidak menghapusnya, pengenal semu tetap untuk masukan yang sama, galat tanpa nilai rahasia (FR-002, FR-003, FR-005, FR-018, FR-019)
+- [ ] T002 Implementasi `core/vault.rs` dan daftarkan di `core/lib.rs`; kode 128 bit, format 8 kelompok, fungsi pengenal semu, dan `VaultError` (FR-007, FR-019)
+
+## Phase 2: US1 dan US3 (P1)
+
+- [ ] T003 [US1] Uji gagal lalu implementasi rahasia perangkat di `tauri/vault.rs` (`keyring` dengan versi dan features terkunci di `code/desktop-dashboard/src-tauri/Cargo.toml`): tidak ada layanan, galat akses, rahasia tidak ada, dua brankas tidak saling menimpa, peningkatan brankas PIN saja, baca dari proses terpisah (FR-003)
+- [ ] T004 [US1] Uji gagal lalu implementasi satu penulis brankas, penanda satu-proses, dan penolakan proses kedua di `tauri/vault.rs` dan `tauri/persist.rs` (FR-016)
+- [ ] T005 [US1] Uji gagal lalu implementasi `tauri/lock.rs` memakai brankas: pembuatan dan konfirmasi kode pemulihan untuk dashboard baru (FR-007, FR-020), jeda, tanpa hash setelah komit (termasuk hash yang ditulis versi lama), autentikasi ulang, ganti PIN (gagal simpan membiarkan PIN lama), berkas kunci layar rusak, kode pemulihan selalu tersedia, pesan galat tanpa rahasia (FR-004, FR-005, FR-006, FR-007, FR-018, FR-020)
+- [ ] T006 [US1] Uji gagal lalu implementasi rahasia dibaca dan ditulis hanya lewat brankas di `tauri/cert.rs`, `tauri/pairing.rs`, `tauri/parent.rs`, `tauri/sync.rs`, termasuk "entri hilang = galat", "basis data hilang = galat", dan uji daftar berkas FR-001 (FR-001, FR-015)
+- [ ] T006a [US1] Uji gagal (cari token, domain, dan koordinat di byte mentah basis data, termasuk sesudah impor cadangan lama, impor cadangan dari brankas lain, `write_records`, dan catatan pemakaian data, yang sekarang gagal tersimpan karena isinya bukan objek dan diperbaiki menjadi objek) lalu implementasi pengenal semu di `tauri/sync.rs` dan `tauri/lib.rs`, serta `import_records` di `core/storage/mod.rs`; uji juga impor cadangan brankas lain lalu kiriman ulang dari HP tidak menggandakan, impor ulang dilewati, konflik dilaporkan, dan galat di tengah impor tidak mengubah apa pun (FR-019)
+- [ ] T007 [US1] Uji gagal lalu implementasi: `setup` tidak membuat berkas rahasia apa pun, state dimuat dan server berjalan saat buka pertama dan tetap berjalan setelah layar dikunci, dashboard baru lalu tutup lalu buka lagi, di `tauri/lib.rs` (FR-009, FR-020)
+- [ ] T008 [US3] Uji gagal lalu implementasi pemulihan sekali pakai, konfirmasi kode baru, kode baru setelah autentikasi ulang, rahasia perangkat baru, dan pemulihan saat penyimpanan rahasia tidak tersedia (PIN saja dengan peringatan); daftarkan perintah di `tauri/lock.rs`, `tauri/access.rs`, `tauri/lib.rs` dengan uji gerbang (FR-006, FR-007, FR-008)
+
+## Phase 3: US2 pemindahan (P1)
+
+- [ ] T009 [US2] Uji gagal di `tauri/vault.rs`: setiap baris tabel keadaan, kegagalan disuntikkan di setiap langkah, disk tidak bisa ditulis (galat dengan coba lagi, server tidak berjalan, data lama tidak berubah), data JSON lama termasuk yang rusak dan masih bernama asli, `*.migrated`, basis data lama dan cadangannya, penulisan ulang catatan dengan pengenal semu, brankas tidak ada tetapi basis data baru ada, terputus saat brankas belum komit (pemindahan dan dashboard baru), terputus sesudah komit saat penghapusan (tanpa arsip palsu), aturan rusak tetap membuat permintaan aturan gagal, basis data lama, berkas pairing, pelepasan, atau kunci tak terbaca = tidak komit, retensi tetap, migrasi lama tidak berjalan lagi, turun lalu naik versi dengan sidik sertifikat tetap, `*.tmp` sisa, pairing dan sidik tetap, data versi lama yang muncul lagi diarsipkan (FR-001, FR-012, FR-013, FR-014, FR-019, FR-021, FR-022)
+- [ ] T010 [US2] Implementasi pemindahan di `tauri/vault.rs`, nama basis data baru di `tauri/sync.rs`, panggil dari `tauri/lib.rs` (FR-012, FR-013, FR-014, FR-021, FR-022)
+
+## Phase 4: Antarmuka dan dokumen
+
+- [ ] T011 [US1] Layar buat PIN, PIN lama saat pemindahan, konfirmasi kode, saran PIN dan nomor darurat, layar kunci "sinkron menunggu PIN", peringatan PIN saja, penjelasan PIN dan kode hilang, pemberitahuan data lama diarsipkan, layar tolak membuka, galat penyimpanan rahasia dengan coba lagi, rahasia perangkat tidak ada lalu masukkan kode, buat kode baru di pengaturan, di `web/main.ts`, `code/desktop-dashboard/index.html`, `web/styles.css`, `web/dom-i18n.ts`, draf isian disimpan di memori, bukan `sessionStorage`, dengan uji di `web/`; pakai skill `impeccable` dan periksa `DESIGN.md` (FR-001, FR-004, FR-007, FR-008, FR-010, FR-011, FR-014, FR-017)
+- [ ] T012 Perbarui `code/desktop-dashboard/README.md` (lupa PIN, mulai ulang manual dengan menghapus semua berkas dan akibatnya, jalur jarak jauh diatur lewat antarmuka dan bukan berkas manual, sinkron menunggu PIN, turun versi, batas perlindungan, tutup dashboard versi lama sebelum memindahkan), `docs/GLOSSARY.md` ("Pemulihan", "kode pemulihan dashboard"), `docs/decisions.md` (FR-010, FR-014, FR-017)
+- [ ] T013 Gerbang AGENTS.md untuk `opg-core`, dashboard, dan Android (karena `opg-core` berubah: `check-strings-parity.sh`, build lib host, `build-native.sh`, `gradlew assembleDebug testDebugUnitTest --rerun lint`); uji manual di Mac dan Windows: salinan folder, lupa PIN, pemindahan, SOS saat menunggu PIN, waktu buka; di Linux dengan dan tanpa penyimpanan rahasia; tulis hasil di `specs/049-kunci-dashboard-pin/quickstart.md` (SC-001 sampai SC-004)
