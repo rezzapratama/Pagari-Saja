@@ -56,7 +56,7 @@
 - [ ] T013 [US1] Catat `jalur.pilih` dengan `cid` di `code/opg-core/src/path.rs` hingga T009 hijau
 - [ ] T014 [US1] Ekspos keputusan Rust ke Kotlin lewat jembatan `opg-core` di `code/opg-core/src/lib.rs`; `cargo test --manifest-path code/opg-core/Cargo.toml` hijau
 - [ ] T014b [US1] Regenerasi binding UniFFI Kotlin (`code/android-agent/app/src/main/java/uniffi/opg_core/opg_core.kt`) dan bangun ulang native library `opg-core` untuk Android setelah T014; `./gradlew testDebugUnitTest` hijau (H6)
-- [ ] T015 [US1] Hapus logika keputusan LAN lalu remote dari `RemoteSupervisor` (sekitar baris 149 sampai 205) dan pakai keputusan Rust (`choose_path`) sebelum sinkron LAN di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T011 hijau. Catatan: berkas ini menggantikan sasaran lama `sync.rs` (H1)
+- [ ] T015 [US1] Hapus logika keputusan LAN lalu remote dari `RemoteSupervisor.kt` (class `RemoteSupervisor`, dipanggil dari `SyncClient.kt`) dan pakai keputusan Rust (`choose_path`) sebelum sinkron LAN di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T011 hijau. Catatan: berkas ini menggantikan sasaran lama `sync.rs` (H1)
 
 ## Phase 4: User Story 2 - Pindah ke Tailscale saat LAN gagal (P1)
 
@@ -131,7 +131,7 @@
 - [ ] T086 [P] [FR-011] Tes merah `lan_ip_without_default_route_shows_clear_error` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: tanpa rute keluar, QR tidak memuat `127.0.0.1`; dasbor menampilkan pesan jelas bahwa jaringan tidak ada
 - [ ] T087 [P] [FR-011] Tes merah `lan_ip_ignores_vpn_and_tailscale_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: antarmuka VPN dan Tailscale (alamat 100.x) tidak dipilih sebagai alamat LAN
 - [ ] T088 [P] [FR-011] Tes merah `lan_ip_picks_active_lan_with_multiple_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: dengan lebih dari satu antarmuka, dipilih antarmuka LAN yang aktif, bukan yang mati
-- [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:42` dan `lib.rs:151`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
+- [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:43` dan `lib.rs:153`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
 
 ## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P1)
 
@@ -176,10 +176,10 @@
 - [ ] T041 [US3] Tambahkan peristiwa perubahan jaringan dari Android (`onAvailable`, `onLost`, `onCapabilitiesChanged` bila transport berubah) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (hanya peristiwa; tes JVM T074)
 - [ ] T075 [US3] Tes merah `r8_interrupted_sync_counts_as_lan_failure` di `code/opg-core/src/path.rs`: bila `sync_interrupted` = true, `lan_reachable` diperlakukan false. R1 sampai R6 berlaku apa adanya dan tidak ada kode alasan baru (contracts bagian 3, R8). Urutan: dikerjakan sebelum T042.
 - [ ] T077 [US2] Tes merah `shim_failure_mid_sync_keeps_lan` di `code/opg-core/src/path.rs`: shim gagal saat sinkron berjalan, LAN tetap dipilih, dan pemilihan berikutnya memakai alasan `no_tailscale` (FR-012; edge case spec)
-- [ ] T078 [BLOCKED-EXC] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail (`buildfeatures.HasLogTail` = false), `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-015). Sumber: tsnet `startLogger` hanya dilewati oleh build tag `ts_omit_logtail`; `TS_NO_LOGS_NO_SUPPORT` membuat transport logtail menjadi no-op.
-- [ ] T079 [BLOCKED-EXC] Tes merah `log_upload_off_before_server_start` di `code/remote/tsnetshim/tsnetshim.go`: `Start` mengatur `TS_NO_LOGS_NO_SUPPORT=true` sebelum `srv.Up`, dan tes gagal bila unggahan log ke log.tailscale.com terdeteksi (FR-015). Ini perbaikan kode yang sudah ada di main, bukan kode baru (kode `Start` belum mengatur variabel ini).
-- [ ] T080 [BLOCKED-EXC] Tes merah `build_omits_logtail` pada skrip build AAR shim: AAR dibangun dengan tag `ts_omit_logtail` sehingga `buildfeatures.HasLogTail` = false (FR-015). Sumber: upstream `startLogger` dilewati oleh tag ini.
-- [ ] T081 [BLOCKED-EXC] Tes merah `tailnet_hostname_has_no_device_model` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: nama node dari `remoteHostname()` tidak memuat model perangkat atau data pribadi (sekarang `pagari-<model>`); ganti dengan pengenal acak netral (FR-015).
+- [ ] T078 [FR-015] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail (`buildfeatures.HasLogTail` = false), `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-015). Sumber: tsnet `startLogger` hanya dilewati oleh build tag `ts_omit_logtail`; `TS_NO_LOGS_NO_SUPPORT` membuat transport logtail menjadi no-op.
+- [x] T079 [FR-015] Tes merah `log_upload_off_before_server_start` di `code/remote/tsnetshim/tsnetshim.go`: `Start` mengatur `TS_NO_LOGS_NO_SUPPORT=true` sebelum `srv.Up`, dan tes gagal bila unggahan log ke log.tailscale.com terdeteksi (FR-015). Ini perbaikan kode yang sudah ada di main, bukan kode baru (kode `Start` belum mengatur variabel ini).
+- [ ] T080 [FR-015] Tes merah `build_omits_logtail` pada skrip build AAR shim (`code/remote/tsnetshim/`, nama berkas dikunci saat implementasi): AAR dibangun dengan tag `ts_omit_logtail` sehingga `buildfeatures.HasLogTail` = false (FR-015). Sumber: upstream `startLogger` dilewati oleh tag ini.
+- [ ] T081 [FR-015] Tes merah `tailnet_hostname_has_random_id` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: nama node dari `remoteHostname()` tidak memuat model perangkat atau data pribadi (sekarang `pagari-<model>`); ganti dengan pengenal acak netral (FR-015).
 - [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (disetujui Rezza 2026-12-29 18:04 UTC, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 dan T075 hijau
 - [ ] T043 [US3] Pastikan tidak ada timer di `code/opg-core/src/path.rs` hingga T036 hijau
 
@@ -206,6 +206,7 @@ Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-ne
 1. **Potongan 1, Core (`opg-core`, `opg-net`)**: T001 sampai T006, T065, T067, T005, T008 sampai T013, T016 sampai T026, T035 sampai T043, T058, T075, T077, T020, T021, T031, T034, T044, T045, T046 sampai T050, T051 sampai T053. Build: `cargo test` dan `clippy` hijau.
 2. **Potongan 2, Android, paralel dengan potongan 3**: T076 (sebelum T015), T010, T011, T014, T014b, T015, T022, T027, T028, T059, T060 (bagian Android), T071, T074, T041, T081 (BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau. T076 harus gagal sebelum T015.
 3. **Potongan 3, Dashboard orang tua (Tauri dan `main.ts`), paralel dengan potongan 2**: T007 (ditunda sampai PR 162 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
+Tugas yang belum masuk potongan mana pun: T054, T055, T072, T078 sampai T080 (tsnet, Core), T082 sampai T085 (Android US5), dan T086 sampai T089 (`local_lan_ip`, Core dan dasbor). Masukkan ke potongan 1 sampai 3 sebelum implementasi.
 4. **Potongan 4, Uji fisik**: T056, T057, T073. Ini tidak bisa dibalik; lihat catatan di bawah.
 
 **Tugas yang tidak bisa dibalik atau butuh izin**
