@@ -112,7 +112,7 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 └── SyncPathTest.kt      # BARU: JVM unit test untuk pemanggilan keputusan dan penanganan shim
 ```
 
-**Catatan US5 (C-01, keputusan koordinator)**: Android hanya menemukan kandidat lewat mDNS. Kandidat dibuktikan dengan sambungan TLS yang dicocokkan ke `cert_pin` tersimpan (`TlsPinning.kt`). Token tidak dikirim sebelum pin cocok. Kandidat yang tidak cocok diabaikan. Host baru disimpan hanya setelah lolos, lalu dipakai sebagai `lan_reachable` untuk `choose_path` di Rust. Tidak ada FFI baru. HP tanpa `cert_pin` tidak memakai penemuan otomatis.
+**Catatan US5 (C-01, keputusan koordinator)**: Android hanya menemukan kandidat lewat mDNS. Kandidat dibuktikan dengan sambungan TLS yang dicocokkan ke `cert_pin` tersimpan (`TlsPinning.kt`). Token tidak dikirim sebelum pin cocok. ID dari mDNS tidak dipakai: sertifikat dasbor dibuat sekali dan dipakai terus, sehingga pin sudah membuktikan identitas, sedangkan ID mDNS bisa ditiru siapa pun di jaringan (keputusan koordinator C3, opsi C). Kandidat yang tidak cocok diabaikan. Host baru disimpan hanya setelah lolos, lalu dipakai sebagai `lan_reachable` untuk `choose_path` di Rust. Tidak ada FFI baru. HP tanpa `cert_pin` tidak memakai penemuan otomatis.
 
 **Catatan koreksi (H1)**: sinkron LAN dan Tailscale yang dibangun saat ini dijalankan oleh Android (`SyncClient.kt`), bukan oleh `desktop-dashboard/src-tauri/src/sync.rs`. `sync.rs` hanya menangani langganan filter dan tidak diubah oleh spec ini.
 

@@ -17,3 +17,14 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 ## Risiko terbuka
 
 - Diagnosis TCP antar-perangkat di perangkat Android fisik belum selesai. SC-005 tidak bisa dibuktikan sebelum itu.
+
+## Sertifikat dasbor dan batas pin (C3, C1 pending)
+
+- **Keputusan (C3, opsi C):** identitas dasbor dibuktikan hanya oleh pin TLS (`cert_pin`). ID dari mDNS tidak dipakai. Alasan: `cert.rs` membuat sertifikat sekali dan memakainya terus (`load_or_generate`), sehingga pin yang cocok sudah membuktikan identitas, sedangkan ID mDNS bisa ditiru siapa pun di jaringan.
+- **Batas yang ditemukan:** sertifikat dibuat ulang bila berkas cert atau key hilang atau tidak bisa dibaca, dan bila penyimpanan gagal (`cert.rs` baris 25 sampai 45). Dalam kasus itu pin lama tidak cocok.
+- **Aturan yang berlaku:** HP tidak pernah menerima pin baru secara otomatis. Jalannya hanya pairing ulang oleh orang tua. Pesan "sertifikat dasbor tidak cocok, pasangkan ulang bila dasbor baru dipasang ulang" tampil di baris status HP untuk host tersimpan saja, tanpa layar baru. Peristiwanya dicatat di log tanpa nilai pin. Kandidat mDNS yang tidak cocok diabaikan.
+- **Di luar 036:** kegagalan menyimpan cert di dasbor dicatat sebagai temuan terpisah.
+
+## Izin lokasi untuk jaringan yang sama (C1, pending)
+
+- Opsi A (Tailscale hanya untuk jaringan berbeda) punya masalah: tanpa izin lokasi, HP tidak bisa memastikan dua perangkat berada di jaringan yang sama atau berbeda. Keputusan tentang ini menunggu Rezza lewat koordinator.

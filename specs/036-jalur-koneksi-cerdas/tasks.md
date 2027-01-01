@@ -156,9 +156,9 @@
 - [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
 - [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
 - [ ] T082 [P] [US5] Tes merah `android_rejects_candidate_when_pin_mismatch` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: kandidat dengan sidik tidak cocok ke `cert_pin` gagal saat handshake, tidak ada byte token yang terkirim (diamati dengan server tiruan yang menghitung byte), host tersimpan tidak berubah (FR-004, FR-005)
-- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_pin_and_id_match` dan `android_unpinned_device_skips_discovery` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: host tersimpan diperbarui hanya setelah sidik cocok dan ID dasbor cocok; hasil mDNS saja tidak dipercaya; perangkat tanpa `cert_pin` tidak mencari otomatis
+- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_pin_match` dan `android_unpinned_device_skips_discovery` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: host tersimpan diperbarui hanya setelah pin TLS cocok; ID dari mDNS tidak dipakai; perangkat tanpa `cert_pin` tidak mencari otomatis
 - [ ] T084 [US5] Penemuan mDNS di Android (`NsdManager` browse `_opg._tcp`, izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`, hanya menghasilkan kandidat alamat. Sesudah T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
-- [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah pin dan ID lolos, lalu teruskan hasil sebagai `lan_reachable` ke `choose_path`, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, sesudah T083 hijau
+- [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah pin TLS lolos, lalu teruskan hasil sebagai `lan_reachable` ke `choose_path`, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, sesudah T083 hijau
 
 ## Phase 6: User Story 3 - Memilih ulang saat jaringan berganti (P2)
 

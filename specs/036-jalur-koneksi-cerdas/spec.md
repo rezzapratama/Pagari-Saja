@@ -120,7 +120,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - QR pairing lama (tanpa penanda baru) masih dipindai: harus tetap diterima.
 - Dasbor versi lama yang tidak mengirim Correlation ID: harus tetap bisa sinkron.
 - Perangkat sudah dipasangkan sebelumnya: sinkron berjalan tanpa pairing ulang.
-- Penemuan lokal menemukan dua dasbor dengan nama sama: identitas (ID dan sidik) yang menentukan, bukan nama.
+- Penemuan lokal menemukan dua dasbor dengan nama sama: sidik sertifikat yang menentukan, bukan nama.
 - Shim Tailscale gagal saat sinkron sedang berjalan: jalur lokal tetap dipakai, dan pemilihan berikutnya memakai alasan `no_tailscale` (FR-012).
 
 ## Requirements *(mandatory)*
@@ -130,8 +130,8 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-001**: Sistem MUST memilih jalur lokal terlebih dahulu, lalu Tailscale bila jalur lokal gagal dan Tailscale tersedia (status shim `up`, lihat `contracts/path-events.md` bagian 1).
 - **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali (empat percobaan termasuk percobaan awal) dengan jeda 2, 5, dan 10 detik dan batas waktu 3 detik per percobaan, sebelum pindah atau menandai offline.
 - **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
-- **FR-004**: Sistem MUST mengenali dasbor dari ID dan sidik sertifikat, bukan dari alamat IP.
-- **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah. Kandidat hanya dipakai setelah sambungan TLS cocok dengan cert_pin tersimpan; token tidak dikirim sebelum itu. Urutannya: pin TLS, lalu ID dasbor, lalu token. Perangkat tanpa cert_pin tidak memakai penemuan otomatis.
+- **FR-004**: Sistem MUST mengenali dasbor dari sidik sertifikat (pin TLS), bukan dari alamat IP atau ID dari mDNS.
+- **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah. Kandidat hanya dipakai setelah sambungan TLS cocok dengan cert_pin tersimpan; token tidak dikirim sebelum itu. Urutannya: pin TLS, lalu token. ID dari mDNS tidak dipakai sebagai bukti identitas; bukti hanya pin, karena sertifikat dasbor dibuat sekali dan dipakai terus. Bila sertifikat berganti dan pin tidak cocok, HP tidak pernah menerima pin baru otomatis. Pesan "sertifikat dasbor tidak cocok, pasangkan ulang bila dasbor baru dipasang ulang" tampil di baris status HP untuk host tersimpan, dan peristiwanya dicatat tanpa nilai pin. Kandidat mDNS yang tidak cocok cukup diabaikan, karena bisa saja dasbor milik orang lain. Perangkat tanpa cert_pin tidak memakai penemuan otomatis.
 - **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa, dan dasbor MUST menampilkan tanda itu di daftar status perangkat.
 - **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor.
 - **FR-008**: Setiap pemilihan dan pergantian jalur MUST dicatat dengan Correlation ID dan alasan hasilnya, tanpa token, kode pairing, atau data anak di log.
@@ -195,7 +195,7 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 
 - Urutan jalur LAN lalu Tailscale dipilih karena jalur lokal paling cepat dan tidak melibatkan pihak ketiga.
 - Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik berasal dari draf koordinator, mudah diubah.
-- Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai ID dan sidik.
+- Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai sidik (pin TLS).
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
 - Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
