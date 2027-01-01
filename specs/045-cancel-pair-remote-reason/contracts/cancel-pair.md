@@ -65,10 +65,13 @@ Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indone
 | `rules_cleanup_failed` (hanya log, bukan kode jawaban) | pembatalan sah, penghapusan aturan gagal setelah komit | jawaban 200, log saja (H4, koordinator 2026-12-31) |
 | `status_not_saved` | penyimpanan penanda gagal | `status.error` |
 | `cancelled` | pairing dihapus | `cancel.ok` |
+| `pairing_not_saved` | penyimpanan pairing gagal di `/pair` (perilaku yang ada, tidak diubah 045) | sesuai perilaku `/pair` yang ada |
 
 Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi tanda pengenal permintaan, nama peristiwa di atas, dan kode hasil. Tidak ada token, kode pembatalan, atau data anak (FR-010). Catatan audit `record_audit`: hanya `cancel.ok`, ditulis setelah komit berhasil (FR-004).
 
 Bila komit gagal, `result` = `cancel_not_saved` dan tidak ada catatan audit. Hasil satu baris akhir (prioritas): `cancelled` bila komit dan audit `cancel.ok` berhasil. Bila audit `cancel.ok` gagal, `result` tetap `cancelled` dan baris memuat `audit=gagal`. Bila penghapusan aturan gagal, `result` = `rules_cleanup_failed` dan baris memuat `audit=gagal` bila audit juga gagal.
+
+Setelah pembatalan berhasil, token itu tidak dikenal: `/status` dan `/rules` dengan token itu dijawab 401, seperti token tidak dikenal lainnya (L-4).
 
 Sisi perangkat anak: `PairingClient.doCancel` menangkap galat, mencatat kode tetap `cancel_failed` ke `LastErrorStore`, dan mengembalikan `false`.
 
