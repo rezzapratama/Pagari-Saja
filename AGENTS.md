@@ -53,7 +53,7 @@ A parental control application functionally comparable to AirDroid Parental Cont
 
 Full rules live in `.specify/memory/constitution.md` under "Alur SpecKit* (Wajib)": which changes need a spec, the stages, the gates, and the stamps. Read it before changing `code/`. These rules add to it:
 
-- `analyze` passes only with **0 CRITICAL** findings and **0 findings in the Ambiguity category at any severity**. The guard script blocks only CRITICAL, so check ambiguity yourself before recording the stamp.
+- `analyze` passes only with **0 CRITICAL** findings and **0 findings in the Ambiguity category at any severity**. The guard script blocks only CRITICAL, so check ambiguity yourself before recording the stamp. A violation the maintainer approved (constitution, "Pengecualian disetujui") is reported under that name and does not count as CRITICAL.
 - Resolve ambiguity with `speckit.clarify` (a subagent may run it); the coordinator decides the answers; then re-run `analyze`. After 3 rounds, take the remaining technical problems to the coordinator. The last `analyze` must still be 0/0.
 - A **small bug** restores behavior that is already written down, changes no contract (Principle X) or architecture, and has a test that fails before the fix. Only such a bug may use `speckit.bug.*`, and the PR names that path.
 
