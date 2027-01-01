@@ -131,7 +131,7 @@ Biometrik adalah bagian keputusan maintainer dan dikerjakan sebagai tahap terpis
 
 Hal berikut masih terbuka dan diputuskan di spec tahap itu:
 
-- Apakah biometrik boleh dipakai untuk mengganti PIN yang terlupa.
+- Apakah biometrik boleh dipakai untuk mengganti PIN yang terlupa. Tujuan maintainer: memudahkan orang tua yang lupa PIN. Risikonya: di Windows, siapa pun yang tahu PIN Windows akun itu (misalnya anak) bisa memakainya untuk mengganti PIN dashboard. Sampai diputuskan, PIN yang terlupa hanya dipulihkan dengan kode pemulihan.
 
 ## Assumptions
 
