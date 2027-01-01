@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs). Nama endpoint, berkas, dan fungsi sudah dipindah ke kontrak dan plan. Spec memakai istilah umum
+- [ ] No implementation details (languages, frameworks, APIs). Belum terpenuhi: spec masih memuat nama berkas dan fungsi di Clarifications dan Assumptions (Q1, 2027-01-01). Spec memakai istilah umum
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [ ] No implementation details leak into specification (belum, lihat butir pertama)
 
 ## Notes
 

@@ -75,6 +75,8 @@
 - Q: Apa yang berubah pada `handle_pair`? → A: Simpan ke disk dulu, baru ubah memori. Tes merah lebih dulu (H3, koordinator 2026-12-31).
 - Q: Bagaimana rotasi kode pairing saat penyimpanan gagal? → A: Kode baru dihitung di salinan, disimpan ke disk, baru memori diganti, semuanya dalam satu penguncian bersama cek kode. Simpan gagal: kode lama tetap berlaku dan perangkat tidak terdaftar (tes T043). Dua permintaan bersamaan dengan kode sama: hanya satu yang berhasil (T043). Ini menggantikan keputusan 2027-01-01 sebelumnya yang membiarkan rotasi sebelum simpan. Prinsip IX terpenuhi tanpa pengecualian, dan kode tetap sekali pakai (koordinator 2027-01-01, C1 pilihan B).
 
+- Q: Apakah FR-002 perlu menyebut izin orang tua aktif, seperti FR-004? → A: Ya (keputusan koordinator 2027-01-01). Syarat "tidak punya izin orang tua aktif" ditambahkan ke FR-002 agar sama dengan FR-004 langkah (2): pairing dengan izin orang tua aktif ditolak 409 dan tidak berubah. Tidak ada perubahan perilaku.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Batalkan pairing yang salah (Priority: P1)
