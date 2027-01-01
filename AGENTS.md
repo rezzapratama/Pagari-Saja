@@ -42,8 +42,8 @@ A parental control application functionally comparable to AirDroid Parental Cont
 ## Review and merge
 
 1. When available, run the read-only `pagari-code-review` skill on the diff first.
-2. Then CodeRabbit: comment `@coderabbitai review` or use the "Trigger review" button (it does not start by itself on this repo).
-3. Merge only when CodeRabbit has finished with no open findings on the latest head **and** every check is green. A neutral, skipped or quota-failed review is not clean; wait for quota.
+2. A PR that changes only documentation files (Markdown) needs only that subagent review. A PR that touches any other file, including JSON, scripts, workflows and config, also needs CodeRabbit: comment `@coderabbitai review` or use the "Trigger review" button (it does not start by itself on this repo).
+3. Merge only when the required review has finished with no open findings on the latest head **and** every check is green. A neutral, skipped or quota-failed CodeRabbit review is not clean for a PR that needs it; wait for quota.
 
 ## UI work
 

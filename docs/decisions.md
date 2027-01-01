@@ -7,7 +7,7 @@ something that looks wrong — it may be intentional.**
 
 **WHY:** Aturan yang sama tertulis di beberapa berkas dengan bunyi berbeda, sehingga agen berhenti dan bertanya.
 
-**Impact:** `AGENTS.md` memuat cara kerja: analyze lulus hanya bila 0 CRITICAL dan 0 temuan Ambiguity; merge diputuskan koordinator hanya bila tinjauan CodeRabbit bersih dan semua pemeriksaan hijau; konstitusi, arsitektur, fitur baru, dan tujuan produk tetap diputuskan maintainer; commit dan push ke `claude/*` tanpa force push. Konstitusi tidak berubah dan tetap mengungguli berkas lain. Kunci `agents` di `.governance/docs-map.json` kembali menunjuk `AGENTS.md` (membalik #152), karena berkas itu kini dilacak dan memuat aturan agen.
+**Impact:** `AGENTS.md` memuat cara kerja: analyze lulus hanya bila 0 CRITICAL dan 0 temuan Ambiguity; merge diputuskan koordinator hanya bila tinjauan yang diwajibkan bersih dan semua pemeriksaan hijau (PR yang hanya mengubah berkas Markdown cukup ditinjau subagen, PR lain tetap lewat CodeRabbit); konstitusi, arsitektur, fitur baru, dan tujuan produk tetap diputuskan maintainer; commit dan push ke `claude/*` tanpa force push. Konstitusi tidak berubah dan tetap mengungguli berkas lain.
 
 **Status:** active
 
