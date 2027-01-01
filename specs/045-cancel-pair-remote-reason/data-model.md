@@ -6,7 +6,7 @@
 |-------|------|---------|
 | token | String | sudah ada |
 | child_id | `Option<String>`, dengan `#[serde(default)]` | sudah ada (identitas anak; `code/desktop-dashboard/src-tauri/src/pairing.rs` baris 23). Perangkat lama tanpa field ini memakai token lewat `identity()` (F-12) |
-| release_code | String | sudah ada. Pairing lama tanpa field ini dibaca sebagai string kosong, sehingga pembatalannya ditolak |
+| release_code | String | ada di main sejak pairing baru membuat kode (`serde(default)`). Pairing lama yang dibuat sebelum kode ada dibaca sebagai string kosong, sehingga pembatalannya ditolak (I2, T028) |
 | paired_at | u64, satuan detik epoch | sudah ada (nama di kode, `code/desktop-dashboard/src-tauri/src/pairing.rs` baris 19) |
 | status_seen | `Option<bool>`, dengan `#[serde(default)]` eksplisit | `Some(false)` untuk pairing baru. `None` bila field tidak ada di berkas (pairing lama, atau berkas yang disimpan ulang dashboard lama). `None` diperlakukan sudah pernah melapor. `Some(true)` saat `/status` pertama berhasil disimpan (H1) |
 
