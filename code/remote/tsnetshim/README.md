@@ -84,8 +84,7 @@ Then copy `tsnetshim-all.aar` to
 Android builds need no Go toolchain. AARs in
 this directory stay ignored by git.
 
-## Next step
+## Used by
 
-Join a test tailnet with an auth key, call `Start`, dial the dashboard over the
-tailnet, and record handshake time, memory, battery and APK growth before
-wiring it into the app.
+The Android agent calls this shim through `RemoteNode` for the optional remote
+path (`specs/021-tailscale-remote-access/`).
