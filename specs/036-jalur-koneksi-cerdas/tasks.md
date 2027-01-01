@@ -140,7 +140,7 @@
 
 ## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P1)
 
-**Goal**: Dasbor dikenali dari ID dan sidik, bukan IP.
+**Goal**: Dasbor dikenali dari sidik sertifikat (pin), bukan IP dan bukan ID dari mDNS.
 
 **Independent Test**: ubah IP dasbor; perangkat anak menemukannya lagi.
 
@@ -148,12 +148,12 @@
 
 - [ ] T046 [P] [US5] Tes merah `identity_uses_id_and_cert_fingerprint_not_ip` di `code/opg-net/src/mdns.rs` (FR-004; sidik sertifikat, bukan PIN pairing)
 - [ ] T047 [P] [US5] Tes merah `rediscovers_dashboard_after_ip_change` di `code/opg-net/src/mdns.rs` (FR-005)
-- [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_id` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
+- [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_fingerprint` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
 - [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-core/src/path.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2). Diimplementasikan lewat T024 (E2)
 
 ### Implementasi US5
 
-- [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
+- [ ] T049 [US5] Kenali dasbor dari sidik (pin) di `code/opg-net/src/mdns.rs`; ID hanya label hingga T046 dan T048 hijau
 - [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
 - [ ] T082 [P] [US5] Tes merah `android_rejects_candidate_when_pin_mismatch` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: kandidat dengan sidik tidak cocok ke `cert_pin` gagal saat handshake, tidak ada byte token yang terkirim (diamati dengan server tiruan yang menghitung byte), host tersimpan tidak berubah (FR-004, FR-005)
 - [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_pin_match` dan `android_unpinned_device_skips_discovery` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: host tersimpan diperbarui hanya setelah pin TLS cocok; ID dari mDNS tidak dipakai; perangkat tanpa `cert_pin` tidak mencari otomatis
@@ -224,7 +224,7 @@ Tugas yang belum masuk potongan mana pun: T054, T055, T072, T078 sampai T080 (ts
 
 - Setup (T001 sampai T003) lalu Foundational (T004 sampai T006) harus selesai dulu. T007 ditunda dan tidak masuk hitungan fase. ID T070 tidak dipakai.
 - US1 dan US2 (P1) setelah Foundational; US4 (P1) dan FR-011 paralel dengan keduanya.
-- US5 (P1) setelah FR-011 (T045) selesai, karena ID dan sidik di QR dipakai untuk mengenali dasbor. US3 (P2) setelah US1 dan US2.
+- US5 (P1) setelah FR-011 (T045) selesai, karena sidik di QR dipakai untuk mengenali dasbor; ID dasbor hanya label. US3 (P2) setelah US1 dan US2.
 - Phase 10 setelah semua fase implementasi dan diagnosis TCP. SC-005 diblokir sampai diagnosis itu selesai.
 
 ## Notes

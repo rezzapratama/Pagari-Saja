@@ -147,7 +147,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 - **Jalur koneksi**: cara sambung yang dipilih untuk satu perangkat, bisa lokal atau Tailscale, dengan alasan dan waktu pemilihan.
 - **Konfigurasi jalur jarak jauh**: alamat dan kunci Tailscale yang dikirim orang tua, disimpan terpisah dari identitas perangkat.
-- **Identitas dasbor**: ID dan sidik sertifikat yang dipakai untuk mengenali dasbor.
+- **Identitas dasbor**: sidik sertifikat yang dipakai untuk mengenali dasbor. ID dasbor hanya label dari QR, bukan bukti identitas.
 - **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
 
 ## Success Criteria *(mandatory)*
@@ -184,6 +184,12 @@ Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di 
 - AMB-12 (lokasi tombol FR-007): dialog pairing ulang yang sudah ada. Ringkasan yang menyebut daftar status sudah diperbaiki. Keputusan koordinator.
 - AMB-13 (`reason` dan `path_reason` saat LAN sukses dengan `key_rejected`): `reason` tetap `lan_selected`, dan `path_reason` yang membawa `key_rejected`. Keputusan agen.
 - AMB-14 (batas 3000 ms): berlaku untuk setiap percobaan TCP LAN, termasuk sambungan TLS ke kandidat penemuan. Penemuan mDNS sendiri tidak punya batas waktu. Keputusan agen.
+- AMB-15 (batas waktu penemuan mDNS, A4): penemuan dibatasi 3000 ms. Bila gagal, dianggap penemuan gagal dan jalur lanjut ke Tailscale. Waktu ini di luar total 29 detik sinkron. Keputusan agen.
+- AMB-16 (aktivasi Tailscale, A6): aktif saat pairing dengan konfigurasi remote, dan mati tanpa konfigurasi itu. Sakelar ada di spec terpisah. Keputusan agen.
+- AMB-17 (kapan `key_rejected` dilaporkan, A8): shim melaporkan saat start atau saat sinkron. Penolakan setelah pendaftaran sukses hanya dilaporkan bila shim mengembalikan status itu. Keputusan agen.
+- AMB-18 (auth key yang ditolak, A9): tidak disimpan. Auth key yang diterima dihapus setelah pendaftaran (AMB-10). Keputusan agen.
+- AMB-19 (pemicu sinkron, A10): sinkron yang sudah dijadwalkan aplikasi, bukan timer baru. Modul jalur tidak punya timer (T036, T043). Keputusan agen.
+- AMB-20 (`onCapabilitiesChanged`, A25): dipakai bila jenis transport berubah, misalnya Wi-Fi ke seluler. Keputusan agen.
 
 Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt` (`Pinning.checkServerTrusted`), yang gagal saat handshake bila sidik tidak cocok. Permintaan HTTP dan token ditulis setelah handshake. Sinkron memakai `cert_pin` dari `MainActivity.kt` (simpan setelah pairing).
 
