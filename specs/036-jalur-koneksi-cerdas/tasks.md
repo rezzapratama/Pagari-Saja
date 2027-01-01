@@ -131,6 +131,8 @@
 - [ ] T086 [P] [FR-011] Tes merah `lan_ip_without_default_route_shows_clear_error` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: tanpa rute keluar, QR tidak memuat `127.0.0.1`; dasbor menampilkan pesan jelas bahwa jaringan tidak ada
 - [ ] T087 [P] [FR-011] Tes merah `lan_ip_ignores_vpn_and_tailscale_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: antarmuka VPN dan Tailscale (alamat 100.x) tidak dipilih sebagai alamat LAN
 - [ ] T088 [P] [FR-011] Tes merah `lan_ip_picks_active_lan_with_multiple_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: dengan lebih dari satu antarmuka, dipilih antarmuka LAN yang aktif, bukan yang mati
+- [ ] T090 [P] [FR-014] Tes merah `path_failure_switch_not_deferred` di `code/opg-core/src/path.rs`: perpindahan karena kegagalan (R4, R8) dan coba ulang tidak ditahan oleh jarak 10 detik.
+- [ ] T091 [P] [FR-014] Tes merah `path_voluntary_switch_deferred_within_10s` di `code/opg-core/src/path.rs`: perpindahan sukarela (misalnya kembali ke LAN) dalam 10 detik ditahan dengan `deferred_min_gap`.
 - [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:43` dan `lib.rs:153`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
 
 ## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P1)
@@ -150,10 +152,10 @@
 
 - [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
 - [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
-- [ ] T082 [P] [US5] Tes merah `android_rejects_fake_dashboard_with_wrong_fingerprint` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt` (dasbor palsu: sidik tidak cocok, host tersimpan tidak berubah; FR-004, FR-005)
-- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_verified_dashboard` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt` (IP berubah; host tersimpan diperbarui hanya setelah ID dan sidik dasbor asli terverifikasi; hasil mDNS saja tidak dipercaya)
-- [ ] T084 [US5] Browse mDNS di Android (izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
-- [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah Rust memverifikasi ID dan sidik, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T083 hijau
+- [ ] T082 [P] [US5] Tes merah `android_rejects_candidate_when_pin_mismatch` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: kandidat dengan sidik tidak cocok ke `cert_pin` gagal saat handshake, tidak ada byte token yang terkirim, host tersimpan tidak berubah (FR-004, FR-005)
+- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_pin_and_id_match` dan `android_unpinned_device_skips_discovery` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: host tersimpan diperbarui hanya setelah sidik cocok dan ID dasbor cocok; hasil mDNS saja tidak dipercaya; perangkat tanpa `cert_pin` tidak mencari otomatis
+- [ ] T084 [US5] Penemuan mDNS di Android (`NsdManager` browse `_opg._tcp`, izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`, hanya menghasilkan kandidat alamat. Sesudah T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
+- [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah pin dan ID lolos, lalu teruskan hasil sebagai `lan_reachable` ke `choose_path`, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, sesudah T083 hijau
 
 ## Phase 6: User Story 3 - Memilih ulang saat jaringan berganti (P2)
 
@@ -206,7 +208,7 @@ Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-ne
 1. **Potongan 1, Core (`opg-core`, `opg-net`)**: T001 sampai T006, T065, T067, T005, T008 sampai T013, T016 sampai T026, T035 sampai T043, T058, T075, T077, T020, T021, T031, T034, T044, T045, T046 sampai T050, T051 sampai T053. Build: `cargo test` dan `clippy` hijau.
 2. **Potongan 2, Android, paralel dengan potongan 3**: T076 (sebelum T015), T010, T011, T014, T014b, T015, T022, T027, T028, T059, T060 (bagian Android), T071, T074, T041, T081 (BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau. T076 harus gagal sebelum T015.
 3. **Potongan 3, Dashboard orang tua (Tauri dan `main.ts`), paralel dengan potongan 2**: T007 (ditunda sampai PR 162 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
-Tugas yang belum masuk potongan mana pun: T054, T055, T072, T078 sampai T080 (tsnet, Core), T082 sampai T085 (Android US5), dan T086 sampai T089 (`local_lan_ip`, Core dan dasbor). Masukkan ke potongan 1 sampai 3 sebelum implementasi.
+Tugas yang belum masuk potongan mana pun: T054, T055, T072, T078 sampai T080 (tsnet, Core), T082 sampai T085 (Android US5), T086 sampai T089 (`local_lan_ip`, Core dan dasbor), dan T090 sampai T091 (Core, FR-014). Masukkan ke potongan 1 sampai 3 sebelum implementasi.
 4. **Potongan 4, Uji fisik**: T056, T057, T073. Ini tidak bisa dibalik; lihat catatan di bawah.
 
 **Tugas yang tidak bisa dibalik atau butuh izin**

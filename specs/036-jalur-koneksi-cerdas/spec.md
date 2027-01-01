@@ -109,6 +109,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 1. **Given** dasbor sudah dipasangkan, **When** alamat IP-nya berubah, **Then** perangkat anak menemukan dasbor lewat penemuan lokal dan tetap mengenalinya.
 2. **Given** alamat IP berubah dan penemuan lokal gagal, **When** sinkron dicoba, **Then** jalur Tailscale dipakai.
+3. **Given** penemuan lokal menemukan kandidat alamat, **When** sambungan TLS ke kandidat itu tidak cocok dengan cert_pin tersimpan, **Then** token tidak dikirim, kandidat diabaikan, dan host tersimpan tidak berubah.
 
 ---
 
@@ -130,7 +131,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali (empat percobaan termasuk percobaan awal) dengan jeda 2, 5, dan 10 detik dan batas waktu 3 detik per percobaan, sebelum pindah atau menandai offline.
 - **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - **FR-004**: Sistem MUST mengenali dasbor dari ID dan sidik sertifikat, bukan dari alamat IP.
-- **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah.
+- **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah. Kandidat hanya dipakai setelah sambungan TLS cocok dengan cert_pin tersimpan; token tidak dikirim sebelum itu. Perangkat tanpa cert_pin tidak memakai penemuan otomatis.
 - **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa, dan dasbor MUST menampilkan tanda itu di daftar status perangkat.
 - **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor.
 - **FR-008**: Setiap pemilihan dan pergantian jalur MUST dicatat dengan Correlation ID dan alasan hasilnya, tanpa token, kode pairing, atau data anak di log.
@@ -166,6 +167,18 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Jawaban teknis lain di sesi ini (batas waktu, jeda, jarak minimum, alasan `no_tailscale` dan `key_rejected`, socket LAN, Correlation ID sementara) adalah keputusan koordinator atau agen, bukan persetujuan Rezza.
 
 ## Assumptions
+
+Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di laporan):
+- AMB-01 (arti "netral" untuk nama node): nama berbentuk `pagari-` diikuti id acak. Tidak memuat model perangkat, nama anak, atau id perangkat. Keputusan koordinator.
+- AMB-02 (format sidik): SHA-256 dari sertifikat DER, hex huruf kecil, dibandingkan utuh. Bukan PIN.
+- AMB-03 (tempat auth key dan host di Android): memakai penyimpanan yang sudah dipakai `remoteKey`. Tidak pernah dicatat.
+- AMB-04 (`previous_chosen_at_ms`): hanya diperbarui saat `kind` berubah di antara `lan`, `tailscale`, atau `offline`. Tidak diperbarui oleh `retry_lan` atau `deferred`.
+- AMB-05 (R7 pada keputusan awal dan fallback): R7 tidak menahan R1 dan R4. Lihat kontrak bagian 3, R7.
+- AMB-06 (`attempts_done` saat peristiwa jaringan): bila sinkron berjalan, peristiwa memicu `network_changed` dan sinkron gagal. Bila tidak berjalan, peristiwa hanya dicatat dan keputusan baru menunggu sinkron berikutnya.
+- AMB-07 (kapan `key_rejected` dihapus): saat shim melaporkan `up`, atau sinkron berikutnya sukses dengan tailnet `up`. Sinkron LAN sukses saja tidak menghapusnya.
+- AMB-08 (sumber `now_ms` di Android): `SystemClock.elapsedRealtime()` (monotonik). Rust tidak punya jam sendiri.
+
+Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt` (`Pinning.checkServerTrusted`), yang gagal saat handshake bila sidik tidak cocok. Permintaan HTTP dan token ditulis setelah handshake. Sinkron memakai `cert_pin` dari `MainActivity.kt` (simpan setelah pairing).
 
 - Kode alasan jalur dan teks tetapnya didefinisikan di `contracts/path-events.md` bagian 5 dan 5a. Keadaan `tailnet_state` ada di bagian 1.
 - Istilah: "jalur remote" dan "Tailscale" merujuk ke jalur yang sama. `remote.json` dan `remote_host` adalah nama teknis yang tetap.

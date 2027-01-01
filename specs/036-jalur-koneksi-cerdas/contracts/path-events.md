@@ -60,7 +60,7 @@ Aturan di bagian ini netral terhadap peran. Tidak ada yang merujuk anak atau ora
 - **R4.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `up`: `kind = tailscale`, `reason = tailscale_selected`.
 - **R5.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `not_ready` atau `down`: `kind = offline`, `reason = no_tailscale`.
 - **R6.** `tailnet_state` = `key_rejected`: pesan FR-013 MUST tampil kapan pun shim melaporkannya, termasuk saat LAN berhasil. Keputusan jalur tetap mengikuti R1 sampai R5 dengan Tailscale dianggap tidak tersedia. Bila hasil akhirnya `offline`, `reason` = `key_rejected`. Bila hasilnya `lan`, status sinkron membawa `path_reason` = `key_rejected` sebagai peringatan.
-- **R7. Jarak minimum 10 detik.** Hanya perpindahan antara `lan` dan `tailscale` yang ditahan. Bila `now_ms - previous_chosen_at_ms` < 10000 dan `kind` berbeda dari `previous_kind`, pilihan lama dipertahankan dan dicatat `jalur.pindah_jaringan` dengan `result = deferred` dan `reason = deferred_min_gap`. `retry_lan` dan `offline` tidak dihitung sebagai perpindahan dan tidak ditahan. Field `previous_kind`, `previous_chosen_at_ms`, dan `now_ms` ada di bagian 1 (lihat bagian 8). Hasil ditunda: `kind` = `previous_kind`, `reason` = `deferred_min_gap`, `retry_after_ms` = sisa jendela (10000 dikurangi selisih), dan `cid` baru. `retry_after_ms` adalah field keluaran opsional baru.
+- **R7. Jarak minimum 10 detik.** Hanya perpindahan antara `lan` dan `tailscale` yang ditahan. Bila `now_ms - previous_chosen_at_ms` < 10000 dan `kind` berbeda dari `previous_kind`, pilihan lama dipertahankan dan dicatat `jalur.pindah_jaringan` dengan `result = deferred` dan `reason = deferred_min_gap`. `retry_lan` dan `offline` tidak dihitung sebagai perpindahan dan tidak ditahan. Field `previous_kind`, `previous_chosen_at_ms`, dan `now_ms` ada di bagian 1 (lihat bagian 8). Hasil ditunda: `kind` = `previous_kind`, `reason` = `deferred_min_gap`, `retry_after_ms` = sisa jendela (10000 dikurangi selisih), dan `cid` baru. `retry_after_ms` adalah field keluaran wajib, bernilai 0 bila tidak ada jeda. Pengecualian (FR-014): perpindahan karena kegagalan (R4, atau R8 yang menghasilkan `tailscale_selected` atau `lan_selected`) dan percobaan ulang tidak ditahan oleh jarak 10 detik. Yang ditahan hanya perpindahan sukarela, misalnya kembali ke LAN saat LAN sudah pulih.
 
 Tailnet `up` tidak pernah menghasilkan `offline`, karena keputusannya `tailscale`.
 
@@ -118,6 +118,8 @@ Nama peristiwa tetap dan hasilnya:
 Setiap pergantian jalur menghasilkan tepat satu baris `jalur.pilih` atau `jalur.offline` (SC-003).
 
 Larangan: token, `remote_authkey`, PIN, kode pairing, nama Wi-Fi, dan data anak tidak boleh muncul di baris log (FR-008, konsisten dengan spec 045).
+
+Tambahan (M-2): `reselected` selalu dicatat sebagai `jalur.pilih`. `jalur.pindah_jaringan` hanya untuk `interrupted` dan `deferred`.
 
 ## 8. Permukaan FFI (UniFFI, `opg-core`)
 
