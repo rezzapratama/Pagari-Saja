@@ -25,6 +25,8 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 - **Aturan yang berlaku:** HP tidak pernah menerima pin baru secara otomatis. Jalannya hanya pairing ulang oleh orang tua. Pesan "sertifikat dasbor tidak cocok, pasangkan ulang bila dasbor baru dipasang ulang" tampil di baris status HP untuk host tersimpan saja, tanpa layar baru. Peristiwanya dicatat di log tanpa nilai pin. Kandidat mDNS yang tidak cocok diabaikan.
 - **Di luar 036:** kegagalan menyimpan cert di dasbor dicatat sebagai temuan terpisah.
 
-## Izin lokasi untuk jaringan yang sama (C1, pending)
+## Tailscale saat LAN gagal (C1, diputuskan)
 
-- Opsi A (Tailscale hanya untuk jaringan berbeda) punya masalah: tanpa izin lokasi, HP tidak bisa memastikan dua perangkat berada di jaringan yang sama atau berbeda. Keputusan tentang ini menunggu Rezza lewat koordinator.
+- **Keputusan (Rezza, 2027-01-01, id cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco, jawaban atas cmsg_016kTmogb9rJ9QiMZT9oyoNKApZNYYYPJVYWV6WadpCqDE, opsi A):** HP boleh memakai Tailscale setiap kali sambungan langsung gagal, termasuk di Wi-Fi yang sama. Ini pengecualian Prinsip II khusus spec 036, bukan perubahan konstitusi.
+- **Alasan:** tanpa izin lokasi HP tidak bisa memastikan apakah jaringannya sama, sehingga pembatasan ke jaringan berbeda (opsi B) bisa salah menilai dan menghentikan sinkron saat Wi-Fi bermasalah.
+- **Batas:** sambungan langsung dicoba lebih dulu, isi data tetap ciphertext, dan Tailscale tetap mati sampai orang tua mengaktifkannya (FR-016).
