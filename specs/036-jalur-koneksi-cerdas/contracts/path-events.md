@@ -94,7 +94,7 @@ Kode `lan_refused` dan `lan_timeout` tidak dipakai. Kegagalan LAN per percobaan 
 - Kunci ditolak (FR-013), baris peringatan dasbor: "Kunci Tailscale ditolak. Buat kunci baru di konsol Tailscale, lalu pasang ulang dari dasbor."
 - Koneksi tertahan (Android): "Koneksi tertahan. Mencoba jalur lain."
 - Pairing tanpa jalur jarak jauh (`remote_config_absent`): "Jalur jarak jauh tidak dibawa pada pairing ini."
-- Tombol konfirmasi penghapusan (FR-007), di dialog pairing ulang yang sudah ada: "Hapus jalur jarak jauh lama". Keterangan di bawahnya: "Jalur lama masih tersimpan sampai Anda mengonfirmasi."
+- Tombol konfirmasi penghapusan (FR-007), di dialog pairing ulang yang sudah ada: "Hapus jalur jarak jauh lama". Keterangan di bawahnya, wajib menyebut akibatnya: "HP anak tidak bisa dijangkau dari luar rumah sampai jalur jarak jauh diatur lagi. Sambungan di Wi-Fi yang sama tetap berjalan." Tombol batal membiarkan konfigurasi lama utuh (keputusan koordinator, FR-007 opsi A).
 
 ## 6. Respons pairing dan status sinkron (penambahan aditif)
 
