@@ -10,7 +10,7 @@ Removed sections: tidak ada
 Modified sections:
 - Batasan Teknis: butir baru tentang paket Tailscale dan pembuat auth key
 - Governance: butir baru bahwa perubahan sumber rincian metadata Tailscale wajib lewat amendemen
-Catatan kepatuhan (tidak mengubah bunyi Prinsip IV): saat amendemen ini ditulis, tsnetshim belum mengatur TS_NO_LOGS_NO_SUPPORT; perbaikannya dikerjakan di PR #167. Tugasnya tercatat di spec 036 T078–T080 (BLOCKED-EXC), yang masih dikerjakan di branch terpisah. Aturan Prinsip IV tetap berlaku penuh tanpa pengecualian.
+Catatan kepatuhan (tidak mengubah bunyi Prinsip IV): saat amendemen ini ditulis, tsnetshim, yang juga dipakai node Android lewat AAR, belum mengatur TS_NO_LOGS_NO_SUPPORT; perbaikannya dikerjakan di PR #167. Tugas ini dikerjakan di spec 036. Aturan Prinsip IV tetap berlaku penuh tanpa pengecualian.
 Diperiksa tanpa perubahan: Prinsip III (Local-First), Prinsip XI (Arsitektur Beku). Keduanya tetap berlaku untuk setiap spec yang memakai jalur Tailscale.
 Riwayat versi sebelumnya (1.7.0, 2026-12-29, sudah di main, tidak diubah di sini): Alur SpecKit* "Berkas lokal agen dan alat" dan "Urutan tahap" serta baris Governance.
 Templates requiring updates (dari amendemen 2.0.0):
