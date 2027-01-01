@@ -29,7 +29,7 @@
 
 ### Implementasi penanda
 
-- [ ] T008 [SC-005] [US1] [FR-003] [FR-007] Implementasi: `status_seen: Option<bool>` tanpa default di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (dua literal `PairedDevice { ... }` di `pairing.rs`, dicari dengan grep, R9-08), fungsi murni `status_seen_transition` di `code/opg-core/src/pairing.rs`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004, T005, T006, T007 hijau
+- [ ] T008 [SC-005] [US1] [FR-003] [FR-007] Implementasi: `status_seen: Option<bool>` dengan `#[serde(default)]` eksplisit di `PairedDevice` (`pairing.rs`), dan perbarui dua literal konstruksi `PairedDevice { ... }` di `src-tauri/src` (dua literal `PairedDevice { ... }` di `pairing.rs`, dicari dengan grep, R9-08), fungsi murni `status_seen_transition` di `code/opg-core/src/pairing.rs`, dan alur di `handle_status` (`sync.rs`): cek token, simpan salinan dengan penanda, baru ubah memori, lalu mutasi state lain. Lalu T004, T005, T006, T007 hijau
 
 ### Pembatalan (FR-001, FR-002, FR-004)
 
