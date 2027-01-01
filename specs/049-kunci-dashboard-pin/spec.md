@@ -64,10 +64,10 @@ Orang tua yang sudah memakai dashboard memperbarui aplikasi, memasukkan PIN lama
 | Tidak ada | Ada, PIN lama ada | Minta PIN lama (jeda berlaku), buat kode baru, pindahkan. Kode pemulihan lama tetap bisa mengganti PIN lama selama belum komit |
 | Tidak ada | Ada, PIN lama tidak ada | Layar buat PIN, lalu pindahkan |
 | Terbaca, `committed=false` | Ada atau tidak | Hapus basis data baru (sisa yang terputus), lalu buang brankas, ikuti baris "Tidak ada" |
-| Terbaca, `committed=true` | Apa pun | Buka brankas. Berkas kunci layar yang hilang tidak memunculkan "buat PIN" |
+| Terbaca, `committed=true` | Apa pun | Buka brankas. Berkas kunci layar yang hilang tidak memunculkan "buat PIN"; diperlakukan seperti rusak |
 | Tidak bisa diurai | Apa pun | Tolak membuka dan jelaskan; tidak membuat brankas baru |
 | Tidak ada | Berkas kunci layar rusak | Tolak membuka (perilaku sekarang) |
-| Terbaca, `committed=true` | Berkas kunci layar rusak | Tulis ulang berkas dengan jeda maksimum, lalu minta PIN |
+| Terbaca, `committed=true` | Berkas kunci layar rusak atau hilang | Tulis ulang berkas dengan jeda maksimum, lalu minta PIN |
 
 - Layar kunci selalu menawarkan kode pemulihan; kode tidak memerlukan rahasia perangkat, jadi layanan yang hilang atau terus menolak tidak mengunci orang tua.
 - Basis data terenkripsi hilang atau tidak bisa dibuka sesudah komit: galat, server sinkron tidak dijalankan, dan tidak dibuat basis data kosong.
@@ -87,22 +87,26 @@ Orang tua yang sudah memakai dashboard memperbarui aplikasi, memasukkan PIN lama
 - **FR-004**: PIN MUST tetap minimal enam karakter. Bila hanya angka dan kurang dari delapan digit, dashboard MUST menyarankan yang lebih panjang tanpa mewajibkan.
 - **FR-005**: Setelah komit, dashboard MUST NOT menyimpan hash PIN atau hash kode pemulihan. PIN dan kode dinyatakan benar bila kunci data berhasil dibuka.
 - **FR-006**: Hitungan salah dan jeda yang ada MUST tetap berlaku untuk layar kunci, autentikasi ulang, dan pemulihan.
-- **FR-007**: Kode pemulihan MUST acak 128 bit, ditampilkan sekali sebagai 8 kelompok 4 karakter heksadesimal, dan dikonfirmasi dengan mengetik ulang 2 kelompok yang dipilih acak sebelum brankas dipakai. Kode MUST NOT tersimpan dalam bentuk terbuka.
+- **FR-007**: Kode pemulihan MUST acak 128 bit, ditampilkan sekali sebagai 8 kelompok 4 karakter heksadesimal, dan dikonfirmasi dengan mengetik ulang 2 kelompok yang dipilih acak sebelum brankas dipakai. Isian kode mengabaikan besar-kecil huruf, spasi, dan tanda hubung. Kode MUST NOT tersimpan dalam bentuk terbuka.
 - **FR-008**: Kode pemulihan MUST sekali pakai: pemulihan hanya selesai setelah kode baru dikonfirmasi, dan saat itu kode lama berhenti berlaku. Orang tua MUST bisa membuat kode baru setelah autentikasi ulang; kode lama berhenti berlaku saat kode baru dikonfirmasi.
 - **FR-009**: Server sinkron (LAN dan jarak jauh) MUST baru berjalan setelah brankas dibuka sekali sejak aplikasi dijalankan.
 - **FR-010**: Layar kunci MUST menjelaskan bahwa selama menunggu PIN: aturan baru belum terkirim, laporan dan SOS belum masuk ke dashboard, perangkat anak tetap menerapkan aturan terakhir, dan SMS SOS hanya terkirim bila nomor darurat diisi dan izin SMS ada.
 - **FR-011**: Saat PIN dibuat atau data dipindahkan dan nomor darurat kosong, dashboard MUST menyarankan mengisinya.
 - **FR-012**: Pemindahan MUST punya satu titik komit. Sebelum komit data lama sah; sesudahnya brankas sah. Data lama MUST baru dihapus setelah brankas dibaca ulang dan isinya sama.
 - **FR-013**: Pemindahan MUST mempertahankan pairing, sidik sertifikat, dan isi basis data, termasuk data format JSON lama.
-- **FR-014**: Versi lama yang dipasang kembali MUST NOT mengubah brankas atau basis data terenkripsi. Bila versi baru menemukan data versi lama di samping brankas yang sah, data itu MUST disimpan terenkripsi sebagai arsip bernama unik (arsip sebelumnya tidak ditimpa), berkas terbukanya dihapus, dan orang tua diberi tahu.
+- **FR-014**: Versi lama yang dipasang kembali MUST NOT mengubah brankas atau basis data terenkripsi. Bila versi baru menemukan data versi lama di samping brankas yang sah, data itu MUST disimpan terenkripsi sebagai arsip bernama unik (arsip sebelumnya tidak ditimpa), disimpan paling lama 30 hari, dan ikut terhapus oleh tindakan hapus semua data, berkas terbukanya dihapus, dan orang tua diberi tahu.
 - **FR-015**: Setelah komit, rahasia yang hilang dari brankas MUST menjadi galat; dashboard MUST NOT membuat kunci baru secara diam-diam.
 - **FR-016**: Semua penulisan brankas MUST berurutan dalam satu proses dan atomik; perubahan yang bersamaan tidak boleh saling menghapus.
 - **FR-017**: Teks antarmuka MUST berbahasa Indonesia untuk orang awam, memakai istilah antarmuka yang ada ("frasa sandi"), dan menyebut kode ini "kode pemulihan dashboard".
 - **FR-018**: Rahasia, PIN, dan kode MUST NOT muncul di log, pesan galat, atau argumen proses.
 - **FR-019**: Di basis data, pengenal catatan dan perangkat yang terbuka MUST berupa pengenal semu berkunci (HMAC-SHA256 dengan kunci di brankas) atau nama tetap tanpa data keluarga. Token, domain, dan koordinat hanya boleh ada di isi terenkripsi, dan isi catatan milik satu perangkat MUST memuat token-nya. Berlaku untuk semua jalur tulis: catatan baru, pemindahan, dan impor cadangan (pengenal semu domain, lokasi, dan pemakaian data selalu dihitung ulang dari isi; jenis lain yang sudah berpengenal semu dipertahankan).
 - **FR-020**: Dashboard baru MUST membuat brankas hanya setelah kode pemulihan dikonfirmasi, dan menandainya komit hanya setelah basis datanya ada.
-- **FR-021**: Sumber aturan yang rusak MUST tetap ditandai rusak di basis data baru, dan permintaan aturan dari perangkat anak MUST tetap dijawab gagal sampai orang tua menyimpan ulang aturan itu. Bila basis data lama tidak bisa dibuka atau migrasi mengembalikan galat, pemindahan MUST NOT komit. Saat pemindahan gagal (termasuk disk penuh), dashboard MUST menampilkan galat dengan tombol coba lagi, tidak menjalankan server sinkron, dan tidak mengubah data lama, selain migrasi JSON lama yang juga dilakukan versi lama. Berkas pairing, pelepasan, atau kunci yang tidak bisa dibaca juga menahan komit. Berkas rusak lain yang hanya dilewati migrasi tidak menahan komit: disimpan terenkripsi dan sumbernya ditandai rusak.
+- **FR-021**: Sumber aturan yang rusak MUST tetap ditandai rusak di basis data baru, dan permintaan aturan dari perangkat anak MUST tetap dijawab gagal sampai orang tua menyimpan ulang aturan itu. Bila basis data lama tidak bisa dibuka atau migrasi mengembalikan galat, pemindahan MUST NOT komit. Saat pemindahan gagal (termasuk disk penuh), dashboard MUST menampilkan galat dengan tombol coba lagi, tidak menjalankan server sinkron, dan tidak mengubah data lama, selain migrasi JSON lama yang juga dilakukan versi lama. Berkas pairing, pelepasan, atau kunci yang tidak bisa dibaca juga menahan komit. Berkas rusak lain yang hanya dilewati migrasi tidak menahan komit: disimpan terenkripsi (dengan batas arsip FR-014) dan, bila catatan `state:<sumber>` belum ada, sumbernya ditandai rusak dengan catatan berisi objek yang gagal diurai, yang hilang saat disimpan ulang. Catatan yang sudah ada dan terbaca dipertahankan. Perilaku per berkas yang tidak ada atau rusak: tabel di data-model.md.
 - **FR-022**: Pemindahan MUST mempertahankan pengaturan retensi, dan migrasi JSON lama MUST NOT berjalan lagi pada basis data baru.
+- **FR-023**: Perilaku menurut keadaan aplikasi MUST sebagai berikut, tanpa menambah mode latar:
+  - Layar terkunci, proses hidup, brankas sudah pernah dibuka: sinkron dan SOS tetap diterima, dan pemberitahuan sistem tetap tampil seperti sekarang.
+  - Jendela ditutup: aplikasi berhenti (tidak ada proses latar), sehingga sinkron dan pemberitahuan berhenti; perangkat anak menyimpan antreannya. Jendela yang hanya diperkecil termasuk proses hidup.
+  - Komputer dinyalakan ulang atau aplikasi baru dijalankan, PIN belum dimasukkan: tidak ada server, laporan, SOS, atau pemberitahuan di dashboard; jalur SMS SOS mengikuti FR-010.
 
 ## Key Entities
 
@@ -121,7 +125,7 @@ Orang tua yang sudah memakai dashboard memperbarui aplikasi, memasukkan PIN lama
 ## Batas Perlindungan
 
 - Dari salinan folder masih terlihat jenis catatan, jumlahnya, dan waktunya.
-- Program di akun komputer yang sama saat dashboard terbuka, atau yang bisa membaca penyimpanan rahasia akun itu, berada di luar perlindungan fitur ini. Akun terpisah untuk orang tua tetap disarankan.
+- Program di akun komputer yang sama selama aplikasi berjalan sesudah brankas dibuka (termasuk saat layar terkunci), atau yang bisa membaca penyimpanan rahasia akun itu, berada di luar perlindungan fitur ini. Akun terpisah untuk orang tua tetap disarankan.
 - Mengganti PIN atau kode tidak mencabut salinan folder lama: salinan lama tetap bisa dibuka dengan PIN atau kode lama.
 - Sisa teks terbuka versi lama bisa masih ada di cadangan sistem atau di sektor disk yang belum tertimpa.
 

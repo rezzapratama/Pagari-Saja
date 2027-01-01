@@ -6,7 +6,6 @@ Brankas (`vault`), JSON berversi:
 |---|---|
 | `version` | 1 |
 | `id` | acak per brankas; nama akun rahasia perangkat di penyimpanan sistem operasi |
-| `migrated` | sidik berkas lama yang sudah dipindahkan, untuk melanjutkan penghapusan |
 | `committed` | `true` hanya setelah basis data ada (dashboard baru) atau setelah pemindahan diverifikasi |
 | `pin` | `salt`, parameter Argon2id, `uses_device_secret`, `nonce`, kunci data terbungkus |
 | `recovery` | `salt`, `nonce`, kunci data terbungkus |
@@ -30,5 +29,20 @@ Brankas (`vault`), JSON berversi:
 | daftar perangkat terpasang, daftar pelepasan | ya (boleh daftar kosong) |
 | izin orang tua kedua, sesi orang tua, konfigurasi jarak jauh | tidak |
 | arsip data versi lama, catatan lama yang rusak | tidak |
+| daftar `migrated`: HMAC (kunci di brankas) atas berkas lama yang sudah dipindahkan | tidak; penghapusan sisa dilanjutkan sesudah buka pertama, lalu daftar dikosongkan |
 
 Entri wajib yang hilang adalah galat (FR-015).
+
+## Berkas lama saat pemindahan
+
+| Berkas lama | Tidak ada | Ada tetapi tidak terbaca |
+|---|---|---|
+| `storage.key` | `state.db` juga tidak ada (data era JSON): buat kunci baru. `state.db` ada: tidak komit | tidak komit |
+| `state.db` | pakai data JSON; kosong bila tidak ada | tidak komit |
+| kunci tanda tangan pemilik | tidak ada izin orang tua kedua: buat baru. Ada: tidak komit | tidak komit |
+| sertifikat dan kuncinya | tidak ada perangkat terpasang: buat baru. Ada: tidak komit | tidak komit |
+| daftar perangkat, daftar pelepasan | daftar kosong | tidak komit |
+| izin orang tua kedua, konfigurasi jarak jauh | kosong | komit; disimpan sebagai arsip, dianggap kosong, orang tua diberi tahu |
+| sesi orang tua | kosong | dibuang; sesi dibuat ulang |
+
+Kunci pengenal semu selalu dibuat saat pemindahan. "Tidak komit" berarti galat dengan coba lagi (FR-021).
