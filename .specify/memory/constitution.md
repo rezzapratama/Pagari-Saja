@@ -1,7 +1,7 @@
 <!--
 Sync Impact Report
 Version change: 2.0.0 → 2.1.0
-Alasan MINOR (2.0.0 → 2.1.0): menambah aturan baru pada Alur SpecKit* (Pengecualian disetujui). Tidak ada prinsip yang dihapus atau didefinisikan ulang. Aturan ini mengubah klasifikasi hasil analyze untuk pelanggaran yang disetujui (dilaporkan sebagai "Pengecualian disetujui", bukan CRITICAL). Prinsip NON-NEGOTIABLE dikecualikan dari aturan ini, dan gate CRITICAL tetap berlaku untuk pelanggaran lain.
+Alasan MINOR (2.0.0 → 2.1.0): menambah aturan baru pada Alur SpecKit* (Pengecualian disetujui). Tidak ada prinsip yang dihapus atau didefinisikan ulang. Versi tetap MINOR, bukan PATCH, karena aturan ini mengubah hasil gerbang analyze (klasifikasi pelanggaran yang disetujui), bukan sekadar perbaikan kata. Aturan ini mengubah klasifikasi hasil analyze untuk pelanggaran yang disetujui (dilaporkan sebagai "Pengecualian disetujui", bukan CRITICAL). Prinsip NON-NEGOTIABLE dikecualikan dari aturan ini, dan gate CRITICAL tetap berlaku untuk pelanggaran lain.
 Perubahan 2.1.0 saja: Alur SpecKit* (Pengecualian). Daftar prinsip dan bagian di bawah bersifat kumulatif sejak 1.7.0.
 Modified principles:
 - II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
@@ -279,7 +279,7 @@ Setiap perubahan perilaku, kontrak publik (Prinsip X), atau arsitektur dasar (Pr
 - Hanya maintainer yang boleh menyetujui, dan setiap persetujuan berlaku untuk satu spec saja.
 - Pelanggaran tanpa persetujuan, tanpa catatan lengkap, atau yang melampaui batas yang dicatat tetap CRITICAL.
 - Laporan analyze tetap menyebut setiap pengecualian agar tidak tersembunyi.
-- Tidak ada jalur pengecualian mana pun, termasuk butir di atas dan butir "Hanya maintainer yang boleh mengecualikan", yang berlaku untuk prinsip yang bertanda NON-NEGOTIABLE (saat ini Prinsip VII).
+- Tidak ada jalur pengecualian mana pun, termasuk butir di atas dan butir "Hanya maintainer yang boleh mengecualikan", yang berlaku untuk prinsip yang bertanda NON-NEGOTIABLE.
 
 ## Governance
 
