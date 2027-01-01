@@ -16,4 +16,4 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 
 ## Risiko terbuka
 
-- Diagnosis TCP antar-perangkat di vivo belum selesai. SC-005 tidak bisa dibuktikan sebelum itu.
+- Diagnosis TCP antar-perangkat di perangkat Android fisik belum selesai. SC-005 tidak bisa dibuktikan sebelum itu.

@@ -19,7 +19,7 @@ cargo fmt --manifest-path code/opg-core/Cargo.toml --all -- --check
 ```
 
 ## 3. Uji fisik (wajib untuk SC-005, tidak bisa diganti loopback)
-1. Pasangkan vivo dengan dasbor lewat Wi-Fi yang sama.
+1. Pasangkan perangkat Android fisik dengan dasbor lewat Wi-Fi yang sama.
 2. Ulangi pemindaian QR sepuluh kali. Catat `cid` setiap percobaan.
 3. Hasil lulus bila sepuluh dari sepuluh berhasil. Catatan disimpan di `local/research`.
 

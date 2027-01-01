@@ -45,9 +45,9 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 | Prinsip | Status | Catatan |
 |---|---|---|
 | I. Inti Bersama, Shim Tipis | Lulus | Keputusan jalur dihitung di Rust (`opg-core/src/path.rs`). Android menyimpan fakta status (keputusan terakhir, waktunya, jumlah percobaan, dan apakah sinkron terputus) dan mengirimkannya sebagai masukan. Android tidak punya logika keputusan. Penyimpanan ini adalah penyimpanan status, bukan keputusan (H2, lihat Complexity Tracking). |
-| II. Tanpa Server Developer | Menunggu amandemen konstitusi | Tidak ada relay atau server Pagari. Satu-satunya ketergantungan pihak ketiga adalah layanan koordinasi Tailscale untuk jalur Tailscale (opsi B: amandemen konstitusi, PR terpisah). Jalur Tailscale nonaktif secara bawaan, dan LAN tetap berjalan tanpanya (FR-012). |
+| II. Tanpa Server Developer | Lulus dengan pengecualian disetujui | Tidak ada relay atau server Pagari. Satu-satunya ketergantungan pihak ketiga adalah layanan koordinasi Tailscale untuk jalur Tailscale (opsi B: amandemen konstitusi, PR terpisah). Jalur Tailscale nonaktif secara bawaan, dan LAN tetap berjalan tanpanya (FR-012). Pengecualian disetujui Rezza lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6pqbMojWvSPZvv4fcUh1Ce (2026-12-31) dan kartu cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M (2027-01-01 07.28 UTC). |
 | III. Local-First | Lulus | Penemuan, kebijakan, dan status jalur tetap lokal. |
-| IV. Enkripsi End-to-End | Menunggu amandemen konstitusi | Semua data sinkron tetap terenkripsi end-to-end. Layanan koordinasi Tailscale menerima metadata dan kunci sekali pakai, sehingga Prinsip IV perlu amandemen (opsi B). Analisa ditahan sampai amandemen di-merge. |
+| IV. Enkripsi End-to-End | Lulus dengan pengecualian disetujui | Semua data sinkron tetap terenkripsi end-to-end. Layanan koordinasi Tailscale menerima metadata dan kunci sekali pakai, sehingga Prinsip IV perlu amandemen (opsi B). Analisa ditahan sampai amandemen di-merge. |
 | V. Terbuka dan Dapat Diaudit | Lulus | Setiap pemilihan dan pergantian jalur dicatat (FR-008, SC-003). |
 | VI. Test-First untuk Logika Inti | Lulus | Logika pemilihan dan coba ulang diuji dulu di `opg-net` dan `opg-net/tests/`. Logika Kotlin diuji dengan JVM unit test. Uji vivo fisik ditandai terpisah (Phase 10). |
 | VII. Tanpa Rahasia di Repositori | Lulus | Kunci Tailscale tidak masuk log, tidak masuk repo, dan tidak ikut keadaan yang dikirim ke Rust. |
@@ -112,6 +112,8 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 └── SyncPathTest.kt      # BARU: JVM unit test untuk pemanggilan keputusan dan penanganan shim
 ```
 
+**Catatan penyimpanan host (T085)**: host yang sudah diverifikasi Rust disimpan ke prefs `host` dari `MainActivity.kt` dan `SyncClient.kt`. Tidak ada keputusan jalur di Kotlin.
+
 **Catatan koreksi (H1)**: sinkron LAN dan Tailscale yang dibangun saat ini dijalankan oleh Android (`SyncClient.kt`), bukan oleh `desktop-dashboard/src-tauri/src/sync.rs`. `sync.rs` hanya menangani langganan filter dan tidak diubah oleh spec ini.
 
 **Structure Decision**: keputusan jalur ada di `opg-core/src/path.rs` agar bisa diuji tanpa perangkat. Android memanggil keputusan itu lewat jembatan `opg-core`, lalu menjalankan koneksi. Pairing tetap di `pairing.rs`.
@@ -151,7 +153,7 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
   **Rationale**: Prinsip X dan FR-009.
   **Alternatives**: naikkan versi protokol (ditolak, memutus perangkat lama tanpa perlu).
 
-- **Decision**: uji loopback untuk logika (`opg-net/tests/`); uji vivo fisik untuk SC-005 dan SC-002 di Phase 10.
+- **Decision**: uji loopback untuk logika (`opg-net/tests/`); uji perangkat Android fisik untuk SC-005 dan SC-002 di Phase 10.
   **Rationale**: loopback tidak membuktikan Wi-Fi nyata (permintaan koordinator).
 
 ## Phase 1: Design (ringkas)

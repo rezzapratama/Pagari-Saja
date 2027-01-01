@@ -150,8 +150,8 @@
 
 - [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
 - [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
-- [ ] T082 [P] [US5] Tes merah `android_rejects_fake_dashboard_with_wrong_fingerprint` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (dasbor palsu: sidik tidak cocok, host tersimpan tidak berubah; FR-004, FR-005)
-- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_verified_dashboard` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/` (IP berubah; host tersimpan diperbarui hanya setelah ID dan sidik dasbor asli terverifikasi; hasil mDNS saja tidak dipercaya)
+- [ ] T082 [P] [US5] Tes merah `android_rejects_fake_dashboard_with_wrong_fingerprint` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt` (dasbor palsu: sidik tidak cocok, host tersimpan tidak berubah; FR-004, FR-005)
+- [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_verified_dashboard` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt` (IP berubah; host tersimpan diperbarui hanya setelah ID dan sidik dasbor asli terverifikasi; hasil mDNS saja tidak dipercaya)
 - [ ] T084 [US5] Browse mDNS di Android (izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
 - [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah Rust memverifikasi ID dan sidik, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T083 hijau
 
@@ -218,7 +218,7 @@ Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-ne
 
 - Setup (T001 sampai T003) lalu Foundational (T004 sampai T006) harus selesai dulu. T007 ditunda dan tidak masuk hitungan fase. ID T070 tidak dipakai.
 - US1 dan US2 (P1) setelah Foundational; US4 (P1) dan FR-011 paralel dengan keduanya.
-- US3 dan US5 (P2) setelah US1 dan US2.
+- US5 (P1) setelah FR-011 (T045) selesai, karena ID dan sidik di QR dipakai untuk mengenali dasbor. US3 (P2) setelah US1 dan US2.
 - Phase 10 setelah semua fase implementasi dan diagnosis TCP. SC-005 diblokir sampai diagnosis itu selesai.
 
 ## Notes
