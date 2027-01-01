@@ -58,6 +58,7 @@ Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang t
 | Kode | Arti | Dicatat sebagai |
 |------|------|------------------|
 | `unauthorized` | kredensial tidak cocok, kode pembatalan kosong, atau pairing tidak ada | `cancel.refused` |
+| `locked_try_later` | penghitung pembatalan terkunci 60 detik, HTTP 429 (M4, 2027-01-01) | `cancel.refused` |
 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status | `cancel.refused` |
 | `parent_grant` | pairing punya izin orang tua | `cancel.refused` |
 | `cancel_not_saved` | penyimpanan gagal, daftar tidak diubah | `cancel.error` |
@@ -76,8 +77,9 @@ Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iO
 ## Keamanan
 
 - Hanya dipanggil lewat TLS yang dipin ke sertifikat pairing.
-- Tidak ada perubahan pada `/pair`, `/rules`, `/release`, atau isi `/status` selain penanda di atas.
+- Tidak ada perubahan pada `/rules`, `/release`, atau isi `/status` selain penanda di atas.
+- `/pair`: dari sisi perangkat anak, jawaban dan body tidak berubah, termasuk 500 `pairing_not_saved` saat simpan gagal. Perubahan internal (T036, T043, T044) tidak mengubah jawaban. Satu perubahan perilaku internal tidak terlihat di jawaban: kode lama tetap berlaku bila simpan gagal (T043, C1 2027-01-01); rincian di spec.md Clarifications 2027-01-01.
 
 ## Kompatibilitas
 
-Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini (versi 1). Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal, sesuai keputusan status 500. Rollback: hapus field dan jalur 500, lihat plan.
+Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini (versi 1). Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal, sesuai keputusan status 500. Rollback: satu jalur, lihat plan (Rencana rollback). Jawaban `/status` kembali seperti semula.

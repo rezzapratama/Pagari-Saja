@@ -41,6 +41,7 @@ cd code/android-agent && ./gradlew connectedDebugAndroidTest
 
 1. Pasangkan perangkat anak di emulator, lalu tekan BATAL pada dialog konfirmasi.
 2. Di dashboard orang tua, perangkat harus hilang dari daftar.
+1b. Pasangkan perangkat anak lagi, lalu tutup dialog tanpa memilih (tombol kembali atau tutup aktivitas). Tidak boleh ada permintaan `/cancel-pair` (tidak ada baris pembatalan di log dashboard), pairing tetap ada, dan pesan "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan." tampil. Ini memverifikasi cabang `isFinishing` di `MainActivity`.
 3. Ulangi dengan pairing yang sudah menerima status: pembatalan harus ditolak dan perangkat tetap ada.
 4. Picu simpan gagal: ganti berkas data pairing di folder data dashboard orang tua dengan direktori yang namanya sama (berkas read-only tidak memicu galat, karena penulisan atomik memakai rename), lalu tunggu `/status` berikutnya dari perangkat anak. Jawabannya harus 500 `status_not_saved`, dan perangkat anak mencoba lagi pada tick berikutnya. Setelah berkas dipulihkan dan `/status` berikutnya tersimpan, pembatalan harus ditolak 409 `too_old`.
 
@@ -49,7 +50,7 @@ Simpan tangkapan layar setiap langkah. Untuk jendela dasbor desktop, pakai cua-d
 ## 3b. Menunggu perangkat Android fisik (tidak lulus dari emulator)
 
 - Perilaku yang hanya bisa dibuktikan di HP: penutupan paksa aplikasi oleh sistem merek tertentu, dan Wi-Fi nyata antar perangkat.
-- Saat ini tidak ada langkah di atas yang butuh HP fisik. Bila ada, tulis di sini dan tandai di tasks.md sebagai menunggu.
+- Langkah fisik ini adalah T029b di tasks.md (status menunggu perangkat fisik). Spec 045 belum dinyatakan selesai untuk rilis sebelum T029b lulus di HP Android fisik.
 
 Alasan kegagalan sesi kamera tidak diuji di spec ini. Itu ada di spec 046.
 

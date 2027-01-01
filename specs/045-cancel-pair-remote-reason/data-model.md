@@ -8,7 +8,7 @@
 | child_id | String | sudah ada (identitas anak). Perangkat lama tanpa field ini memakai token lewat `identity()` (F-12) |
 | release_code | String | sudah ada. Pairing lama tanpa field ini dibaca sebagai string kosong, sehingga pembatalannya ditolak |
 | paired_at_secs | u64, satuan detik epoch | sudah ada |
-| status_seen | `Option<bool>`, tanpa default serde | `Some(false)` untuk pairing baru. `None` bila field tidak ada di berkas (pairing lama, atau berkas yang disimpan ulang dashboard lama). `None` diperlakukan sudah pernah melapor. `Some(true)` saat `/status` pertama berhasil disimpan (H1) |
+| status_seen | `Option<bool>`, dengan `#[serde(default)]` eksplisit | `Some(false)` untuk pairing baru. `None` bila field tidak ada di berkas (pairing lama, atau berkas yang disimpan ulang dashboard lama). `None` diperlakukan sudah pernah melapor. `Some(true)` saat `/status` pertama berhasil disimpan (H1) |
 
 ## Aturan pembatalan (FR-002)
 
