@@ -65,7 +65,7 @@ Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indone
 | `rules_cleanup_failed` (hanya log, bukan kode jawaban) | pembatalan sah, penghapusan aturan gagal setelah komit | jawaban 200, log saja (H4, koordinator 2026-12-31) |
 | `status_not_saved` | penyimpanan penanda gagal | `status.error` |
 | `cancelled` | pairing dihapus | `cancel.ok` |
-| `pairing_not_saved` | penyimpanan pairing gagal di `/pair`; body JSON dengan pesan Indonesia (C-01 opsi B) | sesuai perilaku `/pair` yang ada, ditambah body |
+| `pairing_not_saved` | penyimpanan pairing gagal di `/pair`; body teks biasa `pairing_not_saved`, tidak berubah (C2 opsi B) | sesuai perilaku `/pair` yang ada, tanpa perubahan wire |
 
 Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi tanda pengenal permintaan, nama peristiwa di atas, dan kode hasil. Tidak ada token, kode pembatalan, atau data anak (FR-010). Catatan audit `record_audit`: hanya `cancel.ok`, ditulis setelah komit berhasil (FR-004).
 
@@ -98,7 +98,7 @@ Setiap hasil yang terlihat pengguna di spec punya tepat satu pasangan di sini. T
 
 - Hanya dipanggil lewat TLS yang dipin ke sertifikat pairing.
 - Tidak ada perubahan pada `/rules`, `/release`, atau isi `/status` selain penanda di atas.
-- `/pair`: jawaban sukses tidak berubah. 500 `pairing_not_saved` kini berbody `{code, message}` dengan pesan Indonesia (C-01 opsi B); perangkat lama tetap membacanya sebagai gagal. Perubahan internal (T036, T043, T044) tidak mengubah jawaban. Satu perubahan perilaku internal tidak terlihat di jawaban: kode lama tetap berlaku bila simpan gagal (T043, C1 2027-01-01); rincian di spec.md Clarifications 2027-01-01.
+- `/pair`: jawaban sukses tidak berubah. 500 `pairing_not_saved` tetap berbody teks biasa seperti sebelumnya (C2 opsi B, 2027-01-01; revisi C-01 opsi B). Perangkat lama tetap membacanya sebagai gagal. Perubahan internal (T036, T043, T044) tidak mengubah jawaban. Satu perubahan perilaku internal tidak terlihat di jawaban: kode lama tetap berlaku bila simpan gagal (T043, C1 2027-01-01); rincian di spec.md Clarifications 2027-01-01.
 
 ## Kompatibilitas
 

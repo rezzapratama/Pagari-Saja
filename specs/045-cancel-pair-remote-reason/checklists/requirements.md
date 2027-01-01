@@ -32,3 +32,7 @@
 ## Notes
 
 - Klarifikasi sesi 2026-12-29 dan 2026-12-31, termasuk urutan simpan penanda, ada di bagian Clarifications spec.md.
+
+## Catatan tindak lanjut (2027-01-01)
+
+- Dua butir "No implementation details" tetap terbuka (L4): istilah teknis (`opg-core`, Tailscale, nama field) masih ada di spec. Dipindah ke plan pada tindak lanjut L9 berikutnya.

@@ -24,7 +24,11 @@ Pencocokan `parent_id` dengan `child_id` dilakukan di inti lewat `identity()`: `
 
 Jawaban untuk tiap kegagalan ada di `contracts/cancel-pair.md`.
 
+Galat penyimpanan `cancel_not_saved` (500) tidak ada di inti: inti tidak melakukan I/O (Prinsip I). Adaptor dashboard memetakannya setelah penulisan berkas gagal, dengan body JSON sesuai kontrak (L5, C2, 2027-01-01).
+
 ## Aturan penanda status (FR-003)
+
+`None` (field tidak ada di berkas): permintaan `/status` tidak menulis penanda dan tetap `None`. Pairing itu tetap diperlakukan sudah pernah melapor (M5, 2027-01-01).
 
 Urutan saat `/status` pertama diterima dengan token yang valid:
 1. Salin daftar perangkat, set `status_seen = true` pada salinan.
