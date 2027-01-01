@@ -10,7 +10,7 @@
 
 ## Ringkasan Lingkup
 
-Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya dua: baris peringatan FR-013 dan tombol konfirmasi hapus jalur remote lama (FR-007) di dialog pairing ulang yang sudah ada (bukan di daftar status).
+Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya tiga: baris peringatan FR-013, tanda jalur tidak dibawa (FR-006), dan tombol konfirmasi hapus jalur remote lama (FR-007) di dialog pairing ulang yang sudah ada (bukan di daftar status).
 
 Sebagian pemilihan jalur sudah ada di perangkat Android. Yang baru di spec ini: pemantauan perubahan jaringan, pemilihan jalur di sisi backend, dan perlindungan agar pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi.
 
@@ -131,7 +131,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali (empat percobaan termasuk percobaan awal) dengan jeda 2, 5, dan 10 detik dan batas waktu 3 detik per percobaan, sebelum pindah atau menandai offline.
 - **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
 - **FR-004**: Sistem MUST mengenali dasbor dari ID dan sidik sertifikat, bukan dari alamat IP.
-- **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah. Kandidat hanya dipakai setelah sambungan TLS cocok dengan cert_pin tersimpan; token tidak dikirim sebelum itu. Perangkat tanpa cert_pin tidak memakai penemuan otomatis.
+- **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah. Kandidat hanya dipakai setelah sambungan TLS cocok dengan cert_pin tersimpan; token tidak dikirim sebelum itu. Urutannya: pin TLS, lalu ID dasbor, lalu token. Perangkat tanpa cert_pin tidak memakai penemuan otomatis.
 - **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa, dan dasbor MUST menampilkan tanda itu di daftar status perangkat.
 - **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor.
 - **FR-008**: Setiap pemilihan dan pergantian jalur MUST dicatat dengan Correlation ID dan alasan hasilnya, tanpa token, kode pairing, atau data anak di log.
@@ -175,12 +175,12 @@ Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di 
 - AMB-03 (tempat auth key dan host di Android): memakai penyimpanan yang sudah dipakai `remoteKey`. Tidak pernah dicatat.
 - AMB-04 (`previous_chosen_at_ms`): diperbarui setiap kali pilihan baru ditetapkan (`lan`, `tailscale`, atau `offline`), sehingga jarak 10 detik dihitung dari pilihan terakhir sesuai klarifikasi. `retry_lan` dan `deferred` tidak memperbarui waktu.
 - AMB-05 (R7 pada keputusan awal dan fallback): R7 tidak menahan R1 dan R4. Lihat kontrak bagian 3, R7.
-- AMB-06 (`attempts_done` saat peristiwa jaringan): bila sinkron berjalan, peristiwa memicu `network_changed` dan sinkron gagal. Bila tidak berjalan, peristiwa hanya dicatat dan keputusan baru menunggu sinkron berikutnya.
+- AMB-06 (`attempts_done` saat peristiwa jaringan): bila sinkron berjalan, peristiwa memicu `network_changed` dan sinkron gagal. Bila tidak berjalan, peristiwa dicatat sebagai `jalur.pindah_jaringan` dengan result `deferred`, dan keputusan baru diambil pada sinkron berikutnya.
 - AMB-07 (kapan `key_rejected` dihapus): saat shim melaporkan `up`, atau sinkron berikutnya sukses dengan tailnet `up`. Sinkron LAN sukses saja tidak menghapusnya.
 - AMB-08 (sumber `now_ms` di Android): `SystemClock.elapsedRealtime()` (monotonik). Rust tidak punya jam sendiri.
 - AMB-09 (sinkron berikutnya setelah `sync_interrupted`): mulai dari LAN lagi (R1), lalu Tailscale bila LAN gagal. Keputusan koordinator.
 - AMB-10 (auth key setelah pendaftaran): dihapus dari penyimpanan setelah pendaftaran tailnet berhasil, karena Prinsip IV mengizinkannya hanya saat pendaftaran. Keputusan agen, mudah dibalik.
-- AMB-11 (peristiwa jaringan tanpa sinkron berjalan): tidak menulis baris log. SC-003 hanya menghitung pergantian jalur, dan peristiwa tanpa pergantian tidak dihitung. Keputusan agen.
+- AMB-11 (peristiwa jaringan tanpa sinkron berjalan): satu baris `jalur.pindah_jaringan` dengan result `deferred` per peristiwa, sesuai AMB-06. Keputusan agen.
 - AMB-12 (lokasi tombol FR-007): dialog pairing ulang yang sudah ada. Ringkasan yang menyebut daftar status sudah diperbaiki. Keputusan koordinator.
 - AMB-13 (`reason` dan `path_reason` saat LAN sukses dengan `key_rejected`): `reason` tetap `lan_selected`, dan `path_reason` yang membawa `key_rejected`. Keputusan agen.
 - AMB-14 (batas 3000 ms): berlaku untuk setiap percobaan TCP LAN, termasuk sambungan TLS ke kandidat penemuan. Penemuan mDNS sendiri tidak punya batas waktu. Keputusan agen.
@@ -197,7 +197,7 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 - Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik berasal dari draf koordinator, mudah diubah.
 - Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai ID dan sidik.
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
-- Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran ulang, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
+- Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
 - Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Keputusan koordinator yang ditetapkan sebagai keputusan final tanpa menunggu maintainer; bisa diubah.
 - Diagnosis TCP antar-perangkat di perangkat Android fisik belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
