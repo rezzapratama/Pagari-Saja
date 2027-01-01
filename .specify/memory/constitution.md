@@ -1,21 +1,33 @@
 <!--
 Sync Impact Report
-Version change: 1.6.0 → 1.7.0
-Modified principles: tidak ada
+Version change: 2.0.0 → 2.1.0
+Alasan MINOR (2.0.0 → 2.1.0): menambah aturan baru pada Alur SpecKit* (Pengecualian disetujui). Tidak ada prinsip yang dihapus atau didefinisikan ulang. Versi tetap MINOR, bukan PATCH, karena aturan ini mengubah hasil gerbang analyze (klasifikasi pelanggaran yang disetujui), bukan sekadar perbaikan kata. Aturan ini mengubah klasifikasi hasil analyze untuk pelanggaran yang disetujui (dilaporkan sebagai "Pengecualian disetujui", bukan CRITICAL). Prinsip NON-NEGOTIABLE dikecualikan dari aturan ini, dan gate CRITICAL tetap berlaku untuk pelanggaran lain.
+Perubahan 2.1.0 saja: Alur SpecKit* (Pengecualian). Daftar prinsip dan bagian di bawah bersifat kumulatif sejak 1.7.0.
+Modified principles:
+- II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
+- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat, isi data hanya boleh lewat sebagai ciphertext (tidak pernah terbuka), kunci privat tidak pernah keluar, dan kewajiban mematikan log klien
 Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
 Modified sections:
-- Alur SpecKit* (Wajib) → "Berkas lokal agen dan alat": pengecualian untuk AGENTS.md dan CLAUDE.md
-- Alur SpecKit* (Wajib) → "Urutan tahap": tiga butir tentang fitur berjalan (definisi, pemeriksaan ulang plan, analyze)
-- Governance: baris Version dan Last Amended
-Templates requiring updates:
+- Alur SpecKit* (Pengecualian): aturan "Pengecualian disetujui" untuk pelanggaran prinsip yang sudah disetujui maintainer dan dicatat di Complexity Tracking (disetujui Rezza, 2026-12-31 UTC di thread, cmsg_016kTmogb9rJ9QiMZT9oyoNK9AxnFV3MMYEbxzZgNRjQe5)
+- Batasan Teknis: butir baru tentang paket Tailscale dan pembuat auth key
+- Governance: butir baru bahwa perubahan sumber rincian metadata Tailscale wajib lewat amendemen
+Catatan kepatuhan (tidak mengubah bunyi Prinsip IV): saat amendemen ini ditulis, tsnetshim, yang juga dipakai node Android lewat AAR, belum mengatur TS_NO_LOGS_NO_SUPPORT; perbaikannya dikerjakan di PR #167. Tugas ini dikerjakan di spec 036. Aturan Prinsip IV tetap berlaku penuh tanpa pengecualian.
+Diperiksa tanpa perubahan: Prinsip III (Local-First), Prinsip XI (Arsitektur Beku). Keduanya tetap berlaku untuk setiap spec yang memakai jalur Tailscale.
+Riwayat versi sebelumnya (1.7.0, 2026-12-29, sudah di main, tidak diubah di sini): Alur SpecKit* "Berkas lokal agen dan alat" dan "Urutan tahap" serta baris Governance.
+Templates requiring updates (dari amendemen 2.0.0):
+- ⚠ .specify/templates/plan-template.md dan docs/decisions.md: catat amendemen 2.0.0 dan alasannya (PR terpisah)
+Templates requiring updates (sisa dari 1.7.0, belum dikerjakan):
 - .gitignore: hapus baris AGENTS.md dan CLAUDE.md (PR kedua)
 - CONTRIBUTING.md baris 23: ubah kalimat tentang kedua berkas (PR kedua)
 - .governance/docs-map.json: periksa kunci "agents" (PR kedua bila perlu)
 - ⚠ .github/pull_request_template.md: tambah kolom spec dan status gate (PR terpisah)
 - ⚠ .specify/templates/plan-template.md: daftarkan Prinsip I–XIII di Constitution Check (PR terpisah)
 - ⚠ .governance/docs-map.json: kunci "agents" menunjuk ke bagian baru ini (PR terpisah)
+Templates requiring updates (dari amendemen 2.1.0, belum dikerjakan di PR ini):
+- ⚠ AGENTS.md: aturan analyze masih "0 CRITICAL dan 0 ambigu"; selaraskan dengan "Pengecualian disetujui" (dilaporkan ke koordinator, tidak diubah di sini karena PR 168 juga mengubah AGENTS.md)
+- ⚠ stage_guard.py dan skill analyze: pastikan label "Pengecualian disetujui" tidak dihitung CRITICAL dan tetap tercatat di laporan (PR terpisah)
 Follow-up TODOs:
 - Pasang pemeriksaan serupa di CI agar gate tidak hanya bergantung pada kepatuhan agen
 -->
@@ -36,13 +48,14 @@ Rationale: satu implementasi mengurangi selisih perilaku antarplatform dan memud
 
 ### II. Tanpa Server Developer
 
-Antarperangkat terhubung langsung. Urutannya LAN lewat mDNS lebih dulu, lalu P2P terenkripsi. Tidak ada server milik pengembang dan tidak ada layanan berbayar yang wajib.
+Antarperangkat terhubung langsung. Urutannya LAN lewat mDNS lebih dulu, lalu P2P terenkripsi. Tidak ada server milik pengembang dan tidak ada layanan berbayar yang wajib. Untuk jalur antarperangkat, satu-satunya layanan pihak ketiga yang diizinkan adalah jalur Tailscale pada butir pengecualian di bawah.
 
 - Fitur harus tetap berguna tanpa infrastruktur milik pengembang.
 - Jangan menambah backend, akun pusat, atau telemetri pusat.
 - Setiap layanan opsional harus jelas, mati secara bawaan, dan tidak mengunci fitur inti.
+- Pengecualian: layanan koordinasi dan relay Tailscale boleh dipakai sebagai jalur saat dua perangkat berada di jaringan berbeda, untuk semua fitur yang memakai jalur itu. Jalur ini opsional dan mati secara bawaan. LAN didahulukan dan tetap berjalan tanpanya. Untuk jalur antarperangkat, layanan pihak ketiga lain tetap tidak diizinkan tanpa amandemen baru.
 
-Rationale: biaya nol dan kemandirian pengguna adalah tujuan proyek.
+Rationale: biaya nol dan kemandirian pengguna adalah tujuan proyek. Pengecualian Tailscale ada karena perangkat anak yang berada di luar jaringan rumah tidak dapat dijangkau lewat LAN; pengecualian ini tidak mengubah tujuan tersebut karena jalurnya opsional dan tidak mengunci fitur inti.
 
 ### III. Local-First
 
@@ -58,7 +71,16 @@ Rationale: data keluarga paling sensitif dan paling aman bila tetap di tangan pe
 
 Kunci dibuat saat pairing dan tidak pernah keluar dari perangkat. Transport antarperangkat memakai enkripsi end-to-end.
 
-- Jangan menambah jalur yang mengirim data ke pihak ketiga.
+- Jangan menambah jalur yang mengirim data ke pihak ketiga, kecuali jalur Tailscale yang diizinkan di Prinsip II.
+- Jalur Tailscale boleh membawa metadata teknis yang dibutuhkan klien Tailscale untuk bekerja, dalam tiga kategori:
+  - Identitas perangkat dan akun: nama perangkat, nama host, alamat IP, kunci publik, identitas login Tailscale, dan tag perangkat.
+  - Informasi klien: jenis dan versi sistem operasi, versi Tailscale yang terpasang, pengaturan bahasa, user agent, dan model atau arsitektur perangkat.
+  - Catatan koneksi: waktu akses, perangkat mana yang terhubung ke perangkat mana, percobaan koneksi, dan statistik jumlah data antarperangkat.
+- Auth key terbitan Tailscale hanya dipakai saat pendaftaran perangkat dan tidak boleh dicatat atau disimpan di repositori.
+- Nama perangkat dan nama host tidak boleh memuat nama anak, nama keluarga, atau data pribadi lain.
+- Isi data (termasuk data lokasi anak, riwayat, laporan, dan obrolan) yang lewat jalur Tailscale hanya boleh berupa ciphertext end-to-end untuk perangkat yang sudah dipasangkan, tidak pernah dalam bentuk terbuka.
+- Kunci privat, termasuk kunci privat WireGuard Tailscale, tidak boleh keluar dari perangkat dalam bentuk apa pun.
+- Log klien Tailscale wajib dimatikan di setiap perangkat Pagari dengan `TS_NO_LOGS_NO_SUPPORT` sebelum node Tailscale dijalankan. Tanpa itu klien mengunggah log ke `log.tailscale.com`, yang bertentangan dengan Prinsip II.
 - Perubahan protokol harus mempertahankan kerahasiaan dan keaslian pesan.
 - Rahasia tidak boleh masuk log, uji, atau dokumen publik.
 
@@ -186,6 +208,7 @@ Rationale: repositori publik yang bersih menjaga keamanan, auditabilitas, dan ke
 - Antarmuka utama berbahasa Indonesia. Istilah teknis, nama API, dan pesan sistem tetap dalam bentuk asli.
 - Lisensi proyek: MPL-2.0.
 - Jangan menambah dependensi yang menuntut server developer atau akun berbayar.
+- Jalur Tailscale (Prinsip II) hanya boleh memakai paket yang tidak mewajibkan biaya. Auth key dibuat oleh pemilik tailnet di konsol Tailscale, bukan oleh pengembang, dan kunci itu tidak boleh ditulis ke repositori.
 - `.so` per-ABI dibangun dan dikomit manual sampai otomasi `cargo-ndk` tersedia.
 
 ## Alur Kerja Pengembangan
@@ -252,6 +275,11 @@ Setiap perubahan perilaku, kontrak publik (Prinsip X), atau arsitektur dasar (Pr
 
 - Hanya maintainer yang boleh mengecualikan satu tahap atau gate. Agen tidak boleh mengecualikan sendiri.
 - Pengecualian berlaku untuk satu fitur, dicatat di Complexity Tracking dan di deskripsi PR beserta alasannya.
+- Pelanggaran prinsip yang sudah disetujui maintainer dan dicatat di Complexity Tracking pada plan dilaporkan oleh analyze sebagai "Pengecualian disetujui", bukan CRITICAL. Catatannya memuat alasan, batas, alternatif yang ditolak, dan rujukan persetujuan (tanggal dan id pesan).
+- Hanya maintainer yang boleh menyetujui, dan setiap persetujuan berlaku untuk satu spec saja.
+- Pelanggaran tanpa persetujuan, tanpa catatan lengkap, atau yang melampaui batas yang dicatat tetap CRITICAL.
+- Laporan analyze tetap menyebut setiap pengecualian agar tidak tersembunyi.
+- Tidak ada jalur pengecualian mana pun, termasuk butir di atas dan butir "Hanya maintainer yang boleh mengecualikan", yang berlaku untuk prinsip yang bertanda NON-NEGOTIABLE.
 
 ## Governance
 
@@ -261,7 +289,8 @@ Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
 - Versi memakai semver. MAJOR untuk penghapusan atau redefinisi prinsip. MINOR untuk prinsip atau bagian baru. PATCH untuk klarifikasi.
 - Tanggal memakai format ISO `YYYY-MM-DD`.
 - Setiap PR harus memeriksa kepatuhan. Ketidakpatuhan harus dijelaskan dan disetujui sebelum merge.
+- Rincian metadata pada Prinsip IV mengikuti kebijakan privasi dan dokumentasi Tailscale per tanggal amendemen. Bila sumber itu berubah, rincian diperbarui lewat amendemen.
 - Perubahan arsitektur tanpa persetujuan maintainer adalah pelanggaran konstitusi.
 - Berkas ini dibagi lewat repo sebagai acuan kontributor. Amendemen masuk PR tersendiri yang hanya berisi perubahan konstitusi dan Sync Impact Report.
 
-**Version**: 1.7.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-29
+**Version**: 2.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-31
