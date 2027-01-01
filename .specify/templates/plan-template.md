@@ -40,7 +40,23 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Mark every principle from `.specify/memory/constitution.md`. Record each violation in Complexity Tracking with its reason, its limits, the rejected alternative, and, if the maintainer approved it, the approval reference (date and message id).
+
+| Principle | Pass / Violation | Note |
+|---|---|---|
+| I. Inti Bersama, Shim Tipis | | |
+| II. Tanpa Server Developer | | |
+| III. Local-First | | |
+| IV. Enkripsi End-to-End | | |
+| V. Terbuka dan Dapat Diaudit | | |
+| VI. Test-First untuk Logika Inti | | |
+| VII. Tanpa Rahasia di Repositori | | |
+| VIII. Kode Rapi dan Modular | | |
+| IX. Penanganan Galat Konsisten | | |
+| X. Kompatibilitas Terjaga | | |
+| XI. Arsitektur Beku Tanpa Persetujuan | | |
+| XII. Pemisahan Folder | | |
+| XIII. Kebersihan Repositori | | |
 
 ## Project Structure
 
@@ -107,7 +123,7 @@ directories captured above]
 
 > **Fill ONLY if Constitution Check has violations that must be justified**
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Violation | Why Needed | Limits | Simpler Alternative Rejected Because | Approval (date, message id) |
+|-----------|------------|--------|--------------------------------------|-----------------------------|
+| [e.g., 4th project] | [current need] | [scope it may not exceed] | [why 3 projects insufficient] | [none yet] |
+| [e.g., Repository pattern] | [specific problem] | [scope it may not exceed] | [why direct DB access insufficient] | [none yet] |

@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2026-12-31 — Aturan agen dirapikan: analyze, merge, dan siapa yang memutuskan
+
+**WHY:** Aturan yang sama tertulis di beberapa berkas dengan bunyi berbeda, sehingga agen berhenti dan bertanya.
+
+**Impact:** `AGENTS.md` memuat cara kerja: analyze lulus hanya bila 0 CRITICAL dan 0 temuan Ambiguity; merge diputuskan koordinator hanya bila tinjauan yang diwajibkan bersih dan semua pemeriksaan hijau (PR yang hanya mengubah berkas Markdown cukup ditinjau subagen, PR lain tetap lewat CodeRabbit); konstitusi, arsitektur, fitur baru, dan tujuan produk tetap diputuskan maintainer; commit dan push ke `claude/*` tanpa force push. Konstitusi tidak berubah dan tetap mengungguli berkas lain.
+
+**Status:** active
+
 ## 2026-12-27 — `.archify/` hanya melacak diagram final terbaru
 
 **WHY:** Folder `.archify/` menyimpan hasil generate berulang (21 file, 3,7 MB). Repositori hanya perlu gambar dan diagram interaktif terbaru untuk tautan README; Prinsip XIII menuntut berkas kerja tidak masuk repo.
@@ -167,7 +175,7 @@ something that looks wrong — it may be intentional.**
 
 **WHY:** `child_id` yang diturunkan dari token pairing berubah setiap pairing ulang. Grant, audit, dan daftar perangkat ikut putus. `specs/016-pairing-qr-multiparent/data-model.md` sudah menetapkan `child_id` sebagai fingerprint kunci publik.
 
-**Impact:** Android membuat satu keypair X25519 saat pertama dipakai. Kunci disimpan di prefs `pairing` (`identity_public`, `identity_secret`). `child_id` adalah fingerprint kunci publik. Klien mengirim `child_id` di permintaan `/pair`. Dashboard menyimpan nilai itu di `paired-devices.json` dan memakainya untuk laporan pelepasan. Perangkat lama tanpa `child_id` memakai fingerprint token sebagai fallback. Format URI dan protokol biner tidak berubah. Kunci masih di SharedPreferences biasa; naikkan ke Android Keystore saat grant perlu tanda tangan perangkat.
+**Impact:** Android membuat satu keypair X25519 saat pertama dipakai. Kunci disimpan di prefs `pairing` (`identity_public`, `identity_secret`). `child_id` adalah fingerprint kunci publik. Perangkat anak mengirim `child_id` di permintaan `/pair`. Dashboard menyimpan nilai itu di `paired-devices.json` dan memakainya untuk laporan pelepasan. Perangkat lama tanpa `child_id` memakai fingerprint token sebagai fallback. Format URI dan protokol biner tidak berubah. Kunci masih di SharedPreferences biasa; naikkan ke Android Keystore saat grant perlu tanda tangan perangkat.
 
 Berkas ini dipromosikan dari `memory/decisions.md` pada 2026-12-18. Catatan
 kerja sesi tetap lokal di `local/ai/memory/`.
@@ -185,7 +193,6 @@ kerja sesi tetap lokal di `local/ai/memory/`.
 **Status:** superseded
 **Why:** Pengguna memilih `DESIGN-wise.md` dan meminta penerapan penuh. Palet Taman tidak lagi menjadi warna UI. Aset logo Taman tetap dipakai.
 **Impact:** Dasbor Tauri dan agen Android memakai token Wise: kanvas sage/putih, teks ink, satu aksen limau untuk CTA. Input memakai radius 12 px; kartu dan tombol 24 px. Mode gelap mengikuti sistem. Kontras teks normal minimal 4,5:1. Panduan di `docs/brand/pagari-saja/` tetap berlaku untuk logo. Daftar token dan aturan ada di `DESIGN.md`.
-**Status:** active
 
 ## 2026-12-20 — Proteksi `main`: required check hanya `fmt · clippy · test`, 0 approval
 **Why:** Repo dikelola satu maintainer, jadi syarat approval 1 tidak bisa dipenuhi. Check `build` memakai `paths:` filter dan membuat PR dokumen macet. Proteksi aktual juga sempat tidak mewajibkan check apa pun.
@@ -270,7 +277,7 @@ kerja sesi tetap lokal di `local/ai/memory/`.
 ## 2026-12-17 — Worktree di luar repo, commit/push boleh saat diminta
 **Why:** worktree di dalam working tree membuat status git kotor dan berisiko ditambahkan sebagai repo embedded. Larangan commit di handoff menghambat tugas.
 **Impact:** worktree tinggal di luar repo (`~/opg-worktrees`). `AGENTS.md` mengizinkan commit/push setelah verifikasi. Berkas agen lokal tetap tidak masuk PR.
-**Status:** active
+**Status:** active (aturan worktree); bagian commit/push superseded oleh entri 2026-12-31
 
 ## 2026-12-11 — Adopted Anchor memory discipline
 **Why:** keep agent memory verifiable and prevent re-litigating settled choices.
