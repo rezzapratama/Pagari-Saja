@@ -153,10 +153,10 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 ### Measurable Outcomes
 
 - **SC-001**: Sinkron dua perangkat di jaringan lokal yang sama berhasil pada 10 dari 10 percobaan uji loopback, tanpa Tailscale aktif.
-- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pertama yang memakai Tailscale berhasil setelah empat percobaan lokal gagal (satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Diukur pada 10 dari 10 percobaan uji loopback. Bukti fisik di vivo menunggu T073 dan Phase 10 (risiko, lihat plan).
+- **SC-002**: Saat jalur lokal diblokir dan Tailscale aktif, sinkron pertama yang memakai Tailscale berhasil setelah empat percobaan lokal gagal (satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, 10 detik, batas waktu 3 detik per percobaan). Diukur pada 10 dari 10 percobaan uji loopback. Bukti fisik di perangkat Android fisik menunggu T073 dan Phase 10 (risiko, lihat plan).
 - **SC-003**: Setiap pergantian jalur memiliki tepat satu baris log yang memuat Correlation ID dan alasan, tanpa data sensitif.
 - **SC-004**: Pairing ulang tanpa konfigurasi jalur jarak jauh tidak menghapus konfigurasi lama dalam 100% percobaan uji.
-- **SC-005**: Pairing Wi-Fi ke perangkat fisik (vivo) berhasil dan tercatat, dengan 10 dari 10 percobaan pemindaian berhasil.
+- **SC-005**: Pairing Wi-Fi ke perangkat Android fisik berhasil dan tercatat, dengan 10 dari 10 percobaan pemindaian berhasil.
 
 ## Assumptions
 
@@ -173,10 +173,10 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran ulang, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
 - Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Keputusan koordinator, bukan jawaban Rezza; bisa diubah.
-- Diagnosis TCP antar-perangkat di jaringan vivo belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
+- Diagnosis TCP antar-perangkat di perangkat Android fisik belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
 - Correlation ID dan larangan data di log mengikuti spec 045.
 - Spec fondasi Correlation ID untuk seluruh repo menyusul setelah spec ini.
 - Pemilik socket LAN adalah Android (`HttpURLConnection` di `SyncClient.kt`). Batas 3000 ms diterapkan Android dari `connect_timeout_ms`. Keputusan agen dari kode yang ada.
 - Teks tetap ada di contracts bagian 5a. Tombol konfirmasi FR-007 adalah satu kontrol di dialog pairing ulang yang sudah ada. Keputusan koordinator.
 - Peristiwa jaringan (FR-003) adalah callback `NetworkCallback` `onAvailable`, `onLost`, dan `onCapabilitiesChanged` bila transport berubah. Keputusan agen.
-- Diagnosis TCP antar-perangkat vivo dikerjakan Rezza (T073). Hasilnya dicatat di `local/research`.
+- Diagnosis TCP antar-perangkat di perangkat Android fisik dikerjakan Rezza (T073). Hasilnya dicatat di `local/research`.
