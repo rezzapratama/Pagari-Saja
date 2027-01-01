@@ -27,4 +27,4 @@ Aturan: pairing ulang tanpa berkas ini tidak menghapus nilai lama. Penghapusan h
 
 ## Status jalur yang terlihat oleh sinkron
 - `kind`: `lan` | `retry_lan` | `tailscale` | `offline` (contracts bagian 2)
-- `offline` berisi alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya atau saat peristiwa jaringan diterima (FR-003). Tidak ada timer.
+- `offline` berisi alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya atau saat peristiwa jaringan diterima, yang memicu satu sinkron dengan jeda 1000 ms (FR-003, AMB-06). Tidak ada timer polling.

@@ -129,7 +129,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 - **FR-001**: Sistem MUST memilih jalur lokal terlebih dahulu, lalu Tailscale bila jalur lokal gagal dan Tailscale tersedia (status shim `up`, lihat `contracts/path-events.md` bagian 1).
 - **FR-002**: Sistem MUST mencoba ulang jalur lokal tiga kali (empat percobaan termasuk percobaan awal) dengan jeda 2, 5, dan 10 detik dan batas waktu 3 detik per percobaan, sebelum pindah atau menandai offline.
-- **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Tidak ada timer polling.
+- **FR-003**: Sistem MUST mengevaluasi ulang jalur saat ada peristiwa perubahan jaringan dari sistem, dan saat sinkron berikutnya dimulai. Peristiwa jaringan menandai jalur lama usang dan memicu satu sinkron dengan jeda 1000 ms agar peristiwa beruntun digabung. Pemilihan jalur tetap terjadi di dalam sinkron, tanpa evaluasi terpisah di latar. Tidak ada timer polling.
 - **FR-004**: Sistem MUST mengenali dasbor dari sidik sertifikat (pin TLS), bukan dari alamat IP atau ID dari mDNS.
 - **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah. Kandidat hanya dipakai setelah sambungan TLS cocok dengan cert_pin tersimpan; token tidak dikirim sebelum itu. Urutannya: pin TLS, lalu token. ID dari mDNS tidak dipakai sebagai bukti identitas; bukti hanya pin, karena sertifikat dasbor dibuat sekali dan dipakai terus. Bila sertifikat berganti dan pin tidak cocok, HP tidak pernah menerima pin baru otomatis. Pesan "sertifikat dasbor tidak cocok, pasangkan ulang bila dasbor baru dipasang ulang" tampil di baris status HP untuk host tersimpan, dan peristiwanya dicatat tanpa nilai pin. Kandidat mDNS yang tidak cocok cukup diabaikan, karena bisa saja dasbor milik orang lain. Perangkat tanpa cert_pin tidak memakai penemuan otomatis.
 - **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa, dan dasbor MUST menampilkan tanda itu di daftar status perangkat.
@@ -148,7 +148,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **Jalur koneksi**: cara sambung yang dipilih untuk satu perangkat, bisa lokal atau Tailscale, dengan alasan dan waktu pemilihan.
 - **Konfigurasi jalur jarak jauh**: alamat dan kunci Tailscale yang dikirim orang tua, disimpan terpisah dari identitas perangkat.
 - **Identitas dasbor**: sidik sertifikat yang dipakai untuk mengenali dasbor. ID dasbor hanya label dari QR, bukan bukti identitas.
-- **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
+- **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Jalur aktif hanya saat pairing dengan konfigurasi remote (AMB-16). Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
 
 ## Success Criteria *(mandatory)*
 
@@ -175,12 +175,12 @@ Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di 
 - AMB-03 (tempat auth key dan host di Android): memakai penyimpanan yang sudah dipakai `remoteKey`. Tidak pernah dicatat.
 - AMB-04 (`previous_chosen_at_ms`): diperbarui setiap kali pilihan baru ditetapkan (`lan`, `tailscale`, atau `offline`), sehingga jarak 10 detik dihitung dari pilihan terakhir sesuai klarifikasi. `retry_lan` dan `deferred` tidak memperbarui waktu.
 - AMB-05 (R7 pada keputusan awal dan fallback): R7 tidak menahan R1 dan R4. Lihat kontrak bagian 3, R7.
-- AMB-06 (`attempts_done` saat peristiwa jaringan): bila sinkron berjalan, peristiwa memicu `network_changed` dan sinkron gagal. Bila tidak berjalan, peristiwa dicatat sebagai `jalur.pindah_jaringan` dengan result `deferred`, dan keputusan baru diambil pada sinkron berikutnya.
+- AMB-06 (`attempts_done` saat peristiwa jaringan, I-01): peristiwa jaringan menandai jalur lama usang dan memicu satu sinkron dengan jeda 1000 ms. Bila sinkron sedang berjalan, sinkron itu dihentikan (`network_changed`) dan sinkron baru dimulai setelah jeda. Keputusan koordinator; jeda 1000 ms keputusan agen.
 - AMB-07 (kapan `key_rejected` dihapus): saat shim melaporkan `up`, atau sinkron berikutnya sukses dengan tailnet `up`. Sinkron LAN sukses saja tidak menghapusnya.
 - AMB-08 (sumber `now_ms` di Android): `SystemClock.elapsedRealtime()` (monotonik). Rust tidak punya jam sendiri.
 - AMB-09 (sinkron berikutnya setelah `sync_interrupted`): mulai dari LAN lagi (R1), lalu Tailscale bila LAN gagal. Keputusan koordinator.
 - AMB-10 (auth key setelah pendaftaran): dihapus dari penyimpanan setelah pendaftaran tailnet berhasil, karena Prinsip IV mengizinkannya hanya saat pendaftaran. Keputusan agen, mudah dibalik.
-- AMB-11 (peristiwa jaringan tanpa sinkron berjalan): satu baris `jalur.pindah_jaringan` dengan result `deferred` per peristiwa, sesuai AMB-06. Keputusan agen.
+- AMB-11 (peristiwa jaringan tanpa sinkron berjalan): peristiwa itu memulai satu sinkron setelah jeda 1000 ms, sesuai AMB-06. Tidak ada baris `jalur.pindah_jaringan` dengan result `deferred` untuk peristiwa jaringan; `deferred` hanya untuk jarak 10 detik (R7). Keputusan koordinator.
 - AMB-12 (lokasi tombol FR-007): dialog pairing ulang yang sudah ada. Ringkasan yang menyebut daftar status sudah diperbaiki. Keputusan koordinator.
 - AMB-13 (`reason` dan `path_reason` saat LAN sukses dengan `key_rejected`): `reason` tetap `lan_selected`, dan `path_reason` yang membawa `key_rejected`. Keputusan agen.
 - AMB-14 (batas 3000 ms): berlaku untuk setiap percobaan TCP LAN, termasuk sambungan TLS ke kandidat penemuan. Penemuan mDNS sendiri tidak punya batas waktu. Keputusan agen.
@@ -190,6 +190,7 @@ Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di 
 - AMB-18 (auth key yang ditolak, A9): tidak disimpan. Auth key yang diterima dihapus setelah pendaftaran (AMB-10). Keputusan agen.
 - AMB-19 (pemicu sinkron, A10): sinkron yang sudah dijadwalkan aplikasi, bukan timer baru. Modul jalur tidak punya timer (T036, T043). Keputusan agen.
 - AMB-20 (`onCapabilitiesChanged`, A25): dipakai bila jenis transport berubah, misalnya Wi-Fi ke seluler. Keputusan agen.
+- Ketergantungan, bukan ambiguitas (perilaku sudah jelas, tugas terkait ditandai menunggu): diagnosis TCP fisik di perangkat Android (T073, SC-002, SC-005); Correlation ID dari spec 045 dan PR 170 (T007, T066, T067); tampilan dasbor untuk jalur, di spec terpisah (tidak ada UI baru di spec ini).
 
 Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt` (`Pinning.checkServerTrusted`), yang gagal saat handshake bila sidik tidak cocok. Permintaan HTTP dan token ditulis setelah handshake. Sinkron memakai `cert_pin` dari `MainActivity.kt` (simpan setelah pairing).
 
@@ -200,7 +201,7 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 - Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini disetujui Rezza (2026-12-31 03:31 UTC); pengecualian tertulisnya ada di plan, Complexity Tracking.
 
 - Urutan jalur LAN lalu Tailscale dipilih karena jalur lokal paling cepat dan tidak melibatkan pihak ketiga.
-- Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik berasal dari draf koordinator, mudah diubah.
+- Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik dikunci sebagai nilai tetap di contracts bagian 1, tidak dikonfigurasi dari luar. Keputusan agen.
 - Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai sidik (pin TLS).
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
 - Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
