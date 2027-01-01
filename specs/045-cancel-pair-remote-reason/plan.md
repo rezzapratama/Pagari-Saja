@@ -121,8 +121,8 @@ code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status
 code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
 code/desktop-dashboard/src-tauri/src/persist.rs   # varian save_json_quiet (pub(crate))
 code/android-agent/app/src/main/java/org/openparentalguard/agent/
-  pairing/PairingClient.kt                        # cancel, doCancel, shouldSendCancel
-  MainActivity.kt                                 # ConsentChoice, panggil cancel saat BATAL, pesan gagal (H-1, H-4)
+  pairing/PairingClient.kt                        # cancel, doCancel, shouldSendCancel, ConsentChoice, consentChoiceOf (keputusan C2, koordinator 2027-01-01)
+  MainActivity.kt                                 # panggil cancel saat BATAL, pesan gagal (H-1, H-4)
 code/android-agent/app/src/test/java/org/openparentalguard/agent/
   pairing/CancelPairingTest.kt                    # tes merah, src/test
   code/android-agent/app/src/main/java/org/openparentalguard/agent/report/LastErrorStore.kt  # dipakai doCancel (sudah ada)
@@ -150,6 +150,7 @@ DESIGN.md                                          # root repo; diperbarui di PR
 
 ## Catatan Tambahan: Risiko Residual
 
+- **Utang: dua mekanisme lockout berbeda (koordinator 2027-01-01).** `/pair` memakai kunci tetap 60 detik di adaptor desktop. `PairingAttempts` di opg-core (backoff berlipat) tidak dipakai 045. Penyatuan keduanya utang terpisah di spec lain. Hitungan percobaan `/pair` dan `/cancel-pair` tetap terpisah sesuai spec (Lockout permintaan pembatalan). Alasan: keduanya menjaga rahasia yang berbeda (kode pairing untuk `/pair`, kode pembatalan untuk `/cancel-pair`), jadi satu kode tidak bisa ditebak lewat dua jalur. Hitungan bersama akan membuat percobaan `/pair` yang salah mengunci pembatalan yang sah. Akibatnya satu sumber mendapat 5 percobaan per rahasia per 60 detik; dicatat sebagai utang.
 - **H3 (L-9, masuk 045)**: `handle_pair` mendorong perangkat ke memori sebelum simpan. Komit pembatalan menyalin daftar dari memori, jadi perbaikan ini masuk 045 sebagai PR-1b sendiri, sebelum PR-2 (C-1, koordinator 2027-01-01). Urutan (koordinator 2026-12-31, C1 2027-01-01 pilihan B): dalam satu penguncian, cek kode, hitung kode baru di salinan, simpan daftar ke disk, baru ganti memori. Simpan gagal: kode lama tetap berlaku dan perangkat tidak terdaftar. Dua permintaan bersamaan dengan kode sama: hanya satu yang berhasil. Tes merah T043 bagian (a) sampai (c). Penempatan: pemilihan aturan yatim di opg-core (T042), I/O di `sync.rs` (H3, 2027-01-01).
 - **Spec 047 belum ada di repo (H3, 2027-01-01).** Perbaikan token di URL `/rules` dan `/release` menjadi tugas wajib spec 047. Koordinator meneruskannya ke pemilik spec 047. Sampai spec itu ada, pengecualian Prinsip IV di Complexity Tracking berlaku untuk spec 045 saja.
 - **Keputusan koordinator M8 (2027-01-01): jadwal uji emulator dan HP fisik.** T029 (emulator, termasuk T026c) wajib selesai sebelum merge PR-2, karena itu satu-satunya bukti pembatalan sebelum rilis. T029b (HP fisik) wajib selesai sebelum spec 045 dinyatakan selesai untuk rilis, karena perilaku sistem merek tertentu tidak bisa dibuktikan emulator. Perangkat vivo sudah tidak ada (kartu 2026-12-31), jadi HP fisik lain dipakai. Penundaan T029b tidak melanggar syarat konstitusi: Prinsip VI mewajibkan uji perangkat di `androidTest/`, bukan perangkat fisik tertentu.
@@ -187,6 +188,7 @@ Prinsip I dipenuhi lewat fungsi murni di `opg-core` (tanpa pengecualian). Kode m
 
 Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR harus lulus build dan tesnya sendiri.
 
+- **Riwayat pembagian 2026-12-31:** dua PR (PR-1 dan PR-2) dipertahankan sebagai riwayat. Digantikan oleh empat PR keputusan koordinator 2027-01-01 (C-1, opsi 1): PR-0 refaktor tanpa perubahan perilaku (Prinsip VIII); PR-1 dan PR-1b memisahkan perubahan `/status` dan `/pair`; PR-2 hanya pembatalan.
 - **PR-0: refaktor lockout (C5, koordinator 2026-12-31).** Penghitung dan kunci dipindah ke fungsi murni yang dipakai `/pair` dan `/cancel-pair`, dengan tes paritas. Tanpa perubahan perilaku. Tugas T044.
 - **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status tiga keadaan (H1), `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tidak ada endpoint pembatalan di PR ini. Daftar tugas per PR ada di tasks.md, bagian Tabel PR. T027 pindah ke PR-1 (verifikasi pushStatus).
 - **PR-2: pembatalan pairing dan pembersihan aturan.** Endpoint `/cancel-pair`, audit, urutan atomik, pembersihan aturan yatim, perangkat anak, dan dashboard orang tua. Tugas sisanya. Uji pembatalan yang dulu di PR-1 (T005a, T045) pindah ke sini, karena bergantung pada `cancel_transition` (H2, 2027-01-01). PR-2 bergantung pada PR-0, PR-1 (penanda status), dan PR-1b (salinan daftar pembatalan harus sudah benar). Alasan dipisah: PR-1 mengubah perilaku `/status` untuk semua perangkat anak, sehingga perlu ditinjau dan diuji sendiri.

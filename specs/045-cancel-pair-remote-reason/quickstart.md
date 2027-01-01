@@ -13,7 +13,7 @@ cargo clippy --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml --all-t
 cargo fmt --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml --all -- --check
 ```
 
-Yang diharapkan: semua lulus, termasuk tes `cancel_*`, `handle_status_saves_the_marker_before_it_changes_memory`, dan `a_device_that_sent_a_status_stays_cancel_proof_after_restart`.
+Yang diharapkan: semua lulus, termasuk tes `cancel_*`, `handle_status_saves_the_marker_before_it_changes_memory`, `status_marker_survives_restart` (T006), dan `status_seen_refuses_cancel_after_restart` (T045b).
 
 ## 1b. Uji opg-core
 
