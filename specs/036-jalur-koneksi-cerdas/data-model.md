@@ -16,7 +16,7 @@ Aturan penggantian: pilihan baru menggantikan pilihan lama bila jenisnya berbeda
 
 ## Konfigurasi jalur jarak jauh (`remote.json`)
 - `remote_host`: alamat Tailscale dari orang tua
-- `remote_authkey`: kunci sekali pakai (tidak pernah masuk log), dihapus dari penyimpanan setelah pendaftaran tailnet berhasil (AMB-10)
+- `remote_authkey`: kunci sekali pakai (tidak pernah masuk log), dihapus dari penyimpanan setelah pendaftaran tailnet berhasil (AMB-10). Kunci yang ditolak juga dihapus (AMB-18), jadi tidak ada kunci yang tersimpan saat `key_rejected`.
 
 Aturan: pairing ulang tanpa berkas ini tidak menghapus nilai lama. Penghapusan hanya setelah konfirmasi orang tua di dasbor (FR-007).
 

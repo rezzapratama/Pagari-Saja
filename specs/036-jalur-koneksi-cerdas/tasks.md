@@ -86,7 +86,7 @@
 
 ### FR-013: kunci Tailscale ditolak (kedaluwarsa atau dicabut)
 
-- [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-core/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih, alasan `key_rejected` (bukan `no_tailscale`) dicatat, dan `remote_host` serta `remote_authkey` tetap ada (FR-013, FR-012, E1)
+- [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-core/src/path.rs`: setelah penolakan kunci, LAN tetap dipilih, alasan `key_rejected` (bukan `no_tailscale`) dicatat, dan `remote_host` tetap ada dan `remote_authkey` sudah dihapus (AMB-18) tetap ada (FR-013, FR-012, E1)
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
 - [ ] T063 [US2] Refaktor tanpa perubahan perilaku: pindahkan pembentuk bagian status dari `code/desktop-dashboard/src/main.ts` ke `code/desktop-dashboard/src/status-parts.ts`. Uji status yang sudah ada tetap hijau. Konstitusi Prinsip VIII: refaktor dipisah dari perubahan perilaku.
 - [ ] T064 [US2] Tes merah `key_relink_warning_listed_in_device_status` di `code/desktop-dashboard/src/status-parts.test.ts`: baris peringatan kunci ditolak muncul di daftar status per perangkat (FR-013). Dikerjakan setelah T063 selesai.
@@ -135,6 +135,7 @@
 - [ ] T091 [P] [FR-014] Tes merah `path_voluntary_switch_deferred_within_10s` di `code/opg-core/src/path.rs`: perpindahan sukarela (misalnya kembali ke LAN) dalam 10 detik ditahan dengan `deferred_min_gap`.
 - [ ] T093 [P] [FR-006] Tes merah `status_list_shows_remote_not_carried_mark` di `code/desktop-dashboard/src/main.ts` (tanda jalur tidak dibawa tampil di daftar status per perangkat).
 - [ ] T094 [P] [FR-009] Tes merah `old_client_ignores_additive_fields` di `code/opg-core/src/pairing_qr.rs`: klien lama yang tidak mengenal field baru tetap menerima respons.
+- [ ] T095 [FR-016] Gerbang start shim Tailscale di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: shim tidak dimulai bila `remote.json` tidak ada. Sesudah T092 merah.
 - [ ] T092 [P] [FR-016] Tes merah `tailscale_off_by_default_no_coordination_contact` di `code/opg-core/src/path.rs`: tanpa konfigurasi remote, jalur Tailscale tidak aktif dan tidak ada kontak ke layanan koordinasi.
 - [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:43` dan `lib.rs:153`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
 
