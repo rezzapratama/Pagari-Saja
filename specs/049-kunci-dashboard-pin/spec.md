@@ -16,7 +16,7 @@ PIN dashboard saat ini menjaga layar. Fitur ini membuat PIN juga menjaga data te
 
 ## Menggantikan
 
-Spec 023 (`specs/023-admin-pin`): FR-003 (hanya hash PIN disimpan), FR-009 (hash kode pemulihan), asumsi bahwa PIN tidak melindungi folder data, dan perilaku "berkas kunci layar rusak menolak membuka" untuk dashboard yang brankasnya sudah komit, digantikan oleh FR-001 sampai FR-008 di sini. Ketentuan lain spec 023 tetap berlaku.
+Spec 023 (`specs/023-admin-pin`): FR-003 (hanya hash PIN disimpan), FR-009 (hash kode pemulihan), asumsi bahwa PIN tidak melindungi folder data, dan perilaku "berkas kunci layar rusak menolak membuka" untuk dashboard yang brankasnya sudah komit, digantikan oleh FR-001 sampai FR-008 di sini. FR-005 spec 023 diperluas: selama terkunci juga diizinkan perintah konfirmasi kode pemulihan baru, baik saat pembuatan, pemindahan, maupun pemulihan. Ketentuan lain spec 023 tetap berlaku.
 
 ## User Scenarios & Testing
 
