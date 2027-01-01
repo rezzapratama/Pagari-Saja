@@ -111,8 +111,8 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 
 - [ ] T038 [US1] [FR-005] Tes merah `first_pairing_flow_end_to_end` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/PairingClientE2ETest.kt`: pasangkan, setujui dialog, lalu status terkirim, dengan MockWebServer yang sudah ada di dependensi tes. Alur pairing pertama lama tetap berurutan (G2, koordinator 2026-12-31). PR-1.
 - [ ] T039 [US1] [FR-010] Tes merah `a_successful_cancel_writes_exactly_one_log_line` di `pairing.rs` (desktop): jalur sukses menghasilkan tepat satu baris log (G1, koordinator 2026-12-31). PR-2.
-- [ ] T040 [US1] [FR-007] Verifikasi rollback (PR-2): ekspor kode basis 6ddc0fe lewat `git archive` ke folder scratchpad (bukan worktree), lalu `cargo test` di `code/desktop-dashboard/src-tauri` hijau pada kode lama, dan berkas hasil T005 bagian (c) dibuka tanpa galat. Hasilnya dicatat di `.specify/bugs/` (lokal) (G3, koordinator 2026-12-31; H1, 2027-01-01). PR-2.
-- [ ] T041 Dokumentasi: tambah entri `docs/decisions.md` untuk perubahan 500 `/status` dan pengecualian prinsip di PR-2. Glosarium `docs/GLOSSARY.md` dikerjakan di PR terpisah dan dicatat di sini (C10, AGENTS.md, koordinator 2026-12-31). PR-2.
+- [ ] T040 [US1] [FR-007] Verifikasi rollback (PR-1 untuk perubahan 500, lalu PR-2 untuk seluruh 045; H1, 2027-01-01): ekspor kode basis 6ddc0fe lewat `git archive` ke folder scratchpad (bukan worktree), lalu `cargo test` di `code/desktop-dashboard/src-tauri` hijau pada kode lama, dan berkas hasil T005 bagian (c) dibuka tanpa galat. Hasilnya dicatat di `.specify/bugs/` (lokal) (G3, koordinator 2026-12-31; H1, 2027-01-01). PR-2.
+- [ ] T041 Dokumentasi: tambah entri `docs/decisions.md` untuk perubahan 500 `/status` di PR-1, dan pengecualian prinsip di PR-2 (H1, 2027-01-01). Glosarium `docs/GLOSSARY.md` dikerjakan di PR terpisah dan dicatat di sini (C10, AGENTS.md, koordinator 2026-12-31). PR-2.
 - [ ] T042 [US1] [FR-004] Tes merah `pairing_file_states_decide_orphan_cleanup` di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni menerima keadaan berkas (valid berisi entri, valid kosong, hilang, rusak, tidak terbaca) dan memutuskan: valid, termasuk kosong, dibersihkan; keadaan lain dilewati (A3, U1). Pemuat berkas yang ada hanya melaporkan keadaan, tanpa mengubah format simpan. Fungsi murni `orphan_rule_tokens(rule_tokens, paired_tokens)` juga di sini, mengembalikan token aturan yang tidak ada di daftar pairing, dengan tes: token tanpa pairing dihapus, token dengan pairing dipertahankan, daftar kosong (H3, 2027-01-01). Bila tidak bisa, pembersihan dilewati (U-4, 2027-01-01). PR-2.
 - [ ] T042a [US1] [FR-004] Tes merah `unreadable_rules_skip_orphan_cleanup` di `sync.rs` (U-1, 2027-01-01): berkas aturan per perangkat rusak atau tidak terbaca. Hasil yang diharapkan: pembersihan dilewati, tidak ada berkas aturan yang ditulis ulang, kejadian dicatat tanpa token, dan dashboard tetap termuat tanpa galat fatal. PR-2.
 
@@ -127,7 +127,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 
 - Urutan PR tetap: PR-0, lalu PR-1, lalu PR-2. Dependensi di bawah berlaku di dalam satu PR (I-6, 2027-01-01); T016a dan T017 masuk PR-2.
 - Setup (Phase 1) sebelum semua. T002 sebelum T022 dan T031.
-- T004 (regresi) sebelum T008. T005, T006, T007, T016b sebelum T008.
+- T004 (regresi) sebelum T008. T005, T007, T016b sebelum T008. T042 sebelum T013b dan T013k.
 - T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a ada di PR-2 dan dijalankan setelah T017 (butuh rute 409 `too_old`), bukan sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
@@ -171,7 +171,7 @@ Tes Rust dan tes Kotlin (T021, T022, T023, T024, T025, T025b, T025c, T026) berad
 ## Pembagian PR (ME-04, keputusan koordinator 2026-12-31)
 
 - **PR-0 (refaktor lockout, C5):** T044. Tanpa perubahan perilaku, dengan tes paritas untuk `/pair`. Dikerjakan sebelum PR-1.
-- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T007, T008, T016b, T012a, T012b, T013i, T027b, T028b, T028c, T028d, T035, T038. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest assembleDebug` sendiri.
+- **PR-1 (jawaban gagal `/status` dan versi protokol):** T001, T002, T003, T004, T005, T007, T008, T016b, T040 (bagian PR-1), T041 (bagian PR-1), T012a, T012b, T013i, T027b, T028b, T028c, T028d, T035, T038. Lulus `cargo test`, `cargo clippy`, `cargo fmt`, dan `./gradlew testDebugUnitTest assembleDebug` sendiri.
 - **PR-2 (pembatalan pairing dan pembersihan aturan):** T005a, T006, T036, T042a, T045, T037, T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k, T013l, T014, T015, T016, T016a, T017, T018, T019, T020, T021, T022, T023, T024, T025, T025b, T025c, T026, T026a, T026b, T027, T027a, T028, T028a, T029, T030, T031, T032, T033, T034, T039, T040, T041, T042, T043, T046. Bergantung pada PR-1. T009a dicatat di deskripsi PR karena memakai dua sisi sekaligus.
 
 ## Urutan pengerjaan: Core dulu, lalu Android dan dashboard orang tua paralel (instruksi proyek 2026-12-31 09:08 UTC)
