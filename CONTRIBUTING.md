@@ -8,7 +8,8 @@ Semua interaksi tunduk pada [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - **Bug atau celah keamanan?** Celah keamanan **tidak** lewat issue publik — ikuti [SECURITY.md](SECURITY.md).
 - **Fitur baru/perubahan besar?** Buka issue dulu untuk didiskusikan sebelum menulis kode, supaya arah dan arsitektur sejalan.
-- **Perbaikan kecil (typo, dokumentasi, bug jelas)?** Langsung buka Pull Request.
+- **Typo atau dokumentasi?** Langsung buka Pull Request.
+- **Mengubah perilaku, kontrak, atau arsitektur di `code/`?** Wajib lewat alur SpecKit* di [konstitusi](.specify/memory/constitution.md). Bug kecil boleh lewat jalur `speckit.bug.*` (definisinya ada di [AGENTS.md](AGENTS.md)); sebut jalur itu di PR.
 
 Cari titik masuk di issue berlabel [`good-first-issue`](https://github.com/rezzapratama/Pagari-Saja/issues?q=is%3Aissue+is%3Aopen+label%3Agood-first-issue) dan [`help-wanted`](https://github.com/rezzapratama/Pagari-Saja/issues?q=is%3Aissue+is%3Aopen+label%3Ahelp-wanted).
 
@@ -40,7 +41,7 @@ Pagari Saja punya batasan arsitektur yang ketat. PR yang melanggarnya akan ditol
 3. Buat perubahan kecil dan fokus. Satu PR = satu tujuan.
 4. Pastikan CI lulus secara lokal (lihat di bawah).
 5. Buka **Pull Request** ke `main`. Isi template PR; tautkan issue terkait (`Closes #123`).
-6. PR wajib lulus CI `fmt · clippy · test` sebelum merge. Approval review hanya diminta bila ada reviewer kedua; maintainer saat ini solo.
+6. PR wajib lulus CI `fmt · clippy · test` sebelum merge. Approval review hanya diminta bila ada reviewer kedua; maintainer saat ini solo. Syarat merge lengkap (tinjauan bersih dan semua pemeriksaan hijau) ada di [AGENTS.md](AGENTS.md).
 
 `main` selalu dalam kondisi bisa dirilis. Semua perubahan masuk lewat PR, tidak pernah push langsung. Detail aturan branch protection ada di [docs/branch-protection.md](docs/branch-protection.md).
 
@@ -56,7 +57,7 @@ cargo clippy --manifest-path code/opg-core/Cargo.toml --all-targets -- -D warnin
 cargo test  --manifest-path code/opg-core/Cargo.toml
 ```
 
-(Ulangi untuk `opg-net`.) CI menjalankan hal yang sama di setiap PR.
+(Ulangi untuk `opg-net` dan `opg-cli`. Perintah dashboard dan Android ada di [AGENTS.md](AGENTS.md).) CI menjalankan hal yang sama di setiap PR.
 
 - Inti Rust **murni** (tanpa I/O) dan ditulis dengan **TDD**: tulis test lebih dulu. I/O (TCP, mDNS) tinggal di crate terpisah.
 - Logika keamanan/kripto baru wajib disertai test, termasuk kasus gagal (input salah, replay, dll.).

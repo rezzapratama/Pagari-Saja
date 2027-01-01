@@ -37,7 +37,7 @@ Status tahap (centang yang lulus, atau tulis alasan bila dikecualikan maintainer
 - [ ] clarify: tanpa `[NEEDS CLARIFICATION`, stamp clarify terekam lewat perintah guard
 - [ ] plan: `plan.md` tanpa placeholder, Constitution Check (Prinsip I–XIII) terisi
 - [ ] tasks: `tasks.md` tanpa placeholder, tugas menyebut berkas sasaran
-- [ ] analyze: laporan asli `speckit.analyze` tanpa temuan CRITICAL, stamp analyze terekam
+- [ ] analyze: laporan asli `speckit.analyze` 0 temuan CRITICAL dan 0 temuan Ambiguity, stamp analyze terekam
 - [ ] implement: semua `checklists/*.md` tercentang oleh peninjau, gerbang Prinsip VI hijau
 - [ ] review: tinjauan read-only selesai (tinjauan gagal, dilewati, atau tidak lengkap bukan hasil bersih)
 - [ ] Urutan commit: `spec.md`, `plan.md`, `tasks.md` mendahului commit kode pertama fitur

@@ -19,12 +19,11 @@ A parental control application functionally comparable to AirDroid Parental Cont
 - If no relevant skill exists, run `npx skills find "<keywords>"`.
 - Verify install count and source reputation before installing any skill.
 - Install skills with `npx skills add <owner/repo@skill>`.
-- Record installed skills in `skills-lock.json`.
 - For UI work, use **`impeccable`** first. Do not install other design skills without explicit user approval.
 
 ## How to work
 
-**1. Think before coding.** State assumptions; if multiple interpretations exist, present them — don't pick silently. If ambiguity involves product goals or Rezza's decisions, ask once. Otherwise, pick the strongest interpretation and state the assumption.
+**1. Think before coding.** State assumptions; if multiple interpretations exist, present them — don't pick silently. Pick the strongest interpretation and state the assumption; ask only when "Who decides" says so.
 
 **2. Prioritize simplicity.** Write the minimum amount of code necessary to solve the problem. Do not add speculative features, abstractions, or configurations unless clearly required by the current task or spec.
 
@@ -32,7 +31,19 @@ A parental control application functionally comparable to AirDroid Parental Cont
 
 **4. Goal-driven execution.** Turn each task into a verifiable success criterion, then loop until it's met.
 
-**5. Commit and push.** Commit and push only when the user asks or has given standing approval, after verification passes, and with no secrets or build outputs included.
+**5. Commit and push.** Commit and push to `claude/*` branches is allowed; other branches only when asked. Never force-push, never push to `main`. Only after verification passes, with no secrets or build outputs. The committed exceptions are `code/android-agent/app/libs/tsnetshim.aar` (rebuild: `code/remote/tsnetshim/README.md`), the generated Swift bindings (`code/ios-agent/README.md`), and the two final `.archify` diagram files (`docs/decisions.md`).
+
+## Who decides
+
+- The coordinator (the agent leading the project) decides technical matters, records the assumption, and decides each merge.
+- The maintainer (Rezza, the repository owner) decides: constitution changes and gate exceptions, new architecture, new features, product goals, and irreversible steps other than merge.
+- When a new or additional feature or function would complete or fix something, propose it in plain language (problem, benefit, risk, options). Write no spec or code for it until the maintainer decides.
+
+## Review and merge
+
+1. When available, run the read-only `pagari-code-review` skill on the diff first.
+2. A PR that changes only documentation files (Markdown) needs only that subagent review. A PR that touches any other file, including JSON, scripts, workflows and config, also needs CodeRabbit: comment `@coderabbitai review` or use the "Trigger review" button (it does not start by itself on this repo).
+3. Merge only when the required review has finished with no open findings on the latest head **and** every check is green. A neutral, skipped or quota-failed CodeRabbit review is not clean for a PR that needs it; wait for quota.
 
 ## UI work
 
@@ -40,16 +51,11 @@ A parental control application functionally comparable to AirDroid Parental Cont
 
 ## SpecKit* workflow (mandatory)
 
-Full rules live in `.specify/memory/constitution.md` under "Alur SpecKit* (Wajib)". Summary:
+Full rules live in `.specify/memory/constitution.md` under "Alur SpecKit* (Wajib)": which changes need a spec, the stages, the gates, and the stamps. Read it before changing `code/`. These rules add to it:
 
-- Any behavioral, public-contract, or architectural change in `code/` must go through the spec flow: `specify` → `clarify` → `plan` → `tasks` → `analyze` → `implement` → `review`. **Do not edit `code/` before `implement`.**
-- Only advance to the next stage once the previous stage's artifact exists and its gate passes.
-- `analyze` must have **0 CRITICAL** issues and **0 ambiguities**. If any exist, loop back to the root stage and resolve them **yourself** before implementing.
-- **Gate FAIL = stop and report.** Phrases like "Proceed anyway", answering "yes" to a checklist prompt, or "exploratory spike" do not bypass a gate.
-- A missing/broken gate (e.g., `.specify/extensions.yml` missing or corrupt, guard command unavailable) = **FAIL**. Do not proceed silently.
-- Stamps must never be hand-written or backdated. `record-analyze` may only come from an actual `speckit.analyze` report.
-- `Constitution Check` in `plan.md` must be filled out. Exceptions require maintainer approval.
-- Use `speckit.bug.*` only for small bug fixes that do not alter contracts.
+- `analyze` passes only with **0 CRITICAL** findings and **0 findings in the Ambiguity category at any severity**. The guard script blocks only CRITICAL, so check ambiguity yourself before recording the stamp. A violation the maintainer approved (constitution, "Pengecualian disetujui") is reported under that name and does not count as CRITICAL.
+- Resolve ambiguity with `speckit.clarify` (a subagent may run it); the coordinator decides the answers; then re-run `analyze`. After 3 rounds, take the remaining technical problems to the coordinator. The last `analyze` must still be 0/0.
+- A **small bug** restores behavior that is already written down, changes no contract (Principle X) or architecture, and has a test that fails before the fix. Only such a bug may use `speckit.bug.*`, and the PR names that path.
 
 ## Source of truth (read first every session)
 
@@ -63,36 +69,36 @@ Files under `local/` are gitignored and not included in fresh clones. If unavail
 
 - Use the `domain-modeling` skill when changing terms, editing `docs/GLOSSARY.md`, or recording decisions.
 - Glossary lives in `docs/GLOSSARY.md`. Never create `docs/adr/` — decisions live in `docs/decisions.md`.
-- Enforce exact canonical terminology (e.g., `Dashboard orang tua` ≠ server; `Perangkat anak` ≠ client/victim; `Kode pairing` = 6-digit one-time pairing code ≠ `PIN`; `PIN` = dashboard passphrase, min 6 chars; `Pelepasan` ≠ unpair; `Pemulihan` ≠ reset). Refer to `docs/GLOSSARY.md` for the full mapping and banned terms.
+- Use the canonical terms and avoid the banned ones listed there.
 
 ## Build & run
 
 Run the relevant verification commands below for every package you touch before reporting a task complete:
 
 ```bash
-# Rust core (stable)
-cargo test --manifest-path code/opg-core/Cargo.toml
-cargo test --manifest-path code/opg-net/Cargo.toml
-cargo clippy --manifest-path code/opg-core/Cargo.toml --all-targets -- -D warnings
+# Rust crates (same as core-ci.yml): repeat for opg-core, opg-net, opg-cli
 cargo fmt --manifest-path code/opg-core/Cargo.toml --all -- --check
+cargo clippy --manifest-path code/opg-core/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path code/opg-core/Cargo.toml
 
-# CLI
+# CLI smoke test
 cargo run --manifest-path code/opg-cli/Cargo.toml -- info
-cargo run --manifest-path code/opg-cli/Cargo.toml -- pair-code
-cargo run --manifest-path code/opg-cli/Cargo.toml -- keygen
 
-# Desktop / Tauri (experimental)
-(cd code/desktop-dashboard/src-tauri && cargo test)
+# Desktop: any change under code/desktop-dashboard
+(cd code/desktop-dashboard/src-tauri && cargo clippy --all-targets -- -D warnings && cargo test)
+(cd code/desktop-dashboard && npm ci && npm test && npm run build)
 
-# Desktop dashboard frontend (run for frontend-only changes)
-(cd code/desktop-dashboard && npm test && npm run build)
-
-# Android (experimental): build host opg-core lib first; use --rerun so Gradle does not skip tests as UP-TO-DATE
+# Android: any change under code/android-agent or code/opg-core.
+# build-native.sh needs ANDROID_NDK_HOME; the host lib build is for unit tests.
+code/scripts/check-strings-parity.sh
 cargo build --manifest-path code/opg-core/Cargo.toml --lib
-cd code/android-agent && ./gradlew testDebugUnitTest --rerun
+(cd code/android-agent && ./scripts/build-native.sh && ./gradlew assembleDebug testDebugUnitTest --rerun lint)
+
+# tsnetshim (no CI job)
+(cd code/remote/tsnetshim && gofmt -l . && go vet ./... && go test ./...)
 ```
 
-CodeRabbit review does not run automatically on this repo (fewer than 10 stars). Trigger it manually via the "Trigger review" button on each PR.
+For Android service changes, also run the instrumented tests when an emulator or device is available, and write the result in the PR.
 
 ## Project structure
 
@@ -113,14 +119,9 @@ CodeRabbit review does not run automatically on this repo (fewer than 10 stars).
 - Official results (test steps, pass/fail status, app version, bug root cause) go into the respective spec or bug folder, tracked and reviewed in the PR. Strip personal data first.
 - Raw notes (test passwords, IP addresses, Wi-Fi SSIDs, device IDs, logs, screenshots) stay in `local/` and must never enter the repo.
 
-## Key decisions (DO NOT change without discussion)
+## Key decisions
 
-- Base architecture is frozen: change only via spec + maintainer approval.
-- Contracts are additive; breaking changes require bumping the protocol version + migration + rollback plan.
-- Cryptography and protocol stay in `opg-core`/`opg-net`; native shims stay thin.
-- Zero developer server (RP0), local-first, E2E encrypted.
-- SpecKit* workflow is mandatory and cannot be bypassed (see "SpecKit* workflow").
-- References: `.specify/memory/constitution.md` and `docs/decisions.md`.
+The non-negotiables are the Core Principles in `.specify/memory/constitution.md`; past choices are in `docs/decisions.md`. Do not change either without the maintainer.
 
 ## Gotchas
 
