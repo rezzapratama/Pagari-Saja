@@ -54,7 +54,7 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 | VIII. Kode Rapi dan Modular | Lulus | Logika jalur dipisah dari penemuan (`mdns.rs`) dan dari TCP (`tcp.rs`). |
 | IX. Penanganan Galat Konsisten | Lulus | Kode alasan jalur masuk peta galat yang sudah ada. Tidak ada `catch` diam. |
 | X. Kompatibilitas Terjaga | Lulus | QR dan respons pairing lama tetap diterima (FR-009). Field baru bersifat aditif. |
-| XI. Arsitektur Beku (migrasi dan rollback) | Pengecualian disetujui | Perubahan aditif: field opsional dan kode alasan baru. Tidak ada format data yang berubah. Migrasi: tidak ada data lama yang diubah, field baru opsional dan diabaikan versi lama. Rollback: revert commit fitur. |
+| XI. Arsitektur Beku (migrasi dan rollback) | Lulus | Perubahan aditif: field opsional dan kode alasan baru. Tidak ada format data yang berubah. Migrasi: tidak ada data lama yang diubah, field baru opsional dan diabaikan versi lama. Rollback: revert commit fitur. |
 | XII. Pemisahan Folder Berdasarkan Tanggung Jawab | Lulus | Modul jalur di `opg-core`; pairing tetap di `pairing.rs`; sinkron Android tetap di `SyncClient.kt`. |
 | XIII. Kebersihan Repositori | Lulus | Hanya berkas `specs/036-*` dan berkas yang disebut tugas. Perubahan Rezza yang belum di-commit tidak ikut. |
 
@@ -120,7 +120,7 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/
 
 ## Complexity Tracking
 
-**Status verifikasi (analisa c910ed1):** chat proyek menandai beberapa pesan persetujuan di atas sebagai tidak berlaku (`approves_nothing`). Sampai Rezza mengonfirmasi ulang dengan id baru, rujukan XI, II, dan IV belum terverifikasi. Stamp analyze tidak dicatat.
+**Status verifikasi:** kartu konfirmasi ulang `cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M` (2026-12-31 22:49 UTC) nomor 4 meminta konfirmasi ulang keputusan spec 036, 045, dan 047. Jawaban `cmsg_016kTmogb9rJ9QiMZT9oyoNKD7Bb8VHLVV5ixXDsACaZhW` (2027-01-01 07:28 UTC, opsi 1, "Ya, keempatnya masih berlaku") berlaku untuk FFI, penempatan, key_rejected, dan Tailscale di atas. Rujukan Prinsip XI memakai kartu dan jawaban ini.
 
 - FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap tampil sebagai baris peringatan di daftar status per perangkat dasbor yang sudah ada (`code/desktop-dashboard/src/main.ts`). Android melaporkan penolakan lewat status sinkron (`SyncClient.kt`, `strings.xml`). Alasan tetap `key_rejected` (kode baru yang aditif, contracts bagian 5). Disetujui Rezza lewat kartu keputusan (2026-12-31 03:15 UTC, saran 4).
 

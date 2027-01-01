@@ -10,7 +10,7 @@
 
 ## Ringkasan Lingkup
 
-Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya dua: baris peringatan FR-013 dan tombol konfirmasi hapus jalur remote lama (FR-007) di daftar status per perangkat yang sudah ada.
+Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya dua: baris peringatan FR-013 dan tombol konfirmasi hapus jalur remote lama (FR-007) di dialog pairing ulang yang sudah ada (bukan di daftar status).
 
 Sebagian pemilihan jalur sudah ada di perangkat Android. Yang baru di spec ini: pemantauan perubahan jaringan, pemilihan jalur di sisi backend, dan perlindungan agar pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi.
 
@@ -178,6 +178,12 @@ Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di 
 - AMB-06 (`attempts_done` saat peristiwa jaringan): bila sinkron berjalan, peristiwa memicu `network_changed` dan sinkron gagal. Bila tidak berjalan, peristiwa hanya dicatat dan keputusan baru menunggu sinkron berikutnya.
 - AMB-07 (kapan `key_rejected` dihapus): saat shim melaporkan `up`, atau sinkron berikutnya sukses dengan tailnet `up`. Sinkron LAN sukses saja tidak menghapusnya.
 - AMB-08 (sumber `now_ms` di Android): `SystemClock.elapsedRealtime()` (monotonik). Rust tidak punya jam sendiri.
+- AMB-09 (sinkron berikutnya setelah `sync_interrupted`): mulai dari LAN lagi (R1), lalu Tailscale bila LAN gagal. Keputusan koordinator.
+- AMB-10 (auth key setelah pendaftaran): dihapus dari penyimpanan setelah pendaftaran tailnet berhasil, karena Prinsip IV mengizinkannya hanya saat pendaftaran. Keputusan agen, mudah dibalik.
+- AMB-11 (peristiwa jaringan tanpa sinkron berjalan): tidak menulis baris log. SC-003 hanya menghitung pergantian jalur, dan peristiwa tanpa pergantian tidak dihitung. Keputusan agen.
+- AMB-12 (lokasi tombol FR-007): dialog pairing ulang yang sudah ada. Ringkasan yang menyebut daftar status sudah diperbaiki. Keputusan koordinator.
+- AMB-13 (`reason` dan `path_reason` saat LAN sukses dengan `key_rejected`): `reason` tetap `lan_selected`, dan `path_reason` yang membawa `key_rejected`. Keputusan agen.
+- AMB-14 (batas 3000 ms): berlaku untuk setiap percobaan TCP LAN, termasuk sambungan TLS ke kandidat penemuan. Penemuan mDNS sendiri tidak punya batas waktu. Keputusan agen.
 
 Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt` (`Pinning.checkServerTrusted`), yang gagal saat handshake bila sidik tidak cocok. Permintaan HTTP dan token ditulis setelah handshake. Sinkron memakai `cert_pin` dari `MainActivity.kt` (simpan setelah pairing).
 

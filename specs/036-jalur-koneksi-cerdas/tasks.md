@@ -70,7 +70,7 @@
 - [ ] T017 [US2] Tes merah `falls_back_to_tailscale_after_lan_fails` di `code/opg-core/src/path.rs` (FR-001, SC-002)
 - [ ] T018 [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-core/src/path.rs` (edge case, FR-010). Siklus kedua dimulai dari `attempts_done` = 0 pada sinkron berikutnya (C2)
 - [ ] T019 [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-core/src/path.rs` (FR-012)
-- [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas waktu 3 detik per percobaan)
+- [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas waktu 3 detik per percobaan; uji loopback, socket produksi ada di Android)
 - [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002: 10 dari 10 percobaan loopback, bukan satu percobaan)
 - [ ] T022 [P] [US2] Tes JVM merah `SyncPathTest.shimDownKeepsLanAndPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (FR-010, FR-012)
 - [ ] T071 [P] [US2] Tes JVM merah `SyncPathTest.lanUsesDecisionTimeout3000` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: socket LAN memakai `connect_timeout_ms` = 3000, bukan 5000 (H6; contracts bagian 2)
@@ -81,7 +81,7 @@
 - [ ] T024 [US2] Implementasikan pindah ke Tailscale dan status offline dengan alasan di `code/opg-core/src/path.rs` hingga T017 dan T018 hijau
 - [ ] T025 [US2] Implementasikan `no_tailscale` saat `tailnet_state` = `not_ready` atau `down` di `code/opg-core/src/path.rs` hingga T019 dan T058 hijau
 - [ ] T026 [US2] Tambahkan batas waktu koneksi 3000 ms di `code/opg-net/src/tcp.rs` hingga T020 hijau (untuk loopback Rust, T021; socket LAN produksi di Android, T027 dan T071)
-- [ ] T027 [US2] Jalankan sinkron Android melalui keputusan Rust dan laporkan `tailnet_state` dari shim `tsnetshim` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T021, T022, dan T071 hijau; `connect_timeout_ms` diterapkan ke socket LAN
+- [ ] T027 [US2] Jalankan sinkron Android melalui keputusan Rust, tampilkan teks tertahan contracts 5a, dan laporkan `tailnet_state` dari shim `tsnetshim` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T021, T022, dan T071 hijau; `connect_timeout_ms` diterapkan ke socket LAN
 - [ ] T028 [US2] Pastikan kegagalan jalur tidak menghentikan kebijakan tersimpan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (FR-010), hingga T022 hijau
 
 ### FR-013: kunci Tailscale ditolak (kedaluwarsa atau dicabut)
@@ -133,6 +133,8 @@
 - [ ] T088 [P] [FR-011] Tes merah `lan_ip_picks_active_lan_with_multiple_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: dengan lebih dari satu antarmuka, dipilih antarmuka LAN yang aktif, bukan yang mati
 - [ ] T090 [P] [FR-014] Tes merah `path_failure_switch_not_deferred` di `code/opg-core/src/path.rs`: perpindahan karena kegagalan (R4, R8) dan coba ulang tidak ditahan oleh jarak 10 detik.
 - [ ] T091 [P] [FR-014] Tes merah `path_voluntary_switch_deferred_within_10s` di `code/opg-core/src/path.rs`: perpindahan sukarela (misalnya kembali ke LAN) dalam 10 detik ditahan dengan `deferred_min_gap`.
+- [ ] T093 [P] [FR-006] Tes merah `status_list_shows_remote_not_carried_mark` di `code/desktop-dashboard/src/main.ts` (tanda jalur tidak dibawa tampil di daftar status per perangkat).
+- [ ] T094 [P] [FR-009] Tes merah `old_client_ignores_additive_fields` di `code/opg-core/src/pairing_qr.rs`: klien lama yang tidak mengenal field baru tetap menerima respons.
 - [ ] T092 [P] [FR-016] Tes merah `tailscale_off_by_default_no_coordination_contact` di `code/opg-core/src/path.rs`: tanpa konfigurasi remote, jalur Tailscale tidak aktif dan tidak ada kontak ke layanan koordinasi.
 - [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:43` dan `lib.rs:153`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
 
@@ -153,7 +155,7 @@
 
 - [ ] T049 [US5] Kenali dasbor dari ID dan sidik di `code/opg-net/src/mdns.rs` hingga T046 dan T048 hijau
 - [ ] T050 [US5] Cari ulang dasbor lewat mDNS saat IP berubah di `code/opg-net/src/mdns.rs` hingga T047 hijau
-- [ ] T082 [P] [US5] Tes merah `android_rejects_candidate_when_pin_mismatch` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: kandidat dengan sidik tidak cocok ke `cert_pin` gagal saat handshake, tidak ada byte token yang terkirim, host tersimpan tidak berubah (FR-004, FR-005)
+- [ ] T082 [P] [US5] Tes merah `android_rejects_candidate_when_pin_mismatch` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: kandidat dengan sidik tidak cocok ke `cert_pin` gagal saat handshake, tidak ada byte token yang terkirim (diamati dengan server tiruan yang menghitung byte), host tersimpan tidak berubah (FR-004, FR-005)
 - [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_pin_and_id_match` dan `android_unpinned_device_skips_discovery` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: host tersimpan diperbarui hanya setelah sidik cocok dan ID dasbor cocok; hasil mDNS saja tidak dipercaya; perangkat tanpa `cert_pin` tidak mencari otomatis
 - [ ] T084 [US5] Penemuan mDNS di Android (`NsdManager` browse `_opg._tcp`, izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`, hanya menghasilkan kandidat alamat. Sesudah T082 dan T083 hijau. Keputusan jalur tetap di Rust (`code/opg-core/src/path.rs`)
 - [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah pin dan ID lolos, lalu teruskan hasil sebagai `lan_reachable` ke `choose_path`, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, sesudah T083 hijau
@@ -182,7 +184,7 @@
 - [ ] T078 [FR-015] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail (`buildfeatures.HasLogTail` = false), `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-015). Sumber: tsnet `startLogger` hanya dilewati oleh build tag `ts_omit_logtail`; `TS_NO_LOGS_NO_SUPPORT` membuat transport logtail menjadi no-op.
 - [x] T079 [FR-015] Tes merah `log_upload_off_before_server_start` di `code/remote/tsnetshim/tsnetshim.go`: `Start` mengatur `TS_NO_LOGS_NO_SUPPORT=true` sebelum `srv.Up`, dan tes gagal bila unggahan log ke log.tailscale.com terdeteksi (FR-015). Ini perbaikan kode yang sudah ada di main, bukan kode baru (`tsnetshim.go` baris 85 sudah memanggil `disableClientLogUpload()` sebelum `srv.Up`).
 - [ ] T080 [FR-015] Tes merah `build_omits_logtail` pada skrip build AAR shim (`code/remote/tsnetshim/`, nama berkas dikunci saat implementasi): AAR dibangun dengan tag `ts_omit_logtail` sehingga `buildfeatures.HasLogTail` = false (FR-015). Sumber: upstream `startLogger` dilewati oleh tag ini.
-- [ ] T081 [FR-015] Tes merah `tailnet_hostname_has_random_id` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: nama node dari `remoteHostname()` tidak memuat model perangkat atau data pribadi (sekarang `pagari-<model>`); ganti dengan pengenal acak netral (FR-015).
+- [ ] T081 [FR-015] Tes merah `tailnet_hostname_has_random_id` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClient.kt`: nama node dari `remoteHostname()` tidak memuat model perangkat atau data pribadi (sekarang `pagari-<model>`); ganti dengan pengenal acak netral (FR-015).
 - [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (disetujui Rezza 2026-12-29 18:04 UTC, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 dan T075 hijau
 - [ ] T043 [US3] Pastikan tidak ada timer di `code/opg-core/src/path.rs` hingga T036 hijau
 
