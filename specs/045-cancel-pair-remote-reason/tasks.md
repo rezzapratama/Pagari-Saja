@@ -123,6 +123,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T042a [US1] [FR-004] Tes merah `unreadable_rules_skip_orphan_cleanup` di `sync.rs` (U-1, 2027-01-01): berkas aturan per perangkat rusak atau tidak terbaca. Tes `missing_rules_file_is_no_error` (M-8): berkas hilang tidak menjadi galat, tidak ada yang dihapus, dan tidak ada yang dicatat. Hasil yang diharapkan: pembersihan dilewati, tidak ada berkas aturan yang ditulis ulang, kejadian dicatat tanpa token, dan dashboard tetap termuat tanpa galat fatal. PR-2.
 
 - [ ] T043 [US1] [FR-011] Tes merah di `pairing.rs`: (a) `pairing_save_failure_leaves_no_device_in_memory`: simpan pairing yang gagal tidak menyisakan perangkat di memori; (b) `pairing_save_failure_keeps_old_code_usable`: simpan gagal setelah kode dihitung di salinan, kode lama masih bisa dipakai dan perangkat tidak terdaftar; (c) `concurrent_pairs_with_same_code_only_one_succeeds`: dua permintaan bersamaan dengan kode sama, hanya satu yang berhasil. Lalu implementasi dalam satu penguncian: cek kode, hitung kode baru di salinan, simpan ke disk, baru ganti memori (C1, koordinator 2027-01-01 pilihan B). Alasan PR (C-1, koordinator 2027-01-01, opsi 1): komit pembatalan menyalin daftar dari memori, jadi daftar itu harus sudah benar sebelum PR-2. Tanpa perbaikan ini, salinan pembatalan bisa memuat perangkat yang gagal tersimpan. Prinsip VIII terjaga karena PR ini hanya untuk rotasi kode pairing, tanpa pengecualian (I-7, M7, C-1). PR-1b.
+- [ ] T043a [FR-009] PR-1b (C-01 opsi B, koordinator 2027-01-01). Tes merah `pair_save_failure_body_is_indonesian_json` di `pairing.rs`: 500 `/pair` (`pairing_not_saved`) berbody `{code, message}` dengan pesan Indonesia sesuai kontrak. Tes `old_phone_treats_pair_500_as_failure` di `PairingClientE2ETest.kt`: perangkat lama tetap menganggap 500 sebagai gagal.
 - [ ] T044 [US1] [FR-001] Tes paritas lebih dulu (hijau sebelum refaktor, M-04): `lockout_parity_matches_pair_mechanism` di `pairing.rs` menguji kunci 60 detik dan 5 kegagalan seperti `/pair` yang ada. Refaktor paritas: pindahkan penghitung kegagalan dan kunci ke fungsi murni di `code/opg-core/src/pairing.rs`, dipakai `/pair` dan `/cancel-pair`. Mekanisme yang dipakai: yang sekarang dipakai `/pair` (5 kegagalan, kunci tetap 60 detik, per sumber, disimpan ke berkas kunci di adaptor `code/desktop-dashboard/src-tauri/src/pairing.rs`). Bukan `PairingAttempts` di opg-core (backoff berlipat; utang terpisah di plan). Hitungan `/pair` dan `/cancel-pair` tetap terpisah sesuai spec (Assumptions, lockout). Tes paritas memastikan perilaku `/pair` yang ada (5 kegagalan, 60 detik, reset) tidak berubah sebelum dan sesudah (C5, koordinator 2026-12-31). PR-0.
 - [ ] T045 [US1] [FR-003] Tes merah `pairing_without_marker_is_refused_until_a_status_arrives` di `pairing.rs`: `None` ditolak 409 `too_old`, `Some(false)` diizinkan, dan `Some(true)` ditolak (H1, koordinator 2026-12-31). PR-2, karena bergantung pada `cancel_transition` (H2, 2027-01-01).
 - [ ] T045b [US1] [FR-003] PR-2 (syarat Rezza, koordinator 2027-01-01). Tes merah `status_seen_refuses_cancel_after_restart` di `pairing.rs` (dashboard, mod tests): pairing yang sudah menerima status, disimpan lalu dimuat ulang dari berkas, menolak pembatalan 409 `too_old`.
@@ -154,7 +155,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 | FR-006 | T027, T028a, T027b, T035 |
 | FR-007 | T005, T005a, T008, T028c, T028d, T040 |
 | FR-008 | T018, T020 |
-| FR-009 | T023, T024 |
+| FR-009 | T023, T024, T043a |
 | FR-010 | T012a, T012b, T013i, T019, T020, T039 |
 | FR-011 | T043 |
 | FR-012 | T036, T036b |
@@ -218,6 +219,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T036 | PR-1b | T001 | dash/pairing.rs |
 | T028b | PR-1b | T001 | dash/pairing.rs |
 | T043 | PR-1b | T001 | dash/pairing.rs |
+| T043a | PR-1b | T043 | dash/pairing.rs, test/pairing/PairingClientE2ETest.kt |
 | T038 | PR-1b | T002 | test/pairing/PairingClientE2ETest.kt |
 | T016a | PR-2 | T001 | core/pairing.rs |
 | T009 | PR-2 | T016a | core/pairing.rs |

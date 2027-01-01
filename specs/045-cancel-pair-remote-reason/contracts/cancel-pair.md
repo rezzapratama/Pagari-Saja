@@ -33,7 +33,7 @@ Di luar kontrak ini: GET, body terlalu besar (413), dan panjang tidak diketahui 
 
 ## Respons
 
-Body galat `/cancel-pair` berbentuk JSON `{"code": <kode mesin>, "message": <teks Indonesia>}` untuk semua jawaban galat di tabel. `/status` 500 `status_not_saved` (baru, 045) memakai JSON dengan pesan Indonesia (D2, 2027-01-01). Jawaban `/status` lain dan `/pair` tetap body teks polos (kode saja), seperti sebelumnya (keputusan agen 2027-01-01, H-1; utang, lihat plan). Kode mesin tetap sebagai pengenal API. Pesan hanya untuk ditampilkan dan tidak pernah dibaca sebagai kode (C4, koordinator 2026-12-31). Jawaban `locked_try_later` memakai HTTP 429 dengan body ini (U1, koordinator 2026-12-31). HP menganggap 429 sebagai gagal (T046).
+Body galat `/cancel-pair` berbentuk JSON `{"code": <kode mesin>, "message": <teks Indonesia>}` untuk semua jawaban galat di tabel. `/status` 500 `status_not_saved` (baru, 045) memakai JSON dengan pesan Indonesia (D2, 2027-01-01). `/pair` 500 `pairing_not_saved` juga memakai JSON dengan pesan Indonesia (C-01 opsi B, 2027-01-01). Jawaban `/status` lain dan jawaban `/pair` lainnya tetap teks polos (kode saja), seperti sebelumnya (pengecualian IX kedua; keputusan agen 2027-01-01, H-1). Kode mesin tetap sebagai pengenal API. Pesan hanya untuk ditampilkan dan tidak pernah dibaca sebagai kode (C4, koordinator 2026-12-31). Jawaban `locked_try_later` memakai HTTP 429 dengan body ini (U1, koordinator 2026-12-31). HP menganggap 429 sebagai gagal (T046).
 
 Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indonesia. Kontrak ini satu-satunya sumber teks untuk body galat. Perangkat anak memakai teks tampilan dari berkas string (T026b) per kode (D6, 2027-01-01).
 
@@ -65,7 +65,7 @@ Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indone
 | `rules_cleanup_failed` (hanya log, bukan kode jawaban) | pembatalan sah, penghapusan aturan gagal setelah komit | jawaban 200, log saja (H4, koordinator 2026-12-31) |
 | `status_not_saved` | penyimpanan penanda gagal | `status.error` |
 | `cancelled` | pairing dihapus | `cancel.ok` |
-| `pairing_not_saved` | penyimpanan pairing gagal di `/pair` (perilaku yang ada, tidak diubah 045) | sesuai perilaku `/pair` yang ada |
+| `pairing_not_saved` | penyimpanan pairing gagal di `/pair`; body JSON dengan pesan Indonesia (C-01 opsi B) | sesuai perilaku `/pair` yang ada, ditambah body |
 
 Aturan log: tepat satu baris `eprintln!` per permintaan pembatalan, berisi tanda pengenal permintaan, nama peristiwa di atas, dan kode hasil. Tidak ada token, kode pembatalan, atau data anak (FR-010). Catatan audit `record_audit`: hanya `cancel.ok`, ditulis setelah komit berhasil (FR-004).
 
@@ -98,7 +98,7 @@ Setiap hasil yang terlihat pengguna di spec punya tepat satu pasangan di sini. T
 
 - Hanya dipanggil lewat TLS yang dipin ke sertifikat pairing.
 - Tidak ada perubahan pada `/rules`, `/release`, atau isi `/status` selain penanda di atas.
-- `/pair`: dari sisi perangkat anak, jawaban dan body tidak berubah, termasuk 500 `pairing_not_saved` saat simpan gagal. Perubahan internal (T036, T043, T044) tidak mengubah jawaban. Satu perubahan perilaku internal tidak terlihat di jawaban: kode lama tetap berlaku bila simpan gagal (T043, C1 2027-01-01); rincian di spec.md Clarifications 2027-01-01.
+- `/pair`: jawaban sukses tidak berubah. 500 `pairing_not_saved` kini berbody `{code, message}` dengan pesan Indonesia (C-01 opsi B); perangkat lama tetap membacanya sebagai gagal. Perubahan internal (T036, T043, T044) tidak mengubah jawaban. Satu perubahan perilaku internal tidak terlihat di jawaban: kode lama tetap berlaku bila simpan gagal (T043, C1 2027-01-01); rincian di spec.md Clarifications 2027-01-01.
 
 ## Kompatibilitas
 
