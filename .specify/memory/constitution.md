@@ -1,6 +1,8 @@
 <!--
 Sync Impact Report
-Version change: 1.7.0 → 2.0.0
+Version change: 2.0.0 → 2.1.0
+Alasan MINOR (2.0.0 → 2.1.0): menambah aturan baru pada Alur SpecKit* (Pengecualian disetujui). Tidak ada prinsip yang dihapus atau didefinisikan ulang. Versi tetap MINOR, bukan PATCH, karena aturan ini mengubah hasil gerbang analyze (klasifikasi pelanggaran yang disetujui), bukan sekadar perbaikan kata. Aturan ini mengubah klasifikasi hasil analyze untuk pelanggaran yang disetujui (dilaporkan sebagai "Pengecualian disetujui", bukan CRITICAL). Prinsip NON-NEGOTIABLE dikecualikan dari aturan ini, dan gate CRITICAL tetap berlaku untuk pelanggaran lain.
+Perubahan 2.1.0 saja: Alur SpecKit* (Pengecualian). Daftar prinsip dan bagian di bawah bersifat kumulatif sejak 1.7.0.
 Modified principles:
 - II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
 - IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat, isi data hanya boleh lewat sebagai ciphertext (tidak pernah terbuka), kunci privat tidak pernah keluar, dan kewajiban mematikan log klien
@@ -8,6 +10,7 @@ Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
 Modified sections:
+- Alur SpecKit* (Pengecualian): aturan "Pengecualian disetujui" untuk pelanggaran prinsip yang sudah disetujui maintainer dan dicatat di Complexity Tracking (disetujui Rezza, 2026-12-31 UTC di thread, cmsg_016kTmogb9rJ9QiMZT9oyoNK9AxnFV3MMYEbxzZgNRjQe5)
 - Batasan Teknis: butir baru tentang paket Tailscale dan pembuat auth key
 - Governance: butir baru bahwa perubahan sumber rincian metadata Tailscale wajib lewat amendemen
 Catatan kepatuhan (tidak mengubah bunyi Prinsip IV): saat amendemen ini ditulis, tsnetshim, yang juga dipakai node Android lewat AAR, belum mengatur TS_NO_LOGS_NO_SUPPORT; perbaikannya dikerjakan di PR #167. Tugas ini dikerjakan di spec 036. Aturan Prinsip IV tetap berlaku penuh tanpa pengecualian.
@@ -22,6 +25,9 @@ Templates requiring updates (sisa dari 1.7.0, belum dikerjakan):
 - ⚠ .github/pull_request_template.md: tambah kolom spec dan status gate (PR terpisah)
 - ⚠ .specify/templates/plan-template.md: daftarkan Prinsip I–XIII di Constitution Check (PR terpisah)
 - ⚠ .governance/docs-map.json: kunci "agents" menunjuk ke bagian baru ini (PR terpisah)
+Templates requiring updates (dari amendemen 2.1.0, belum dikerjakan di PR ini):
+- ⚠ AGENTS.md: aturan analyze masih "0 CRITICAL dan 0 ambigu"; selaraskan dengan "Pengecualian disetujui" (dilaporkan ke koordinator, tidak diubah di sini karena PR 168 juga mengubah AGENTS.md)
+- ⚠ stage_guard.py dan skill analyze: pastikan label "Pengecualian disetujui" tidak dihitung CRITICAL dan tetap tercatat di laporan (PR terpisah)
 Follow-up TODOs:
 - Pasang pemeriksaan serupa di CI agar gate tidak hanya bergantung pada kepatuhan agen
 -->
@@ -269,6 +275,11 @@ Setiap perubahan perilaku, kontrak publik (Prinsip X), atau arsitektur dasar (Pr
 
 - Hanya maintainer yang boleh mengecualikan satu tahap atau gate. Agen tidak boleh mengecualikan sendiri.
 - Pengecualian berlaku untuk satu fitur, dicatat di Complexity Tracking dan di deskripsi PR beserta alasannya.
+- Pelanggaran prinsip yang sudah disetujui maintainer dan dicatat di Complexity Tracking pada plan dilaporkan oleh analyze sebagai "Pengecualian disetujui", bukan CRITICAL. Catatannya memuat alasan, batas, alternatif yang ditolak, dan rujukan persetujuan (tanggal dan id pesan).
+- Hanya maintainer yang boleh menyetujui, dan setiap persetujuan berlaku untuk satu spec saja.
+- Pelanggaran tanpa persetujuan, tanpa catatan lengkap, atau yang melampaui batas yang dicatat tetap CRITICAL.
+- Laporan analyze tetap menyebut setiap pengecualian agar tidak tersembunyi.
+- Tidak ada jalur pengecualian mana pun, termasuk butir di atas dan butir "Hanya maintainer yang boleh mengecualikan", yang berlaku untuk prinsip yang bertanda NON-NEGOTIABLE.
 
 ## Governance
 
@@ -282,4 +293,4 @@ Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
 - Perubahan arsitektur tanpa persetujuan maintainer adalah pelanggaran konstitusi.
 - Berkas ini dibagi lewat repo sebagai acuan kontributor. Amendemen masuk PR tersendiri yang hanya berisi perubahan konstitusi dan Sync Impact Report.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-31
+**Version**: 2.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-31
