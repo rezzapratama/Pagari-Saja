@@ -33,18 +33,18 @@ Di luar kontrak ini: GET, body terlalu besar (413), dan panjang tidak diketahui 
 
 ## Respons
 
-Body galat berbentuk JSON `{"code": <kode mesin>, "message": <teks Indonesia>}`. Kode mesin tetap sebagai pengenal API. Pesan hanya untuk ditampilkan dan tidak pernah dibaca sebagai kode (C4, koordinator 2026-12-31). Jawaban `locked_try_later` memakai HTTP 429 dengan body ini (U1, koordinator 2026-12-31). HP menganggap 429 sebagai gagal (T046).
+Body galat `/cancel-pair` berbentuk JSON `{"code": <kode mesin>, "message": <teks Indonesia>}` untuk semua jawaban galat di tabel. `/status` dan `/pair` tetap body teks polos (kode saja), seperti sebelumnya (keputusan agen 2027-01-01, H-1). Kode mesin tetap sebagai pengenal API. Pesan hanya untuk ditampilkan dan tidak pernah dibaca sebagai kode (C4, koordinator 2026-12-31). Jawaban `locked_try_later` memakai HTTP 429 dengan body ini (U1, koordinator 2026-12-31). HP menganggap 429 sebagai gagal (T046).
 
-Teks body di bawah adalah kode mesin tetap (bahasa Inggris). Pesan untuk orang tua di dashboard orang tua berbahasa Indonesia dan ada di sisi dashboard orang tua, bukan di respons ini.
+Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indonesia dan sama dengan teks yang ditampilkan dashboard orang tua untuk kode itu (teks di spec.md, Edge Cases).
 
 | Status | Body | Arti |
 |--------|------|------|
 | 200 | `cancelled` | pairing dihapus |
-| 401 | `unauthorized` | kredensial tidak cocok, kode pembatalan kosong, atau pairing tidak ditemukan (termasuk pembatalan kedua) |
-| 409 | `too_old` | pairing lebih dari 600 detik atau sudah menerima status |
+| 401 | `{"code": "unauthorized", "message": "Pembatalan belum berhasil. Pairing tidak diubah."}` | kredensial tidak cocok, kode pembatalan kosong, atau pairing tidak ditemukan (termasuk pembatalan kedua) |
+| 409 | `{"code": "too_old", "message": "Pairing ini sudah terlalu lama atau sudah menerima status. Lepas pairing lewat aplikasi orang tua yang memegangnya."}` | pairing lebih dari 600 detik atau sudah menerima status |
 | HTTP 429, body JSON `{"code": "locked_try_later", "message": "Terlalu banyak percobaan pembatalan. Coba lagi sekitar 60 detik lagi."}` | `locked_try_later` | terkunci sementara oleh penghitung pembatalan: 5 kegagalan 401 per sumber, kunci 60 detik sejak kegagalan kelima. Penghitung pembatalan terpisah dari penghitung `/pair`. Setelah kunci berakhir, penghitung dihapus. Pembatalan yang sukses tidak menghapus penghitung. Pairing tidak berubah. Jawaban `/pair` tidak diubah (U1, U12, koordinator 2026-12-31) |
-| 409 | `parent_grant` | pairing punya izin orang tua aktif; dilepas lewat aplikasi orang tua yang memegangnya |
-| 500 | `cancel_not_saved` | penyimpanan gagal, daftar tidak diubah |
+| 409 | `{"code": "parent_grant", "message": "Pairing ini punya izin orang tua. Lepas lewat aplikasi orang tua yang memegangnya."}` | pairing punya izin orang tua aktif; dilepas lewat aplikasi orang tua yang memegangnya |
+| 500 | `{"code": "cancel_not_saved", "message": "Pembatalan belum tersimpan. Pairing masih ada. Coba lagi."}` | penyimpanan gagal, daftar tidak diubah |
 
 ## Perubahan pada `/status` (FR-003)
 
@@ -76,7 +76,7 @@ Untuk iOS: pairing belum ada di `ios-agent`. Kontrak ini berlaku saat pairing iO
 
 ## Pemetaan hasil ke kode (dari spec 045)
 
-Setiap hasil yang terlihat pengguna di spec punya tepat satu pasangan di sini.
+Setiap hasil yang terlihat pengguna di spec punya tepat satu pasangan di sini. Teks pesan untuk tiap kode ada di tabel Respons di atas.
 
 | Hasil di spec | Kode di kontrak |
 |---|---|
