@@ -78,7 +78,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Pesan untuk orang tua (D-02, dicabut oleh D5, 2027-01-01)**: tidak ada panel pesan di dashboard orang tua. Orang tua melihat penjelasan di perangkat anak dan di aplikasi orang tua yang memegangnya (AMB-1). Respons pembatalan tetap berisi kode mesin dan teks `message` di kontrak.
 - **Pemetaan galat sisi dashboard orang tua untuk permintaan pembatalan**: body yang bukan UTF-8 dan body yang rusak dipetakan ke 401 `unauthorized` dengan satu baris log dan tanda pengenal, tanpa isi body.
 - **Pairing lama dan pembatalan terlambat**: bila tombol BATAL ditekan setelah 600 detik, dashboard orang tua menolak dengan 409 dan pairing tetap ada, sedangkan perangkat anak tidak menyimpan token pairing. Pairing itu menjadi perangkat hantu yang hanya bisa dihapus manual dari dashboard orang tua. Cara menghapusnya: tombol hapus pairing yang sudah ada di panel pairing dashboard orang tua (jalur pelepasan yang berlaku sekarang). Risiko ini dicatat di Catatan Risiko Residual.
-- **Pesan di perangkat anak saat pembatalan gagal**: perangkat anak tidak menampilkan "Pairing dibatalkan" bila dashboard orang tua menolak atau tidak bisa dihubungi. Teks Indonesia untuk kegagalan ada di spec.md (Edge Cases), satu sumber untuk semua pesan ini. Hanya teksnya yang berubah. Tampilan Android yang ada dipertahankan.
+- **Pesan di perangkat anak saat pembatalan gagal**: perangkat anak tidak menampilkan "Pairing dibatalkan" bila dashboard orang tua menolak atau tidak bisa dihubungi. Teks tampilan perangkat ada di berkas string (T026b); teks body galat ada di kontrak (D6). Hanya teksnya yang berubah. Tampilan A (M-01, 2027-01-01).
 - **Pesan di dashboard orang tua (AMB-2, dicabut oleh D5, 2027-01-01)**: tidak berlaku. Dashboard tidak menampilkan pesan pembatalan; kode 401, 409 (termasuk `parent_grant`), 429, dan 500 hanya dijawab ke perangkat anak (I-02, D5). Teks pesan ada di kontrak (D6).
 - **Alasan kamera**: tidak ada di spec ini. Dipindah ke spec 046 (`reason`, pemilihan alasan di inti, pesan dashboard orang tua). Nomor 046 dicek belum dipakai di repo dan `opg-notes/drafts`.
 
@@ -135,7 +135,7 @@ code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/Pairing
 code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/MainActivityConsentWiringTest.kt  # tes instrumentasi BATAL (T026c, PR-2)
 docs/decisions.md                                 # entri PR-1 (T041) dan pengecualian PR-2 (T041b)
 specs/045-cancel-pair-remote-reason/uji/          # ringkasan hasil uji tanpa data pribadi (terlacak)
-DESIGN.md                                          # root repo; diperbarui di PR yang sama (AGENTS.md)
+DESIGN.md                                          # root repo; diperbarui di PR yang sama (AGENTS.md) Catatan (L-01, 2027-01-01): 045 tidak mengubah warna atau token, sehingga DESIGN.md tidak perlu diubah di 045.
 ```
 
 **Structure Decision**: tetap pada batas folder yang ada. Tidak ada modul baru di `opg-core`: fungsi murni pembatalan masuk `pairing.rs` yang sudah ada (C9, koordinator 2026-12-31). Tidak ada folder baru.
@@ -206,7 +206,7 @@ Prinsip VIII mensyaratkan satu tujuan per PR. Pembagian ini berlaku, dan tiap PR
 - **PR-0: refaktor lockout (C5, koordinator 2026-12-31).** Penghitung dan kunci dipindah ke fungsi murni yang dipakai `/pair` dan `/cancel-pair`, dengan tes paritas. Tanpa perubahan perilaku. Tugas T044.
 - **PR-1: jawaban gagal `/status` dan versi protokol.** Penanda status tiga keadaan (H1), `status_not_saved` (500), `status_protocol: 2`, dan pencatatan galat simpan. Tidak ada endpoint pembatalan di PR ini. Daftar tugas per PR ada di tasks.md, bagian Tabel PR. T027 pindah ke PR-1 (verifikasi pushStatus).
 - **PR-2: pembatalan pairing dan pembersihan aturan.** Endpoint `/cancel-pair`, audit, urutan atomik, pembersihan aturan yatim, perangkat anak, dan dashboard orang tua. Tugas sisanya. Uji pembatalan yang dulu di PR-1 (T005a, T045) pindah ke sini, karena bergantung pada `cancel_transition` (H2, 2027-01-01). PR-2 bergantung pada PR-0, PR-1 (penanda status), dan PR-1b (salinan daftar pembatalan harus sudah benar). Alasan dipisah: PR-1 mengubah perilaku `/status` untuk semua perangkat anak, sehingga perlu ditinjau dan diuji sendiri.
-- **PR-1b: rotasi kode pairing atomik (C-1, koordinator 2027-01-01, opsi 1).** Satu tujuan: perilaku `/pair` saat simpan gagal (T043), pairing ulang menambah entri baru tanpa menghapus yang lama (T036), tes wire format `/pair` (T028b), dan alur pairing pertama Android (T038). Tidak bergantung pada PR-1 atau PR-2. Tanpa pengecualian Prinsip VIII.
+- **PR-1b: rotasi kode pairing atomik (C-1, koordinator 2027-01-01, opsi 1).** Satu tujuan: alur pairing `/pair` (M-09): perilaku saat simpan gagal (T043), pairing ulang menambah entri baru tanpa menghapus yang lama (T036), tes wire format `/pair` (T028b), dan alur pairing pertama Android (T038). Tidak bergantung pada PR-1 atau PR-2. Tanpa pengecualian Prinsip VIII.
 - Bagian yang tidak bisa dipisah tanpa merusak tes: tes `cancel_and_status_race_keeps_the_status_marker` (T009a) memakai dua sisi sekaligus. Ia masuk PR-2 dan ditulis di deskripsi PR.
 
 Catatan crate: `code/opg-core/src/pairing.rs` berubah, tanpa modul baru. Adaptor desktop juga diubah di `code/desktop-dashboard/src-tauri/src/pairing.rs`.
