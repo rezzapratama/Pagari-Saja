@@ -38,9 +38,9 @@ Memberi orang tua alat pemantauan dan pembatasan perangkat anak yang **100% grat
 
 ## Arsitektur ringkas
 
-![Arsitektur runtime Pagari Saja](.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.png)
+![Arsitektur runtime Pagari Saja](.archify/architecture-pagari-runtime-20270101-080223/pagari-runtime.png)
 
-[Lihat diagram interaktif](.archify/architecture-pagari-runtime-20261222-195750/pagari-runtime.html)
+[Lihat diagram interaktif](.archify/architecture-pagari-runtime-20270101-080223/pagari-runtime.html)
 
 ```
 Inti bersama (Rust)
@@ -69,7 +69,7 @@ Yang sudah ada:
 | Inti kripto E2E (X25519 + XChaCha20-Poly1305, HKDF) | selesai, teruji; belum dipakai alur aplikasi |
 | Pairing inti (SPAKE2, kode 6 digit, lockout) | selesai, teruji; belum dipakai alur aplikasi |
 | Transport LAN inti (TCP + framing, mDNS) | inti selesai; multicast live belum diuji; belum dipakai alur aplikasi |
-| Pairing dan sync aplikasi (kode 6 digit lewat HTTPS, sertifikat di-pin, token perangkat) | berjalan: Android/iOS ke dashboard desktop |
+| Pairing dan sync aplikasi (QR atau kode 6 digit lewat HTTPS, sertifikat di-pin, token perangkat) | berjalan: Android/iOS ke dashboard desktop |
 | Jalur Tailscale (fallback di luar LAN, `code/remote/tsnetshim/`) | ada di agen Android, opsional |
 | Dashboard desktop (Tauri) | tertaut ke `opg-core` dan `opg-net` |
 | Android agent | sedang berjalan |
@@ -79,7 +79,7 @@ Yang sudah ada:
 | Focus Mode + pengingat ([spec 022](specs/022-focus-mode-pengingat/spec.md)) | Implemented |
 | PIN admin ([spec 023](specs/023-admin-pin/spec.md)) | Implemented |
 | Dukungan TalkBack ([spec 028](specs/028-talkback-aksesibilitas/spec.md)) | Implemented |
-| CLI `opg-cli` | `info`, `pair-code`, `keygen` |
+| CLI `opg-cli` | `info`, `pair-code`, `keygen`, `pair-uri`, `ticket`, `policy-check`, `policy-apply` |
 
 **Keterbatasan yang diketahui:**
 
