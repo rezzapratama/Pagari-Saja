@@ -127,10 +127,10 @@ Orang tua yang sudah memakai dashboard memperbarui aplikasi, memasukkan PIN lama
 
 ## Tahap lanjutan: biometrik (di luar tasks spec ini)
 
-Biometrik adalah bagian keputusan maintainer dan dikerjakan sebagai tahap terpisah setelah tahap ini. Format brankas sudah mengizinkannya (FR-002), sehingga tahap ini tidak diulang. Hal berikut masih terbuka dan diputuskan di spec tahap itu:
+Biometrik adalah bagian keputusan maintainer dan dikerjakan sebagai tahap terpisah setelah tahap ini. Format brankas sudah mengizinkannya (FR-002), sehingga tahap ini tidak diulang. Keputusan maintainer (2027-01-01, cmsg_016kTmogb9rJ9QiMZT9oyoNK16uNJcprSuHBgy5FR9wfDw): Mac memakai PIN dulu (tanpa Touch ID, karena akun Apple berbayar bertentangan dengan batasan konstitusi), dan Windows Hello tetap dibuat. Windows Hello menerima PIN Windows dan tidak bisa dibatasi ke biometrik saja, jadi siapa pun yang tahu PIN Windows akun itu bisa membuka dashboard.
 
-- Touch ID di Mac: tergantung keputusan maintainer soal akun Apple (research.md).
-- Windows Hello menerima PIN Windows dan tidak bisa dibatasi ke biometrik saja.
+Hal berikut masih terbuka dan diputuskan di spec tahap itu:
+
 - Apakah biometrik boleh dipakai untuk mengganti PIN yang terlupa.
 
 ## Assumptions
