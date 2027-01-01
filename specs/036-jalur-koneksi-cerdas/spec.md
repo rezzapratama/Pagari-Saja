@@ -27,7 +27,7 @@ Catatan: keputusan bertanda "Keputusan agen" atau "Keputusan koordinator" belum 
 - Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
 - Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu dicatat tetapi tidak memicu pindah jalur.
 - Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
-- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `key_rejected` (revisi dari `no_tailscale`), dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Keputusan koordinator, bukan Rezza; bisa dikoreksi Rezza.)
+- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `key_rejected` (revisi dari `no_tailscale`), dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Disetujui Rezza lewat kartu keputusan 2026-12-31 03:15 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKBZsxfyFGK87UxZGtyvUKym); bisa dikoreksi Rezza.)
 
 - Q: Berapa percobaan LAN dalam satu siklus? → A: Empat, yaitu satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, dan 10 detik. Maksimum 29 detik (contracts bagian 2a). (Keputusan agen.)
 - Q: Apa alasan saat Tailscale menolak kunci? → A: `key_rejected`, terpisah dari `no_tailscale` (contracts bagian 5). (Keputusan agen.)
@@ -115,7 +115,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 ### Edge Cases
 
-- Jaringan berganti di tengah sinkron: sinkron yang sedang berjalan harus gagal dengan alasan tetap, lalu keputusan ulang memperlakukan LAN sebagai gagal (R8), sehingga sinkron berikutnya memakai Tailscale bila tersedia.
+- Jaringan berganti di tengah sinkron: sinkron yang sedang berjalan harus gagal dengan alasan tetap, lalu keputusan ulang memperlakukan LAN sebagai gagal (R8) untuk sinkron ini saja. Sinkron berikutnya mulai dari LAN lagi (R1), dan bila LAN gagal, Tailscale dipakai (R2 sampai R4).
 - Dua jalur sama-sama gagal dalam waktu singkat: perangkat ditandai offline, kebijakan terakhir tetap berlaku.
 - QR pairing lama (tanpa penanda baru) masih dipindai: harus tetap diterima.
 - Dasbor versi lama yang tidak mengirim Correlation ID: harus tetap bisa sinkron.
@@ -148,6 +148,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **Jalur koneksi**: cara sambung yang dipilih untuk satu perangkat, bisa lokal atau Tailscale, dengan alasan dan waktu pemilihan.
 - **Konfigurasi jalur jarak jauh**: alamat dan kunci Tailscale yang dikirim orang tua, disimpan terpisah dari identitas perangkat.
 - **Identitas dasbor**: ID dan sidik sertifikat yang dipakai untuk mengenali dasbor.
+- **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
 
 ## Success Criteria *(mandatory)*
 
@@ -172,7 +173,7 @@ Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di 
 - AMB-01 (arti "netral" untuk nama node): nama berbentuk `pagari-` diikuti id acak. Tidak memuat model perangkat, nama anak, atau id perangkat. Keputusan koordinator.
 - AMB-02 (format sidik): SHA-256 dari sertifikat DER, hex huruf kecil, dibandingkan utuh. Bukan PIN.
 - AMB-03 (tempat auth key dan host di Android): memakai penyimpanan yang sudah dipakai `remoteKey`. Tidak pernah dicatat.
-- AMB-04 (`previous_chosen_at_ms`): hanya diperbarui saat `kind` berubah di antara `lan`, `tailscale`, atau `offline`. Tidak diperbarui oleh `retry_lan` atau `deferred`.
+- AMB-04 (`previous_chosen_at_ms`): diperbarui setiap kali pilihan baru ditetapkan (`lan`, `tailscale`, atau `offline`), sehingga jarak 10 detik dihitung dari pilihan terakhir sesuai klarifikasi. `retry_lan` dan `deferred` tidak memperbarui waktu.
 - AMB-05 (R7 pada keputusan awal dan fallback): R7 tidak menahan R1 dan R4. Lihat kontrak bagian 3, R7.
 - AMB-06 (`attempts_done` saat peristiwa jaringan): bila sinkron berjalan, peristiwa memicu `network_changed` dan sinkron gagal. Bila tidak berjalan, peristiwa hanya dicatat dan keputusan baru menunggu sinkron berikutnya.
 - AMB-07 (kapan `key_rejected` dihapus): saat shim melaporkan `up`, atau sinkron berikutnya sukses dengan tailnet `up`. Sinkron LAN sukses saja tidak menghapusnya.
@@ -192,7 +193,7 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
 - Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran ulang, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
-- Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Keputusan koordinator, bukan jawaban Rezza; bisa diubah.
+- Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Keputusan koordinator yang ditetapkan sebagai keputusan final tanpa menunggu maintainer; bisa diubah.
 - Diagnosis TCP antar-perangkat di perangkat Android fisik belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
 - Correlation ID dan larangan data di log mengikuti spec 045.
 - Spec fondasi Correlation ID untuk seluruh repo menyusul setelah spec ini.

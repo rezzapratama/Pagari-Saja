@@ -112,7 +112,7 @@ Nama peristiwa tetap dan hasilnya:
 - `jalur.pilih` (result: `lan` | `tailscale`)
 - `jalur.coba_ulang` (result: `attempt_1` | `attempt_2` | `attempt_3`, sesuai coba ulang ke-1 sampai ke-3)
 - `jalur.offline` (result: `no_tailscale` | `key_rejected` | `unknown`)
-- `jalur.pindah_jaringan` (result: `reselected` | `deferred` | `interrupted`)
+- `jalur.pindah_jaringan` (result: `deferred` | `interrupted`)
 - `pairing.remote_hilang` (result: `confirm_required` | `confirmed`)
 
 Setiap pergantian jalur menghasilkan tepat satu baris `jalur.pilih` atau `jalur.offline` (SC-003).

@@ -30,7 +30,7 @@
 - [ ] T065 [US1] Tes merah `log_line_never_drops_error_silently` di `code/opg-core/src/path.rs`, dengan asersi bahwa masukan di luar kontrak (`attempts_done` > 4) dipetakan ke `reason = unknown` dan dicatat `jalur.offline`, tidak diabaikan diam-diam (Prinsip IX). Tes harus gagal karena asersi sebelum implementasi `log_decision` ditulis. Penulisan `remote.json` diuji di T061.
 - [ ] T067 Tes merah `cid_is_16_chars_hex_and_differs_per_choice` di `code/opg-core/src/path.rs`: Correlation ID pemilihan berisi 16 karakter huruf kecil hex dan berbeda untuk setiap pemilihan, dari 1000 pemanggilan tanpa duplikat, memakai sumber acak OS (keputusan agen, pembangkit sementara sampai helper spec 045 masuk)
 - [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `reason`, `komponen`) dan pembangkit `cid` (T067 hijau), dengan field `reason` di `code/opg-core/src/path.rs`
-- [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru. Ketergantungan: helper Correlation ID dari spec 045 (PR 162). Selama PR 162 belum masuk main, pembangkit di `path.rs` (T067) dipakai dan tidak ada helper baru di dashboard.
+- [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main (lihat Dependensi eksternal). Bila sudah ada, pakai helper itu tanpa membuat helper baru. Ketergantungan: helper Correlation ID dari spec 045 (PR 170). Selama PR 170 belum masuk main, pembangkit di `path.rs` (T067) dipakai dan tidak ada helper baru di dashboard.
 
 **Urutan eksekusi (nomor tetap)**: T004 merah → T002 → T006 merah → T065 merah → T067 merah → T005. Setiap tes harus gagal karena asersi sebelum implementasinya.
 
@@ -105,7 +105,7 @@
 - [ ] T029 [P] [US4] Tes merah `pairing_without_remote_file_marks_remote_not_carried` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (FR-006)
 - [ ] T030 [P] [US4] Tes merah `reconnect_keeps_remote_until_confirmed` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (FR-007, SC-004)
 - [ ] T031 [P] [US4] Tes merah `old_qr_still_parses` di `code/opg-core/src/pairing_qr.rs` (FR-009)
-- [ ] T066 [P] [US4] (Tidak ditunda: pakai pembangkit `cid` sementara seperti T067 sampai helper spec 045 masuk; H5) Tes merah `remote_hilang_event_logged_on_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: peristiwa `pairing.remote_hilang` dengan result `confirm_required` lalu `confirmed` tercatat dengan `cid` (contract bagian 7; US4 skenario 2; FR-008). Ditunda bersama T007 sampai helper spec 045 masuk (E3)
+- [ ] T066 [P] [US4] (Ditunda bersama T007; selama itu pakai pembangkit `cid` sementara seperti T067) Tes merah `remote_hilang_event_logged_on_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: peristiwa `pairing.remote_hilang` dengan result `confirm_required` lalu `confirmed` tercatat dengan `cid` (contract bagian 7; US4 skenario 2; FR-008). Ditunda bersama T007 sampai helper spec 045 masuk (E3)
 - [ ] T068 [US4] Tes merah `remote_host_removed_only_after_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: `remote_host` terhapus hanya bila `confirm_remote_removal` = true (FR-007, US4 skenario 2)
 
 ### Implementasi US4
@@ -133,6 +133,7 @@
 - [ ] T088 [P] [FR-011] Tes merah `lan_ip_picks_active_lan_with_multiple_interfaces` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: dengan lebih dari satu antarmuka, dipilih antarmuka LAN yang aktif, bukan yang mati
 - [ ] T090 [P] [FR-014] Tes merah `path_failure_switch_not_deferred` di `code/opg-core/src/path.rs`: perpindahan karena kegagalan (R4, R8) dan coba ulang tidak ditahan oleh jarak 10 detik.
 - [ ] T091 [P] [FR-014] Tes merah `path_voluntary_switch_deferred_within_10s` di `code/opg-core/src/path.rs`: perpindahan sukarela (misalnya kembali ke LAN) dalam 10 detik ditahan dengan `deferred_min_gap`.
+- [ ] T092 [P] [FR-016] Tes merah `tailscale_off_by_default_no_coordination_contact` di `code/opg-core/src/path.rs`: tanpa konfigurasi remote, jalur Tailscale tidak aktif dan tidak ada kontak ke layanan koordinasi.
 - [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:43` dan `lib.rs:153`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
 
 ## Phase 8: User Story 5 - Penemuan dasbor tanpa mengetik alamat (P1)
@@ -146,7 +147,7 @@
 - [ ] T046 [P] [US5] Tes merah `identity_uses_id_and_cert_fingerprint_not_ip` di `code/opg-net/src/mdns.rs` (FR-004; sidik sertifikat, bukan PIN pairing)
 - [ ] T047 [P] [US5] Tes merah `rediscovers_dashboard_after_ip_change` di `code/opg-net/src/mdns.rs` (FR-005)
 - [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_id` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
-- [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-net/src/mdns.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2). Diimplementasikan lewat T024 (E2)
+- [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-core/src/path.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2). Diimplementasikan lewat T024 (E2)
 
 ### Implementasi US5
 
@@ -179,7 +180,7 @@
 - [ ] T075 [US3] Tes merah `r8_interrupted_sync_counts_as_lan_failure` di `code/opg-core/src/path.rs`: bila `sync_interrupted` = true, `lan_reachable` diperlakukan false. R1 sampai R6 berlaku apa adanya dan tidak ada kode alasan baru (contracts bagian 3, R8). Urutan: dikerjakan sebelum T042.
 - [ ] T077 [US2] Tes merah `shim_failure_mid_sync_keeps_lan` di `code/opg-core/src/path.rs`: shim gagal saat sinkron berjalan, LAN tetap dipilih, dan pemilihan berikutnya memakai alasan `no_tailscale` (FR-012; edge case spec)
 - [ ] T078 [FR-015] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail (`buildfeatures.HasLogTail` = false), `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-015). Sumber: tsnet `startLogger` hanya dilewati oleh build tag `ts_omit_logtail`; `TS_NO_LOGS_NO_SUPPORT` membuat transport logtail menjadi no-op.
-- [x] T079 [FR-015] Tes merah `log_upload_off_before_server_start` di `code/remote/tsnetshim/tsnetshim.go`: `Start` mengatur `TS_NO_LOGS_NO_SUPPORT=true` sebelum `srv.Up`, dan tes gagal bila unggahan log ke log.tailscale.com terdeteksi (FR-015). Ini perbaikan kode yang sudah ada di main, bukan kode baru (kode `Start` belum mengatur variabel ini).
+- [x] T079 [FR-015] Tes merah `log_upload_off_before_server_start` di `code/remote/tsnetshim/tsnetshim.go`: `Start` mengatur `TS_NO_LOGS_NO_SUPPORT=true` sebelum `srv.Up`, dan tes gagal bila unggahan log ke log.tailscale.com terdeteksi (FR-015). Ini perbaikan kode yang sudah ada di main, bukan kode baru (`tsnetshim.go` baris 85 sudah memanggil `disableClientLogUpload()` sebelum `srv.Up`).
 - [ ] T080 [FR-015] Tes merah `build_omits_logtail` pada skrip build AAR shim (`code/remote/tsnetshim/`, nama berkas dikunci saat implementasi): AAR dibangun dengan tag `ts_omit_logtail` sehingga `buildfeatures.HasLogTail` = false (FR-015). Sumber: upstream `startLogger` dilewati oleh tag ini.
 - [ ] T081 [FR-015] Tes merah `tailnet_hostname_has_random_id` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: nama node dari `remoteHostname()` tidak memuat model perangkat atau data pribadi (sekarang `pagari-<model>`); ganti dengan pengenal acak netral (FR-015).
 - [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (disetujui Rezza 2026-12-29 18:04 UTC, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 dan T075 hijau
@@ -207,7 +208,7 @@ Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-ne
 
 1. **Potongan 1, Core (`opg-core`, `opg-net`)**: T001 sampai T006, T065, T067, T005, T008 sampai T013, T016 sampai T026, T035 sampai T043, T058, T075, T077, T020, T021, T031, T034, T044, T045, T046 sampai T050, T051 sampai T053. Build: `cargo test` dan `clippy` hijau.
 2. **Potongan 2, Android, paralel dengan potongan 3**: T076 (sebelum T015), T010, T011, T014, T014b, T015, T022, T027, T028, T059, T060 (bagian Android), T071, T074, T041, T081 (BLOCKED-EXC). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau. T076 harus gagal sebelum T015.
-3. **Potongan 3, Dashboard orang tua (Tauri dan `main.ts`), paralel dengan potongan 2**: T007 (ditunda sampai PR 162 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
+3. **Potongan 3, Dashboard orang tua (Tauri dan `main.ts`), paralel dengan potongan 2**: T007 (ditunda sampai PR 170 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
 Tugas yang belum masuk potongan mana pun: T054, T055, T072, T078 sampai T080 (tsnet, Core), T082 sampai T085 (Android US5), T086 sampai T089 (`local_lan_ip`, Core dan dasbor), dan T090 sampai T091 (Core, FR-014). Masukkan ke potongan 1 sampai 3 sebelum implementasi.
 4. **Potongan 4, Uji fisik**: T056, T057, T073. Ini tidak bisa dibalik; lihat catatan di bawah.
 
@@ -229,5 +230,5 @@ Tugas yang belum masuk potongan mana pun: T054, T055, T072, T078 sampai T080 (ts
 - Setiap tes ditulis dan dilihat gagal dulu sebelum implementasi.
 - Berkas `code/opg-core/src/path.rs` dipakai banyak tugas; kerjakan berurutan.
 - Sasaran sinkron adalah `SyncClient.kt` (Android), bukan `sync.rs`. Ini koreksi dari H1.
-- Dependensi eksternal: T073 (diagnosis perangkat Android fisik, pemilik Rezza) dan PR 162 (spec 045). Kondisi selesai: hasil T073 tercatat di `local/research`, dan PR 162 sudah masuk main.
+- Dependensi eksternal: T073 (diagnosis perangkat Android fisik, pemilik Rezza) dan PR 170 (spec 045). Kondisi selesai: hasil T073 tercatat di `local/research`, dan PR 170 sudah masuk main.
 - Tidak ada tugas untuk layar baru. Tombol konfirmasi T069 adalah satu kontrol di dialog yang sudah ada. Referensi `000-peta-layar.md` belum ada di repo.
