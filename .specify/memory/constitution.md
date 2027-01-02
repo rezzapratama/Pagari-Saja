@@ -1,11 +1,12 @@
 <!--
 Sync Impact Report
-Version change: 2.0.0 → 2.1.0
+Version change: 2.1.0 → 2.2.0
+Alasan MINOR (2.1.0 → 2.2.0): menambah satu kategori rincian yang boleh lewat jalur Tailscale (perkiraan lokasi dari alamat IP) pada Prinsip IV, tanpa menghapus prinsip atau mendefinisikannya ulang. Disetujui Rezza, 2027-01-02 UTC di thread (cmsg_016kTmogb9rJ9QiMZT9oyoNK3iUJUBoRLEB7uehUVcmA18, "Ya opsi A").
 Alasan MINOR (2.0.0 → 2.1.0): menambah aturan baru pada Alur SpecKit* (Pengecualian disetujui). Tidak ada prinsip yang dihapus atau didefinisikan ulang. Versi tetap MINOR, bukan PATCH, karena aturan ini mengubah hasil gerbang analyze (klasifikasi pelanggaran yang disetujui), bukan sekadar perbaikan kata. Aturan ini mengubah klasifikasi hasil analyze untuk pelanggaran yang disetujui (dilaporkan sebagai "Pengecualian disetujui", bukan CRITICAL). Prinsip NON-NEGOTIABLE dikecualikan dari aturan ini, dan gate CRITICAL tetap berlaku untuk pelanggaran lain.
-Perubahan 2.1.0 saja: Alur SpecKit* (Pengecualian). Daftar prinsip dan bagian di bawah bersifat kumulatif sejak 1.7.0.
+Perubahan 2.2.0 saja: Prinsip IV (perkiraan lokasi dari alamat IP). Daftar prinsip dan bagian di bawah bersifat kumulatif sejak 1.7.0.
 Modified principles:
 - II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
-- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat, isi data hanya boleh lewat sebagai ciphertext (tidak pernah terbuka), kunci privat tidak pernah keluar, dan kewajiban mematikan log klien
+- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat (termasuk perkiraan lokasi dari alamat IP),
 Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
@@ -73,7 +74,7 @@ Kunci dibuat saat pairing dan tidak pernah keluar dari perangkat. Transport anta
 
 - Jangan menambah jalur yang mengirim data ke pihak ketiga, kecuali jalur Tailscale yang diizinkan di Prinsip II.
 - Jalur Tailscale boleh membawa metadata teknis yang dibutuhkan klien Tailscale untuk bekerja, dalam tiga kategori:
-  - Identitas perangkat dan akun: nama perangkat, nama host, alamat IP, kunci publik, identitas login Tailscale, dan tag perangkat.
+  - Identitas perangkat dan akun: nama perangkat, nama host, alamat IP, perkiraan lokasi dari alamat IP (tidak boleh berupa lokasi GPS atau data lokasi anak), kunci publik, identitas login Tailscale, dan tag perangkat.
   - Informasi klien: jenis dan versi sistem operasi, versi Tailscale yang terpasang, pengaturan bahasa, user agent, dan model atau arsitektur perangkat.
   - Catatan koneksi: waktu akses, perangkat mana yang terhubung ke perangkat mana, percobaan koneksi, dan statistik jumlah data antarperangkat.
 - Auth key terbitan Tailscale hanya dipakai saat pendaftaran perangkat dan tidak boleh dicatat atau disimpan di repositori.
@@ -293,4 +294,4 @@ Konstitusi ini mengungguli praktik lain untuk pekerjaan agen di repositori ini.
 - Perubahan arsitektur tanpa persetujuan maintainer adalah pelanggaran konstitusi.
 - Berkas ini dibagi lewat repo sebagai acuan kontributor. Amendemen masuk PR tersendiri yang hanya berisi perubahan konstitusi dan Sync Impact Report.
 
-**Version**: 2.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-31
+**Version**: 2.2.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2027-01-02
