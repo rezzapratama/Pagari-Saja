@@ -136,6 +136,7 @@
 - [ ] T093 [P] [FR-006] Tes merah `status_list_shows_remote_not_carried_mark` di `code/desktop-dashboard/src/main.ts` (tanda jalur tidak dibawa tampil di daftar status per perangkat).
 - [ ] T094 [P] [FR-009] Tes merah `old_client_ignores_additive_fields` di `code/opg-core/src/pairing_qr.rs`: klien lama yang tidak mengenal field baru tetap menerima respons.
 - [ ] T095 [FR-016] Gerbang start shim Tailscale di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: shim tidak dimulai bila `remote.json` tidak ada. Sesudah T092 merah.
+- [ ] T096 [FR-017] Tes merah `tailscale_hostinfo_has_no_location` di `code/remote/tsnetshim/tsnetshim_logs_test.go`: setelah `Start`, `hostinfo.New()` dan Hostinfo yang dikirim tidak punya `Location` (nil). Tugas ini tidak menambah kode implementasi; bukti ada di research.md.
 - [ ] T092 [P] [FR-016] Tes merah `tailscale_off_by_default_no_coordination_contact` di `code/opg-core/src/path.rs`: tanpa konfigurasi remote, jalur Tailscale tidak aktif dan tidak ada kontak ke layanan koordinasi.
 - [ ] T089 [FR-011] Ganti `local_lan_ip` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (dipakai `lib.rs:43` dan `lib.rs:153`) dengan pemilihan antarmuka tanpa rute ke 8.8.8.8, hingga T086 sampai T088 hijau
 

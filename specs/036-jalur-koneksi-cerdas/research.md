@@ -30,3 +30,23 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 - **Keputusan (Rezza, 2027-01-01, id cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco, jawaban atas cmsg_016kTmogb9rJ9QiMZT9oyoNKApZNYYYPJVYWV6WadpCqDE, opsi A):** HP boleh memakai Tailscale setiap kali sambungan langsung gagal, termasuk di Wi-Fi yang sama. Ini pengecualian Prinsip II khusus spec 036, bukan perubahan konstitusi.
 - **Alasan:** tanpa izin lokasi HP tidak bisa memastikan apakah jaringannya sama, sehingga pembatasan ke jaringan berbeda (opsi B) bisa salah menilai dan menghentikan sinkron saat Wi-Fi bermasalah.
 - **Batas:** sambungan langsung dicoba lebih dulu, isi data tetap ciphertext, dan Tailscale tetap mati sampai orang tua mengaktifkannya (FR-016).
+
+## Lokasi dan data yang dikirim ke Tailscale (tsnet v1.106.6)
+
+Sumber: repo resmi `github.com/tailscale/tailscale` tag `v1.106.6` (commit `bd219a18`), versi yang dipakai `code/remote/tsnetshim/go.mod` dan `go.sum`. Patch lokal `code/remote/tsnetshim/internal/tsnetpatch/` hanya dibandingkan dengan `tsnet/tsnet.go` di tag yang sama; pencarian `hostinfo` dan `location` di diff tidak menemukan perubahan.
+
+Temuan (rujukan berkas di tag `v1.106.6`):
+- `tailcfg/tailcfg.go:993-996`: `Hostinfo.Location` bertipe `*Location`, opsional, dan "hanya diisi bila node sendiri mendeklarasikannya".
+- Tidak ada penulisan `Location` untuk node lokal di kode non-test. `ipn/ipnlocal/local.go:1706` hanya membaca `hostinfo.Location()` untuk status peer lain (`ipnstate.PeerStatus`), bukan untuk dikirim.
+- `ipn/ipnlocal/local.go:3303` membangun Hostinfo lokal dengan `hostinfo.New()`, lalu `applyConfigToHostinfo` (`local.go:3936`) yang hanya mengisi `Hostname` dari konfigurasi. Hook `RegisterHostinfoNewHook` yang terdaftar (`feature/tpm`, `feature/wakeonlan`, `hostinfo/hostinfo_plan9.go`) tidak menyentuh lokasi.
+- `cmd/tailscale/cli/exitnode.go:243` membuat `tailcfg.Location` hanya untuk pemilihan exit node di CLI, bukan untuk Hostinfo node.
+- Hostinfo dikirim di `control/controlclient/direct.go:767` (RegisterRequest) dan `direct.go:1103` (MapRequest).
+
+Kesimpulan: di v1.106.6 klien tidak pernah mengisi `Hostinfo.Location`. Pagari juga tidak memanggil API lokasi atau mengubah Hostinfo (`code/remote/tsnetshim/tsnetshim.go` hanya mengatur `Hostname`, `Dir`, `AuthKey`, dan log). Nama node `pagari-<id acak>` (FR-015) tidak memuat data lokasi.
+
+Hal yang TIDAK bisa dicegah dari sisi Pagari dan tetap dinyatakan jujur:
+- Layanan Tailscale bisa memperkirakan lokasi dari alamat IP publik. Ini sesuai kebijakan privasi Tailscale yang dikutip di spec.
+- Log klien tidak diunggah ke log.tailscale.com karena `TS_NO_LOGS_NO_SUPPORT` (PR 167).
+
+Temuan yang perlu dibawa ke koordinator (mengubah rancangan, belum ditangani):
+- `Hostinfo.DeviceModel` ikut dikirim (`hostinfo.New()` memanggil `deviceModelCached()`). Di Linux diisi dari DMI. Untuk Android, Pagari tidak memanggil `hostinfo.SetDeviceModel`, dan sumber model Android di v1.106.6 belum diverifikasi. Model perangkat bukan lokasi, tetapi FR-015 melarang model di nama node, dan pengiriman model lewat Hostinfo belum diatur. Perlu keputusan koordinator: tambah tes bahwa `DeviceModel` kosong di Android, atau terima sebagai data teknis dan tulis di Assumptions.

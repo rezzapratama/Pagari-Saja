@@ -149,6 +149,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **Konfigurasi jalur jarak jauh**: alamat dan kunci Tailscale yang dikirim orang tua, disimpan terpisah dari identitas perangkat.
 - **Identitas dasbor**: sidik sertifikat yang dipakai untuk mengenali dasbor. ID dasbor hanya label dari QR, bukan bukti identitas.
 - **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Jalur aktif hanya saat pairing dengan konfigurasi remote (AMB-16). Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
+- **FR-017**: Pagari MUST NOT mengirim lokasi GPS atau data lokasi anak ke Tailscale, termasuk lewat Hostinfo, nama node, dan log. Kolom `Hostinfo.Location` tidak pernah diisi oleh klien (bukti: research.md, tailscale v1.106.6). Perkiraan lokasi dari alamat IP dilakukan layanan Tailscale dan tidak bisa dicegah dari sisi Pagari; ini dinyatakan jujur di Assumptions (tes: `tailscale_hostinfo_has_no_location`).
 
 ## Success Criteria *(mandatory)*
 
@@ -196,6 +197,7 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 
 - Kode alasan jalur dan teks tetapnya didefinisikan di `contracts/path-events.md` bagian 5 dan 5a. Keadaan `tailnet_state` ada di bagian 1.
 - Istilah: "jalur remote" dan "Tailscale" merujuk ke jalur yang sama. `remote.json` dan `remote_host` adalah nama teknis yang tetap.
+- Lokasi: Pagari tidak mengisi lokasi GPS atau data lokasi anak, dan tidak mengisi `Hostinfo.Location` (FR-017). Layanan Tailscale bisa memperkirakan lokasi dari alamat IP publik; itu di luar kendali Pagari dan dinyatakan di Prinsip IV.
 - Metadata yang diterima layanan koordinasi Tailscale, menurut dokumentasi resmi: kunci publik node dan mesin, alamat IP, versi klien, sistem operasi, model perangkat, perkiraan lokasi dari alamat IP (bukan GPS), dan log koneksi antarperangkat (pasangan node dan alamat IP publik). Log klien tidak diunggah ke log.tailscale.com (FR-015).
 
 - Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini disetujui Rezza (2026-12-31 03:31 UTC); pengecualian tertulisnya ada di plan, Complexity Tracking.
