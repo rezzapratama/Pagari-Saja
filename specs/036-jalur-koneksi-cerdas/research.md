@@ -49,7 +49,7 @@ Hal yang TIDAK bisa dicegah dari sisi Pagari dan tetap dinyatakan jujur:
 - Log klien tidak diunggah ke log.tailscale.com karena `TS_NO_LOGS_NO_SUPPORT` (PR 167).
 
 Temuan yang perlu dibawa ke koordinator (mengubah rancangan, belum ditangani):
-- `Hostinfo.DeviceModel` ikut dikirim (`hostinfo.New()` memanggil `deviceModelCached()`). Di Linux diisi dari DMI. Untuk Android, Pagari tidak memanggil `hostinfo.SetDeviceModel`, dan sumber model Android di v1.106.6 belum diverifikasi. Model perangkat bukan lokasi, tetapi FR-015 melarang model di nama node, dan pengiriman model lewat Hostinfo belum diatur. Perlu keputusan koordinator: tambah tes bahwa `DeviceModel` kosong di Android, atau terima sebagai data teknis dan tulis di Assumptions.
+- `Hostinfo.DeviceModel` ikut dikirim (`hostinfo.New()` memanggil `deviceModelCached()`). Di Linux diisi dari DMI. Untuk Android, Pagari tidak memanggil `hostinfo.SetDeviceModel`, dan sumber model Android di v1.106.6 belum diverifikasi. Model perangkat bukan lokasi, tetapi FR-015 melarang model di nama node, dan pengiriman model lewat Hostinfo belum diatur. Ditangani: tes T097 membuktikan `DeviceModel` kosong di Android. Bila ternyata tidak kosong, klaim ini dibahas ulang dengan koordinator.
 
 ## Model perangkat di Hostinfo pada build Android (tsnet v1.106.6)
 
