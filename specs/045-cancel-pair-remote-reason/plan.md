@@ -270,6 +270,8 @@ Sumber: `code/desktop-dashboard/src-tauri/src/pairing.rs` pada cabang ini (`hand
 
 **Nama baru di `code/opg-core/src/pairing.rs`.** Tidak memakai nama 036 (`remote_carried_on_pair`, `remote_carried_on_unpair`, `remote_dialog_required`). Nama dicek bentrok saat implementasi.
 
+Pemeriksaan bentrok (koordinator 2027-01-02): `ReleaseError` sudah ada dan diekspor, diganti `ReleaseDecisionError`. Nama `PairInput`, `PairDecision`, `PairedOutcome`, `ReleaseInput`, `ReleaseOutcome`, `pairing_*`, `release_decide`, `LockoutState`, `AttemptCount`, `ParentGrantSpec`, dan `PendingInviteView` tidak ada di `opg-core`, `opg-net`, atau dasbor. `PairPurpose` sudah ada dan tidak dipakai; tujuan tetap `Option<&str>`. `is_child_id` ada di dasbor dan ikut pindah ke inti dengan nama yang sama.
+
 ### Lockout (dari `Lockout`, `MAX_FAILED_ATTEMPTS`, `LOCKOUT_SECS`, `MAX_TRACKED_SOURCES`)
 - `pairing_lockout_is_locked(lockout: &LockoutState, source: &str, now: u64) -> bool`
 - `pairing_lockout_record_failure(lockout: &mut LockoutState, source: &str, now: u64)`: tambah satu, kunci 60 detik di kegagalan kelima, lalu `prune`.
@@ -286,10 +288,10 @@ Sumber: `code/desktop-dashboard/src-tauri/src/pairing.rs` pada cabang ini (`hand
 - Galat: hanya lewat varian `PairDecision`. Tidak ada `Result`.
 
 ### Pelepasan (dari `handle_release`)
-- `release_decide(input: &ReleaseInput) -> Result<ReleaseOutcome, ReleaseError>`.
+- `release_decide(input: &ReleaseInput) -> Result<ReleaseOutcome, ReleaseDecisionError>`.
 - `ReleaseInput`: `token: Option<&str>`, `code: Option<&str>`, `report_child_id: &str`, `devices: &[PairedDevice]`, `released: &HashMap<String, String>`.
 - `ReleaseOutcome`: `token` yang dilepas.
-- `ReleaseError`: `Unauthorized` (token atau kode tidak ada atau salah) dan `ChildMismatch`. Dipetakan adaptor ke 401 `unauthorized` dan 400 `child_mismatch`.
+- `ReleaseDecisionError` (nama baru; `ReleaseError` yang sudah ada di `opg-core` dan diekspor lewat UniFFI tidak disentuh): `Unauthorized` (token atau kode tidak ada atau salah) dan `ChildMismatch`. Dipetakan adaptor ke 401 `unauthorized` dan 400 `child_mismatch`.
 
 ### Tetap di adaptor dasbor (`src-tauri/src/pairing.rs`)
 - Server HTTP, pembacaan body, dan `read_body` (termasuk 413, 400 body tidak terbaca).
