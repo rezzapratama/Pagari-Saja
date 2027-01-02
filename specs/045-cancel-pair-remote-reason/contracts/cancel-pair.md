@@ -103,3 +103,9 @@ Setiap hasil yang terlihat pengguna di spec punya tepat satu pasangan di sini. T
 ## Kompatibilitas
 
 Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini (versi 1). Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal, sesuai keputusan status 500. Rollback: satu jalur, lihat plan (Rencana rollback). Jawaban `/status` kembali seperti semula. Perangkat anak lama membaca 500 sebagai gagal tanpa membaca body (`pushStatus`), sehingga body JSON baru aman (D2; tes T008a).
+
+## Teks galat Android (pembatalan gagal)
+
+Teks Indonesia satu-satunya, dipakai T025c dan T026b:
+
+> Pembatalan belum berhasil. Pairing masih aktif. Coba lagi, atau lepaskan pairing lewat aplikasi orang tua yang memegangnya.
