@@ -12,6 +12,30 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// Finds every Log.* call (also multi-line) and returns the calls that log an exception or its text.
+internal fun offendingLogCalls(text: String): List<String> {
+    val leaky = listOf(
+        Regex(""",\s*e,?\s*\)$"""),
+        Regex("""\be\.message\b"""),
+        Regex("""\be\.toString\(\)"""),
+        Regex("""\be\.stackTraceToString\(\)"""),
+        Regex("\\\$e\\b"),
+        Regex("\\\$\\{e\\}"),
+    )
+    return Regex("""\bLog\.[vdiwe]\(""").findAll(text).mapNotNull { m ->
+        var depth = 0
+        var end = -1
+        for (i in m.range.last until text.length) {
+            if (text[i] == '(') depth++
+            if (text[i] == ')') depth--
+            if (depth == 0) { end = i; break }
+        }
+        if (end < 0) return@mapNotNull null
+        val call = text.substring(m.range.first, end + 1)
+        if (leaky.any { it.containsMatchIn(call.trimEnd()) }) call else null
+    }.toList()
+}
+
 class FailureSummaryTest {
     // Sample values only; the real token never appears in tests or logs.
     @Test
@@ -20,6 +44,16 @@ class FailureSummaryTest {
         val summary = failureSummary(e)
         assertEquals("FileNotFoundException", summary)
         assertFalse(summary.contains("TEST-TOKEN-VALUE"))
+    }
+
+    // An anonymous exception has no simple name; the summary must still be non-empty.
+    @Test
+    fun anonymousExceptionFallsBackToItsFullClassName() {
+        val e = object : Throwable("x") {}
+        val summary = failureSummary(e)
+        assertTrue(summary.isNotEmpty())
+        assertEquals(e.javaClass.name, summary)
+        assertEquals("", e.javaClass.simpleName)
     }
 
     // Proof on the JVM of the leak pattern: a read of inputStream on a 500 (same pattern
@@ -49,19 +83,31 @@ class FailureSummaryTest {
         }
     }
 
-    // Guard: sync and pairing code must not log an exception or its message.
+    // Guard: sync and pairing code must not log an exception, its message, or its text.
     @Test
     fun logCallsInSyncAndPairingPassOnlyTheSummary() {
         val dirs = listOf("src/main/java/org/openparentalguard/agent/sync", "src/main/java/org/openparentalguard/agent/pairing")
         dirs.forEach { assertTrue("guard folder missing: $it", File(it).isDirectory) }
-        assertTrue("no .kt files found to guard", dirs.sumOf { d -> File(d).listFiles { f -> f.name.endsWith(".kt") }.orEmpty().size } > 0)
-        val offenders = dirs.flatMap { dir ->
-            File(dir).listFiles { f -> f.name.endsWith(".kt") }.orEmpty().flatMap { f ->
-                f.readLines()
-                    .filter { line -> Regex("""Log\.[wed]\(.*,\s*e\)""").containsMatchIn(line) || Regex("""\be\.message\b""").containsMatchIn(line) }
-                    .map { "${f.name}: ${it.trim()}" }
-            }
-        }
+        val files = dirs.flatMap { d -> File(d).listFiles { f -> f.name.endsWith(".kt") }.orEmpty().toList() }
+        assertTrue("no .kt files found to guard", files.isNotEmpty())
+        val offenders = files.flatMap { f -> offendingLogCalls(f.readText()).map { "${f.name}: ${it.replace('\n', ' ').trim()}" } }
         assertTrue("log calls must use failureSummary(e): $offenders", offenders.isEmpty())
+    }
+
+    // Negative fixtures: every leaking form must be caught, and the safe form must pass.
+    @Test
+    fun guardCatchesEveryLeakingForm() {
+        val leaking = listOf(
+            "Log.w(TAG, \"failed\", e)",
+            "Log.w(\n    TAG,\n    \"failed\",\n    e,\n)",
+            "Log.w(TAG, \"LAN sync failed: \$e\")",
+            "Log.w(TAG, \"LAN sync failed: \${e}\")",
+            "Log.w(TAG, e.stackTraceToString())",
+            "Log.w(\n    TAG,\n    e.message,\n)",
+            "Log.e(TAG, e.toString())",
+        )
+        leaking.forEach { assertTrue("guard missed: $it", offendingLogCalls(it).isNotEmpty()) }
+        val safe = "Log.w(TAG, \"failed: \${failureSummary(e)}\")"
+        assertTrue("guard flagged the safe form", offendingLogCalls(safe).isEmpty())
     }
 }
