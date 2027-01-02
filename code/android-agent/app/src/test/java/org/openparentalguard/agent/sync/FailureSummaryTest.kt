@@ -36,6 +36,22 @@ internal fun offendingLogCalls(text: String): List<String> {
     }.toList()
 }
 
+// Exception text used anywhere in a file (a message, a string, a log), by catch-variable name.
+// `_` catches are skipped; the name is taken from each `catch (name: Type)` in the file.
+internal fun exceptionTextLeaks(text: String): List<String> {
+    val names = Regex("""catch\s*\(\s*(\w+)\s*:""").findAll(text).map { it.groupValues[1] }.filter { it != "_" }.toSet()
+    val lines = text.lines()
+    return names.flatMap { n ->
+        listOf(
+            Regex("""\b$n\.message\b"""),
+            Regex("""\b$n\.toString\(\)"""),
+            Regex("""\b$n\.stackTraceToString\(\)"""),
+            Regex("\\$$n\\b"),
+            Regex("\\$\\{$n\\}"),
+        ).flatMap { r -> lines.filter { r.containsMatchIn(it) }.map { it.trim() } }
+    }
+}
+
 class FailureSummaryTest {
     // Sample values only; the real token never appears in tests or logs.
     @Test
@@ -109,5 +125,27 @@ class FailureSummaryTest {
         leaking.forEach { assertTrue("guard missed: $it", offendingLogCalls(it).isNotEmpty()) }
         val safe = "Log.w(TAG, \"failed: \${failureSummary(e)}\")"
         assertTrue("guard flagged the safe form", offendingLogCalls(safe).isEmpty())
+    }
+
+    // Exception text must not reach a PairingResult message, a string, or a log in sync/ or pairing/.
+    @Test
+    fun exceptionTextStaysOutOfSyncAndPairing() {
+        val dirs = listOf("src/main/java/org/openparentalguard/agent/sync", "src/main/java/org/openparentalguard/agent/pairing")
+        val offenders = dirs.flatMap { d -> File(d).listFiles { f -> f.name.endsWith(".kt") }.orEmpty().toList() }
+            .flatMap { f -> exceptionTextLeaks(f.readText()).map { "${f.name}: $it" } }
+        assertTrue("exception text must not be shown or stored: $offenders", offenders.isEmpty())
+    }
+
+    @Test
+    fun exceptionGuardCatchesLeaksInMessagesAndStrings() {
+        val leaks = listOf(
+            "catch (e: Exception) {\n    PairingResult(false, null, \"connection failed: \${e.message}\")\n}",
+            "catch (ex: Exception) {\n    show(ex.toString())\n}",
+            "catch (e: Exception) {\n    show(\"failed: \$e\")\n}",
+            "catch (e: Exception) {\n    show(e.stackTraceToString())\n}",
+        )
+        leaks.forEach { assertTrue("guard missed: $it", exceptionTextLeaks(it).isNotEmpty()) }
+        val safe = "catch (e: Exception) {\n    PairingResult(false, null, \"connection failed (\${failureSummary(e)})\")\n    LastErrorStore.record(e.javaClass.simpleName)\n}"
+        assertTrue("guard flagged the safe form", exceptionTextLeaks(safe).isEmpty())
     }
 }
