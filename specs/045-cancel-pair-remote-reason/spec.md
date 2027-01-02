@@ -59,7 +59,7 @@
 - Q: Apakah token di alamat pada dua permintaan utang lama (Prinsip IV) membuat 045 melanggar Prinsip IV? → A: Ya, untuk utang itu. 045 tidak mengubah dua alamat utang lama dan menunda keduanya ke spec 047. Pengecualian Prinsip IV disetujui Rezza (opsi A, rujukan tunggal H-01 `cmsg_016kTmogb9rJ9QiMZT9oyoNK9SQVtpTSeiWu9yea71xfr5`, 2027-01-01): hanya token dan kode di dua alamat utang lama yang tertulis di baris Prinsip IV plan.md (Complexity Tracking), hanya untuk spec 045, perbaikan di spec 047 (koordinator 2027-01-01, C3).
 - Q: Apakah perluasan pemicu SMS cadangan (saat permintaan status gagal) menyentuh Prinsip IV? → A: Tidak menambah jalur baru. Kanal SMS ke nomor darurat sudah ada sebelum 045, dan isinya hanya peringatan SOS (nama perangkat yang disaring dan jam, dari isi peringatan SOS di inti), tanpa token, kode pembatalan, atau data lain. Batasnya: bila isi SMS suatu saat memuat token atau kode, itu pelanggaran Prinsip IV baru dan butuh keputusan baru. Pengecualian E1 (Prinsip III) tidak diubah (alasan: keputusan Rezza 2026-12-31 opsi A; keputusan 2027-01-01).
 - Q: Apakah kabel UI layar utama (cabang dialog ditutup paksa dan tombol BATAL) wajib punya uji unit menurut Prinsip VI? → A: Keputusan dipindah (logika lama `isFinishing` di `MainActivity.kt`) ke fungsi murni `dialog_allows_cancel`, dengan tes paritas T025d di `opg-core` (`DialogChoice`: `NegativeButton` atau `Dismissed`). Dialog yang ditutup paksa memberi `Dismissed`, dan hanya `NegativeButton` yang memicu pembatalan. Fungsi itu diuji di Rust. Android hanya mengirim pilihan tombol. Sambungan di layar utama dites lewat tes instrumentasi di emulator, hasilnya dicatat (A1 dan K1, koordinator 2027-01-01, menggantikan C2-dialog).
-- Q: Apakah uji di perangkat Android fisik menahan merge atau status selesai spec 045? → A: Tidak menahan merge. Spec 045 belum dinyatakan selesai untuk rilis sebelum lulus di HP Android fisik. Uji di emulator tetap wajib sebelum merge (alasan: keputusan koordinator 2026-12-31 dan 2027-01-01).
+- Q: Apakah uji di perangkat Android fisik menahan merge atau status selesai spec 045? → A: Tidak menahan merge. Spec 045 belum dinyatakan selesai untuk rilis publik pertama Pagari sebelum lulus di HP Android fisik (kriteria selesai: T029b lulus). Uji di emulator tetap wajib sebelum merge (alasan: keputusan koordinator 2026-12-31 dan 2027-01-01).
 - Q: Apakah perubahan internal permintaan pairing mengubah kontraknya? → A: Tidak untuk jawaban sukses dan isi permintaan. Untuk galat `/pair` 500 `pairing_not_saved`, body tetap teks biasa seperti sebelumnya (C2-pair opsi B, 2027-01-01; revisi C-01 opsi B). Wire tidak berubah, sehingga tidak ada pengecualian baru. Satu perubahan perilaku internal tidak terlihat di jawaban: kode lama tetap berlaku bila simpan gagal (C1, 2027-01-01).
 - Q: Apakah istilah "unpair" boleh dipakai? → A: Boleh sebagai nama kode yang sudah ada (rincian di plan.md). Prosa spec dan plan tetap memakai "pelepasan" (I7, koordinator 2026-12-31).
 - Q: Apa rencana rollback? → A: Satu jalur. Kembalikan kode dashboard dan perangkat anak ke versi sebelum 045 (commit basis 6ddc0fe). Berkas versi baru dibuka kode lama tanpa galat. Tidak ada jalur jawaban sukses dengan penanda gagal dan tidak ada MED-1 (H5, koordinator 2026-12-31; H1 analisa 2027-01-01). Verifikasi: T040 dan T040b.
@@ -153,12 +153,15 @@ Tidak semua perangkat anak dan dashboard orang tua diperbarui bersamaan. Perangk
 ### Measurable Outcomes
 
 - **SC-001**: Pembatalan yang sah menghapus perangkat dari daftar dashboard orang tua dalam satu permintaan.
-- **SC-002**: Semua permintaan pembatalan yang tidak sah (kredensial salah, pairing lama, pairing sudah berjalan, kode pembatalan kosong) ditolak tanpa mengubah daftar.
+- **SC-002**: Semua permintaan pembatalan yang tidak sah (kredensial salah, pairing lebih dari 600 detik, pairing yang sudah menerima status, kode pembatalan kosong) ditolak tanpa mengubah daftar.
 - **SC-003**: Perangkat anak versi lama tetap berhasil dipasangkan dan mengirim status tanpa perubahan perilaku pada jalur sukses. Diuji dua arah: (a) perangkat anak versi lama dengan dashboard baru; (b) perangkat anak baru dengan dashboard lama, pembatalan tidak diterima dan pairing di perangkat tetap utuh. Pada jalur penyimpanan gagal, perilaku mengikuti keputusan Rezza 2026-12-29 (opsi A): jawaban gagal untuk semua perangkat anak (sumber keputusan: plan.md, D2).
 - **SC-004**: Setiap permintaan pembatalan (permintaan lain tidak termasuk) menghasilkan tepat satu baris log yang memuat tanda pengenal permintaan yang sama dengan jawabannya, dan tidak ada baris log yang memuat token atau kode pembatalan.
 - **SC-005**: Setiap permintaan status yang gagal disimpan dijawab gagal dan tidak mengubah penanda di memori.
 
 ## Assumptions
+
+- **Istilah (L4, L5)**: "perangkat lama" berarti APK anak versi sebelum 045. "Dashboard lama" berarti dashboard sebelum 045. "Pairing tanpa kolom" berarti pairing tersimpan sebelum field baru ada. "Pairing lama" tidak dipakai lagi; gunakan salah satu istilah itu.
+- **Batasan pelepasan (M5)**: pesan dan kontrak meminta orang tua melepas pairing lewat aplikasi orang tua yang memegangnya. Pairing hanya dikelola dari dashboard desktop, jadi orang tua yang hanya memiliki HP belum punya jalur pelepasan di 045. Ini diterima sebagai batasan dan ditangani di spec lanjutan.
 
 - "Pesan untuk orang tua" berarti teks galat yang tampil ke pengguna di HP anak. Tidak ada panel pesan di dasbor (D5).
 - Dashboard orang tua dan perangkat anak berada di jaringan LAN yang sama selama pairing (satu subnet, tanpa rute antar-subnet). Permintaan pembatalan hanya lewat LAN, tidak lewat Tailscale, dalam 045.
@@ -171,7 +174,7 @@ Tidak semua perangkat anak dan dashboard orang tua diperbarui bersamaan. Perangk
 - Permintaan yang ditolak sebelum diproses (bukan pembatalan, isi terlalu besar, panjang tidak diketahui) berada di luar "permintaan pembatalan" dan tidak wajib punya tanda pengenal atau baris log.
 - Permintaan pembatalan baru disetujui maintainer Rezza (Prinsip XI, 2026-12-29), hanya untuk permintaan ini. Rencana rollback ada di plan.md.
 - "Tick berikutnya" berarti interval sinkronisasi yang sudah ada di perangkat anak: 30 detik (L1, konstanta dan berkas ada di plan.md). Tidak ada batas percobaan ulang tambahan.
-- Uji di perangkat Android fisik tidak menahan merge spec ini. Namun spec 045 belum dinyatakan selesai untuk rilis sebelum lulus di HP Android fisik. Status: menunggu perangkat fisik.
+- Uji di perangkat Android fisik tidak menahan merge spec ini. Namun spec 045 belum dinyatakan selesai untuk rilis publik pertama Pagari sebelum lulus di HP Android fisik (kriteria selesai: T029b lulus). Status: menunggu perangkat fisik.
 - Fondasi tanda pengenal permintaan dan logging terstruktur untuk seluruh repo belum ada. Spec ini hanya menerapkannya pada alur pembatalan. Penerapan ke alur lain dicatat sebagai spec terpisah.
 - Alasan kegagalan sesi kamera dipisah ke spec 046.
 

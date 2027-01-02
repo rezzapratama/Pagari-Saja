@@ -50,7 +50,7 @@ Simpan tangkapan layar setiap langkah di `.specify/bugs/` (lokal, tidak di-commi
 ## 3b. Menunggu perangkat Android fisik (tidak lulus dari emulator)
 
 - Perilaku yang hanya bisa dibuktikan di HP: penutupan paksa aplikasi oleh sistem pabrikan tertentu, dan Wi-Fi nyata antar perangkat.
-- Langkah fisik ini adalah T029b di tasks.md (status menunggu perangkat fisik). Spec 045 belum dinyatakan selesai untuk rilis sebelum T029b lulus di HP Android fisik.
+- Langkah fisik ini adalah T029b di tasks.md (status menunggu perangkat fisik). Spec 045 belum dinyatakan selesai untuk rilis publik pertama Pagari sebelum T029b lulus di HP Android fisik (kriteria selesai: T029b lulus).
 
 Alasan kegagalan sesi kamera tidak diuji di spec ini. Itu ada di spec 046.
 
