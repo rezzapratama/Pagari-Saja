@@ -141,10 +141,10 @@ DESIGN.md                                          # root repo; diperbarui di PR
 
 ## Catatan Tambahan: Observabilitas (FR-008, FR-010)
 
-- Belum ada fondasi tanda pengenal permintaan di repo. Dashboard orang tua membuat tanda pengenal permintaan per permintaan pembatalan, mengembalikannya di header respons, dan memakainya di baris log. Fungsi murni `cancel_log_line(cid, peristiwa, kode)` membentuk baris log tanpa token atau kode pembatalan.
+- Belum ada fondasi tanda pengenal permintaan di repo. Dashboard orang tua membuat tanda pengenal permintaan per permintaan pembatalan, mengembalikannya di header respons, dan memakainya di baris log. Fungsi murni `cancel_log_line(cid, peristiwa, kode, audit)` membentuk baris log tanpa token atau kode pembatalan.
 - Log memakai `eprintln!` sesuai pola yang ada.
 - Dasar: keputusan koordinator 2026-12-29 17:37 (log terstruktur untuk permintaan pembatalan, opsi 1). Rujukan ke "Prinsip Teknis" dihapus karena sumbernya tidak ada di constitution.md. Cakupan hanya permintaan pembatalan (opsi 1, keputusan koordinator 2026-12-29 17:37). Ini bukan konvensi lintas repo. Penerapan ke alur lain, dan konvensi repo secara umum, berada di spec terpisah.
-- Uji log lain: `GET` pada alamat pembatalan dijawab 404 oleh routing yang ada, tanpa tanda pengenal dan tanpa baris log. Kontrak mencatat ini sebagai perilaku, dan T014 mengujinya.
+- Uji log lain: `GET` pada alamat pembatalan dijawab sebelum routing, tanpa tanda pengenal dan tanpa baris log. Kontrak mencatat ini sebagai perilaku, dan T014 mengujinya.
 
 ## Catatan Tambahan: Risiko Residual
 
@@ -218,3 +218,9 @@ Urutan langkah pembatalan dihasilkan `cancel_transition` sebagai daftar langkah 
 - **Tes alur pairing Android (Clarifications 2026-12-31, G2)**: dibangun dengan server uji tiruan (MockWebServer) yang sudah ada di dependensi tes `code/android-agent/app/build.gradle.kts`. Tanpa dependensi baru.
 
 - **Rincian implementasi (dipindah dari spec Assumptions, M3):** interval sinkronisasi `POLL_INTERVAL_MS` = 30 detik di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (L1).
+
+## Lampiran keputusan analisa d214bc5
+
+- **Risiko residual certPin (C3)**: `certPin` hanya di memori aktivitas BATAL. Bila proses mati saat dialog terbuka, pembatalan tidak terjadi; token belum tersimpan (FR-013), jadi tidak ada pairing yatim. Diterima sebagai risiko residual.
+- **Lokasi `cancel_log_line` (B7)**: adaptor desktop, `code/desktop-dashboard/src-tauri/src/pairing.rs`. Penyusunan baris dan asersi tanpa I/O.
+- **Fungsi murni di `opg-core` (F4)**: `cancel_transition`, `status_seen_transition`, `CancelError`, `dialog_allows_cancel`, `DialogChoice`, `orphan_rule_tokens`, fungsi keadaan berkas (T042), dan penghitung serta kunci lockout (T044).

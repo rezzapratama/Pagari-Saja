@@ -119,5 +119,10 @@ Semua nama di bawah adalah pengenal mesin (Prinsip IX, pengecualian tidak diperl
 - `cancel.error`: galat simpan saat pembatalan; jawaban tetap sesuai tabel galat.
 - `status.error`: penanda status gagal disimpan; `last_error` = `status_not_saved` (T013i).
 - `cancel_failed`: perangkat anak mencatat kegagalan `doCancel` ke `LastErrorStore` (sisi perangkat anak).
+- `rules_cleanup_failed`: kode hasil di baris log bila pembersihan aturan gagal (FR-004).
 
 "Pairing masih aktif" merujuk pairing di dashboard orang tua, bukan status di HP anak.
+
+Untuk `DISMISSED` (dialog ditutup paksa): "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan."
+
+`CancelError` hanya dipetakan ke kode tetap; teks untuk pengguna hanya dari tabel di atas.
