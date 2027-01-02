@@ -160,6 +160,7 @@ Tidak semua perangkat anak dan dashboard orang tua diperbarui bersamaan. Perangk
 
 ## Assumptions
 
+- **Kode pembatalan = `release_code` yang sudah ada (pencocokan kode, 2027-01-02)**: kode pembatalan bukan field baru. Dashboard sudah membuat `release_code` per pairing (`gen_token`, 32 hex dari RNG OS, `pairing.rs`) dan mengirimkannya ke HP saat pairing. HP menyimpannya di preferensi (`MainActivity.kt`). 045 memakai kode yang sama untuk `/cancel-pair`. Endpoint `/release` yang sudah ada tetap membawa kode di URL (utang Prinsip IV). Kalimat "tidak pernah di URL" hanya berlaku untuk `/cancel-pair`.
 - **Istilah (L4, L5)**: "perangkat lama" berarti APK anak versi sebelum 045. "Dashboard lama" berarti dashboard sebelum 045. "Pairing tanpa kolom" berarti pairing tersimpan sebelum field baru ada. "Pairing lama" tidak dipakai lagi; gunakan salah satu istilah itu.
 - **Batasan pelepasan (M5)**: pesan dan kontrak meminta orang tua melepas pairing lewat aplikasi orang tua yang memegangnya. Pairing hanya dikelola dari dashboard desktop, jadi orang tua yang hanya memiliki HP belum punya jalur pelepasan di 045. Ini diterima sebagai batasan dan ditangani di spec lanjutan.
 
