@@ -35,7 +35,7 @@ Di luar kontrak ini: GET, body terlalu besar (413), dan panjang tidak diketahui 
 
 Body galat `/cancel-pair` berbentuk JSON `{"code": <kode mesin>, "message": <teks Indonesia>}` untuk semua jawaban galat di tabel. `/status` 500 `status_not_saved` (baru, 045) memakai JSON dengan pesan Indonesia (D2, 2027-01-01). `/pair` 500 `pairing_not_saved` tetap teks polos, tanpa perubahan wire (C2-pair opsi B, 2027-01-01; revisi C-01 opsi B). Jawaban `/status` selain 500 dan jawaban `/pair` lainnya tetap teks polos (kode saja), seperti sebelumnya (pengecualian IX kedua; keputusan agen 2027-01-01, H-1). Kode mesin tetap sebagai pengenal API. Pesan hanya untuk ditampilkan dan tidak pernah dibaca sebagai kode (C4, koordinator 2026-12-31). Jawaban `locked_try_later` memakai HTTP 429 dengan body ini (U1, koordinator 2026-12-31). HP menganggap 429 sebagai gagal (T046).
 
-Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indonesia. Kontrak ini satu-satunya sumber teks untuk body galat. Perangkat anak memakai teks tampilan dari berkas string (T026b) per kode (D6, 2027-01-01).
+Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indonesia. Kontrak ini sumber teks Indonesia ada di `values/strings.xml` (T026b); tabel di kontrak adalah acuan isinya untuk body galat. Perangkat anak memakai teks tampilan dari berkas string (T026b) per kode (D6, 2027-01-01).
 
 | Status | Body | Arti |
 |--------|------|------|
@@ -50,7 +50,7 @@ Kode mesin di body tetap bahasa Inggris. Teks `message` di body berbahasa Indone
 
 | Status | Body | Arti |
 |--------|------|------|
-| 200 | sama seperti sebelumnya, ditambah field `"status_protocol": 2` | status diterima dan penanda tersimpan |
+| 200 | body JSON `{"status_protocol": 2}` (I3). Perangkat lama hanya membaca kode status dan tidak mengurai isi body (`SyncClient.kt`) | status diterima dan penanda tersimpan |
 | 500 | `{"code": "status_not_saved", "message": "Status belum tersimpan. Coba lagi pada sinkronisasi berikutnya."}` | penanda tidak tersimpan. Memori tidak berubah. Perangkat anak mencoba lagi pada tick berikutnya (`pushStatus`) |
 
 ## Kontrak galat seragam
@@ -114,7 +114,7 @@ Teks Indonesia satu-satunya, dipakai T025c dan T026b:
 
 Semua nama di bawah adalah pengenal mesin (Prinsip IX, pengecualian tidak diperlukan). Tidak ada nama lain di 045.
 
-- `cancel.ok`: pembatalan berhasil di dasbor (satu baris per permintaan, FR-010).
+- `cancel.ok`: pembatalan berhasil di dashboard (satu baris per permintaan, FR-010).
 - `cancel.refused`: permintaan ditolak (401, 409, atau 429), tanpa token atau kode.
 - `cancel.error`: galat simpan saat pembatalan; jawaban tetap sesuai tabel galat.
 - `status.error`: penanda status gagal disimpan; `last_error` = `status_not_saved` (T013i).
@@ -133,7 +133,7 @@ Android tidak menyusun body dan tidak mengurai jawaban `/cancel-pair`. Keduanya 
 
 - `cancel_pair_body(token: String, code: String) -> String`: body JSON `{"token": ..., "code": ...}`.
 - `parse_cancel_response(status: u16, body: String) -> CancelOutcome`: memetakan jawaban 200, 401, 409, 429, dan 500 ke hasil.
-- `CancelOutcome` (`uniffi::Record`): `succeeded: bool`, `code: String` (kode mesin tetap), `message: String` (teks Indonesia dari tabel di atas, kosong bila tidak ada).
+- `CancelOutcome` (`uniffi::Record`, bentuk untuk Android; bentuk internal inti bernama `CancelResult`): `succeeded: bool`, `code: String` (kode mesin tetap), `message: String` (teks Indonesia dari tabel di atas, kosong bila tidak ada).
 - `dialog_allows_cancel(choice: DialogChoice) -> bool` dan `DialogChoice` (C1 opsi A, sudah ada).
 
 `CancelError` tetap di dalam inti dan tidak diekspor. Sumber: Kartu D1 cmsg_016kTmogb9rJ9QiMZT9oyoNKBe8pVejnvHL8LA9mc6foHF (Rezza memilih A "Pindahkan ke inti Rust", 2027-01-02 04:56 UTC).
