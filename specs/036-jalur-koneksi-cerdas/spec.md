@@ -196,7 +196,7 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 
 - Kode alasan jalur dan teks tetapnya didefinisikan di `contracts/path-events.md` bagian 5 dan 5a. Keadaan `tailnet_state` ada di bagian 1.
 - Istilah: "jalur remote" dan "Tailscale" merujuk ke jalur yang sama. `remote.json` dan `remote_host` adalah nama teknis yang tetap.
-- Metadata yang diterima layanan koordinasi Tailscale, menurut dokumentasi resmi: kunci publik node dan mesin, alamat IP, versi klien, sistem operasi, model perangkat, lokasi geografis, dan log koneksi antarperangkat (pasangan node dan alamat IP publik). Log klien tidak diunggah ke log.tailscale.com (FR-015).
+- Metadata yang diterima layanan koordinasi Tailscale, menurut dokumentasi resmi: kunci publik node dan mesin, alamat IP, versi klien, sistem operasi, model perangkat, perkiraan lokasi dari alamat IP (bukan GPS), dan log koneksi antarperangkat (pasangan node dan alamat IP publik). Log klien tidak diunggah ke log.tailscale.com (FR-015).
 
 - Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini disetujui Rezza (2026-12-31 03:31 UTC); pengecualian tertulisnya ada di plan, Complexity Tracking.
 
