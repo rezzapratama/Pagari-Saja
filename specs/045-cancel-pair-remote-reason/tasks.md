@@ -64,7 +64,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T016a [US1] [FR-001] Tes merah di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni `cancel_transition` memetakan jendela 600 detik, kode pembatalan salah (401), status diterima (409), izin orang tua (409), dan jam mundur (umur nol) tanpa I/O. Merah karena fungsi belum ada (opsi B, Rezza 2026-12-31).
 - [ ] T016b [US1] [FR-003] Tes merah `status_seen_transition_marks_only_the_given_token` di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni menandai `status_seen` hanya untuk token yang cocok, mengembalikan `None` untuk token yang tidak dikenal, dan tidak mengubah perangkat lain. Merah karena fungsi belum ada (kompilasi).
-- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `cancel_transition` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/pairing.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k. Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `cancel_transition`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =`.
+- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `cancel_transition` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/pairing.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k. Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `cancel_transition`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =`.
 
 ### Tanda pengenal permintaan dan log (FR-008, FR-010)
 
@@ -108,6 +108,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T029 [SC-001] [SC-002] Uji pembatalan di emulator Android: adb, tes instrumentasi `./gradlew connectedDebugAndroidTest`, dan tangkapan layar, sesuai quickstart bagian 3. Wajib sebelum merge. Hasilnya bukti manual, bukan gate CI, dicatat: ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git). Perangkat vivo sudah tidak ada; hasil uji lama di vivo tetap apa adanya (koordinator 2026-12-31).
 - [ ] T029b [SC-001] [SC-002] Uji di perangkat Android fisik, hanya untuk perilaku yang tidak bisa dibuktikan emulator (penutupan paksa oleh sistem pabrikan tertentu, Wi-Fi nyata antar perangkat). Status: MENUNGGU PERANGKAT FISIK. Tidak dinyatakan lulus dari emulator. T029b tidak menahan merge spec 045, tetapi spec 045 belum dinyatakan selesai untuk rilis sebelum T029b lulus di HP Android fisik (koordinator 2026-12-31).
 - [ ] T030 Jalankan `cargo test --lib`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, serta `cargo test`, `cargo clippy --all-targets -- -D warnings`, dan `cargo fmt --all -- --check` di `code/opg-core/`, dan `npm test` di `code/desktop-dashboard/`. Bandingkan dengan baseline T001 Ulangi T028b dan T043 (regresi jawaban `/pair`, M-9).
+- [ ] T030b Gerbang PR-2b (pembersihan aturan yatim): `cargo test --lib` dan `cargo clippy --all-targets -- -D warnings` serta `cargo fmt --all -- --check` di `code/desktop-dashboard/src-tauri/`, bandingkan dengan baseline T001.
 - [ ] T031 Jalankan `./gradlew testDebugUnitTest assembleDebug` di `code/android-agent/` (konstitusi mewajibkan assembleDebug juga). Jalur wajib: CI pada PR hijau. Jalur tambahan: JBR lokal bila tersedia (T002)
 - [ ] T032 Periksa `git diff --stat` dan pastikan tidak ada berkas di luar daftar Source Code di plan.md
 - [ ] T033 [FR-005] Tes merah `cancel_request_times_out_after_5000_ms` di `CancelPairingTest.kt`: `doCancel` memakai batas 5000 ms; bila tidak dijawab, galat masuk `LastErrorStore` tanpa token.
@@ -135,6 +136,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T046a [US1] [FR-002] Tes merah `lockout_checked_before_credentials` di `pairing.rs` (mod tests): sumber yang terkunci dijawab 429 baik kredensial benar maupun salah, dan daftar pairing tidak berubah (G1, urutan cek kontrak langkah 0).
 - [ ] T046b [FR-002] Tes merah `cancel_code_is_32_hex_from_os_rng` di `pairing.rs` (mod tests): kode pembatalan 32 karakter heksadesimal, tidak kosong, dari RNG OS (G2).
 - [ ] T046c [FR-004] Tes regresi `rules_and_release_keep_token_in_path` di `pairing.rs` (mod tests): `/rules` dan `/release` tetap menerima token di path dan jawabannya tidak berubah (utang ditunda ke spec 047, pengecualian IV). Hijau sejak awal.
+- [ ] T046d [FR-007] Tes merah `orphan_rules_do_not_apply_to_repaired_device` di `pairing.rs` (mod tests): aturan per perangkat dengan token lama tidak berlaku untuk pairing ulang yang memakai token baru (keamanan PR-2 berdiri sendiri, plan Lampiran).
 
 ---
 
@@ -235,26 +237,26 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T011 | PR-2 | T016a | dash/pairing.rs |
 | T012 | PR-2 | T016a, T012b | dash/pairing.rs |
 | T013 | PR-2 | T016a | dash/pairing.rs, dash/sync.rs |
-| T013a | PR-2 | T016a, T042 | dash/pairing.rs, dash/sync.rs |
-| T013b | PR-2 | T042 | dash/sync.rs, dash/lib.rs, core/pairing.rs |
+| T013a | PR-2 | T016a | dash/pairing.rs, dash/sync.rs |
+| T013b | PR-2b | T042 | dash/sync.rs, dash/lib.rs, core/pairing.rs |
 | T013c | PR-2 | T016a | dash/pairing.rs |
 | T013d | PR-2 | T016a, T012b | dash/pairing.rs |
 | T013e | PR-2 | T016a, T013 | dash/pairing.rs |
-| T013f | PR-2 | T013a, T013b | dash/sync.rs |
+| T013f | PR-2 | T013a | dash/sync.rs |
 | T013g | PR-2 | T002 | test/pairing/CancelPairingTest.kt |
 | T013h | PR-2 | T044 | core/pairing.rs, dash/pairing.rs |
 | T013j | PR-2 | T016a | core/pairing.rs |
-| T013k | PR-2 | T042 | dash/sync.rs |
-| T013l | PR-2 | T013b | dash/sync.rs |
+| T013k | PR-2b | T042 | dash/sync.rs |
+| T013l | PR-2b | T013b | dash/sync.rs |
 | T014 | PR-2 | T016a | dash/pairing.rs |
 | T015 | PR-2 | T016a | dash/pairing.rs |
 | T016 | PR-2 | T016a | dash/pairing.rs |
 | T018 | PR-2 | T016a | dash/pairing.rs |
 | T019 | PR-2 | T016a | dash/pairing.rs |
-| T042 | PR-2 | T016a | core/pairing.rs |
-| T042a | PR-2 | T042 | dash/sync.rs |
+| T042 | PR-2b | T016a | core/pairing.rs |
+| T042a | PR-2b | T042 | dash/sync.rs |
 | T028 | PR-2 | T016a | dash/pairing.rs |
-| T017 | PR-2 | T009, T009a, T010, T011, T012, T013, T013a, T013b, T013c, T013d, T013e, T013f, T013h, T013j, T013k, T013l, T014, T015, T016, T016a, T028, T042a, T044 | core/pairing.rs, dash/pairing.rs, dash/sync.rs |
+| T017 | PR-2 | T009, T009a, T010, T011, T012, T013, T013a, T013c, T013d, T013e, T013f, T013h, T013j, T014, T015, T016, T016a, T028, T044 | core/pairing.rs, dash/pairing.rs, dash/sync.rs |
 | T020 | PR-2 | T017, T018, T019 | core/pairing.rs, dash/pairing.rs |
 | T005a | PR-2 | T005, T017 | dash/pairing.rs |
 | T028a | PR-2 | T008, T017 | dash/sync.rs, dash/pairing.rs |
@@ -266,6 +268,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T046a | PR-2 | T013h, T017 | dash/pairing.rs |
 | T046b | PR-2 | T017 | dash/pairing.rs |
 | T046c | PR-2 | T017 | dash/pairing.rs |
+| T046d | PR-2 | T017 | dash/pairing.rs |
 | T036b | PR-2 | T036, T017 | dash/pairing.rs |
 | T021 | PR-2 | T002 | test/pairing/CancelPairingTest.kt |
 | T022 | PR-2 | T002, T021 | android/pairing/PairingClient.kt |
@@ -287,7 +290,8 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T029b | PR-2 | T029 | uji/ (bukti manual, tidak menahan merge) |
 | T040b | PR-2 | T017, T043, T028a, T034 | uji/ (ringkasan, terlacak) |
 | T041b | PR-2 | T017 | docs/decisions.md |
-| T030 | PR-2 | T017, T028a, T036b, T042a, T045, T046 | gerbang Rust, tanpa berkas |
+| T030 | PR-2 | T017, T028a, T036b, T045, T046 | gerbang Rust, tanpa berkas |
+| T030b | PR-2b | T042a | gerbang Rust, tanpa berkas |
 | T031 | PR-2 | T024, T026a, T026b, T033, T037 | gerbang Android, tanpa berkas |
 | T032 | PR-2 | T030, T031 | periksa `git diff --stat` terhadap daftar plan |
 
