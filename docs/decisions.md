@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2027-01-02 — Tenggat spec 047 sebelum rilis publik pertama Pagari
+
+**WHY:** Token di URL `/rules` dan `/release` adalah utang Prinsip IV. Pengecualian spec 045 hanya berlaku sampai spec 047 selesai, jadi tenggatnya harus tertulis.
+
+**Impact:** spec 047 wajib selesai sebelum rilis publik pertama. Spec 045 tidak mengubah kedua endpoint itu. Keputusan koordinator; tidak memperluas pengecualian.
+
+**Status:** active
+
 ## 2027-01-01 — Pengecualian Prinsip IV di spec 045 ditindaklanjuti oleh spec 047
 **Why:** token dan kode dikirim di alamat `/rules` dan `/release` untuk HP lama. Spec 045 tidak mengubah dua endpoint itu, karena mengubahnya memperluas kontrak yang dipakai perangkat lama.
 **Impact:** pengecualian hanya berlaku untuk spec 045. Spec 047 tidak boleh selesai sebelum token dan kode dipindah dari alamat, termasuk untuk HP lama. Tenggat ditetapkan maintainer saat spec 047 dibuka (belum ada tanggal).

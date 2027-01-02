@@ -108,7 +108,7 @@ Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol"
 
 Teks Indonesia satu-satunya, dipakai T025c dan T026b:
 
-> Pembatalan belum berhasil. Pairing masih aktif. Coba lagi, atau lepaskan pairing lewat aplikasi orang tua yang memegangnya.
+> Pembatalan belum berhasil. Pairing di HP masih aktif. Coba lagi, atau lepaskan pairing lewat aplikasi orang tua yang memegangnya.
 
 ## Daftar nama baris log
 
@@ -123,7 +123,7 @@ Semua nama di bawah adalah pengenal mesin (Prinsip IX, pengecualian tidak diperl
 
 "Pairing masih aktif" merujuk pairing di dashboard orang tua, bukan status di HP anak.
 
-Untuk `DISMISSED` (dialog ditutup paksa): "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan."
+Untuk `DISMISSED` (dialog ditutup paksa): "Pairing di HP masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan."
 
 `CancelError` hanya dipetakan ke kode tetap; teks untuk pengguna hanya dari tabel di atas.
 
@@ -137,3 +137,12 @@ Android tidak menyusun body dan tidak mengurai jawaban `/cancel-pair`. Keduanya 
 - `dialog_allows_cancel(choice: DialogChoice) -> bool` dan `DialogChoice` (C1 opsi A, sudah ada).
 
 `CancelError` tetap di dalam inti dan tidak diekspor. Sumber: Kartu D1 cmsg_016kTmogb9rJ9QiMZT9oyoNKBe8pVejnvHL8LA9mc6foHF (Rezza memilih A "Pindahkan ke inti Rust", 2027-01-02 04:56 UTC).
+
+## Penanda `None` dan /status (A2, 2027-01-02)
+
+- `/status` pada pairing dengan penanda `None`: 200 setelah status tersimpan (penanda menjadi sudah melapor), 500 `status_not_saved` bila simpan gagal. Tanpa 409.
+- `/cancel-pair` pada penanda `None`: ditolak 409 `too_old`. `None` dianggap sudah pernah melapor, sehingga HP tidak bisa membatalkan sendiri.
+
+## Pemetaan istilah (I11, 2027-01-02)
+
+- "tanda pengenal permintaan" (spec) = header `X-Correlation-Id` (kontrak) = parameter internal `cid` (kode dan tasks).

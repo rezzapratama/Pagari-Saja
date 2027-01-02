@@ -33,7 +33,7 @@ Yang diharapkan: `CancelPairingTest` lulus, termasuk `cancelFailureIsRecordedInL
 
 ## 3. Uji pembatalan di emulator (wajib sebelum merge)
 
-Pakai emulator Android dan dashboard desktop di mesin yang sama. Dari emulator, alamat mesin host adalah `10.0.2.2`. Bila kamera emulator tidak bisa memindai QR, pasangkan dengan kode.
+Pakai emulator Android dan dashboard desktop di mesin yang sama. Dari emulator, alamat mesin host adalah `10.0.2.2`. Bila kamera emulator tidak bisa memindai QR, pasangkan dengan kode. Alamat `10.0.2.2` adalah NAT emulator, bukan LAN. Uji ini tidak menguji jalur LAN nyata. Untuk LAN, pasangkan HP fisik ke alamat LAN dashboard di subnet yang sama (I8, 2027-01-02).
 
 ```bash
 cd code/android-agent && ./gradlew connectedDebugAndroidTest
@@ -41,7 +41,7 @@ cd code/android-agent && ./gradlew connectedDebugAndroidTest
 
 1. Pasangkan perangkat anak di emulator, lalu tekan BATAL pada dialog konfirmasi.
 2. Di dashboard orang tua, perangkat harus hilang dari daftar.
-1b. Pasangkan perangkat anak lagi, lalu tutup dialog tanpa memilih (tombol kembali atau tutup aktivitas). Tidak boleh ada permintaan `/cancel-pair` (tidak ada baris pembatalan di log dashboard), pairing tetap ada, dan pesan "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan." tampil. Ini memverifikasi cabang `isFinishing` di `MainActivity`.
+1b. Pasangkan perangkat anak lagi, lalu tutup dialog tanpa memilih (tombol kembali atau tutup aktivitas). Tidak boleh ada permintaan `/cancel-pair` (tidak ada baris pembatalan di log dashboard), pairing tetap ada, dan pesan "Pairing di HP masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan." tampil. Ini memverifikasi cabang `isFinishing` di `MainActivity`.
 3. Ulangi dengan pairing yang sudah menerima status: pembatalan harus ditolak dan perangkat tetap ada.
 4. Picu simpan gagal: ganti berkas data pairing di folder data dashboard orang tua dengan direktori yang namanya sama (berkas read-only tidak memicu galat, karena penulisan atomik memakai rename), lalu tunggu `/status` berikutnya dari perangkat anak. Jawabannya harus 500 `status_not_saved`, dan perangkat anak mencoba lagi pada tick berikutnya. Setelah berkas dipulihkan dan `/status` berikutnya tersimpan, pembatalan harus ditolak 409 `too_old`.
 

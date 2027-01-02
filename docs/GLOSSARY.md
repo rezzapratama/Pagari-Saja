@@ -19,6 +19,9 @@ Satu istilah untuk satu konsep. Istilah teknis tanpa padanan baku tetap Inggris.
 | Penonton | Peran baca saja. | Viewer, tamu |
 | Autentikasi ulang | Memasukkan frasa sandi lagi untuk aksi sensitif. | Re-login, konfirmasi |
 | Pelepasan | Mencabut kepercayaan perangkat anak dari dashboard. | Unpair, hapus perangkat |
+| Pembatalan | BATAL dari HP dalam 10 menit setelah pairing dibuat, hanya untuk pairing yang baru. | Unpair, Pelepasan |
+| Hapus pairing | Istilah umum, bukan istilah resmi. Di dokumen, pakai Pembatalan (dari HP) atau Pelepasan (dari dashboard). | Unpair, hapus perangkat |
+| Kode pembatalan | Kode rahasia 32 heks yang dibuat dashboard saat pairing dan disimpan di perangkat anak (`release_code`). | Release code, kode pelepasan |
 | Pemulihan | Memakai kode pemulihan sekali pakai untuk mengangkat pemilik baru. | Reset, recovery |
 | Versi kebijakan | Angka naik satu setiap perubahan diterapkan anak. Anak menetapkannya. | Nomor aturan |
 | Ack | Laporan anak tentang versi kebijakan yang sudah diterapkan. | Konfirmasi versi |
