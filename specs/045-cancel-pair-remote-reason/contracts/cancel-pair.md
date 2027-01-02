@@ -1,6 +1,6 @@
 # Kontrak: POST /cancel-pair (dashboard orang tua, port pairing 48219, TLS)
 
-**Sifat**: aditif, kecuali perubahan status 500 (`/status` menjawab 500 saat penanda gagal disimpan). Perubahan ini bukan aditif, disetujui Rezza opsi A (2026-12-29), dan dinaikkan dengan versi protokol status `2` (keputusan Rezza 2026-12-31). Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
+**Sifat**: aditif, kecuali perubahan status 500 (`/status` menjawab 500 saat penanda gagal disimpan). Perubahan ini bukan aditif, disetujui maintainer opsi A (2026-12-29), dan dinaikkan dengan versi protokol status `2` (keputusan maintainer 2026-12-31). Asal keputusan body JSON dan urutan cek adalah keputusan agen yang disetujui koordinator (2026-12-30), bukan persetujuan maintainer.
 
 ## Kompatibilitas dua arah
 
@@ -136,7 +136,7 @@ Android tidak menyusun body dan tidak mengurai jawaban `/cancel-pair`. Keduanya 
 - `CancelOutcome` (`uniffi::Record`, bentuk untuk Android; bentuk internal inti bernama `CancelResult`): `succeeded: bool`, `code: String` (kode mesin tetap), `message: String` (teks Indonesia dari tabel di atas, kosong bila tidak ada).
 - `dialog_allows_cancel(choice: DialogChoice) -> bool` dan `DialogChoice` (C1 opsi A, sudah ada).
 
-`CancelError` tetap di dalam inti dan tidak diekspor. Sumber: Kartu D1 cmsg_016kTmogb9rJ9QiMZT9oyoNKBe8pVejnvHL8LA9mc6foHF (Rezza memilih A "Pindahkan ke inti Rust", 2027-01-02 04:56 UTC).
+`CancelError` tetap di dalam inti dan tidak diekspor. Sumber: Kartu D1 cmsg_016kTmogb9rJ9QiMZT9oyoNKBe8pVejnvHL8LA9mc6foHF (maintainer memilih A "Pindahkan ke inti Rust", 2027-01-02 04:56 UTC).
 
 ## Penanda `None` dan /status (A2, 2027-01-02)
 

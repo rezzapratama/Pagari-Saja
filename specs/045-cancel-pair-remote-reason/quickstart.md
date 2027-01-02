@@ -45,7 +45,7 @@ cd code/android-agent && ./gradlew connectedDebugAndroidTest
 3. Ulangi dengan pairing yang sudah menerima status: pembatalan harus ditolak dan perangkat tetap ada.
 4. Picu simpan gagal: ganti berkas data pairing di folder data dashboard orang tua dengan direktori yang namanya sama (berkas read-only tidak memicu galat, karena penulisan atomik memakai rename), lalu tunggu `/status` berikutnya dari perangkat anak. Jawabannya harus 500 `status_not_saved`, dan perangkat anak mencoba lagi pada tick berikutnya. Setelah berkas dipulihkan dan `/status` berikutnya tersimpan, pembatalan harus ditolak 409 `too_old`.
 
-Simpan tangkapan layar setiap langkah di `.specify/bugs/` (lokal, tidak di-commit): ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git). Untuk jendela dashboard desktop, pakai cua-driver bila tes biasa tidak bisa menjangkaunya.
+Simpan tangkapan layar setiap langkah di folder lokal di luar repo (lokal, tidak di-commit): ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di folder lokal di luar repo (lokal, diabaikan git). Untuk jendela dashboard desktop, pakai cua-driver bila tes biasa tidak bisa menjangkaunya.
 
 ## 3b. Menunggu perangkat Android fisik (tidak lulus dari emulator)
 
@@ -56,4 +56,4 @@ Alasan kegagalan sesi kamera tidak diuji di spec ini. Itu ada di spec 046.
 
 ## Catatan uji manual
 
-- Tampilan BATAL di pairing orang tua (U7): uji di emulator dengan tangkapan layar (ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git)), jendela dashboard desktop bisa lewat cua-driver. Tidak ada tes otomatis untuk tampilan ini.
+- Tampilan BATAL di pairing orang tua (U7): uji di emulator dengan tangkapan layar (ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di folder lokal di luar repo (lokal, diabaikan git)), jendela dashboard desktop bisa lewat cua-driver. Tidak ada tes otomatis untuk tampilan ini.
