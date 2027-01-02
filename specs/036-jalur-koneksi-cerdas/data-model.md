@@ -4,11 +4,10 @@ Keputusan: Rust menghitung keputusan dari masukan. Android menyimpan fakta statu
 
 ## Jalur koneksi (dihitung Rust, status disimpan Android)
 - `kind`: `lan`, `retry_lan`, `tailscale`, atau `offline` (sesuai contracts bagian 2)
-- `chosen_at_ms`: waktu pemilihan (monotonik)
 - `reason`: kode tetap dari `contracts/path-events.md`
 - `cid`: Correlation ID pemilihan
 
-Aturan penggantian: pilihan baru menggantikan pilihan lama bila jenisnya berbeda **dan** jarak sejak `chosen_at_ms` minimal 10 detik. Di dalam jendela 10 detik, pilihan sukarela yang berbeda ditahan dan dicatat sebagai `jalur.pindah_jaringan` dengan `deferred_min_gap` (kontrak bagian 3, R7). `retry_lan` dan `offline` tidak dihitung sebagai perpindahan.
+Aturan penggantian: pilihan baru langsung menggantikan pilihan lama. Tidak ada jarak minimum (R7 dihapus 2027-01-02). `retry_lan` dan `offline` tidak dihitung sebagai perpindahan.
 
 ## Status shim Tailscale (dipegang Android, dilaporkan ke Rust)
 - `tailnet_state`: `up` | `not_ready` | `down` | `key_rejected` (sesuai contracts bagian 1)

@@ -10,7 +10,7 @@
 
 ## Ringkasan Lingkup
 
-Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya empat: baris peringatan FR-013, tanda jalur tidak dibawa (FR-006), dan tombol konfirmasi hapus jalur remote lama (FR-007) di dialog pairing ulang yang sudah ada (bukan di daftar status).
+Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya tiga: baris peringatan FR-013 dan tanda jalur tidak dibawa (FR-006), keduanya di daftar status per perangkat, serta dialog konfirmasi pairing ulang (FR-007) di dasbor. Tidak ada layar baru.
 
 Sebagian pemilihan jalur sudah ada di perangkat Android. Yang baru di spec ini: pemantauan perubahan jaringan, pemilihan jalur di sisi backend, dan perlindungan agar pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi.
 
@@ -25,7 +25,7 @@ Catatan: keputusan bertanda "Keputusan agen" atau "Keputusan koordinator" belum 
 - Q: Apa yang terjadi setelah tiga kali coba ulang gagal di kedua jalur? → A: Perangkat ditandai offline dengan alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya, bukan dengan timer.
 - Q: Siapa yang memutuskan jalur, Rust atau Android? → A: Rust (`opg-core/src/path.rs`) memutuskan jalur. Shim Tailscale di Android menjalankan koneksi Tailscale dan melaporkan statusnya ke Rust. Kontrak ada di `contracts/path-events.md`. (Keputusan koordinator, 2026-12-29.)
 - Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
-- Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu tidak memicu pindah jalur; pilihan sukarela yang ditahan dicatat sebagai `jalur.pindah_jaringan` dengan `deferred_min_gap` (contracts bagian 3, R7).
+- Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik (dijawab agen, tidak pernah disetujui Rezza). Dihapus 2027-01-02 (H6): pola pemanggilan `choose_path` membuat aturan ini tidak pernah aktif, karena setiap sinkron mulai dari LAN. Lihat FR-014 (dihapus) dan contracts bagian 3, R7 (dihapus).
 - Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
 - Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `key_rejected` (revisi dari `no_tailscale`), dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Disetujui Rezza lewat kartu keputusan 2026-12-31 03:15 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKBZsxfyFGK87UxZGtyvUKym); **disetujui ulang**, karena pesan asalnya ditandai approves_nothing setelah perangkat dihapus.)
 
@@ -34,6 +34,18 @@ Catatan: keputusan bertanda "Keputusan agen" atau "Keputusan koordinator" belum 
 - Q: Siapa pemilik socket LAN, dan siapa yang menegakkan batas 3 detik? → A: Android memegang socket LAN, dan batas 3000 ms diberikan Rust lewat `connect_timeout_ms` (contracts bagian 2). Dipilih dari kode yang ada: `SyncClient.kt` memakai `HttpURLConnection`. (Keputusan agen.)
 - Q: Dari mana Correlation ID 16 karakter saat helper spec 045 belum ada? → A: Pembangkit sementara di `path.rs` (T067), diganti helper 045 saat tersedia. (Keputusan agen.)
 - Q: Bagaimana penghapusan jalur jarak jauh dikonfirmasi tanpa layar baru? → A: Parameter `confirm_remote_removal` dan satu tombol di dialog pairing ulang yang sudah ada (contracts bagian 6). (Keputusan koordinator, bukan jawaban Rezza.)
+
+### Session 2027-01-02
+
+Catatan: keputusan bertanda "Keputusan koordinator" berasal dari hasil analisa resmi pada commit `9691dd9` (laporan audit), bukan persetujuan Rezza.
+
+- Q: Kapan Android menjalankan node Tailscale? → A: `RemoteSupervisor` hanya memegang siklus hidup node: mulai segera saat SOS atau peringatan mendesak, berhenti saat idle atau offline, dan backoff saat start gagal. Pendaftaran tailnet dicoba saat pairing bila ada konfigurasi remote, dengan batas waktu; kegagalannya tidak menggagalkan pairing LAN. Selain itu node mulai setelah percobaan LAN pertama gagal; bila belum up setelah percobaan keempat, hasilnya `no_tailscale`. (Keputusan koordinator, A1.)
+- Q: Apa yang terjadi bila sinkron terputus karena jaringan berganti (R8)? → A: `sync_interrupted` = true langsung menghasilkan `offline` dengan `reason` = `network_changed` dan baris `jalur.pindah_jaringan` dengan result `interrupted`. Sinkron itu selesai. Sinkron berikutnya mulai dari LAN setelah jeda 1000 ms. (Keputusan koordinator, A2.)
+- Q: Apa yang diuji T058 di `path.rs` untuk kunci ditolak? → A: Keputusan LAN dengan `path_reason` = `key_rejected` saat LAN berhasil. Penghapusan `remote_host` dan kunci diuji di Android (T107), karena `path.rs` tidak melihat keduanya. (Keputusan koordinator, A3.)
+- Q: Apa yang ditunggu T066? → A: PR 170 dengan helper spec 045. Tidak ada pembangkit `cid` sementara di tugas itu. (Keputusan koordinator, A4.)
+- Q: Kapan HP boleh menghapus jalur remote lama setelah pairing ulang? → A: Hanya bila respons pairing membawa konfigurasi baru, atau `remote_removal_confirmed` = true (orang tua sudah mengonfirmasi di dasbor). Tanpa keduanya, jalur lama tetap. (Keputusan koordinator, C1.)
+- Q: Kapan dialog konfirmasi muncul, dan apa arti "Batal"? → A: Konfirmasi terjadi di dasbor sebelum pairing ulang dimulai. "Batal" berarti pairing ulang tidak dimulai dan semua pengaturan tetap utuh. Teks dialog ada di contracts bagian 5a. (Keputusan koordinator, H1.)
+- Q: Berapa waktu kirim SOS terburuk, dibandingkan rancangan 29 detik? → A: Belum ditetapkan. Angka dikirim ke koordinator sebelum aturan SOS ditetapkan. Bagian lain tetap berjalan. (Menunggu keputusan koordinator.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -115,7 +127,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 ### Edge Cases
 
-- Jaringan berganti di tengah sinkron: sinkron yang sedang berjalan harus gagal dengan alasan tetap, lalu keputusan ulang memperlakukan LAN sebagai gagal (R8) untuk sinkron ini saja. Sinkron berikutnya mulai dari LAN lagi (R1), dan bila LAN gagal, Tailscale dipakai (R2 sampai R4).
+- Jaringan berganti di tengah sinkron: sinkron itu selesai dengan `offline` dan alasan `network_changed` (kontrak bagian 3, R8). Sinkron berikutnya mulai dari LAN lagi (R1) setelah jeda 1000 ms, dan bila LAN gagal, Tailscale dipakai (R2 sampai R4).
 - Dua jalur sama-sama gagal dalam waktu singkat: perangkat ditandai offline, kebijakan terakhir tetap berlaku.
 - QR pairing lama (tanpa penanda baru) masih dipindai: harus tetap diterima.
 - Dasbor versi lama yang tidak mengirim Correlation ID: harus tetap bisa sinkron.
@@ -134,17 +146,17 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-004**: Sistem MUST mengenali dasbor dari sidik sertifikat (pin TLS), bukan dari alamat IP atau ID dari mDNS.
 - **FR-005**: Sistem MUST menemukan dasbor di jaringan lokal secara otomatis bila alamat IP berubah. Kandidat hanya dipakai setelah sambungan TLS cocok dengan cert_pin tersimpan; token tidak dikirim sebelum itu. Urutannya: pin TLS, lalu token. ID dari mDNS tidak dipakai sebagai bukti identitas; bukti hanya pin, karena sertifikat dasbor dibuat sekali dan dipakai terus. Bila sertifikat berganti dan pin tidak cocok, HP tidak pernah menerima pin baru otomatis. Pesan "sertifikat dasbor tidak cocok, pasangkan ulang bila dasbor baru dipasang ulang" tampil di baris status HP untuk host tersimpan, dan peristiwanya dicatat tanpa nilai pin. Kandidat mDNS yang tidak cocok cukup diabaikan, karena bisa saja dasbor milik orang lain. Perangkat tanpa cert_pin tidak memakai penemuan otomatis.
 - **FR-006**: Respons pairing MUST memberi tanda bila konfigurasi jalur jarak jauh tidak dibawa, dan dasbor MUST menampilkan tanda itu di daftar status perangkat.
-- **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor.
+- **FR-007**: Pairing ulang MUST NOT menghapus konfigurasi jalur jarak jauh yang tersimpan tanpa konfirmasi eksplisit dari orang tua di dasbor. Konfirmasi terjadi di dasbor sebelum pairing ulang dimulai (dialog pairing ulang, kontrak bagian 5a). "Batal" berarti pairing ulang tidak dimulai dan semua pengaturan tetap utuh. HP hanya menghapus atau mengganti `remote_host` dan kunci bila respons pairing membawa konfigurasi baru atau `remote_removal_confirmed` = true (kontrak bagian 6).
 - **FR-008**: Setiap pemilihan dan pergantian jalur MUST dicatat dengan Correlation ID dan alasan hasilnya, tanpa token, kode pairing, atau data anak di log.
 - **FR-009**: Perubahan MUST bersifat aditif terhadap protokol. QR dan respons pairing dari versi sebelumnya MUST tetap diterima.
 - **FR-010**: Kegagalan jalur MUST tetap membiarkan sinkronisasi kebijakan yang sudah tersimpan lokal berjalan.
 - **FR-011**: Sistem MUST tidak menganggap alamat IP dalam QR sebagai satu-satunya tujuan.
 - **FR-012**: Kegagalan shim Tailscale (belum punya kunci, tidak bisa dijalankan, atau gagal tersambung) MUST tetap membiarkan jalur lokal berjalan. Kegagalan itu dilaporkan sebagai alasan `no_tailscale`.
 - **FR-013**: Bila Tailscale menolak kunci sekali pakai (kedaluwarsa atau dicabut) dengan alasan `key_rejected`, bukan `no_tailscale`, dasbor MUST menampilkan satu pesan tetap yang meminta orang tua membuat kunci baru lalu memasangkan ulang dari dasbor, kapan pun shim melaporkan `key_rejected`, termasuk saat sinkron lewat LAN berhasil, sebagai baris peringatan di daftar status per perangkat yang sudah ada (tanpa layar baru), dan Android MUST melaporkan penolakan itu lewat status sinkron. Penolakan itu MUST tidak menghapus jalur LAN, kebijakan tersimpan, atau konfigurasi jalur jarak jauh.
-- **FR-014**: Pergantian jalur antara LAN dan Tailscale MUST berjarak minimal 10 detik dari pilihan sebelumnya, kecuali karena kegagalan dan coba ulang (lihat `contracts/path-events.md` bagian 3, R7).
+- **FR-014**: (dihapus 2027-01-02, H6). Jarak minimum 10 detik tidak pernah aktif dengan pola pemanggilan yang ada. Nomor tidak dipakai ulang.
 - **FR-015**: Shim Tailscale MUST mematikan unggahan log ke layanan Tailscale (build dengan tag `ts_omit_logtail` (`HasLogTail` = false) dan `TS_NO_LOGS_NO_SUPPORT` aktif sebelum server dijalankan). Nama node MUST berbentuk `pagari-` diikuti id acak yang tidak diturunkan dari model perangkat, nama anak, atau id perangkat. Orang tua tetap melihat nama yang mereka beri lewat pemetaan lokal di dasbor. Keduanya dibuktikan lewat tes (T078).
 
-- **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Jalur aktif hanya saat pairing dengan konfigurasi remote (AMB-16). Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
+- **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Jalur aktif hanya saat pairing dengan konfigurasi remote (AMB-16). Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan. Gerbang ini memakai data di HP (`remote_host` dan state node), bukan `remote.json` dasbor. State node dihapus saat konfigurasi remote dicabut atau pairing dilepas (H9). Tes: `SyncPathTest.tailscaleOffWithoutRemoteConfig` (T092) dan `SyncPathTest.tailscaleGateUsesPhoneData` (T123).
 - **FR-017**: Pagari MUST NOT mengirim lokasi GPS atau data lokasi anak ke Tailscale, termasuk lewat Hostinfo, nama node, dan log. Kolom `Hostinfo.Location` tidak pernah diisi oleh klien (bukti: research.md, tailscale v1.106.6). Perkiraan lokasi dari alamat IP dilakukan layanan Tailscale dan tidak bisa dicegah dari sisi Pagari; ini dinyatakan jujur di Assumptions (tes: `tailscale_hostinfo_has_no_location`).
 
 ### Key Entities *(include if feature involves data)*
@@ -166,9 +178,9 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 ### Rujukan persetujuan untuk jawaban di atas
 
 - **Penempatan keputusan jalur di Rust dan FFI:** **disetujui ulang**. Persetujuan asal: "Ya setuju" pada 2026-12-29 18:04 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKEYV9TQbCoKkeCGWh7EV3YS) dan "Ya saya setuju. Itu yang dibutuhkan" pada 2026-12-29 17:00 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKRg9Zjsnrq9HuB5Xpouz7cm). Kedua pesan ditandai approves_nothing setelah perangkat dihapus. Pembaruan: pilihan 'Ya, keempatnya masih berlaku' pada kartu cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M (2027-01-01 07:28 UTC, catatan pilihan di cmsg_016kTmogb9rJ9QiMZT9oyoNKD7Bb8VHLVV5ixXDsACaZhW).
-- **Jalur Tailscale nonaktif secara bawaan, dan pengecualian Prinsip II dan IV:** persetujuan asal lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6pqbMojWvSPZvv4fcUh1Ce (2026-12-31) **disetujui ulang** (persetujuan asal dicabut karena perangkat dihapus). Pembaruan yang terbaca: "Ya" atas rekomendasi A pada cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco (2027-01-01 23:42 UTC). Pengecualian Prinsip II dan IV tertulis di konstitusi 2.2.0 (origin/main), yang disetujui lewat cmsg_016kTmogb9rJ9QiMZT9oyoNK3iUJUBoRLEB7uehUVcmA18 ("Ya opsi A", 2027-01-02 00:18 UTC). "Mati secara bawaan" tertulis di Prinsip II konstitusi 2.2.0.
+- **Jalur Tailscale nonaktif secara bawaan, dan pengecualian Prinsip II dan IV:** persetujuan asal lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6pqbMojWvSPZvv4fcUh1Ce (2026-12-31) **disetujui ulang** (persetujuan asal dicabut karena perangkat dihapus). Pembaruan yang terbaca: "Ya" atas rekomendasi A pada cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco (2027-01-01 23:42 UTC). Prinsip II dirujuk ke cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco, dengan penyimpangan yang disetujui: Tailscale dipakai walau LAN berada di Wi-Fi yang sama, sehingga syarat "jaringan berbeda" di teks Prinsip II tidak dipenuhi. Prinsip IV dan pengecualian Wi-Fi tertulis di konstitusi 2.2.0 (origin/main), disetujui lewat cmsg_016kTmogb9rJ9QiMZT9oyoNK3iUJUBoRLEB7uehUVcmA18 ("Ya opsi A", 2027-01-02 00:18 UTC). "Mati secara bawaan" tertulis di Prinsip II konstitusi 2.2.0.
 - **Orang tua mengonfirmasi penghapusan jalur remote di dasbor:** keputusan koordinator, bukan persetujuan Rezza. Anak tidak boleh menjadi pihak yang mengonfirmasi.
-- Jawaban teknis lain di sesi ini (batas waktu, jeda, jarak minimum, alasan `no_tailscale` dan `key_rejected`, socket LAN, Correlation ID sementara) adalah keputusan koordinator atau agen, bukan persetujuan Rezza.
+- Jawaban teknis lain di sesi ini (batas waktu, jeda, alasan `no_tailscale` dan `key_rejected`, socket LAN, Correlation ID sementara) adalah keputusan koordinator atau agen, bukan persetujuan Rezza.
 
 ## Assumptions
 
@@ -176,14 +188,14 @@ Jawaban untuk dua puluh ambiguitas (AMB-01 sampai AMB-20) hasil analisa (ditulis
 - AMB-01 (arti "netral" untuk nama node): nama berbentuk `pagari-` diikuti id acak. Tidak memuat model perangkat, nama anak, atau id perangkat. Keputusan koordinator.
 - AMB-02 (format sidik): SHA-256 dari sertifikat DER, hex huruf kecil, dibandingkan utuh. Bukan PIN.
 - AMB-03 (tempat auth key dan host di Android): memakai penyimpanan yang sudah dipakai `remoteKey`. Tidak pernah dicatat.
-- AMB-04 (`previous_chosen_at_ms`): diperbarui setiap kali pilihan baru ditetapkan (`lan`, `tailscale`, atau `offline`), sehingga jarak 10 detik dihitung dari pilihan terakhir sesuai klarifikasi. `retry_lan` dan `deferred` tidak memperbarui waktu.
-- AMB-05 (R7 pada keputusan awal dan fallback): R7 tidak menahan R1 dan R4. Lihat kontrak bagian 3, R7.
+- AMB-04 (`previous_chosen_at_ms`): dihapus bersama R7 (2027-01-02, H6).
+- AMB-05 (R7 pada keputusan awal dan fallback): dihapus bersama R7 (2027-01-02, H6).
 - AMB-06 (`attempts_done` saat peristiwa jaringan, I-01): peristiwa jaringan menandai jalur lama usang dan memicu satu sinkron dengan jeda 1000 ms. Jeda ini (debounce) ada di Android, karena Rust tidak punya timer (H2). Bila sinkron sedang berjalan, sinkron itu dihentikan (`network_changed`) dan sinkron baru dimulai setelah jeda. Keputusan koordinator; jeda 1000 ms keputusan agen.
 - AMB-07 (kapan `key_rejected` dihapus): saat shim melaporkan `up`, atau sinkron berikutnya sukses dengan tailnet `up`. Sinkron LAN sukses saja tidak menghapusnya.
-- AMB-08 (sumber `now_ms` di Android): `SystemClock.elapsedRealtime()` (monotonik). Rust tidak punya jam sendiri.
+- AMB-08 (sumber waktu di Android): `SystemClock.elapsedRealtime()` (monotonik), hanya untuk jeda debounce 1000 ms (T110). `now_ms` dihapus bersama R7. Rust tidak punya jam sendiri.
 - AMB-09 (sinkron berikutnya setelah `sync_interrupted`): mulai dari LAN lagi (R1), lalu Tailscale bila LAN gagal. Keputusan koordinator.
 - AMB-10 (auth key setelah pendaftaran): dihapus dari penyimpanan setelah pendaftaran tailnet berhasil, karena Prinsip IV mengizinkannya hanya saat pendaftaran. Keputusan agen, mudah dibalik.
-- AMB-11 (peristiwa jaringan tanpa sinkron berjalan): peristiwa itu memulai satu sinkron setelah jeda 1000 ms, sesuai AMB-06. Tidak ada baris `jalur.pindah_jaringan` dengan result `deferred` untuk peristiwa jaringan; `deferred` hanya untuk jarak 10 detik (R7). Keputusan koordinator.
+- AMB-11 (peristiwa jaringan tanpa sinkron berjalan): peristiwa itu memulai satu sinkron setelah jeda 1000 ms, sesuai AMB-06. Tidak ada baris `jalur.pindah_jaringan` dengan result `deferred` untuk peristiwa jaringan; R7 dihapus, sehingga tidak ada `deferred`. Keputusan koordinator.
 - AMB-12 (lokasi tombol FR-007): dialog pairing ulang yang sudah ada. Ringkasan yang menyebut daftar status sudah diperbaiki. Keputusan koordinator.
 - AMB-13 (`reason` dan `path_reason` saat LAN sukses dengan `key_rejected`): `reason` tetap `lan_selected`, dan `path_reason` yang membawa `key_rejected`. Keputusan agen.
 - AMB-14 (batas 3000 ms): berlaku untuk setiap percobaan TCP LAN, termasuk sambungan TLS ke kandidat penemuan. Penemuan mDNS sendiri tidak punya batas waktu. Keputusan agen.
@@ -211,11 +223,11 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
 - Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat sinkron berikutnya, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
-- Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Judul dan isi dialog ada di contracts bagian 5a, memakai istilah "Pasangkan" dari glosarium. Tombol batal membiarkan konfigurasi utuh. Keputusan koordinator yang ditetapkan sebagai keputusan final tanpa menunggu maintainer; bisa diubah.
+- Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang di dasbor (dibuat dalam tugas T119, karena belum ada di `main.ts`). Tidak ada layar baru. Judul dan isi dialog ada di contracts bagian 5a, memakai istilah "Pasangkan" dari glosarium. Tombol batal membiarkan konfigurasi utuh. Keputusan koordinator yang ditetapkan sebagai keputusan final tanpa menunggu maintainer; bisa diubah.
 - Diagnosis TCP antar-perangkat di perangkat Android fisik belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.
 - Correlation ID dan larangan data di log mengikuti spec 045.
 - Spec fondasi Correlation ID untuk seluruh repo menyusul setelah spec ini.
 - Pemilik socket LAN adalah Android (`HttpURLConnection` di `SyncClient.kt`). Batas 3000 ms diterapkan Android dari `connect_timeout_ms`. Keputusan agen dari kode yang ada.
-- Teks tetap ada di contracts bagian 5a. Tombol konfirmasi FR-007 adalah satu kontrol di dialog pairing ulang yang sudah ada. Keputusan koordinator.
+- Teks tetap ada di contracts bagian 5a. Tombol konfirmasi FR-007 ada di dialog pairing ulang (tugas T119). Keputusan koordinator.
 - Peristiwa jaringan (FR-003) adalah callback `NetworkCallback` `onAvailable`, `onLost`, dan `onCapabilitiesChanged` bila transport berubah. Keputusan agen.
 - Diagnosis TCP antar-perangkat di perangkat Android fisik dikerjakan Rezza (T073). Hasilnya dicatat di `local/research`.

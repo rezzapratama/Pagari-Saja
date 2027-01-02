@@ -12,7 +12,7 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 ## Pertanyaan yang diselesaikan
 
 - Batas waktu koneksi LAN: belum ada nilai di kode. Nilainya 3 detik per percobaan, dari klarifikasi spec 2026-12-29, bukan dari tugas.
-- Apakah Android perlu diubah: hanya peristiwa jaringan. Logika pemilihan tetap di Rust.
+- Apakah Android perlu diubah: ya. Android menjalankan node dan socket LAN, melaporkan keadaan, dan men-debounce peristiwa jaringan. Logika pemilihan tetap di Rust.
 
 ## Risiko terbuka
 
@@ -68,3 +68,8 @@ Bukti kode (tag `v1.106.6`, `bd219a18`):
 Kesimpulan berdasarkan kode: di build Android, `DeviceModel` kosong. Ini BELUM terbukti oleh tes. Bukti pasti memerlukan T097 dijalankan di emulator.
 
 Catatan konstitusi: Prinsip IV (origin/main, konstitusi 2.2.0) memasukkan "model atau arsitektur perangkat" ke kategori "Informasi klien". Jadi model tidak melanggar Prinsip IV bila dikirim. FR-015 tetap berlaku untuk nama node, dan tidak terkait pengiriman model.
+
+## Sinyal kunci ditolak (H3, belum diverifikasi)
+
+- Shim tidak membedakan penolakan kunci dari galat umum (`code/remote/tsnetshim/tsnetshim.go` `Start`), dan `RemoteNode.start` hanya mengembalikan `true` atau `false`.
+- Cache modul lokal (`/Users/mac/go/pkg/mod`) tidak memuat `tailscale.com v1.106.6`. Sinyal itu belum dibuktikan. Pembuktian dikerjakan di T104 sebelum T105 sampai T106.

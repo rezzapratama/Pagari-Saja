@@ -11,15 +11,12 @@ Keputusan pemilik socket (agen, 2026-12-29, dipilih dari kode yang ada): `SyncCl
 
 ## 1. Masukan: keadaan jalur (Android ke Rust)
 
-Dipanggil sekali di awal siklus, dan setelah tiap percobaan LAN gagal. Tidak dipanggil sebelum percobaan yang belum gagal (F-07).
+Dipanggil sekali di awal siklus, dan setelah tiap percobaan LAN gagal. Dipanggil sekali lagi saat Tailscale gagal setelah dipilih (R9). Tidak dipanggil sebelum percobaan yang belum gagal (F-07).
 
 | Field | Tipe | Keterangan |
 |---|---|---|
 | `lan_reachable` | bool | Hasil percobaan LAN terakhir. `true` bila tersambung. |
 | `tailnet_state` | enum | `up` (shim tersambung), `not_ready` (belum punya kunci atau belum berjalan), `down` (sambungan putus), `key_rejected` (Tailscale menolak kunci sekali pakai, FR-013). |
-| `previous_kind` | enum opsional | Jenis keputusan terakhir (`lan`, `retry_lan`, `tailscale`, `offline`). Kosong bila belum ada keputusan. Untuk R7 hanya `lan` dan `tailscale` yang dibandingkan; bila keputusan terakhir `retry_lan` atau `offline`, Android mengirim `lan` atau `tailscale` dari keputusan terakhir yang berupa pilihan jalur (F-08). |
-| `previous_chosen_at_ms` | u64 | Waktu keputusan terakhir (monotonik, milidetik). Nama baru untuk `last_choice_at_ms`. |
-| `now_ms` | u64 | Waktu sekarang (monotonik, milidetik). Dikirim Android supaya Rust tidak punya jam sendiri. |
 | `sync_interrupted` | bool | `true` bila sinkron terputus di tengah jalan sejak keputusan terakhir (R8). |
 | `attempts_done` | u8 | Jumlah percobaan LAN yang sudah gagal dalam siklus ini (0 sampai 4). `0` berarti siklus baru, dan dikirim setiap sinkron baru dimulai (FR-003). Nilai di atas 4 adalah masukan tidak sah (R0). |
 
@@ -53,7 +50,7 @@ Total maksimum sebelum keputusan final: 4 x 3000 ms + (2000 + 5000 + 10000) ms =
 
 Aturan di bagian ini netral terhadap peran. Tidak ada yang merujuk anak atau orang tua. Sisi yang memulai koneksi tidak mengubah keputusan, sehingga aturan tetap berlaku bila HP orang tua yang memulai (model C).
 
-- **Urutan evaluasi (F-02).** R8 diterapkan dulu: ia hanya mengubah `lan_reachable` menjadi false. Lalu R0 sampai R5 dievaluasi berurutan dan aturan pertama yang cocok menentukan `kind`. R6 hanya menambah pesan dan tidak mengubah `kind` kecuali hasil akhirnya `offline`. R7 hanya menahan perpindahan antara `lan` dan `tailscale`.
+- **Urutan evaluasi (F-02).** R0 memeriksa masukan. Lalu R8, lalu R1 sampai R6 dievaluasi berurutan; aturan pertama yang cocok menentukan `kind`. R6 hanya menambah pesan dan tidak mengubah `kind` kecuali hasil akhirnya `offline`.
 
 - **R0.** `attempts_done` > 4: masukan tidak sah. `kind = offline`, `reason = unknown`, dicatat sebagai `jalur.offline`.
 - **R1.** `attempts_done` = 0: `kind = lan`, `reason = lan_selected`, `retry_after_ms = 0`. Ini percobaan awal, berlaku untuk `lan_reachable` apa pun.
@@ -62,13 +59,13 @@ Aturan di bagian ini netral terhadap peran. Tidak ada yang merujuk anak atau ora
 - **R4.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `up`: `kind = tailscale`, `reason = tailscale_selected`.
 - **R5.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `not_ready` atau `down`: `kind = offline`, `reason = no_tailscale`. Shim `down` sebelum Tailscale dipilih (misalnya sambungan putus saat percobaan keempat) masuk R5 (F-01). Kegagalan sambungan setelah Tailscale dipilih dibahas di R9.
 - **R6.** `tailnet_state` = `key_rejected`: pesan FR-013 MUST tampil kapan pun shim melaporkannya, termasuk saat LAN berhasil. Keputusan jalur tetap mengikuti R1 sampai R5 dengan Tailscale dianggap tidak tersedia. Bila hasil akhirnya `offline`, `reason` = `key_rejected`. Bila hasilnya `lan`, `reason` tetap `lan_selected`, dan status sinkron membawa `path_reason` = `key_rejected` sebagai peringatan (AMB-13).
-- **R7. Jarak minimum 10 detik.** Hanya perpindahan antara `lan` dan `tailscale` yang ditahan. Bila `now_ms - previous_chosen_at_ms` < 10000 dan `kind` berbeda dari `previous_kind`, pilihan lama dipertahankan dan dicatat `jalur.pindah_jaringan` dengan `result = deferred` dan `reason = deferred_min_gap`. `retry_lan` dan `offline` tidak dihitung sebagai perpindahan dan tidak ditahan. Field `previous_kind`, `previous_chosen_at_ms`, dan `now_ms` ada di bagian 1 (lihat bagian 8). Hasil ditunda: `kind` = `previous_kind`, `reason` = `deferred_min_gap`, `retry_after_ms` = sisa jendela (10000 dikurangi selisih), dan `cid` baru. `retry_after_ms` adalah field keluaran wajib, bernilai 0 bila tidak ada jeda. Pengecualian (FR-014): R1 (pilihan awal siklus) juga tidak ditahan. Perpindahan karena kegagalan (R4, atau R8 yang menghasilkan `tailscale_selected` atau `lan_selected`) dan percobaan ulang tidak ditahan oleh jarak 10 detik. Yang ditahan hanya perpindahan sukarela, misalnya kembali ke LAN saat LAN sudah pulih.
+- **R7 (dihapus 2027-01-02).** Jarak minimum 10 detik dihapus (H6). Pola pemanggilan membuatnya tidak pernah aktif, karena setiap sinkron mulai dari LAN. Nomor R7 tidak dipakai ulang.
 
 Tailnet `up` tidak pernah menghasilkan `offline`, karena keputusannya `tailscale`.
 
-- **R8. Sinkron terputus di tengah jalan.** Bila `sync_interrupted` = true, `lan_reachable` diperlakukan sebagai false untuk keputusan ini, lalu R1 sampai R6 berlaku apa adanya. Tidak ada kode alasan baru. Keputusan agen (mudah dibalik): R8 mencegah koneksi yang jatuh dihitung sebagai LAN yang sehat.
+- **R8. Sinkron terputus karena jaringan berganti.** Bila `sync_interrupted` = true, keputusannya langsung `kind = offline`, `reason = network_changed`, dan dicatat `jalur.pindah_jaringan` dengan `result = interrupted`. Sinkron yang sedang berjalan selesai dengan hasil ini. Sinkron berikutnya mulai dari R1 setelah jeda debounce 1000 ms di Android (AMB-06).
 
-- **R9. Tailscale terpilih tetapi sambungan gagal.** Bila `kind` = `tailscale` dan sambungan Tailscale gagal di tengah sinkron (Android melaporkan `tailnet_state` = `down`), sinkron itu gagal. Keputusan tidak dihitung ulang dalam sinkron yang sama: tidak ada pemanggilan `choose_path` kedua dan tidak pindah ke LAN. Hasil: `kind = offline`, `reason = no_tailscale`, dicatat sebagai `jalur.offline` dengan `result = no_tailscale`. Data tetap tersimpan di HP dan tidak hilang. Sinkron berikutnya memulai siklus baru dari R1 (`attempts_done` = 0): empat percobaan LAN dengan jeda 2, 5, dan 10 detik, lalu Tailscale bila tersedia (R2 sampai R4). Tidak ada timer (FR-003). Keputusan koordinator (relay 2027-01-02), sejalan dengan pemetaan `down` dan `no_tailscale` di F-01.
+- **R9. Tailscale terpilih tetapi sambungan gagal.** Bila `kind` = `tailscale` dan sambungan Tailscale gagal di tengah sinkron, Android memanggil `choose_path` sekali lagi dengan `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `down`. Hasilnya R5: `kind = offline`, `reason = no_tailscale`, dicatat `jalur.offline`. Ini satu-satunya pemanggilan kedua dalam sinkron yang sama, dan tidak pindah ke LAN. Data tetap di HP. Sinkron berikutnya memulai siklus baru dari R1 (`attempts_done` = 0). Tidak ada timer (FR-003).
 
 ## 4. Perilaku shim Tailscale
 
@@ -88,7 +85,6 @@ Tailnet `up` tidak pernah menghasilkan `offline`, karena keputusannya `tailscale
 | `no_tailscale` | Shim belum siap atau putus | `kind = offline` |
 | `key_rejected` | Kunci sekali pakai Tailscale ditolak (FR-013) | `kind = offline` |
 | `network_changed` | Jaringan berganti saat sinkron berjalan | `jalur.pindah_jaringan` dengan `result = interrupted` |
-| `deferred_min_gap` | Pindah ditunda karena jarak 10 detik | `jalur.pindah_jaringan` dengan `result = deferred` |
 | `unknown` | Masukan di luar kontrak (R0) atau kondisi tak dikenal. Dicatat sebagai `jalur.offline` dan tidak diabaikan diam-diam (Prinsip IX) | `jalur.offline` |
 | `remote_config_absent` | Pairing tanpa `remote.json` | respons pairing |
 
@@ -105,7 +101,8 @@ Kode `lan_refused` dan `lan_timeout` tidak dipakai. Kegagalan LAN per percobaan 
 ## 6. Respons pairing dan status sinkron (penambahan aditif)
 
 - Respons pairing: `remote_carried` (bool; `false` bila `remote.json` tidak ada), `remote_missing_reason` (hanya bila `remote_carried` = `false`, nilainya `remote_config_absent`).
-- Permintaan pairing ulang: `confirm_remote_removal` (bool, default `false`). Penghapusan `remote_host` hanya terjadi bila bernilai `true`.
+- `remote_removal_confirmed` (bool, default `false`): `true` bila orang tua sudah mengonfirmasi penghapusan jalur jarak jauh di dasbor sebelum pairing ulang (C1). HP hanya menghapus `remote_host` dan kunci bila respons membawa konfigurasi baru atau field ini `true`.
+- Dasbor: parameter lokal `confirm_remote_removal` (bool, default `false`) di `handle_pair`. Penghapusan `remote.json` di dasbor hanya terjadi bila `true`. Nilainya dikembalikan ke HP sebagai `remote_removal_confirmed`.
 - Status sinkron Android ke dasbor: `path_kind` (`lan` | `tailscale` | `offline`) dan `path_reason` (kode dari bagian 5). Dasbor menampilkan teks FR-013 sebagai baris peringatan bila `path_reason` = `key_rejected`.
 
 Klien lama mengabaikan field baru. Klien tanpa field dianggap `remote_carried` = `true`.
@@ -118,18 +115,18 @@ Nama peristiwa tetap dan hasilnya:
 - `jalur.pilih` (result: `lan` | `tailscale`)
 - `jalur.coba_ulang` (result: `attempt_1` | `attempt_2` | `attempt_3`, sesuai coba ulang ke-1 sampai ke-3)
 - `jalur.offline` (result: `no_tailscale` | `key_rejected` | `unknown`)
-- `jalur.pindah_jaringan` (result: `deferred` | `interrupted`)
+- `jalur.pindah_jaringan` (result: `interrupted`, R8)
 - `pairing.remote_hilang` (result: `confirm_required` | `confirmed`)
 
-Setiap pergantian jalur menghasilkan tepat satu baris `jalur.pilih` atau `jalur.offline` (SC-003).
+Setiap pergantian jalur menghasilkan tepat satu baris `jalur.pilih`, `jalur.offline`, atau `jalur.pindah_jaringan` (`interrupted`, R8) (SC-003).
 
 Larangan: token, `remote_authkey`, PIN, kode pairing, nama Wi-Fi, dan data anak tidak boleh muncul di baris log (FR-008, konsisten dengan spec 045).
 
-Tambahan (M-2): `reselected` selalu dicatat sebagai `jalur.pilih`. `jalur.pindah_jaringan` hanya untuk `interrupted` dan `deferred`.
+Tambahan (M-2): `reselected` selalu dicatat sebagai `jalur.pilih`. `jalur.pindah_jaringan` hanya untuk `interrupted` (R8).
 
 ## 8. Permukaan FFI (UniFFI, `opg-core`)
 
-Ini perluasan permukaan FFI yang menunggu persetujuan maintainer (Prinsip XI). Daftar lengkapnya:
+Ini perluasan permukaan FFI yang disetujui ulang (lihat bagian akhir). Daftar lengkapnya:
 - Fungsi: `choose_path(inputs: PathInputs) -> PathDecision`. Tidak ada fungsi lain.
 - Record masukan: `PathInputs`, berisi field bagian 1.
 - Record keluaran: `PathDecision`, berisi field bagian 2.
@@ -137,6 +134,6 @@ Ini perluasan permukaan FFI yang menunggu persetujuan maintainer (Prinsip XI). D
 
 Kanal status di bagian 6 bukan FFI. Kanal itu memakai protokol sinkron yang sudah ada dengan field aditif.
 
-**Disetujui ulang, persetujuan asal dicabut karena perangkat dihapus:** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan empat field masukan `previous_kind`, `previous_chosen_at_ms`, `now_ms`, dan `sync_interrupted`. `last_choice_at_ms` berganti nama menjadi `previous_chosen_at_ms`.
+**Disetujui ulang, persetujuan asal dicabut karena perangkat dihapus:** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan field masukan `sync_interrupted`, `attempts_done`, `lan_reachable`, dan `tailnet_state`. Field jarak (`previous_kind`, `previous_chosen_at_ms`, `now_ms`) dihapus bersama R7 pada 2027-01-02.
 
 **Disetujui ulang, persetujuan asal dicabut karena perangkat dihapus:** status `key_rejected` di dasbor (FR-013), kartu 2026-12-31 03:15 UTC, saran 4.
