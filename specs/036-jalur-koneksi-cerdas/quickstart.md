@@ -30,6 +30,7 @@ cargo clippy --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml --all-t
 cargo fmt --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml --all -- --check
 cd code/android-agent && ./gradlew assembleDebug
 cd code/android-agent && ./gradlew lint
+bash code/scripts/check-strings-parity.sh
 cd code/desktop-dashboard && npm run build
 cd code/remote/tsnetshim && gofmt -l . && go vet -tags ts_omit_logtail ./...
 ```
