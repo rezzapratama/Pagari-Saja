@@ -263,3 +263,48 @@ Urutan langkah pembatalan dihasilkan `cancel_transition` sebagai daftar langkah 
   4. Format data tersimpan dan protokol tidak berubah. Dasbor memakai crate Rust langsung, jadi tidak perlu simbol UniFFI baru. Bila ternyata perlu, atau ada perilaku yang terpaksa berubah, pekerjaan berhenti di bagian itu dan dilaporkan.
   5. Bagian dokumen yang menunda pemindahan sampai peran orang tua di Android sudah diselaraskan.
 - Analisa ulang dijalankan setelah PR #177 digabung.
+
+## Kontrak pemindahan PR-0 ke inti (keputusan koordinator 2027-01-02)
+
+Sumber: `code/desktop-dashboard/src-tauri/src/pairing.rs` pada cabang ini (`handle_pair` baris 611, `handle_release` baris 568, `Lockout` baris 44 sampai 103). Tujuan: fungsi di `opg-core` murni. Waktu, kode baru, dan token baru masuk sebagai parameter. Tidak ada I/O, tidak ada `now_secs()`, tidak ada RNG di inti.
+
+**Nama baru di `code/opg-core/src/pairing.rs`.** Tidak memakai nama 036 (`remote_carried_on_pair`, `remote_carried_on_unpair`, `remote_dialog_required`). Nama dicek bentrok saat implementasi.
+
+### Lockout (dari `Lockout`, `MAX_FAILED_ATTEMPTS`, `LOCKOUT_SECS`, `MAX_TRACKED_SOURCES`)
+- `pairing_lockout_is_locked(lockout: &LockoutState, source: &str, now: u64) -> bool`
+- `pairing_lockout_record_failure(lockout: &mut LockoutState, source: &str, now: u64)`: tambah satu, kunci 60 detik di kegagalan kelima, lalu `prune`.
+- `pairing_lockout_clear(lockout: &mut LockoutState, source: &str)`
+- `pairing_lockout_prune(lockout: &mut LockoutState, now: u64)`: buang yang sudah lewat, lalu yang paling lama tidak dilihat sampai 64 sumber.
+- `LockoutState` memegang `HashMap<String, AttemptCount>`. Bentuk JSON yang disimpan sama (`sources` dengan `failed_attempts`, `locked_until`, `last_seen`).
+- Galat: tidak ada. Fungsi tidak gagal.
+
+### Pairing (dari `handle_pair`)
+- `pairing_decide(input: &PairInput) -> PairDecision`. Urutan cek sama dengan kode sekarang: kedaluwarsa, terkunci, tujuan tidak dikenal, lalu kode.
+- `PairInput` berisi: `now`, `code_expired`, `source_locked`, `purpose: Option<&str>` (None bila body tidak terbaca), `code: Option<&str>`, `expected_code: &str`, `child_id: Option<&str>`, `parent_public_key: Option<&str>`, `device_name`, `pending_invite: Option<PendingInviteView>` (child_id dan role), `new_token`, dan `new_release_code`.
+- `PairDecision`: `Expired`, `Locked`, `WrongPurpose`, `InvalidCode` (adaptor mencatat kegagalan), `BadChildId`, `NoPendingInvite`, `BadParentKey`, atau `Paired(PairedOutcome)`.
+- `PairedOutcome` berisi: `device` (token, release_code, device_name, paired_at = now, child_id), `grant: Option<ParentGrantSpec>` (hanya untuk tujuan `parent`), `rotate_code: bool`, dan `clear_lockout_source: bool`.
+- Galat: hanya lewat varian `PairDecision`. Tidak ada `Result`.
+
+### Pelepasan (dari `handle_release`)
+- `release_decide(input: &ReleaseInput) -> Result<ReleaseOutcome, ReleaseError>`.
+- `ReleaseInput`: `token: Option<&str>`, `code: Option<&str>`, `report_child_id: &str`, `devices: &[PairedDevice]`, `released: &HashMap<String, String>`.
+- `ReleaseOutcome`: `token` yang dilepas.
+- `ReleaseError`: `Unauthorized` (token atau kode tidak ada atau salah) dan `ChildMismatch`. Dipetakan adaptor ke 401 `unauthorized` dan 400 `child_mismatch`.
+
+### Tetap di adaptor dasbor (`src-tauri/src/pairing.rs`)
+- Server HTTP, pembacaan body, dan `read_body` (termasuk 413, 400 body tidak terbaca).
+- `serde_json` untuk body `/pair` dan `ReleaseReport::decode` (400 `bad_report`). Hasil parse masuk ke `PairInput` sebagai `Option`.
+- `now_secs()`, `gen_token()`, dan `gen_code()` (RNG OS). Nilainya masuk sebagai parameter.
+- Membaca `remote.json` untuk `remote_host` dan `remote_authkey` di jawaban `paired`.
+- Menambah `ParentGrant` ke penyimpanan grant. Duplikat menghasilkan 409 `duplicate_parent` sebelum perangkat disimpan, seperti sekarang.
+- Menyimpan `devices`, `released`, dan lockout ke disk (`persist::save_json`). Galat simpan menghasilkan 500 `pairing_not_saved` dan 500 `release_not_saved`.
+- Mengubah memori: perangkat didorong sebelum simpan (H3, diperbaiki di PR-1b, sengaja tidak diubah di PR-0), `rotate_code`, dan `clear`.
+- Audit `device.release` setelah guard dilepas.
+
+### Catatan perubahan tak terlihat
+- `paired_at` dan `created_at_ms` memakai `now` yang sama dengan awal permintaan. Kode sekarang memanggil `now_secs()` lagi, jadi selisih paling besar satu detik. Tes T044a tidak membandingkan stempel waktu. Tidak ada perubahan format.
+
+### Urutan jawaban (tidak berubah)
+1. `expired` (200 JSON), `locked_try_later` (200 JSON), `wrong_purpose` (200 JSON), `invalid_code` (200 JSON, dicatat sebagai kegagalan).
+2. `bad_child_id` (400), lalu untuk tujuan `parent`: `no_pending_invite` (409), `bad_child_id` (400), `bad_parent_key` (400), `duplicate_parent` (409).
+3. `paired` (200 JSON), atau `pairing_not_saved` (500).
