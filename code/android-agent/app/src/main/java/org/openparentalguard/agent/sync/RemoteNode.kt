@@ -33,7 +33,7 @@ object RemoteNode {
             Log.i(TAG, "tailnet node up")
             true
         } catch (e: Exception) {
-            Log.w(TAG, "tailnet start failed: ${e.message}")
+            Log.w(TAG, "tailnet start failed: ${failureSummary(e)}")
             false
         }
     }
@@ -49,7 +49,7 @@ object RemoteNode {
         else try {
             Tsnetshim.probe(handle, address)
         } catch (e: Exception) {
-            Log.w(TAG, "probe failed: ${e.message}")
+            Log.w(TAG, "probe failed: ${failureSummary(e)}")
             null
         }
 
@@ -69,7 +69,7 @@ object RemoteNode {
         try {
             Tsnetshim.stop(handle)
         } catch (e: Exception) {
-            Log.w(TAG, "tailnet stop failed: ${e.message}")
+            Log.w(TAG, "tailnet stop failed: ${failureSummary(e)}")
         }
         handle = 0L
     }
