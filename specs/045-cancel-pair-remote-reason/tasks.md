@@ -196,6 +196,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2 → PR-2b**. Setiap tugas ada d
 
 | PR | Tujuan | Gerbang |
 |---|---|---|
+| PR-L | Bersihkan URL dan isi galat dari log (K2, koordinator 2027-01-02) | T-L1 dan T-L2 merah dulu, lalu `./gradlew testDebugUnitTest` dan `go test` di tsnetshim | — |
 | PR-0 | Refaktor penghitung kegagalan dan kunci, tanpa perubahan perilaku | `cargo test --lib` (src-tauri), `cargo test` (opg-core), tes paritas `/pair` hijau, `cargo clippy`, `cargo fmt --check` |
 | PR-1 | Jawaban gagal `/status` dan versi protokol | T012c: `cargo fmt`, `clippy`, dan `test` di opg-core dan src-tauri, `./gradlew testDebugUnitTest assembleDebug` |
 | PR-1b | Rotasi kode pairing atomik (C-1) dan alur `/pair` yang tetap | `cargo test` (src-tauri dan opg-core), `cargo clippy`, `cargo fmt --check`, `./gradlew testDebugUnitTest assembleDebug` |
