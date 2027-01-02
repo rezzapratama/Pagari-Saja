@@ -19,6 +19,7 @@ Dipanggil sekali di awal siklus, dan setelah tiap percobaan LAN gagal. Dipanggil
 | `tailnet_state` | enum | `up` (shim tersambung), `not_ready` (belum punya kunci atau belum berjalan), `down` (sambungan putus), `key_rejected` (Tailscale menolak kunci sekali pakai, FR-013). |
 | `sync_interrupted` | bool | `true` bila sinkron terputus di tengah jalan sejak keputusan terakhir (R8). |
 | `attempts_done` | u8 | Jumlah percobaan LAN yang sudah gagal dalam siklus ini (0 sampai 4). `0` berarti siklus baru, dan dikirim setiap sinkron baru dimulai (FR-003). Nilai di atas 4 adalah masukan tidak sah (R0). |
+| `urgent` | bool | `true` hanya bila sinkron dipicu SOS (FR-018). Tanpa SOS, `false`. Default `false`. |
 
 Shim tidak melaporkan kunci atau token. `tailnet_state` hanya status.
 
@@ -50,8 +51,9 @@ Total maksimum sebelum keputusan final: 4 x 3000 ms + (2000 + 5000 + 10000) ms =
 
 Aturan di bagian ini netral terhadap peran. Tidak ada yang merujuk anak atau orang tua. Sisi yang memulai koneksi tidak mengubah keputusan, sehingga aturan tetap berlaku bila HP orang tua yang memulai (model C).
 
-- **Urutan evaluasi (F-02).** R0 memeriksa masukan. Lalu R8, lalu R1 sampai R6 dievaluasi berurutan; aturan pertama yang cocok menentukan `kind`. R6 hanya menambah pesan dan tidak mengubah `kind` kecuali hasil akhirnya `offline`.
+- **Urutan evaluasi (F-02).** R0 memeriksa masukan. Lalu R8, R3a, lalu R1 sampai R6 dievaluasi berurutan; aturan pertama yang cocok menentukan `kind`. R6 hanya menambah pesan dan tidak mengubah `kind` kecuali hasil akhirnya `offline`.
 
+- **R3a (SOS, FR-018).** `urgent` = true, `attempts_done` 1 sampai 3, `lan_reachable` = false, dan `tailnet_state` = `up`: `kind = tailscale`, `reason = tailscale_selected`. Bila `tailnet_state` belum `up`, R3 berlaku dan percobaan LAN lanjut. Keputusan dihitung ulang di setiap percobaan. `urgent` tidak mengubah R1, R2, dan R4.
 - **R0.** `attempts_done` > 4: masukan tidak sah. `kind = offline`, `reason = unknown`, dicatat sebagai `jalur.offline`.
 - **R1.** `attempts_done` = 0: `kind = lan`, `reason = lan_selected`, `retry_after_ms = 0`. Ini percobaan awal, berlaku untuk `lan_reachable` apa pun.
 - **R2.** `attempts_done` 1 sampai 4 dan `lan_reachable` = true: `kind = lan`, `reason = lan_selected`, `retry_after_ms = 0`.
@@ -128,7 +130,7 @@ Tambahan (M-2): `reselected` selalu dicatat sebagai `jalur.pilih`. `jalur.pindah
 
 Ini perluasan permukaan FFI yang disetujui ulang (lihat bagian akhir). Daftar lengkapnya:
 - Fungsi: `choose_path(inputs: PathInputs) -> PathDecision`. Tidak ada fungsi lain.
-- Record masukan: `PathInputs`, berisi field bagian 1.
+- Record masukan: `PathInputs`, berisi field bagian 1 (termasuk `urgent`, FR-018).
 - Record keluaran: `PathDecision`, berisi field bagian 2.
 - Enum: `TailnetState` (`up`, `not_ready`, `down`, `key_rejected`) dan `PathKind` (`lan`, `retry_lan`, `tailscale`, `offline`).
 

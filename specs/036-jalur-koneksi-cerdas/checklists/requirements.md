@@ -27,10 +27,10 @@
 - [x] Setiap FR punya kriteria penerimaan yang jelas
 - [x] Skenario pengguna mencakup alur utama
 - [x] Fitur memenuhi hasil terukur di Success Criteria
-- [ ] Tidak ada detail implementasi yang bocor ke spec (spec masih memuat nama kelas dan parameter Android dan Rust; belum dipindah ke plan)
+- [x] Tidak ada detail implementasi yang bocor ke spec (nama API, berkas, dan bukti kode dipindah ke plan, bagian Rincian teknis)
 
 ## Notes
 
 - Keputusan yang tidak dibahas Rezza (urutan jalur, angka coba ulang, identitas memakai ID dan sidik, tanpa izin lokasi) dicatat di Assumptions sebagai asumsi yang bisa dikoreksi. Ini keputusan koordinator, bukan jawaban Rezza.
 - SC-005 bergantung pada pengujian fisik di perangkat Android fisik dan diagnosis TCP yang belum selesai.
-- Item 'Tidak ada detail implementasi' tetap belum lulus. FR-015, FR-017, dan Assumptions masih menyebut nama API tsnet dan Android. Memindahkannya ke plan belum dikerjakan; koordinator diminta memutuskan.
+- Item 'Tidak ada detail implementasi' sudah dipenuhi 2027-01-02: nama API, berkas, dan bukti kode dipindah ke plan (bagian Rincian teknis). Spec hanya memuat perilaku.

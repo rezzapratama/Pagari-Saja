@@ -5,6 +5,7 @@ Keputusan: Rust menghitung keputusan dari masukan. Android menyimpan fakta statu
 ## Jalur koneksi (dihitung Rust, status disimpan Android)
 - `kind`: `lan`, `retry_lan`, `tailscale`, atau `offline` (sesuai contracts bagian 2)
 - `reason`: kode tetap dari `contracts/path-events.md`
+- `urgent`: `true` bila sinkron dipicu SOS (FR-018). Hanya memengaruhi R3a.
 - `cid`: Correlation ID pemilihan
 
 Aturan penggantian: pilihan baru langsung menggantikan pilihan lama. Tidak ada jarak minimum (R7 dihapus 2027-01-02). `retry_lan` dan `offline` tidak dihitung sebagai perpindahan.

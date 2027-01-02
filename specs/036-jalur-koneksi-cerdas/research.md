@@ -69,7 +69,23 @@ Kesimpulan berdasarkan kode: di build Android, `DeviceModel` kosong. Ini BELUM t
 
 Catatan konstitusi: Prinsip IV (origin/main, konstitusi 2.2.0) memasukkan "model atau arsitektur perangkat" ke kategori "Informasi klien". Jadi model tidak melanggar Prinsip IV bila dikirim. FR-015 tetap berlaku untuk nama node, dan tidak terkait pengiriman model.
 
-## Sinyal kunci ditolak (H3, belum diverifikasi)
+## Sinyal kunci ditolak (H3, T104 ditutup 2027-01-02)
 
-- Shim tidak membedakan penolakan kunci dari galat umum (`code/remote/tsnetshim/tsnetshim.go` `Start`), dan `RemoteNode.start` hanya mengembalikan `true` atau `false`.
-- Cache modul lokal (`/Users/mac/go/pkg/mod`) tidak memuat `tailscale.com v1.106.6`. Sinyal itu belum dibuktikan. Pembuktian dikerjakan di T104 sebelum T105 sampai T106.
+Sumber: `tailscale.com v1.106.6` di cache modul lokal (`/Users/mac/go/pkg/mod`), rujukan berkas dan baris di tag yang sama.
+
+Rantai galat dari server kontrol sampai tsnet:
+- `control/controlclient/direct.go:850`: balasan `RegisterResponse` dengan `Error` menjadi `vizerror.New(resp.Error)`.
+- `ipn/ipnlocal/local.go:1956-1958`: galat yang berupa `vizerror` dikirim sebagai `ipn.Notify{ErrMessage}`.
+- `tsnet/tsnet.go:614-615`: `Server.Up` mengembalikan `tsnet.Up: backend: <teks server>`.
+- Galat jaringan tidak dibungkus `vizerror`, sehingga berakhir sebagai batas waktu (`tsnet.Up: context deadline exceeded`).
+- Pembatasan laju (HTTP 429, `direct.go:633`, `direct.go:834`): dibungkus `vizerror` dengan teks "node registration rate limited; will retry after ...". Teks ini dikecualikan.
+
+Bukti dengan server kontrol tiruan (`tstest/integration/testcontrol`, `RequireAuthKey`, `direct` tidak diubah), dijalankan lewat `tsnetpatch.Server.Up` di mesin ini:
+- Auth key salah: galat `tsnet.Up: backend: invalid authkey`, selesai dalam 0,13 detik.
+- Server tidak terjangkau (`http://127.0.0.1:1`): galat `tsnet.Up: context deadline exceeded` setelah batas waktu 20 detik. Tidak ada prefiks `backend:`.
+
+Kesimpulan:
+- Penolakan dari server bisa dibedakan dari gagal jaringan lewat prefiks `tsnet.Up: backend:` dan tidak adanya batas waktu.
+- Aturan untuk `key_rejected` (keputusan koordinator): hanya saat pendaftaran pertama dengan auth key, tanpa state node tersimpan, dan teks galat tidak memuat `rate limited`.
+- Belum terbukti: teks lain yang mungkin dikirim sebagai `ErrMessage` yang bukan soal kunci. Itu ditangani dengan syarat pendaftaran pertama di atas. Pembatasan laju 429 belum bisa dipicu lewat `testcontrol`; pengecualiannya didasarkan pada kode saja.
+- Eksperimen dijalankan sebagai berkas sementara di modul `tsnetshim` dan sudah dihapus. Tidak ada kode yang masuk commit. T105 dan T106 dilepas dan dikerjakan setelah gerbang analisa.

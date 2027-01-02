@@ -95,7 +95,7 @@
 
 - [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-core/src/path.rs` (A3, dirumuskan ulang): bila LAN berhasil dengan `tailnet_state` = `key_rejected`, keputusannya `kind` = `lan`, `reason` = `lan_selected`, dan `path_reason` = `key_rejected` (AMB-13). Asersi atas `remote_host` dan penghapusan kunci pindah ke tes Android T107, karena `path.rs` tidak melihat keduanya.
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pesan tetap pasang ulang tampil, kebijakan tersimpan tidak dihapus (FR-013)
-- [ ] T104 [US2] Pembuktian sumber (bukan tes, bukan kode): cari sinyal penolakan kunci sekali pakai di tsnet v1.106.6 (`tailscale.com/tsnet`, `ipn`, `control`). Catat berkas dan baris di `research.md`. Cache modul lokal di mesin ini tidak punya v1.106.6; ambil dari repo resmi tag `v1.106.6`. Bila tidak ada sinyal yang bisa dibedakan dari galat umum, T105 sampai T106 ditahan dan dibawa ke koordinator.
+- [x] T104 [US2] (ditutup 2027-01-02, lihat research.md) Pembuktian sumber (bukan tes, bukan kode): cari sinyal penolakan kunci sekali pakai di tsnet v1.106.6 (`tailscale.com/tsnet`, `ipn`, `control`). Catat berkas dan baris di `research.md`. Cache modul lokal di mesin ini tidak punya v1.106.6; ambil dari repo resmi tag `v1.106.6`. Bila tidak ada sinyal yang bisa dibedakan dari galat umum, T105 sampai T106 ditahan dan dibawa ke koordinator.
 - [ ] T105 [US2] Tes merah `shim_reports_key_rejected_distinct` di `code/remote/tsnetshim/tsnetshim_logs_test.go`: `Start` mengembalikan penolakan kunci yang terpisah dari galat umum (sinyal dari T104). Bergantung T104.
 - [ ] T106 [US2] Kembalikan `key_rejected` dari `code/remote/tsnetshim/tsnetshim.go` dan `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RemoteNode.kt` hingga T105 hijau (FR-013, H3)
 - [ ] T107 [US2] Tes JVM merah `SyncPathTest.rejectedKeyDiscardedEvenIfStartFails` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: kunci yang ditolak dibuang dari penyimpanan meski start gagal (AMB-18), dan `remote_host` tetap ada (M7, A3)
@@ -243,13 +243,29 @@
 - [ ] T066 [P] [US4] Tes merah `remote_hilang_event_logged_on_confirm` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: peristiwa `pairing.remote_hilang` dengan result `confirm_required` lalu `confirmed` tercatat dengan `cid` dari helper spec 045. Tanpa pembangkit sementara (A4).
 - [ ] T112 [US4] Catat `pairing.remote_hilang` dengan `cid` di `code/desktop-dashboard/src-tauri/src/pairing.rs`, hingga T066 hijau (H8). Ditunda bersama T066.
 
+## Phase 13: SOS jalur cepat (FR-018, keputusan Rezza 2027-01-02)
+
+**Goal**: SOS langsung dikirim. Sambungan langsung dicoba sekali (3 detik), lalu Tailscale bila up. Hanya SOS yang urgent. Penanda `urgent` adalah satu field bool aditif di `PathInputs` (plan, Complexity Tracking).
+
+### Tes merah SOS
+
+- [ ] T129 [P] [FR-018] Tes merah `sos_urgent_picks_tailscale_after_first_lan_failure` di `code/opg-core/src/path.rs`: `urgent` = true, `attempts_done` = 1, `lan_reachable` = false, dan `tailnet_state` = `up` menghasilkan `tailscale` dengan `tailscale_selected` (contracts bagian 3, R3a).
+- [ ] T130 [P] [FR-018] Tes merah `sos_urgent_reevaluates_each_attempt_when_tailnet_down` di `code/opg-core/src/path.rs`: `urgent` = true dengan `tailnet_state` = `not_ready` menghasilkan `retry_lan`; pada percobaan berikutnya dengan `tailnet_state` = `up`, keputusannya `tailscale`.
+- [ ] T131 [P] [FR-018] Tes merah `non_sos_urgent_false_keeps_normal_rules` di `code/opg-core/src/path.rs`: dengan `urgent` = false, `attempts_done` = 1, dan `tailnet_state` = `up`, keputusannya tetap `retry_lan` (R3).
+- [ ] T132 [P] [FR-018] Tes JVM merah `SyncPathTest.sosPressTriggersSyncNow` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: menekan SOS memicu sinkron segera, tidak menunggu siklus 30 detik, dan `urgent` = true hanya untuk SOS (peringatan lain tetap `false`).
+
+### Implementasi SOS
+
+- [ ] T133 [FR-018] Tambah field `urgent` ke `PathInputs` dan R3a di `code/opg-core/src/path.rs`, hingga T129 sampai T131 hijau. Regenerasi binding sesuai T014b.
+- [ ] T134 [FR-018] Tekan SOS memicu sinkron segera dan meneruskan `urgent` = true untuk SOS saja di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` dan `SosSender.kt`, hingga T132 hijau. SOS yang gagal terkirim tetap tersimpan dan dicoba lagi.
+
 ## Urutan per potongan (Core dulu, lalu Android dan dashboard paralel)
 
 Setiap potongan hanya menyentuh modulnya sendiri. Di dalam potongan, tes merah ditulis dan dilihat gagal sebelum implementasinya (M2).
 
-Potongan 1, Core (`opg-core`, `opg-net`): T001 sampai T006, T065, T067, T005, T008, T009, T010, T012, T013, T014, T016 sampai T021, T023 sampai T026, T031, T034, T035, T036, T038, T039, T043, T058, T072, T075, T077, T127, T128, T051 sampai T053 (bagian Rust). Build: `cargo test` dan `clippy` hijau.
+Potongan 1, Core (`opg-core`, `opg-net`): T129, T130, T131, T133, T001 sampai T006, T065, T067, T005, T008, T009, T010, T012, T013, T014, T016 sampai T021, T023 sampai T026, T031, T034, T035, T036, T038, T039, T043, T058, T072, T075, T077, T127, T128, T051 sampai T053 (bagian Rust). Build: `cargo test` dan `clippy` hijau.
 
-Potongan 2, Android dan shim tsnet, paralel dengan potongan 3: T011, T014b, T015, T022, T027, T028, T041, T042 (bagian Android), T059, T060 (bagian Android), T071, T074, T076, T078 sampai T081, T082 sampai T085, T092, T095, T096, T097, T098, T099, T105, T106, T107, T108, T109, T110, T111, T113, T114, T115, T120, T123, T125, T126. Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau, serta `go test ./...` di `code/remote/tsnetshim`. T076 harus merah sebelum T015. T104 dikerjakan sebelum T105.
+Potongan 2, Android dan shim tsnet, paralel dengan potongan 3: T132, T134, T011, T014b, T015, T022, T027, T028, T041, T042 (bagian Android), T059, T060 (bagian Android), T071, T074, T076, T078 sampai T081, T082 sampai T085, T092, T095, T096, T097, T098, T099, T105, T106, T107, T108, T109, T110, T111, T113, T114, T115, T120, T123, T125, T126. Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau, serta `go test ./...` di `code/remote/tsnetshim`. T076 harus merah sebelum T015. T104 dikerjakan sebelum T105.
 
 Potongan 3, Dashboard (Tauri dan `main.ts`), paralel dengan potongan 2: T007 (ditunda), T029, T030, T032, T033, T060 (bagian dasbor), T061, T062, T063, T064, T066 (ditunda), T068, T069, T086 sampai T089, T093, T100, T101, T102, T103, T112 (ditunda), T116, T117, T118, T119. Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` dan `npm test` hijau.
 
