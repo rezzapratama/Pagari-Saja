@@ -14,7 +14,7 @@ Dashboard orang tua menerima permintaan pembatalan pairing dengan token dan kode
 **Testing**: `cargo test --lib` (desktop src-tauri), `cargo test` (opg-core, ANL-06), `./gradlew testDebugUnitTest assembleDebug` (Android)
 **Target Platform**: dashboard orang tua desktop (Tauri), perangkat anak Android
 **Project Type**: monorepo multi-platform
-**Performance Goals**: pembatalan selesai dalam satu permintaan ke alamat LAN dashboard (bukan Tailscale). Perangkat anak menunggu paling lama 5000 ms (tes T033). Dashboard tidak menambah batas.
+**Performance Goals**: pembatalan selesai dalam satu permintaan ke alamat LAN dashboard (bukan Tailscale). Perangkat anak menunggu paling lama 5000 ms (tes T033). Dashboard tidak menambah batas waktu di luar target di atas.
 **Constraints**: kontrak aditif; tanpa server developer; tanpa rahasia di log
 **Scale/Scope**: satu permintaan baru, satu penanda baru di pairing, satu panggilan di aplikasi perangkat anak
 
@@ -60,7 +60,7 @@ Kutipan Prinsip XI: "Perubahan arsitektur dasar wajib lewat spec di `specs/<nomo
 - **Pairing ulang dan BATAL (keputusan koordinator 2026-12-31)**: `handle_pair` (`pairing.rs`) menambah entri baru tanpa menghapus entri lama. BATAL hanya mencocokkan token dan kode pembatalan entri itu, sehingga pairing lama yang masih sah tidak terpengaruh. Pairing lama tetap ada di dashboard sampai dihapus manual; utang yang sudah ada, tidak diubah 045. Perangkat anak hanya menyimpan token terbaru. Pairing pertama: token baru disimpan hanya setelah dialog disetujui (`MainActivity.kt` baris 203 sampai 215; `SyncClient.kt` baris 142). Tes: T036, T037.
 - **Cabang `isFinishing`**: keputusan dipindah ke fungsi murni `dialog_allows_cancel(choice: DialogChoice)` di `opg-core` (K1, koordinator 2027-01-01). `DialogChoice::Dismissed` (dialog ditutup paksa) dan tombol lain tidak memicu pembatalan. Android hanya mengirim pilihan tombol. Fungsi ini diekspor lewat UniFFI sebagai penambahan aditif; bindings Kotlin dibangkitkan ulang di PR-2.
 - **Istilah**: `pembatalan` adalah aksi perangkat anak; `pelepasan` adalah unpair yang sudah ada (glosarium); `hapus pairing` adalah tombol manual di dashboard orang tua. Ketiganya sengaja dipisah. Glosarium belum memuat `pembatalan` dan `hapus pairing`; pembaruannya di PR terpisah.
-- **Bahasa galat (F-17, arahan koordinator 2026-12-31)**: kode mesin (`too_old`, `cancel_not_saved`, `CancelError`) tetap Inggris sebagai pengenal API, bukan pengganti pesan Indonesia (C4). Untuk `/status` 500 baru (`status_not_saved`) body memuat kode dan pesan Indonesia (D2, 2027-01-01). Jawaban `/status` lain dan `/pair` tetap di luar cakupan, dicatat sebagai utang di Risiko Residual. Pesan untuk orang tua ada di berkas string per locale: default Indonesia, `values-en` Inggris, `values-ms-rMY` Melayu (pola `pair_cancelled`). Baris log (`cancel.ok`, `cancel.refused`, `status_not_saved`) adalah pengenal mesin untuk pencarian log, bukan pesan galat untuk pengguna, sehingga tidak termasuk Prinsip IX (C1, pilihan A).
+- **Bahasa galat (F-17, arahan koordinator 2026-12-31)**: kode mesin (`too_old`, `cancel_not_saved`, `CancelError`) tetap Inggris sebagai pengenal API, bukan pengganti pesan Indonesia (C4). Untuk `/status` 500 baru (`status_not_saved`) body memuat kode dan pesan Indonesia (D2, 2027-01-01). Jawaban `/status` lain dan `/pair` tetap di luar cakupan, dicatat sebagai utang di Risiko Residual. Pesan untuk orang tua ada di `values/strings.xml` saja (Indonesia; pola `pair_cancelled`). Baris log (`cancel.ok`, `cancel.refused`, `status_not_saved`) adalah pengenal mesin untuk pencarian log, bukan pesan galat untuk pengguna, sehingga tidak termasuk Prinsip IX (C1, pilihan A).
 
 - **Versi protokol status (Prinsip X, keputusan Rezza 2026-12-31 "Tambah versi protokol")**: jawaban sukses `/status` memuat `"status_protocol": 2`. Dashboard orang tua lama tidak mengirim field ini, jadi perangkat anak menganggapnya versi `1`. Perangkat anak tidak perlu membaca versi di 045. Tes merah T028c membuktikan dashboard orang tua mengirimnya. Bentuk ini bisa diteruskan protokol model C di spec 047 tanpa membangun 047 sekarang. Perangkat anak versi lama tetap menerima 500 saat penyimpanan gagal (keputusan Rezza 2026-12-29), dan tidak ada jawaban lama yang dipertahankan. Perangkat anak tidak membaca versi untuk deteksi; ini diterima sebagai bagian pengecualian X, berlaku setelah K-01 (K-07, 2027-01-01).
 
@@ -115,8 +115,6 @@ specs/045-cancel-pair-remote-reason/
 code/opg-core/src/pairing.rs                   # fungsi murni cancel_transition, status_seen_transition, CancelError (opsi B)
 code/opg-core/src/lib.rs                           # ekspor UniFFI untuk dialog_allows_cancel dan DialogChoice (persetujuan opsi A, 2027-01-02)
 code/android-agent/app/src/main/java/uniffi/opg_core/  # bindings dibangkitkan ulang di PR-2 (T026)
-code/android-agent/app/src/main/res/values-en/strings.xml      # ANL-16
-code/android-agent/app/src/main/res/values-ms-rMY/strings.xml  # ANL-16
 code/desktop-dashboard/src-tauri/src/lib.rs        # setup: remove_device_rules setelah state dimuat
 code/desktop-dashboard/src-tauri/src/pairing.rs   # adaptor: PairedDevice.status_seen, cancel_pair_at, route permintaan pembatalan
 code/desktop-dashboard/src-tauri/src/sync.rs      # handle_status: simpan penanda dulu, lalu memori
