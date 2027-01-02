@@ -1,0 +1,76 @@
+name: Tailscale check
+
+# Tailscale tertanam di agen Android (code/remote/tsnetshim) dengan patch lokal,
+# jadi versi baru tidak boleh masuk otomatis. Workflow ini hanya memberi tahu
+# lewat issue. Lihat docs/decisions.md.
+
+on:
+  schedule:
+    - cron: "41 3 * * 1" # tiap Senin 03:41 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/tailscale-check.yml"
+      - "code/remote/tsnetshim/**"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: tailscale (govulncheck dan versi baru)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          # Versi Go yang dikunci go.mod, supaya celah pustaka standarnya ikut dicek.
+          go-version-file: code/remote/tsnetshim/go.mod
+          cache-dependency-path: code/remote/tsnetshim/go.sum
+
+      - name: Periksa celah dan versi baru
+        working-directory: code/remote/tsnetshim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # Satu issue per judul. Issue yang sudah ditutup tidak dibuat ulang.
+          report() {
+            echo "::warning::$1"
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then return; fi
+            titles=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&creator=app%2Fgithub-actions&per_page=100" --jq '.[].title')
+            if grep -Fxq "$1" <<<"$titles"; then return; fi
+            gh issue create --repo "$GITHUB_REPOSITORY" --assignee "$GITHUB_REPOSITORY_OWNER" --title "$1" --body "$2"
+          }
+
+          current=$(go list -m -f '{{.Version}}' tailscale.com)
+          latest=$(go list -m -u -f '{{with .Update}}{{.Version}}{{end}}' tailscale.com)
+          if [ -n "$latest" ]; then
+            report "Tailscale $latest tersedia (terpasang $current)" \
+              "Tinjau https://tailscale.com/changelog dan https://tailscale.com/security-bulletins. Bila perlu dinaikkan, pasang ulang patch lokal (code/remote/tsnetshim/README.md), bangun ulang AAR, lalu uji."
+          else
+            echo "Tailscale $current adalah versi terbaru."
+          fi
+
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          # Pindai per modul, bukan per pemanggilan: internal/tsnetpatch adalah salinan
+          # tsnet, jadi advisory untuk paket tsnet tidak terlihat lewat jejak panggilan.
+          status=0
+          out=$("$(go env GOPATH)/bin/govulncheck" -scan=module 2>&1) || status=$?
+          echo "$out"
+          if [ "$status" -eq 3 ]; then
+            ids=$(grep -oE 'GO-[0-9]{4}-[0-9]+' <<<"$out" | sort -u | paste -sd' ')
+            # Judul GitHub maksimal 256 karakter, jadi daftar ID diringkas jadi hash.
+            hash=$(sha256sum <<<"$ids" | cut -c1-8)
+            # Dipagari agar "#1" dan "@nama" di keluaran tidak jadi tautan; isi maksimal 65536.
+            report "Celah keamanan di tsnetshim ($(wc -w <<<"$ids") temuan, $hash)" \
+              "$(printf 'Dicocokkan per versi modul: temuan bisa saja tidak terpakai oleh Pagari. Advisory hanya mencocokkan versi tailscale.com, bukan isi salinan internal/tsnetpatch; periksa manual apakah salinan itu terkena. Buletin: https://tailscale.com/security-bulletins\n\n```\n%s\n```' "${out:0:60000}")"
+            # Di PR cukup peringatan, supaya celah yang belum ada perbaikannya tidak menahan merge.
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then status=0; fi
+          fi
+          exit "$status"

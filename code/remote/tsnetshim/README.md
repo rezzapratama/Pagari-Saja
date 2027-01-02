@@ -20,6 +20,14 @@ tolerates that failure; upstream tsnet does not. `internal/tsnetpatch` is
 
 Re-copy and re-apply these patches when the Tailscale version changes.
 
+`.github/workflows/tailscale-check.yml` runs weekly and opens an issue when a
+newer `tailscale.com` release exists or `govulncheck` finds a known
+vulnerability in a required module version. It never changes the version itself.
+The scan is module-level, so advisories for the `tsnet` package still show up
+although `internal/tsnetpatch` is a copy. It cannot tell whether the copy itself
+is affected, and not every Tailscale security bulletin is in the Go database, so
+read the upstream `tsnet` changes and bulletins on every release notice.
+
 The shim also sets two environment values before startup, because the Android
 app sandbox hides host details from Go:
 
