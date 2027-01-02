@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] Tidak ada detail implementasi (bahasa, framework, API). Belum terpenuhi: spec masih menyebut nama kunci dan berkas (`remote_host`, `cert_pin`, `remote.json`, `PathInputs`). Dipindah ke plan bila Rezza minta.
+- [x] Tidak ada detail implementasi (bahasa, framework, API). Bukti: nama berkas, field, API, dan istilah implementasi (Rust, UniFFI, TCP, mDNS) dipindah ke plan.md dan contracts/path-events.md. Spec hanya memakai istilah perilaku. Nama produk dan platform (Tailscale, Android) tetap karena bagian dari perilaku. Kutipan persetujuan di bagian Rujukan persetujuan dibiarkan sesuai permintaan koordinator 2027-01-02.
 - [x] Berfokus pada nilai pengguna dan kebutuhan bisnis
 - [x] Ditulis untuk pemangku kepentingan non-teknis
 - [x] Semua bagian wajib terisi
@@ -27,7 +27,7 @@
 - [x] Setiap FR punya kriteria penerimaan yang jelas
 - [x] Skenario pengguna mencakup alur utama
 - [x] Fitur memenuhi hasil terukur di Success Criteria
-- [ ] Tidak ada detail implementasi yang bocor ke spec (nama API, berkas, dan bukti kode dipindah ke plan, bagian Rincian teknis)
+- [x] Tidak ada detail implementasi yang bocor ke spec (nama API, berkas, dan bukti kode dipindah ke plan, bagian Rincian teknis). Bukti: tidak ada backtick di spec.md di luar bagian Rujukan persetujuan, dan istilah implementasi sudah diganti istilah perilaku.
 
 ## Notes
 

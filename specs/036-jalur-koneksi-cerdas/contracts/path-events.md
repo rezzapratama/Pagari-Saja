@@ -122,6 +122,13 @@ Tailnet `up` tidak pernah menghasilkan `offline` dari R1 sampai R4, karena keput
 - Kebijakan tersimpan tidak dihapus karena kegagalan jalur (FR-010).
 - Tailscale gagal setelah dipilih: sisa percobaan LAN dilanjutkan dalam sinkron yang sama (R3). Bila sisa habis, sinkron gagal dengan `no_tailscale`; data tetap di HP dan sinkron berikutnya mulai dari LAN (R9).
 
+### 4a. Nilai tetap dari shim ke Android (R8-M5)
+
+- `Start` gagal: galatnya membawa satu kode alasan tetap, tanpa teks galat mentah dan tanpa kunci. `key_rejected` bila galat Tailscale memuat `invalid authkey` (hanya itu). `needs_login` bila node yang sudah terdaftar diminta login ulang (T172, T173). Galat lain `no_tailscale`.
+- `Status` untuk node yang sudah jalan: `BackendState` diikuti alamat tailnet. Bila status perlu login ulang, `BackendState` = `NeedsLogin` dan Android memetakannya ke `needs_login`.
+- Node yang gagal `Start` tidak punya handle, sehingga `Status` hanya menjawab `off`. Nilai `error` berarti `Status` gagal memanggil backend.
+- Nilai-nilai ini tidak memuat kunci, nama host, atau data anak.
+
 ## 5. Kode alasan (tetap)
 
 | Kode | Arti | Dipakai oleh |
@@ -168,6 +175,15 @@ Kode `lan_refused` dan `lan_timeout` tidak dipakai. Kegagalan LAN per percobaan 
 **Status sinkron Android ke dasbor.** `path_kind` (`lan` | `tailscale` | `offline`) dan `path_reason`. `path_reason` diturunkan Android (I4): `key_rejected` bila `tailnet_state` yang ia laporkan `key_rejected`, selain itu kode `reason` keputusan. Dasbor menampilkan teks FR-013 sebagai baris peringatan bila `path_reason` = `key_rejected`. Android mengirim `path_kind` dan `path_reason` lewat `SyncProtocol.statusBody` (R4-M1).
 
 Klien lama mengabaikan field baru. Data tanpa field `remote_carried` dianggap tidak diketahui; dialog tidak muncul (H3).
+
+### 6a. Tanda tangan dan urutan panggil (R8-M6)
+
+- `remote_carried_on_pair(config_in_response: bool) -> bool`: benar bila respons membawa konfigurasi.
+- `remote_carried_on_unpair(records: &mut [PairedDevice], child_id: &str)`: menulis `false` pada catatan lain ber-`child_id` sama, tanpa menghapus.
+- `remote_dialog_required(dashboard_has_remote_json: bool, records: &[PairedDevice]) -> bool`: benar bila dasbor tidak punya konfigurasi jarak jauh dan catatan terbaru per `child_id` bernilai `remote_carried` = true.
+- `remote_removal_confirmed_on_pair(flag_on_code: bool, child_id: &str, records: &[PairedDevice], config_in_response: bool) -> bool`: benar hanya bila ketiga syarat bagian 6 terpenuhi.
+
+Urutan di adaptor dasbor (`handle_pair`): (1) baca konfigurasi jarak jauh dasbor sebelum menyimpan; (2) hitung `remote_carried_on_pair`; (3) simpan catatan baru; (4) hitung `remote_removal_confirmed_on_pair` dan isi respons. `PairedDevice` dipakai dari inti bersama setelah PR-0 spec 045 (lihat `ReleaseInput` di plan 045); letak struct itu dicek saat PR-0 masuk main. Tidak ada simbol UniFFI baru.
 
 ## 7. Baris log (wajib)
 
