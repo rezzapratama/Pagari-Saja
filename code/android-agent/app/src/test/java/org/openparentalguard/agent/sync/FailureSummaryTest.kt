@@ -22,12 +22,13 @@ class FailureSummaryTest {
         assertFalse(summary.contains("TEST-TOKEN-VALUE"))
     }
 
-    // Proof of the leak path: the same read pullRules does (inputStream on a 500)
-    // throws an exception whose message carries the URL with the token.
+    // Proof on the JVM of the leak pattern: a read of inputStream on a 500 (same pattern
+    // as pullRules, which is not called here) throws an exception whose message carries the URL.
     @Test
     fun httpErrorMessageCarriesTheTokenThatTheSummaryDrops() {
         // Plain socket server: answers 500 to any request (android.jar has no com.sun httpserver).
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+            server.soTimeout = 5000
             thread {
                 server.accept().use { sock ->
                     sock.getInputStream().read(ByteArray(4096))
@@ -35,8 +36,12 @@ class FailureSummaryTest {
                 }
             }
             val url = "http://127.0.0.1:${server.localPort}/rules?token=TEST-TOKEN-VALUE"
-            val conn = URL(url).openConnection() as HttpURLConnection
-            val e = runCatching { conn.inputStream.bufferedReader().use { it.readText() } }.exceptionOrNull()
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply { connectTimeout = 5000; readTimeout = 5000 }
+            val e = try {
+                runCatching { conn.inputStream.bufferedReader().use { it.readText() } }.exceptionOrNull()
+            } finally {
+                conn.disconnect()
+            }
             assertTrue("expected an exception from HTTP 500", e != null)
             assertTrue("JVM message should carry the token: ${e?.message}", e?.message.orEmpty().contains("TEST-TOKEN-VALUE"))
             assertFalse(failureSummary(e!!).contains("TEST-TOKEN-VALUE"))
@@ -49,6 +54,7 @@ class FailureSummaryTest {
     fun logCallsInSyncAndPairingPassOnlyTheSummary() {
         val dirs = listOf("src/main/java/org/openparentalguard/agent/sync", "src/main/java/org/openparentalguard/agent/pairing")
         dirs.forEach { assertTrue("guard folder missing: $it", File(it).isDirectory) }
+        assertTrue("no .kt files found to guard", dirs.sumOf { d -> File(d).listFiles { f -> f.name.endsWith(".kt") }.orEmpty().size } > 0)
         val offenders = dirs.flatMap { dir ->
             File(dir).listFiles { f -> f.name.endsWith(".kt") }.orEmpty().flatMap { f ->
                 f.readLines()
