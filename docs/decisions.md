@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2027-01-02 — Pemindahan logika pairing dan pelepasan ke inti (spec 045, opsi B)
+
+**WHY:** Kartu maintainer 2027-01-02 10:33:31 UTC memilih "Pindahkan sekarang". Kode pairing lama tidak boleh tetap di aplikasi desktop selama pembatalan dikerjakan, supaya Prinsip I terpenuhi tanpa pengecualian.
+
+**Impact:** `handle_pair`, `handle_release`, dan Lockout pindah ke `opg-core` di PR-0 (spec 045), tanpa perubahan perilaku dan tanpa simbol UniFFI baru. Dasbor menjadi adaptor tipis.
+
+**Status:** accepted
+
 ## 2027-01-02 — Tenggat spec 047 sebelum rilis publik pertama Pagari
 
 **WHY:** Token di URL `/rules` dan `/release` adalah utang Prinsip IV. Pengecualian spec 045 hanya berlaku sampai spec 047 selesai, jadi tenggatnya harus tertulis.
