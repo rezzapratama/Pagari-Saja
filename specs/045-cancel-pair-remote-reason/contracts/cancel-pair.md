@@ -109,3 +109,13 @@ Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol"
 Teks Indonesia satu-satunya, dipakai T025c dan T026b:
 
 > Pembatalan belum berhasil. Pairing masih aktif. Coba lagi, atau lepaskan pairing lewat aplikasi orang tua yang memegangnya.
+
+## Daftar nama baris log
+
+Semua nama di bawah adalah pengenal mesin (Prinsip IX, pengecualian tidak diperlukan). Tidak ada nama lain di 045.
+
+- `cancel.ok`: pembatalan berhasil di dasbor (satu baris per permintaan, FR-007).
+- `cancel.refused`: permintaan ditolak (401, 409, atau 429), tanpa token atau kode.
+- `cancel.error`: galat simpan saat pembatalan; jawaban tetap sesuai tabel galat.
+- `status.error`: penanda status gagal disimpan; `last_error` = `status_not_saved` (T013i).
+- `cancel_failed`: perangkat anak mencatat kegagalan `doCancel` ke `LastErrorStore` (sisi perangkat anak).

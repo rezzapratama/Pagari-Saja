@@ -1,7 +1,7 @@
 # Tasks: Pembatalan pairing dari perangkat anak
 
 **Input**: plan.md, spec.md, research.md, data-model.md, contracts/cancel-pair.md, quickstart.md
-**Konvensi berkas**: `pairing.rs` tanpa awalan crate adalah `code/desktop-dashboard/src-tauri/src/pairing.rs`, kecuali tertulis `opg-core`.
+**Konvensi berkas**: `pairing.rs` tanpa awalan crate adalah `code/desktop-dashboard/src-tauri/src/pairing.rs`, kecuali tertulis `opg-core`. `PairingClientE2ETest.kt` ditulis T043a (PR-1b) lebih dulu; T038 (PR-2) menambah ke berkas yang sama setelah PR-1b.
 
 **Catatan**: cabang dimulai dari `origin/main` `6ddc0fe`. Tidak ada kode lama. Setiap tugas implementasi didahului tes merah termasuk T026c (instrumentasi, merah sebelum T026a, K2 koordinator 2027-01-01), dibuktikan gagal (karena asersi, atau karena kompilasi bila metodenya belum ada), dan dicatat: ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git). Tes regresi ditandai khusus. Respons galat `/cancel-pair` memuat kode mesin dan pesan Indonesia (C4); jawaban `/status` selain 500 baru dan `/pair` tetap body teks polos. Tes memeriksa kode mesin.
 
@@ -132,6 +132,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T046 [US1] [FR-002] Tes merah `locked_try_later_is_not_success_on_the_phone` di `CancelPairingTest.kt` dan `cancel_lockout_answers_429_with_error_body` di `pairing.rs`: jawaban 429 `locked_try_later` dibaca HP sebagai gagal, tidak pernah sebagai sukses. Route `/cancel-pair` menjawab 429 dengan body `{code, message}`; teks `message` dicocokkan dengan kontrak (satu sumber teks: kontrak, koordinator 2027-01-01), dan `/pair` tetap 200 (U1, koordinator 2026-12-31). PR-2.
 - [ ] T046a [US1] [FR-002] Tes merah `lockout_checked_before_credentials` di `pairing.rs` (mod tests): sumber yang terkunci dijawab 429 baik kredensial benar maupun salah, dan daftar pairing tidak berubah (G1, urutan cek kontrak langkah 0).
 - [ ] T046b [FR-002] Tes merah `cancel_code_is_32_hex_from_os_rng` di `pairing.rs` (mod tests): kode pembatalan 32 karakter heksadesimal, tidak kosong, dari RNG OS (G2).
+- [ ] T046c [FR-004] Tes regresi `rules_and_release_keep_token_in_path` di `pairing.rs` (mod tests): `/rules` dan `/release` tetap menerima token di path dan jawabannya tidak berubah (utang ditunda ke spec 047, pengecualian IV). Hijau sejak awal.
 
 ---
 
@@ -262,6 +263,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T046 | PR-2 | T013h, T017 | test/pairing/CancelPairingTest.kt, dash/pairing.rs |
 | T046a | PR-2 | T013h, T017 | dash/pairing.rs |
 | T046b | PR-2 | T017 | dash/pairing.rs |
+| T046c | PR-2 | T017 | dash/pairing.rs |
 | T036b | PR-2 | T036, T017 | dash/pairing.rs |
 | T021 | PR-2 | T002 | test/pairing/CancelPairingTest.kt |
 | T022 | PR-2 | T002, T021 | android/pairing/PairingClient.kt |
