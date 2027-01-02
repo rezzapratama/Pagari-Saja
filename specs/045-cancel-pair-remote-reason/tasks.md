@@ -1,6 +1,8 @@
 # Tasks: Pembatalan pairing dari perangkat anak
 
 **Input**: plan.md, spec.md, research.md, data-model.md, contracts/cancel-pair.md, quickstart.md
+**Nama baris log** mengikuti `contracts/cancel-pair.md` bagian "Daftar nama baris log" (cancel.ok, cancel.refused, cancel.error, status.error, cancel_failed, rules_cleanup_failed, status_not_saved). Kunci JSON `code` di kontrak memetakan ke field internal `release_code`. Header `X-Correlation-Id` memetakan ke parameter `cid`.
+
 **Konvensi berkas**: `pairing.rs` tanpa awalan crate adalah `code/desktop-dashboard/src-tauri/src/pairing.rs`, kecuali tertulis `opg-core`. `PairingClientE2ETest.kt` ditulis T043a (PR-1b) lebih dulu; T038 (PR-2) menambah ke berkas yang sama setelah PR-1b.
 
 **Catatan**: cabang dimulai dari `origin/main` `6ddc0fe`. Tidak ada kode lama. Setiap tugas implementasi didahului tes merah termasuk T026c (instrumentasi, merah sebelum T026a, K2 koordinator 2027-01-01), dibuktikan gagal (karena asersi, atau karena kompilasi bila metodenya belum ada), dan dicatat: ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal, diabaikan git). Tes regresi ditandai khusus. Respons galat `/cancel-pair` memuat kode mesin dan pesan Indonesia (C4); jawaban `/status` selain 500 baru dan `/pair` tetap body teks polos. Tes memeriksa kode mesin.
@@ -64,7 +66,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T016a [US1] [FR-001] Tes merah di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni `cancel_transition` memetakan jendela 600 detik, kode pembatalan salah (401), status diterima (409), izin orang tua (409), dan jam mundur (umur nol) tanpa I/O. Merah karena fungsi belum ada (opsi B, Rezza 2026-12-31).
 - [ ] T016b [US1] [FR-003] Tes merah `status_seen_transition_marks_only_the_given_token` di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni menandai `status_seen` hanya untuk token yang cocok, mengembalikan `None` untuk token yang tidak dikenal, dan tidak mengubah perangkat lain. Merah karena fungsi belum ada (kompilasi).
-- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `cancel_transition` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/pairing.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013j, T013k. Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `cancel_transition`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =`.
+- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `cancel_transition` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/pairing.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013j. Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `cancel_transition`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =`.
 
 ### Tanda pengenal permintaan dan log (FR-008, FR-010)
 
@@ -124,8 +126,8 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T040b [US1] [FR-007] PR-2. Verifikasi rollback seluruh 045: ekspor kode basis 6ddc0fe lewat `git archive` ke folder scratchpad, lalu `cargo test` di `code/desktop-dashboard/src-tauri` hijau pada kode lama, dan berkas hasil T005 bagian (c) dibuka tanpa galat. Hasilnya dicatat di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di `.specify/bugs/` (lokal). Dijalankan setelah T043 dan T028a.
 - [ ] T041 PR-1. Dokumentasi: tambah entri `docs/decisions.md` untuk perubahan 500 `/status` (H1, 2027-01-01). Glosarium `docs/GLOSSARY.md` dikerjakan di PR terpisah di luar 045 (C10, AGENTS.md, koordinator 2026-12-31).
 - [ ] T041b PR-2. Dokumentasi: entri `docs/decisions.md` untuk pengecualian prinsip di Complexity Tracking (H1, 2027-01-01).
-- [ ] T042 [US1] [FR-004] Tes merah `pairing_file_states_decide_orphan_cleanup` di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni menerima keadaan berkas (valid berisi entri, valid kosong, hilang, rusak, tidak terbaca) dan memutuskan: valid, termasuk kosong, dibersihkan; keadaan lain dilewati (A3, U1). Pemuat berkas yang ada hanya melaporkan keadaan, tanpa mengubah format simpan. Fungsi murni `orphan_rule_tokens(rule_tokens, paired_tokens)` juga di sini, mengembalikan token aturan yang tidak ada di daftar pairing, dengan tes: token tanpa pairing dihapus, token dengan pairing dipertahankan, daftar kosong (H3, 2027-01-01). Bila tidak bisa, pembersihan dilewati (U-4, 2027-01-01). PR-2.
-- [ ] T042a [US1] [FR-004] Tes merah `unreadable_rules_skip_orphan_cleanup` di `sync.rs` (U-1, 2027-01-01): berkas aturan per perangkat rusak atau tidak terbaca. Tes `missing_rules_file_is_no_error` (M-8): berkas hilang tidak menjadi galat, tidak ada yang dihapus, dan tidak ada yang dicatat. Hasil yang diharapkan: pembersihan dilewati, tidak ada berkas aturan yang ditulis ulang, kejadian dicatat tanpa token, dan dashboard tetap termuat tanpa galat fatal. PR-2.
+- [ ] T042 [US1] [FR-004] Tes merah `pairing_file_states_decide_orphan_cleanup` di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni menerima keadaan berkas (valid berisi entri, valid kosong, hilang, rusak, tidak terbaca) dan memutuskan: valid, termasuk kosong, dibersihkan; keadaan lain dilewati (A3, U1). Pemuat berkas yang ada hanya melaporkan keadaan, tanpa mengubah format simpan. Fungsi murni `orphan_rule_tokens(rule_tokens, paired_tokens)` juga di sini, mengembalikan token aturan yang tidak ada di daftar pairing, dengan tes: token tanpa pairing dihapus, token dengan pairing dipertahankan, daftar kosong (H3, 2027-01-01). Bila tidak bisa, pembersihan dilewati (U-4, 2027-01-01). PR-2b.
+- [ ] T042a [US1] [FR-004] Tes merah `unreadable_rules_skip_orphan_cleanup` di `sync.rs` (U-1, 2027-01-01): berkas aturan per perangkat rusak atau tidak terbaca. Tes `missing_rules_file_is_no_error` (M-8): berkas hilang tidak menjadi galat, tidak ada yang dihapus, dan tidak ada yang dicatat. Hasil yang diharapkan: pembersihan dilewati, tidak ada berkas aturan yang ditulis ulang, kejadian dicatat tanpa token, dan dashboard tetap termuat tanpa galat fatal. PR-2b.
 
 - [ ] T043 [US1] [FR-011] Tes merah di `pairing.rs`: (a) `pairing_save_failure_leaves_no_device_in_memory`: simpan pairing yang gagal tidak menyisakan perangkat di memori; (b) `pairing_save_failure_keeps_old_code_usable`: simpan gagal setelah kode dihitung di salinan, kode lama masih bisa dipakai dan perangkat tidak terdaftar; (c) `concurrent_pairs_with_same_code_only_one_succeeds`: dua permintaan bersamaan dengan kode sama, hanya satu yang berhasil. Lalu implementasi dalam satu penguncian: cek kode, hitung kode baru di salinan, simpan ke disk, baru ganti memori (C1, koordinator 2027-01-01 pilihan B). Alasan PR (C-1, koordinator 2027-01-01, opsi 1): komit pembatalan menyalin daftar dari memori, jadi daftar itu harus sudah benar sebelum PR-2. Tanpa perbaikan ini, salinan pembatalan bisa memuat perangkat yang gagal tersimpan. Prinsip VIII terjaga karena PR ini hanya untuk rotasi kode pairing, tanpa pengecualian (I-7, M7, C-1). PR-1b.
 - [ ] T043a [FR-009] PR-1b (C2-pair opsi B, koordinator 2027-01-01; revisi C-01 opsi B). Tes regresi (hijau sejak awal, tidak ada perubahan logika) `pair_save_failure_body_stays_plain_text` di `pairing.rs`: 500 `/pair` (`pairing_not_saved`) tetap berbody teks biasa, sama seperti sebelum 045. Tes `old_phone_treats_pair_500_as_failure` di `PairingClientE2ETest.kt`: perangkat lama tetap menganggap 500 sebagai gagal.
@@ -142,10 +144,10 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 
 ## Dependencies
 
-- Urutan PR tetap: PR-0, lalu PR-1, lalu PR-1b, lalu PR-2. Tidak ada tugas yang bergantung pada PR sesudahnya. Dependensi di bawah berlaku di dalam satu PR atau ke PR sebelumnya (I-6, 2027-01-01; lihat Tabel PR).
+- Urutan PR tetap: PR-0, lalu PR-1, lalu PR-1b, lalu PR-2, lalu PR-2b. Tidak ada tugas yang bergantung pada PR sesudahnya. Dependensi di bawah berlaku di dalam satu PR atau ke PR sebelumnya (I-6, 2027-01-01; lihat Tabel PR).
 - Setup (Phase 1) sebelum semua. T002 sebelum T022 dan T031.
 - T004 (regresi) sebelum T008. T005, T007, T016b sebelum T008. T042 sebelum T013b dan T013k.
-- T009, T009a, T010, T011, T012, T012a, T012b, T013, T013b, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013k, T013l, T013a, T014, T015, T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a ada di PR-2 dan dijalankan setelah T017 (butuh rute 409 `too_old`), bukan sebelum T008. T017 sebelum T020 dan T028 hijau.
+- T009, T009a, T010, T011, T012, T012a, T012b, T013, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013a, T014, T015, T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a ada di PR-2 dan dijalankan setelah T017 (butuh rute 409 `too_old`), bukan sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
 - T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026 dan T026c sebelum T026a (M-03, K2). T026b hanya bergantung pada T025c.
@@ -157,12 +159,12 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 | Kunci | Tugas (dibuat ulang dari tag dan referensi di baris tugas, F-07) |
 |-------|-------|
 | FR-001 | T014, T016a, T017, T044 |
-| FR-002 | T009, T010, T011, T012, T013h, T013j, T015, T028, T034, T046 |
-| FR-003 | T006, T007, T008, T009a, T016b, T028a, T045, T045b |
-| FR-004 | T013, T013b, T042a, T013c, T013d, T013e, T013f, T013k, T013l, T013a, T016, T042 |
-| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T026d, T033, T037, T038 |
+| FR-002 | T009, T010, T011, T012, T013h, T013j, T015, T028, T034, T046, T046a, T046b |
+| FR-003 | T006, T007, T008, T009a, T016b, T028a, T045, T045b, T008a |
+| FR-004 | T013, T013b, T042a, T013c, T013d, T013e, T013f, T013k, T013l, T013a, T016, T042, T046c |
+| FR-005 | T013g, T021, T022, T025, T025b, T025c, T026, T026a, T026b, T026d, T033, T037, T038, T025d, T026c, T026e |
 | FR-006 | T027, T028a, T027b, T035 |
-| FR-007 | T005, T005a, T008, T028c, T028d, T040, T040b |
+| FR-007 | T005, T005a, T008, T028c, T028d, T040, T040b, T046d |
 | FR-008 | T018, T020 |
 | FR-009 | T011, T012, T013d, T013e, T023, T024, T043a, T046 |
 | FR-010 | T012a, T012b, T013i, T019, T020, T039 |
@@ -190,7 +192,7 @@ Tes Rust dan tes Kotlin (T021, T022, T023, T024, T025, T025b, T025c, T026) berad
 
 ## Tabel PR (keputusan koordinator 2027-01-01)
 
-Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat satu PR. Tidak ada tugas yang bergantung pada PR sesudahnya. Setiap PR punya satu tujuan dan gerbangnya sendiri.
+Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2 → PR-2b**. Setiap tugas ada di tepat satu PR. Tidak ada tugas yang bergantung pada PR sesudahnya. Setiap PR punya satu tujuan dan gerbangnya sendiri.
 
 | PR | Tujuan | Gerbang |
 |---|---|---|
@@ -292,9 +294,9 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T041b | PR-2 | T017 | docs/decisions.md |
 | T030 | PR-2 | T017, T028a, T036b, T045, T046 | gerbang Rust, tanpa berkas |
 | T030b | PR-2b | T042a | gerbang Rust, tanpa berkas |
-| T031 | PR-2 | T024, T026a, T026b, T033, T037 | gerbang Android, tanpa berkas |
+| T031 | PR-2 | T024, T026a, T026b, T033, T037, T026e | gerbang Android, tanpa berkas |
 | T032 | PR-2 | T030, T031 | periksa `git diff --stat` terhadap daftar plan |
 
-**Urutan eksekusi.** PR-0, PR-1, PR-1b, lalu PR-2. Di dalam PR-2: inti (T016a, T017) dulu, lalu Android dan dashboard berjalan paralel.
+**Urutan eksekusi.** PR-0, PR-1, PR-1b, PR-2, lalu PR-2b. Di dalam PR-2: inti (T016a, T017) dulu, lalu Android dan dashboard berjalan paralel.
 
 **Koreksi dari analisa b4b520d.** C-1 ditutup dengan T043 di PR-1b (opsi 1 koordinator). H-2 ditutup dengan T006 di PR-1. H-3 ditutup dengan T026c di PR-2. H-6 ditutup dengan berkas uji dan dokumen di daftar plan. H-1 ditutup dengan body JSON `{code, message}` untuk `/cancel-pair` di kontrak.
