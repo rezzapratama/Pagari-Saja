@@ -70,7 +70,7 @@ object KeywordAlerts {
         return try {
             SyncProtocol.parseKeywordAlerts(json)
         } catch (e: JSONException) {
-            Log.w(TAG, "Dropping an unreadable alert queue", e) // better than failing every push
+            Log.w(TAG, "Dropping an unreadable alert queue: ${failureSummary(e)}") // better than failing every push
             emptyList()
         }
     }

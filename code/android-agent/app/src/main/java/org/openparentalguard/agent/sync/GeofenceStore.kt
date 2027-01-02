@@ -32,13 +32,13 @@ object GeofenceStore {
                 try {
                     made.loadStateJson(it)
                 } catch (e: Exception) {
-                    Log.w(TAG, "Unreadable geofence state; starting fresh", e)
+                    Log.w(TAG, "Unreadable geofence state; starting fresh: ${failureSummary(e)}")
                 }
             }
             evaluator = made
             made
         } catch (e: Exception) {
-            Log.w(TAG, "Geofence unavailable", e)
+            Log.w(TAG, "Geofence unavailable: ${failureSummary(e)}")
             null
         }
     }
@@ -63,7 +63,7 @@ object GeofenceStore {
                 ),
             )
         } catch (e: Exception) {
-            Log.w(TAG, "Geofence evaluation failed", e)
+            Log.w(TAG, "Geofence evaluation failed: ${failureSummary(e)}")
             return
         }
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -87,7 +87,7 @@ object GeofenceStore {
                 GeofenceEvent(obj.getString("zone"), obj.getBoolean("entered"), obj.getLong("time"))
             }.toMutableList()
         } catch (e: JSONException) {
-            Log.w(TAG, "Unreadable geofence queue; dropping it", e)
+            Log.w(TAG, "Unreadable geofence queue; dropping it: ${failureSummary(e)}")
             mutableListOf()
         }
     }

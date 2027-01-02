@@ -145,7 +145,7 @@ object RulesStore {
             migrateCache(context, opened)
             opened
         } catch (e: Exception) {
-            Log.w(TAG, "Local storage unavailable; rules stay in memory", e)
+            Log.w(TAG, "Local storage unavailable; rules stay in memory: ${failureSummary(e)}")
             null
         }
     }
@@ -174,7 +174,7 @@ object RulesStore {
             }
             true
         } catch (e: StorageException) {
-            Log.w(TAG, "Could not save rules", e)
+            Log.w(TAG, "Could not save rules: ${failureSummary(e)}")
             false
         }
     }
@@ -187,7 +187,7 @@ object RulesStore {
                 .firstOrNull { it.id == RECORD_ID }
                 ?.payloadJson
         } catch (e: StorageException) {
-            Log.w(TAG, "Could not read saved rules", e)
+            Log.w(TAG, "Could not read saved rules: ${failureSummary(e)}")
             null
         }
     }

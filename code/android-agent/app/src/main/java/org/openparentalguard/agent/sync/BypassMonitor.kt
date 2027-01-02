@@ -30,7 +30,7 @@ object BypassMonitor {
             )
         } catch (e: Exception) {
             // Kegagalan membaca pengaturan bukan bukti bypass; jangan lapor palsu.
-            Log.w(TAG, "Cannot read bypass signals", e)
+            Log.w(TAG, "Cannot read bypass signals: ${failureSummary(e)}")
             return
         }
         val active = detectBypass(signals).map { bypassCode(it) }.toSet()

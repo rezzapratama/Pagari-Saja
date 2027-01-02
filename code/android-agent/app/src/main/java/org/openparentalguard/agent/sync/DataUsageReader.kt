@@ -34,7 +34,7 @@ object DataUsageReader {
             query(nsm, ConnectivityManager.TYPE_MOBILE, null, start, nowMs)
         } catch (e: Exception) {
             // Sebagian perangkat membatasi statistik seluler tanpa izin telepon.
-            Log.w(TAG, "Mobile data usage unavailable", e)
+            Log.w(TAG, "Mobile data usage unavailable: ${failureSummary(e)}")
             emptyMap()
         }
         val pm = context.packageManager
