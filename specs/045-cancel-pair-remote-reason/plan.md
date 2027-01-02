@@ -113,7 +113,8 @@ specs/045-cancel-pair-remote-reason/
 
 ```text
 code/opg-core/src/pairing.rs                   # fungsi murni cancel_transition, status_seen_transition, CancelError (opsi B)
-code/opg-core/src/lib.rs                           # tidak diubah (modul pairing sudah ada)
+code/opg-core/src/lib.rs                           # ekspor UniFFI untuk dialog_allows_cancel dan DialogChoice (persetujuan opsi A, 2027-01-02)
+code/android-agent/app/src/main/java/uniffi/opg_core/  # bindings dibangkitkan ulang di PR-2 (T026)
 code/android-agent/app/src/main/res/values-en/strings.xml      # ANL-16
 code/android-agent/app/src/main/res/values-ms-rMY/strings.xml  # ANL-16
 code/desktop-dashboard/src-tauri/src/lib.rs        # setup: remove_device_rules setelah state dimuat
@@ -190,7 +191,7 @@ Spec ini dimulai dari `origin/main` `6ddc0fe`. Kode dari cabang lama `claude/spe
 | III | Kartu YQGFv nomor 4 (`cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M`), jawaban "Ya, keempatnya masih berlaku" (`cmsg_016kTmogb9rJ9QiMZT9oyoNKD7Bb8VHLVV5ixXDsACaZhW`, 2027-01-01 07.28 UTC) | Butir 1 pesan KKzp8 (`cmsg_016kTmogb9rJ9QiMZT9oyoNKKzp8y6vqbPBLDBaY88Pkdc`) |
 | X | Sama seperti III | Butir 1 pesan KKzp8 |
 | IX | Sama seperti III | Butir 2 pesan KKzp8 |
-| IV | Balasan "Oke" (`cmsg_016kTmogb9rJ9QiMZT9oyoNKFWm2rH9frZ5per4GpJqP7U`, 2027-01-01 08.20 UTC) atas rekomendasi A (`cmsg_016kTmogb9rJ9QiMZT9oyoNKAFPoLsj6ZXLVaQATtUxtRd`): "Pengecualian khusus spec 045, diperbaiki di spec 047" | Kartu YQGFv nomor 4 tidak menyebut IV |
+| IV | (riwayat, bukan rujukan) Balasan "Oke" (`cmsg_016kTmogb9rJ9QiMZT9oyoNKFWm2rH9frZ5per4GpJqP7U`, 2027-01-01 08.20 UTC) atas rekomendasi A (`cmsg_016kTmogb9rJ9QiMZT9oyoNKAFPoLsj6ZXLVaQATtUxtRd`): "Pengecualian khusus spec 045, diperbaiki di spec 047" | Kartu YQGFv nomor 4 tidak menyebut IV |
 | XI | Bukan pengecualian | - |
 
 Pesan `cmsg_016kTmogb9rJ9QiMZT9oyoNK7enmwgZkZtt2uWjqLunykA` ditandai `approves_nothing` oleh platform. Pesan itu hanya asal isi, bukan persetujuan.
