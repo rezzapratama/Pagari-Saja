@@ -10,7 +10,7 @@
 
 ## Ringkasan Lingkup
 
-Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya tiga: baris peringatan FR-013, tanda jalur tidak dibawa (FR-006), dan tombol konfirmasi hapus jalur remote lama (FR-007) di dialog pairing ulang yang sudah ada (bukan di daftar status).
+Fitur ini membuat perangkat anak dan dasbor orang tua memilih jalur koneksi sendiri: jaringan lokal (LAN) lebih dulu, lalu Tailscale bila LAN gagal, dan memilih ulang saat jaringan berganti. Lingkup spec ini hanya backend. Tidak ada layar baru. Tampilan jalur di dasbor menyusul di spec terpisah setelah referensi layar tersedia. Tampilan baru di spec ini hanya empat: baris peringatan FR-013, tanda jalur tidak dibawa (FR-006), dan tombol konfirmasi hapus jalur remote lama (FR-007) di dialog pairing ulang yang sudah ada (bukan di daftar status).
 
 Sebagian pemilihan jalur sudah ada di perangkat Android. Yang baru di spec ini: pemantauan perubahan jaringan, pemilihan jalur di sisi backend, dan perlindungan agar pairing ulang tidak menghapus jalur jarak jauh tanpa konfirmasi.
 

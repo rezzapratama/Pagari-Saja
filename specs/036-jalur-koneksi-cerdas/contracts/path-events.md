@@ -11,13 +11,13 @@ Keputusan pemilik socket (agen, 2026-12-29, dipilih dari kode yang ada): `SyncCl
 
 ## 1. Masukan: keadaan jalur (Android ke Rust)
 
-Dikirim setiap kali Android memanggil `choose_path`.
+Dipanggil sekali di awal siklus, dan setelah tiap percobaan LAN gagal. Tidak dipanggil sebelum percobaan yang belum gagal (F-07).
 
 | Field | Tipe | Keterangan |
 |---|---|---|
 | `lan_reachable` | bool | Hasil percobaan LAN terakhir. `true` bila tersambung. |
 | `tailnet_state` | enum | `up` (shim tersambung), `not_ready` (belum punya kunci atau belum berjalan), `down` (sambungan putus), `key_rejected` (Tailscale menolak kunci sekali pakai, FR-013). |
-| `previous_kind` | enum opsional | Jenis keputusan terakhir (`lan`, `retry_lan`, `tailscale`, `offline`). Kosong bila belum ada keputusan. |
+| `previous_kind` | enum opsional | Jenis keputusan terakhir (`lan`, `retry_lan`, `tailscale`, `offline`). Kosong bila belum ada keputusan. Untuk R7 hanya `lan` dan `tailscale` yang dibandingkan; bila keputusan terakhir `retry_lan` atau `offline`, Android mengirim `lan` atau `tailscale` dari keputusan terakhir yang berupa pilihan jalur (F-08). |
 | `previous_chosen_at_ms` | u64 | Waktu keputusan terakhir (monotonik, milidetik). Nama baru untuk `last_choice_at_ms`. |
 | `now_ms` | u64 | Waktu sekarang (monotonik, milidetik). Dikirim Android supaya Rust tidak punya jam sendiri. |
 | `sync_interrupted` | bool | `true` bila sinkron terputus di tengah jalan sejak keputusan terakhir (R8). |
@@ -53,12 +53,14 @@ Total maksimum sebelum keputusan final: 4 x 3000 ms + (2000 + 5000 + 10000) ms =
 
 Aturan di bagian ini netral terhadap peran. Tidak ada yang merujuk anak atau orang tua. Sisi yang memulai koneksi tidak mengubah keputusan, sehingga aturan tetap berlaku bila HP orang tua yang memulai (model C).
 
+- **Urutan evaluasi (F-02).** R8 diterapkan dulu: ia hanya mengubah `lan_reachable` menjadi false. Lalu R0 sampai R5 dievaluasi berurutan dan aturan pertama yang cocok menentukan `kind`. R6 hanya menambah pesan dan tidak mengubah `kind` kecuali hasil akhirnya `offline`. R7 hanya menahan perpindahan antara `lan` dan `tailscale`.
+
 - **R0.** `attempts_done` > 4: masukan tidak sah. `kind = offline`, `reason = unknown`, dicatat sebagai `jalur.offline`.
 - **R1.** `attempts_done` = 0: `kind = lan`, `reason = lan_selected`, `retry_after_ms = 0`. Ini percobaan awal, berlaku untuk `lan_reachable` apa pun.
 - **R2.** `attempts_done` 1 sampai 4 dan `lan_reachable` = true: `kind = lan`, `reason = lan_selected`, `retry_after_ms = 0`.
 - **R3.** `attempts_done` 1 sampai 3 dan `lan_reachable` = false: `kind = retry_lan`, `reason = lan_retry_scheduled`, `retry_after_ms` = [2000, 5000, 10000][`attempts_done` - 1]. Kode `jalur.coba_ulang`.
 - **R4.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `up`: `kind = tailscale`, `reason = tailscale_selected`.
-- **R5.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `not_ready` atau `down`: `kind = offline`, `reason = no_tailscale`.
+- **R5.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `not_ready` atau `down`: `kind = offline`, `reason = no_tailscale`. Kegagalan sambungan Tailscale setelah shim berjalan (shim `up` tetapi sambungan gagal) dilaporkan Android sebagai `down` dan masuk R5 (F-01).
 - **R6.** `tailnet_state` = `key_rejected`: pesan FR-013 MUST tampil kapan pun shim melaporkannya, termasuk saat LAN berhasil. Keputusan jalur tetap mengikuti R1 sampai R5 dengan Tailscale dianggap tidak tersedia. Bila hasil akhirnya `offline`, `reason` = `key_rejected`. Bila hasilnya `lan`, `reason` tetap `lan_selected`, dan status sinkron membawa `path_reason` = `key_rejected` sebagai peringatan (AMB-13).
 - **R7. Jarak minimum 10 detik.** Hanya perpindahan antara `lan` dan `tailscale` yang ditahan. Bila `now_ms - previous_chosen_at_ms` < 10000 dan `kind` berbeda dari `previous_kind`, pilihan lama dipertahankan dan dicatat `jalur.pindah_jaringan` dengan `result = deferred` dan `reason = deferred_min_gap`. `retry_lan` dan `offline` tidak dihitung sebagai perpindahan dan tidak ditahan. Field `previous_kind`, `previous_chosen_at_ms`, dan `now_ms` ada di bagian 1 (lihat bagian 8). Hasil ditunda: `kind` = `previous_kind`, `reason` = `deferred_min_gap`, `retry_after_ms` = sisa jendela (10000 dikurangi selisih), dan `cid` baru. `retry_after_ms` adalah field keluaran wajib, bernilai 0 bila tidak ada jeda. Pengecualian (FR-014): R1 (pilihan awal siklus) juga tidak ditahan. Perpindahan karena kegagalan (R4, atau R8 yang menghasilkan `tailscale_selected` atau `lan_selected`) dan percobaan ulang tidak ditahan oleh jarak 10 detik. Yang ditahan hanya perpindahan sukarela, misalnya kembali ke LAN saat LAN sudah pulih.
 
@@ -94,6 +96,7 @@ Kode `lan_refused` dan `lan_timeout` tidak dipakai. Kegagalan LAN per percobaan 
 - Kunci ditolak (FR-013), baris peringatan dasbor: "Kunci Tailscale ditolak. Buat kunci baru di konsol Tailscale, lalu pasang ulang dari dasbor."
 - Koneksi tertahan (Android): "Koneksi tertahan. Mencoba jalur lain."
 - Pairing tanpa jalur jarak jauh (`remote_config_absent`): "Jalur jarak jauh tidak dibawa pada pairing ini."
+- Pesan baris status HP (FR-005, tampilan keempat): "Sertifikat dasbor tidak cocok. Pasangkan ulang bila dasbor baru dipasang ulang." Hanya untuk host tersimpan; kandidat mDNS yang tidak cocok cukup diabaikan (F-05).
 - Dialog konfirmasi (FR-007), di dialog pairing ulang yang sudah ada. Judul: "Pasangkan ulang HP anak?". Isi: "Setelah ini, HP anak tidak bisa dipantau dari luar rumah sampai Anda mengatur Tailscale lagi. Di Wi-Fi yang sama, pemantauan tetap berjalan." Tombol: "Batal" dan "Pasangkan ulang". "Batal" membiarkan pengaturan lama utuh (keputusan koordinator dengan persetujuan Rezza, FR-007 opsi A).
 
 ## 6. Respons pairing dan status sinkron (penambahan aditif)
