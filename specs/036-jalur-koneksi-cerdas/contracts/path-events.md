@@ -31,7 +31,7 @@ Shim tidak melaporkan kunci atau token. `tailnet_state` hanya status.
 | `reason` | string tetap | Lihat bagian 5. |
 | `retry_after_ms` | u32 | Jeda sebelum percobaan berikutnya: 2000, 5000, atau 10000. `0` bila tidak ada jeda. |
 | `connect_timeout_ms` | u32 | Selalu 3000. Ditetapkan di Rust agar satu sumber, dan diterapkan Android pada socket LAN. |
-| `cid` | string 16 karakter huruf kecil hex (0-9, a-f) | Correlation ID pemilihan, dari sumber acak aman. |
+| `cid` | string 16 karakter huruf kecil hex (0-9, a-f) | Correlation ID. Bila `PathInputs.cid` diisi Android, dipakai apa adanya untuk semua keputusan satu sinkron; bila kosong, Rust membangkitkan cid dari sumber acak aman. |
 | `log_line` | string | Baris log siap tulis sesuai bagian 7. Dibentuk Rust. |
 
 ### 2a. Urutan percobaan (tepat)
@@ -48,6 +48,8 @@ Satu siklus berisi **4 percobaan LAN**: 1 percobaan awal dan 3 coba ulang. Setia
 Tabel ini berlaku untuk sinkron non-SOS. Untuk SOS (`urgent` = true), R3a dapat memilih `tailscale` setelah percobaan 1 (FR-018).
 
 **Arti percobaan gagal (U4).** Percobaan gagal bila: tidak tersambung (TCP), sidik TLS tidak cocok dengan pin, atau tidak ada respons HTTP sampai batas baca. Respons HTTP dengan status galat berarti jalur terjangkau (`lan_reachable` = true).
+
+**Satu percobaan dihitung dari permintaan pertama ke dasbor (M4).** Permintaan berikutnya dalam percobaan yang sama (rules, status, focus) tidak mengubah `lan_reachable`: galat setelah respons HTTP hanya dicatat. Galat lain sebelum respons dihitung gagal.
 
 **Waktu maksimum.** Tanpa waktu baca: 4 x 3000 ms + (2000 + 5000 + 10000) ms = 29 detik. Dengan batas baca 5000 ms dari kode, bila tersambung tetapi tidak ada respons: 4 x (3000 + 5000) ms + 17000 ms = 49 detik. Batas baca tetap seperti di kode.
 
@@ -71,7 +73,7 @@ Aturan di bagian ini netral terhadap peran. Tidak ada yang merujuk anak atau ora
 - **R5.** `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `not_ready`, `down`, atau `key_rejected`: `kind = offline`. `reason = key_rejected` bila `tailnet_state` = `key_rejected`, selain itu `reason = no_tailscale`. Shim `down` sebelum Tailscale dipilih masuk R5. Kegagalan sambungan setelah Tailscale dipilih dibahas di R9.
 - **R6. Kunci ditolak saat keputusan lan.** `tailnet_state` = `key_rejected` dan keputusan `lan`: `reason` tetap `lan_selected`. Android menurunkan `path_reason` = `key_rejected` dari `tailnet_state` yang ia laporkan (I4, AMB-13). `PathDecision` tidak punya field `path_reason`. Tailscale dianggap tidak tersedia.
 - **R7 (dihapus 2027-01-02).** Jarak minimum 10 detik dihapus (H6). Nomor R7 tidak dipakai ulang.
-- **R9. Tailscale terpilih tetapi sambungan gagal.** Bila `kind` = `tailscale` dan sambungan Tailscale gagal di tengah sinkron, Android memanggil `choose_path` sekali lagi dengan `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `down`. Hasilnya R5: `kind = offline`, `reason = no_tailscale`, dicatat `jalur.offline`. Ini satu-satunya pemanggilan kedua dalam sinkron yang sama, dan tidak pindah ke LAN. Data tetap di HP. Sinkron berikutnya memulai siklus baru dari R1 (`attempts_done` = 0). Tidak ada timer (FR-003).
+- **R9. Tailscale terpilih tetapi sambungan gagal.** Bila `kind` = `tailscale` dan sambungan Tailscale gagal di tengah sinkron, Android memanggil `choose_path` lagi dengan `attempts_done` = jumlah percobaan LAN yang sudah gagal, `lan_reachable` = false, dan `tailnet_state` = `down`. Sisa percobaan LAN dilanjutkan dalam sinkron yang sama (R3, M3). Bila sisa habis (`attempts_done` = 4), hasilnya R5: `kind = offline`, `reason = no_tailscale`, dicatat `jalur.offline`. Data tetap di HP. Sinkron berikutnya memulai siklus baru dari R1 (`attempts_done` = 0). Tidak ada timer (FR-003).
 
 Tailnet `up` tidak pernah menghasilkan `offline` dari R1 sampai R4, karena keputusannya `tailscale` atau `lan`.
 
@@ -89,15 +91,29 @@ Tailnet `up` tidak pernah menghasilkan `offline` dari R1 sampai R4, karena keput
 
 **SOS di tengah sinkron (U1, A1).** Bila SOS ditekan saat sinkron lain sedang menunggu jeda, jeda coba ulang dihentikan dan keputusan berikutnya memakai `urgent`. Bila sinkron sedang mengirim data, sinkron baru dimulai segera sesudahnya. `urgent` bernilai true selama antrean SOS tidak kosong.
 
-**Kunci ditolak (U8, FR-013, FR-020).** `tailnet_state` = `key_rejected` hanya bila teks galat server jelas menyebut kunci tidak sah, kedaluwarsa, atau dicabut. Pencocokan ini diuji di T105. Pada kasus itu kunci dibuang. Status `key_rejected` tersimpan sampai ada kunci baru atau node berhasil up. Galat backend lain menjadi `no_tailscale`, kunci tetap, dan dicatat tanpa teks mentah. Pembatasan laju (rate limited) tidak dihitung `key_rejected`.
+**Kunci ditolak (U8, FR-013, FR-020).** `tailnet_state` = `key_rejected` hanya bila teks galat server jelas menyebut kunci tidak sah, kedaluwarsa, atau dicabut. Daftar teks yang dicocokkan (tanpa membedakan huruf besar kecil). Selain daftar ini, galat menjadi `no_tailscale`:
+
+| Teks server | Status bukti |
+|---|---|
+| `invalid authkey` | Terbukti: `tsnet.Up: backend: invalid authkey` (research.md, T104) |
+| `authkey expired` | Belum terbukti. Dicek di T105 dengan server kontrol tiruan; bila tidak terbukti, baris dihapus dan teksnya menjadi `no_tailscale` |
+| `authkey revoked` | Belum terbukti. Dicek di T105 dengan aturan yang sama |
+
+`rate limited` dan galat tanpa prefiks `backend:` tidak pernah `key_rejected`. Pada kasus itu kunci dibuang. Status `key_rejected` tersimpan sampai ada kunci baru atau node berhasil up. Galat backend lain menjadi `no_tailscale`, kunci tetap, dan dicatat tanpa teks mentah. Pembatasan laju (rate limited) tidak dihitung `key_rejected`.
 
 **Kunci baru dan state lama (U7, FR-020).** `remote_host` sama dan HP sudah terdaftar: kunci baru diabaikan dan state dipertahankan. `remote_host` berbeda, atau kunci pernah ditolak: state lama dihapus sebelum mendaftar.
+
+**Node butuh login ulang (M2).** Bila node yang sudah terdaftar meminta login lagi, state dihapus dan kunci baru dari pairing dipakai.
+
+**Batas waktu shim dan node pendaftaran (M1).** `Start` menerima batas waktu dari Android (30 detik untuk pendaftaran; batas tetap 90 detik di kode lama dihapus). Start dan status tidak berbagi kunci, sehingga membaca status tidak menunggu start. Node pendaftaran yang melewati batas ditutup.
+
+**Penegakan kebijakan (M5).** Penegakan kebijakan tersimpan dan pemeriksaan izin tidak menunggu siklus jaringan.
 
 **Lain-lain.**
 - `not_ready` atau `down`: keputusan Rust tidak memilih `tailscale`. Alasan `no_tailscale` (FR-012). Sinkron LAN tetap berjalan.
 - Android tidak menggugurkan sinkron LAN yang sedang berjalan karena shim gagal.
 - Kebijakan tersimpan tidak dihapus karena kegagalan jalur (FR-010).
-- Tailscale gagal setelah dipilih: sinkron gagal dengan `no_tailscale`, data tetap di HP, dan sinkron berikutnya mulai dari LAN (R9).
+- Tailscale gagal setelah dipilih: sisa percobaan LAN dilanjutkan dalam sinkron yang sama (R3). Bila sisa habis, sinkron gagal dengan `no_tailscale`; data tetap di HP dan sinkron berikutnya mulai dari LAN (R9).
 
 ## 5. Kode alasan (tetap)
 
@@ -121,20 +137,21 @@ Kode `lan_refused` dan `lan_timeout` tidak dipakai. Kegagalan LAN per percobaan 
 - Kunci ditolak (FR-013), baris peringatan dasbor: "Kunci Tailscale ditolak. Buat kunci baru di konsol Tailscale, lalu pasang ulang dari dasbor."
 - Koneksi tertahan (Android): "Koneksi tertahan. Mencoba jalur lain."
 - Pairing tanpa jalur jarak jauh (`remote_config_absent`): "Jalur jarak jauh tidak dibawa pada pairing ini."
-- Pesan baris status HP (FR-005, tampilan keempat): "Sertifikat dasbor tidak cocok. Pasangkan ulang bila dasbor baru dipasang ulang." Hanya untuk host tersimpan; kandidat mDNS yang tidak cocok cukup diabaikan.
-- Dialog konfirmasi (FR-007), dibuat di T119 sebagai dialog pairing ulang baru. Judul: "Pasangkan ulang HP anak?". Isi: "Setelah ini, HP anak tidak bisa dipantau dari luar rumah sampai Anda mengatur Tailscale lagi. Di Wi-Fi yang sama, pemantauan tetap berjalan." Tombol: "Batal" dan "Pasangkan ulang". "Batal" tidak membuka kode pairing.
+- Pesan baris status HP (FR-005, tampilan keempat): "Sertifikat dasbor tidak cocok. Pasangkan ulang bila dasbor baru dipasang ulang." Hanya untuk host tersimpan; kandidat mDNS yang tidak cocok cukup diabaikan. Tampil hanya bila penemuan juga gagal, dan hilang saat sinkron berhasil (M6).
+- Jaringan tidak ada (FR-011, dasbor): "Tidak ada jaringan lokal. Hubungkan komputer ke Wi-Fi atau kabel, lalu coba lagi."
+- Dialog konfirmasi (FR-007), dibuat di T119 sebagai dialog pairing ulang baru. Judul: "Pasangkan ulang HP anak?". Isi: "Setelah ini, HP anak tidak bisa dipantau dari luar rumah sampai Anda mengatur Tailscale lagi. Di Wi-Fi yang sama, pemantauan tetap berjalan." Tombol: "Batal" dan "Pasangkan ulang". "Batal" tidak mengganti kode pairing dan tidak mengubah konfigurasi.
 
 ## 6. Respons pairing, konfirmasi, dan status sinkron (penambahan aditif)
 
-**Respons pairing.** `remote_carried` (bool; `false` bila `remote.json` tidak ada), `remote_missing_reason` (hanya bila `remote_carried` = `false`, nilainya `remote_config_absent`), dan `remote_removal_confirmed` (bool, default `false`).
+**Respons pairing.** `remote_carried` (bool; `false` bila `remote.json` tidak ada), `remote_missing_reason` (hanya bila `remote_carried` = `false`, nilainya `remote_config_absent`), dan `remote_removal_confirmed` (bool, default `false`). `remote_carried` di `PairedDevice` (H3): opsional, serde default, ditulis saat pairing. Data lama tanpa field berarti tidak diketahui; dialog tidak muncul dan tidak ada yang dihapus. Migrasi: field baru opsional, versi lama mengabaikannya; rollback: revert.
 
-**Dialog dan flag (U2).** Dialog muncul saat orang tua membuka kode pairing, bila dasbor tidak punya `remote.json` dan ada HP terpasang yang pernah menerima konfigurasi (data lama tanpa catatan dianggap pernah). "Pasangkan ulang" di dialog membuka kode pairing dengan parameter perintah dasbor `confirm_remote_removal` = true. Nilai itu disimpan di memori bersama kode pairing tersebut dan habis bersama kode itu. Parameter ini adalah perintah dasbor, bukan permintaan dari HP. Alur ini tidak pernah menghapus `remote.json` di dasbor.
+**Dialog dan flag (U2).** Dialog muncul saat orang tua menekan "Kode baru" di dasbor, bila dasbor tidak punya `remote.json` dan ada HP terpasang dengan `remote_carried` = true. Catatan lama tanpa field `remote_carried` dianggap tidak diketahui: dialog tidak muncul dan tidak ada yang dihapus (H3). Kode dan QR tetap tampil. "Pasangkan ulang" di dialog membuat kode baru dengan parameter perintah dasbor `confirm_remote_removal` = true. Nilai itu melekat pada kode baru tersebut dan habis bersama kode itu. "Batal" tidak mengganti kode; pengaturan utuh. Tanpa konfirmasi, pairing ulang mempertahankan jalur lama. Parameter ini adalah perintah dasbor, bukan permintaan dari HP. Alur ini tidak pernah menghapus `remote.json` di dasbor.
 
-`remote_removal_confirmed` = true hanya bila ketiga syarat ini terpenuhi: flag tersimpan pada kode itu bernilai true, `child_id` pada pairing cocok dengan HP terpasang yang pernah menerima konfigurasi, dan konfigurasi memang tidak dibawa.
+`remote_removal_confirmed` = true hanya bila ketiga syarat ini terpenuhi: flag tersimpan pada kode itu bernilai true, `child_id` pada pairing cocok dengan HP terpasang dengan `remote_carried` = true, dan konfigurasi memang tidak dibawa.
 
 **Penghapusan di HP.** HP hanya menghapus `remote_host` dan kunci bila respons membawa konfigurasi baru atau `remote_removal_confirmed` = true (C1).
 
-**Pendaftaran saat pairing (A2).** Pendaftaran tailnet berjalan di latar belakang dengan batas 30 detik. Pairing tidak menunggunya. Hasil dicatat `pairing.tailnet_daftar` (bagian 7). Kegagalan pendaftaran tidak menggagalkan pairing LAN.
+**Pendaftaran saat pairing (A2).** Pendaftaran tailnet berjalan di latar belakang dengan batas 30 detik. Pairing tidak menunggunya. Hasil dicatat `pairing.tailnet_daftar` (bagian 7). Kegagalan pendaftaran tidak menggagalkan pairing LAN. Node pendaftaran yang melewati 30 detik ditutup (M1).
 
 **Status sinkron Android ke dasbor.** `path_kind` (`lan` | `tailscale` | `offline`) dan `path_reason`. `path_reason` diturunkan Android (I4): `key_rejected` bila `tailnet_state` yang ia laporkan `key_rejected`, selain itu kode `reason` keputusan. Dasbor menampilkan teks FR-013 sebagai baris peringatan bila `path_reason` = `key_rejected`.
 
@@ -142,7 +159,7 @@ Klien lama mengabaikan field baru. Klien tanpa field dianggap `remote_carried` =
 
 ## 7. Baris log (wajib)
 
-Format: `cid=<id> event=<nama> result=<kode> reason=<kode> komponen=<rust|tauri|android>`. Field `reason` wajib dan memakai kode dari bagian 5.
+Format: `cid=<id> event=<nama> result=<kode> reason=<kode> komponen=<rust|tauri|android>`. Field `reason` wajib dan memakai kode dari bagian 5. Rust membentuk `log_line`; Android yang menulisnya ke log (H1).
 
 Nama peristiwa tetap dan hasilnya:
 - `jalur.pilih` (result: `lan` | `tailscale`)
@@ -153,7 +170,7 @@ Nama peristiwa tetap dan hasilnya:
 - `pairing.tailnet_daftar` (result: `ok` | `timeout` | `failed` | `key_rejected`; reason: `remote_registered` untuk ok, `no_tailscale` untuk timeout dan failed, `key_rejected` untuk key_rejected)
 - `dasbor.pin_tidak_cocok` (result: `mismatch`, reason: `pin_mismatch`; nilai pin tidak dicatat)
 
-**Aturan jumlah baris (I10, SC-003).** Setiap sinkron menghasilkan tepat satu baris keputusan akhir: `jalur.pilih`, `jalur.offline`, atau `jalur.pindah_jaringan` (R8). `jalur.coba_ulang` tidak dihitung. Setiap pendaftaran tailnet menghasilkan tepat satu `pairing.tailnet_daftar`.
+**Aturan baris per keputusan (H1, SC-003).** Setiap keputusan menghasilkan satu baris log. Baris terakhir dalam satu sinkron adalah hasil akhir: `jalur.pilih`, `jalur.offline`, atau `jalur.pindah_jaringan` (R8). `jalur.coba_ulang` bukan hasil akhir. Semua baris satu sinkron memakai `cid` yang sama (`PathInputs.cid`). Setiap pendaftaran tailnet menghasilkan satu `pairing.tailnet_daftar`.
 
 Larangan: token, `remote_authkey`, PIN, kode pairing, nama Wi-Fi, dan data anak tidak boleh muncul di baris log (FR-008, konsisten dengan spec 045). Teks galat mentah dari server tidak dicatat.
 
@@ -161,14 +178,14 @@ Larangan: token, `remote_authkey`, PIN, kode pairing, nama Wi-Fi, dan data anak 
 
 Ini perluasan permukaan FFI yang disetujui ulang (lihat bagian akhir). Daftar lengkapnya:
 - Fungsi: `choose_path(inputs: PathInputs) -> PathDecision`. Tidak ada fungsi lain.
-- Record masukan: `PathInputs`, berisi field bagian 1 (termasuk `urgent`, FR-018).
+- Record masukan: `PathInputs`, berisi field bagian 1 (termasuk `urgent`, FR-018, dan `cid` opsional, nomor pelacakan).
 - Record keluaran: `PathDecision`, berisi field bagian 2. Tidak ada field `path_reason`.
 - Enum: `TailnetState` (`up`, `not_ready`, `down`, `key_rejected`) dan `PathKind` (`lan`, `retry_lan`, `tailscale`, `offline`).
 
 Kanal status di bagian 6 bukan FFI. Kanal itu memakai protokol sinkron yang sudah ada dengan field aditif.
 
-**Disetujui ulang, persetujuan asal dicabut karena perangkat dihapus:** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan field masukan `sync_interrupted`, `attempts_done`, `lan_reachable`, dan `tailnet_state`. Field jarak (`previous_kind`, `previous_chosen_at_ms`, `now_ms`) dihapus bersama R7 pada 2027-01-02.
+**Disetujui ulang lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6jBuF7w2nRneP2Spz4Xzbt (2027-01-02 04:57 UTC, pilihan A):** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan field masukan `sync_interrupted`, `attempts_done`, `lan_reachable`, dan `tailnet_state`. Field jarak (`previous_kind`, `previous_chosen_at_ms`, `now_ms`) dihapus bersama R7 pada 2027-01-02.
 
-**Disetujui Rezza lewat cmsg_016kTmogb9rJ9QiMZT9oyoNKXtB1cdTfmK6SupvX7853yU (2027-01-02 04:31 UTC):** field `urgent` di `PathInputs`. Ini satu-satunya tambahan FFI sejak persetujuan 2026-12-29.
+**Disetujui Rezza lewat cmsg_016kTmogb9rJ9QiMZT9oyoNKXtB1cdTfmK6SupvX7853yU (2027-01-02 04:31 UTC):** field `urgent` di `PathInputs`. Ditambah `cid` opsional (kartu 04:57 UTC, nomor pelacakan). Ini tambahan FFI sejak persetujuan 2026-12-29.
 
-**Disetujui ulang, persetujuan asal dicabut karena perangkat dihapus:** status `key_rejected` di dasbor (FR-013), kartu 2026-12-31 03:15 UTC, saran 4.
+**Disetujui ulang lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6jBuF7w2nRneP2Spz4Xzbt (2027-01-02 04:57 UTC, pilihan A):** status `key_rejected` di dasbor (FR-013), kartu 2026-12-31 03:15 UTC, saran 4.

@@ -4,14 +4,14 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 
 ## Bukti dari kode
 
-- `code/opg-net/src/mdns.rs`: `advertise`, `browse`, `DiscoveredPeer` sudah ada. Penemuan dasbor sudah berjalan sebagian.
-- `code/opg-net/src/tcp.rs`: `connect` memakai `ToSocketAddrs`. Batas waktu koneksi belum diatur di fungsi ini; perlu ditambah.
+- `code/opg-net/src/mdns.rs`: `advertise`, `browse`, `DiscoveredPeer` sudah ada. Pengumuman dan browse sudah ada, tetapi belum dihubungkan ke jalur sinkron di HP (NsdManager).
+- `code/opg-net/src/tcp.rs`: `connect` memakai `ToSocketAddrs`. Batas sambung 3000 ms belum ada di fungsi ini; hanya untuk uji loopback (T020, T026).
 - `code/desktop-dashboard/src-tauri/src/pairing.rs` (`handle_pair`, sekitar baris 611 sampai 724): `remote_host` dan `remote_authkey` hanya diisi bila `remote.json` ada.
 - `code/android-agent/.../sync/RemoteSupervisor.kt` (dipanggil dari `SyncClient.kt`): memakai LAN lalu remote, belum ada pemantauan perubahan jaringan.
 
 ## Pertanyaan yang diselesaikan
 
-- Batas waktu koneksi LAN: belum ada nilai di kode. Nilainya 3 detik per percobaan, dari klarifikasi spec 2026-12-29, bukan dari tugas.
+- Batas sambung LAN: `SyncClient.kt` memakai 5000 ms. Nilai baru 3000 ms berasal dari klarifikasi spec 2026-12-29; batas baca 5000 ms tetap dari kode.
 - Apakah Android perlu diubah: ya. Android menjalankan node dan socket LAN, melaporkan keadaan, dan men-debounce peristiwa jaringan. Logika pemilihan tetap di Rust.
 
 ## Risiko terbuka
@@ -22,7 +22,7 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 
 - **Keputusan (C3, opsi C):** identitas dasbor dibuktikan hanya oleh pin TLS (`cert_pin`). ID dari mDNS tidak dipakai. Alasan: `cert.rs` membuat sertifikat sekali dan memakainya terus (`load_or_generate`), sehingga pin yang cocok sudah membuktikan identitas, sedangkan ID mDNS bisa ditiru siapa pun di jaringan.
 - **Batas yang ditemukan:** sertifikat dibuat ulang bila berkas cert atau key hilang atau tidak bisa dibaca, dan bila penyimpanan gagal (`cert.rs` baris 25 sampai 45). Dalam kasus itu pin lama tidak cocok.
-- **Aturan yang berlaku:** HP tidak pernah menerima pin baru secara otomatis. Jalannya hanya pairing ulang oleh orang tua. Pesan "Sertifikat dasbor tidak cocok. Pasangkan ulang bila dasbor baru dipasang ulang." (contracts 5a) tampil di baris status HP untuk host tersimpan saja, tanpa layar baru. Peristiwanya dicatat di log tanpa nilai pin. Kandidat mDNS yang tidak cocok diabaikan.
+- **Aturan yang berlaku:** HP tidak pernah menerima pin baru secara otomatis. Jalannya hanya pairing ulang oleh orang tua. Pesan "Sertifikat dasbor tidak cocok. Pasangkan ulang bila dasbor baru dipasang ulang." (contracts 5a) tampil di baris status HP untuk host tersimpan saja, hanya bila penemuan juga gagal, dan hilang saat sinkron berhasil (M6). Tanpa layar baru. Peristiwanya dicatat di log tanpa nilai pin. Kandidat mDNS yang tidak cocok diabaikan.
 - **Di luar 036:** kegagalan menyimpan cert di dasbor dicatat sebagai temuan terpisah.
 
 ## Tailscale saat LAN gagal (C1, diputuskan)
@@ -87,5 +87,5 @@ Bukti dengan server kontrol tiruan (`tstest/integration/testcontrol`, `RequireAu
 Kesimpulan:
 - Penolakan dari server bisa dibedakan dari gagal jaringan lewat prefiks `tsnet.Up: backend:` dan tidak adanya batas waktu.
 - Aturan untuk `key_rejected` (U8, keputusan koordinator): hanya teks galat server yang jelas menyebut kunci tidak sah, kedaluwarsa, atau dicabut. Teks `rate limited` tidak dihitung. Status bertahan sampai kunci baru atau node up, dan kunci dibuang (FR-020).
-- Belum terbukti: teks lain yang mungkin dikirim sebagai `ErrMessage` yang bukan soal kunci. Itu ditangani dengan syarat pendaftaran pertama di atas. Pembatasan laju 429 belum bisa dipicu lewat `testcontrol`; pengecualiannya didasarkan pada kode saja.
+- Belum terbukti: teks lain yang mungkin dikirim sebagai `ErrMessage` yang bukan soal kunci. Itu ditangani dengan syarat bahwa hanya teks server yang jelas dihitung `key_rejected` (U8, contracts bagian 4). Pembatasan laju 429 belum bisa dipicu lewat `testcontrol`; pengecualiannya didasarkan pada kode saja.
 - Eksperimen dijalankan sebagai berkas sementara di modul `tsnetshim` dan sudah dihapus. Tidak ada kode yang masuk commit. T105 dan T106 dikerjakan setelah gerbang analisa.

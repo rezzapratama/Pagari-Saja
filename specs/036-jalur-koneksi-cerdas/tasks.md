@@ -8,6 +8,8 @@
 
 **Organization**: Dikelompokkan per user story, lalu fase pendukung dan SOS. Lingkup backend dan pemicu Android; tidak ada layar baru. Satu dialog baru (T119), empat tampilan (FR-005, FR-006, FR-007, FR-013).
 
+**Perubahan revisi ketiga (analisa resmi 7eb8fe9, 2027-01-02)**: tugas baru T150 sampai T165. Urutan tes merah sebelum implementasi dirapikan di bagian Urutan per potongan (M11). Peristiwa jaringan dan penemuan diuji di Android, bukan di `path.rs` (M12).
+
 **Perubahan 2027-01-02 (revisi kedua, analisa resmi 85bdfca)**: ID tidak dipakai, dan tidak boleh dipakai ulang: T037, T040, T044 sampai T050, T070, T090, T091, T094, T121, T122, T124, T135, T140, T145, T148. Tugas baru: T136, T137, T138, T139, T141, T142, T143, T144, T146, T147, T149.
 
 **Dependensi eksternal**:
@@ -31,7 +33,7 @@
 
 - [ ] T006 Tes merah: baris log menolak field di luar daftar putih (token, PIN, kode pairing, nama Wi-Fi) di `code/opg-core/src/path.rs`
 - [ ] T065 [US1] Tes merah `log_line_never_drops_error_silently` di `code/opg-core/src/path.rs`: masukan di luar kontrak (`attempts_done` > 4) dipetakan ke `reason = unknown` dan dicatat `jalur.offline`, tidak diabaikan diam-diam (Prinsip IX). Gagal karena asersi sebelum `log_decision` ditulis.
-- [ ] T067 Tes merah `cid_is_16_chars_hex_and_differs_per_choice` di `code/opg-core/src/path.rs`: Correlation ID pemilihan berisi 16 karakter huruf kecil hex dan berbeda untuk setiap pemilihan, dari 1000 pemanggilan tanpa duplikat, memakai sumber acak OS (keputusan agen, pembangkit sementara sampai helper spec 045 masuk)
+- [ ] T067 Tes merah `cid_is_16_chars_hex_and_differs_per_choice` di `code/opg-core/src/path.rs`: Correlation ID berisi 16 karakter huruf kecil hex dan berbeda untuk setiap sinkron tanpa `PathInputs.cid`; bila `cid` diisi, dipakai apa adanya (T152), dari 1000 pemanggilan tanpa duplikat, memakai sumber acak OS (keputusan agen, pembangkit sementara sampai helper spec 045 masuk)
 - [ ] T005 Implementasikan fungsi murni pembentuk baris log dengan daftar putih field (`cid`, `event`, `result`, `reason`, `komponen`) dan pembangkit `cid` (hingga T067 hijau), di `code/opg-core/src/path.rs`
 - [ ] T007 Tes merah: setiap pemilihan punya Correlation ID 16 karakter yang berbeda di `code/desktop-dashboard/src-tauri/src/pairing.rs`. **Ditunda** sampai helper spec 045 ada di main.
 
@@ -49,7 +51,7 @@
 
 - [ ] T008 [US1] Tes merah `path_selects_lan_first` di `code/opg-core/src/path.rs` (FR-001)
 - [ ] T009 [US1] Tes merah `lan_selection_logs_cid_and_event` di `code/opg-core/src/path.rs` (FR-008): panggilan `choose_path` menghasilkan `log_line` yang memuat `cid`, `event`, dan `reason`.
-- [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10`, `paired_device_syncs_without_repairing`, dan `old_dashboard_without_cid_still_syncs` di `code/opg-net/tests/sync_loopback.rs` (SC-001, edge case)
+- [ ] T010 [P] [US1] Tes merah loopback `sync_loopback_succeeds_10_of_10`, `paired_device_syncs_without_repairing`, dan `old_dashboard_without_cid_still_syncs` di `code/opg-net/tests/sync_loopback.rs` (SC-001, edge case). Hanya simulasi aturan; bukti kode produk di T162 (M10)
 - [ ] T076 [P] [US1] Tes paritas merah `PathParityTest` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/PathParityTest.kt`: untuk tabel kasus R0 sampai R6, R8, R3a, dan R9 (contracts bagian 3), keputusan dari `choose_path` harus sama dengan tabel tetap di tes ini. Harus gagal sebelum T015. Harus hijau di checkpoint Phase 6.
 - [ ] T011 [P] [US1] Tes merah `SyncPathTest.lanFirstWithoutTailnet` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: memanggil keputusan Rust dan tidak menyentuh shim saat LAN berhasil
 - [ ] T120 [P] [US1] Tes JVM merah di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteSupervisorTest.kt` (berkas ada, diperbarui): (a) node tidak dijalankan bila percobaan LAN pertama berhasil (C2, US1 skenario 2); (b) node dijalankan setelah percobaan LAN pertama gagal, termasuk untuk SOS; (c) start berjalan di luar thread sinkron, dan membaca status tidak menunggu start (U1); (d) node sinkron berhenti setelah 5 menit tanpa kebutuhan, diperiksa di setiap sinkron; kebutuhan = percobaan LAN gagal atau lalu lintas Tailscale berhasil (AMB-21); node pendaftaran berhenti setelah pendaftaran selesai; (e) start gagal kena backoff. Tes ini menjaga siklus hidup node, bukan keputusan jalur (H5).
@@ -65,7 +67,7 @@
 
 ## Phase 4: User Story 2 - Pindah ke Tailscale saat LAN gagal (P1)
 
-**Goal**: Coba ulang tiga kali (2, 5, 10 detik), batas waktu 3 detik per percobaan, lalu pakai Tailscale atau tandai offline. Kegagalan shim tidak menghentikan LAN (FR-012).
+**Goal**: Coba ulang tiga kali (2, 5, 10 detik), batas sambung 3 detik per percobaan, lalu pakai Tailscale atau tandai offline. Kegagalan shim tidak menghentikan LAN (FR-012).
 
 **Independent Test**: LAN diblokir, Tailscale aktif (disimulasikan lewat shim tiruan), sinkron pulih lewat Tailscale.
 
@@ -75,9 +77,10 @@
 - [ ] T017 [US2] Tes merah `falls_back_to_tailscale_after_lan_fails` di `code/opg-core/src/path.rs` (FR-001, SC-002)
 - [ ] T018 [US2] Tes merah `offline_when_both_paths_fail_with_reason` di `code/opg-core/src/path.rs` (edge case, FR-010). Siklus kedua dimulai dari `attempts_done` = 0 pada sinkron berikutnya.
 - [ ] T019 [US2] Tes merah `no_tailscale_when_shim_not_ready_lan_unaffected` di `code/opg-core/src/path.rs` (FR-012)
-- [ ] T127 [US2] Tes merah `r9_second_call_returns_no_tailscale_and_logs` di `code/opg-core/src/path.rs`: `choose_path` dengan `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `down` menghasilkan `kind` = `offline`, `reason` = `no_tailscale`, dan baris log `jalur.offline` (contracts bagian 3, R5 dan R9).
-- [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas waktu 3 detik per percobaan; uji loopback, socket produksi ada di Android)
-- [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002: 10 dari 10 percobaan loopback)
+- [ ] T127 [US2] Tes merah `r9_exhausted_returns_no_tailscale_and_logs` di `code/opg-core/src/path.rs`: `choose_path` dengan `attempts_done` = 4, `lan_reachable` = false, dan `tailnet_state` = `down` menghasilkan `kind` = `offline`, `reason` = `no_tailscale`, dan baris log `jalur.offline` (contracts bagian 3, R5 dan R9).
+- [ ] T165 [US2] Tes merah `r9_urgent_resumes_lan_with_attempts_left` di `code/opg-core/src/path.rs`: `urgent` = true, `attempts_done` = 1, `lan_reachable` = false, dan `tailnet_state` = `down` menghasilkan `retry_lan` (R3), sehingga sisa percobaan LAN dilanjutkan dalam sinkron yang sama (M3)
+- [ ] T020 [P] [US2] Tes merah `connect_timeout_is_3000_ms` di `code/opg-net/src/tcp.rs` (batas sambung 3 detik per percobaan; uji loopback, socket produksi ada di Android)
+- [ ] T021 [P] [US2] Tes loopback merah `sync_falls_back_to_remote_when_lan_refuses` di `code/opg-net/tests/sync_fallback.rs` (SC-002: 10 dari 10 percobaan loopback). Hanya simulasi aturan; bukti produk di T163 (M10)
 - [ ] T022 [P] [US2] Tes JVM merah `SyncPathTest.shimDownKeepsLanAndPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (FR-010, FR-012)
 - [ ] T071 [P] [US2] Tes JVM merah `SyncPathTest.lanUsesDecisionTimeout3000` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: socket LAN memakai `connect_timeout_ms` = 3000 (contracts bagian 2)
 - [ ] T137 [P] [US2] Tes JVM merah `SyncPathTest.httpErrorStatusCountsAsReachable` dan `SyncPathTest.timeoutBeforeResponseCountsAsFailed` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: status HTTP galat dihitung `lan_reachable` = true; tidak tersambung, pin tidak cocok, atau tidak ada respons sampai batas baca dihitung gagal (U4, contracts 2a)
@@ -88,7 +91,7 @@
 - [ ] T023 [US2] Implementasikan coba ulang bertingkat (2, 5, 10 detik) di `code/opg-core/src/path.rs` hingga T016 hijau
 - [ ] T024 [US2] Implementasikan pindah ke Tailscale dan status offline dengan alasan di `code/opg-core/src/path.rs` hingga T017 dan T018 hijau
 - [ ] T025 [US2] Implementasikan `no_tailscale` saat `tailnet_state` = `not_ready` atau `down`, dan `key_rejected` untuk R5 di `code/opg-core/src/path.rs` hingga T019, T077, dan T058 hijau
-- [ ] T128 [US2] Pastikan R9 dihitung di `code/opg-core/src/path.rs` saja, tanpa fungsi FFI baru, hingga T127 hijau. Android memanggil `choose_path` sekali lagi dengan keadaan R9.
+- [ ] T128 [US2] Pastikan R9 dihitung di `code/opg-core/src/path.rs` saja, tanpa fungsi FFI baru, hingga T127 dan T165 hijau. Android memanggil `choose_path` sekali lagi dengan keadaan R9.
 - [ ] T026 [US2] Tambahkan batas waktu koneksi 3000 ms di `code/opg-net/src/tcp.rs` hingga T020 hijau (untuk loopback Rust, T021; socket LAN produksi di Android, T027 dan T071)
 - [ ] T027 [US2] Jalankan sinkron Android melalui keputusan Rust, terapkan definisi percobaan gagal (T137), tampilkan teks tertahan contracts 5a, dan laporkan `tailnet_state` dari shim `tsnetshim` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T021, T022, T071, dan T137 hijau
 - [ ] T028 [US2] Pastikan kegagalan jalur tidak menghentikan kebijakan tersimpan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (FR-010) dan pastikan shim yang gagal di tengah sinkron hanya memengaruhi pemilihan berikutnya (T077), hingga T022 hijau
@@ -98,12 +101,12 @@
 - [ ] T058 [US2] Tes merah `key_rejected_keeps_lan_and_reports_key_rejected` di `code/opg-core/src/path.rs` (A3, I4): bila LAN berhasil dengan `tailnet_state` = `key_rejected`, keputusannya `kind` = `lan` dan `reason` = `lan_selected`. Tes ini juga memastikan `PathDecision` tidak punya field `path_reason`. Bila hasilnya `offline` dengan `tailnet_state` = `key_rejected`, `reason` = `key_rejected` (R5, R6). Penurunan `path_reason` di Android diuji di T059.
 - [ ] T059 [P] [US2] Tes JVM merah `SyncPathTest.keyRejectedShowsRelinkMessageAndKeepsPolicy` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: `path_reason` = `key_rejected` diturunkan dari `tailnet_state` yang dilaporkan (I4); pesan tetap pasang ulang tampil; kebijakan tersimpan tidak dihapus (FR-013)
 - [ ] T104 [US2] (selesai, lihat research.md bagian "Sinyal kunci ditolak (H3, T104 ditutup 2027-01-02)") Pembuktian sumber dan tes dengan server kontrol tiruan.
-- [ ] T105 [US2] Tes merah `TestStartClassifiesKeyRejected` di `code/remote/tsnetshim/tsnetshim_logs_test.go`: galat server yang menyebut kunci tidak sah, kedaluwarsa, atau dicabut menghasilkan `key_rejected`; galat `rate limited` dan galat backend lain menghasilkan `no_tailscale`; teks galat mentah tidak muncul di log (U8, FR-020). Sinyal: `tsnet.Up: backend: invalid authkey` (terbukti di T104).
+- [ ] T105 [US2] Tes merah `TestStartClassifiesKeyRejected` di `code/remote/tsnetshim/tsnetshim_logs_test.go`: galat server yang menyebut kunci tidak sah, kedaluwarsa, atau dicabut menghasilkan `key_rejected`; galat `rate limited` dan galat backend lain menghasilkan `no_tailscale`; teks galat mentah tidak muncul di log (U8, FR-020). Sinyal: `tsnet.Up: backend: invalid authkey` (terbukti di T104). Daftar teks di contracts bagian 4 (A1); `authkey expired` dan `authkey revoked` belum terbukti dan dicek di sini.
 - [ ] T106 [US2] Kembalikan `key_rejected` dari `code/remote/tsnetshim/tsnetshim.go` dan `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RemoteNode.kt` hingga T105 hijau (FR-013, H3)
-- [ ] T138 [P] [US2] Tes JVM merah `RemoteStateRulesTest` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteStateRulesTest.kt`: (a) `remote_host` sama dan sudah terdaftar, kunci baru diabaikan, state dipertahankan (U7); (b) `remote_host` berbeda, state lama dihapus sebelum mendaftar (U7); (c) `key_rejected` tersimpan sampai kunci baru atau node up (U8); (d) galat backend lain menjaga kunci dan tidak menjadi `key_rejected` (U8)
+- [ ] T138 [P] [US2] Tes JVM merah `RemoteStateRulesTest` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/RemoteStateRulesTest.kt`: (a) `remote_host` sama dan sudah terdaftar, kunci baru diabaikan, state dipertahankan (U7); (b) `remote_host` berbeda, state lama dihapus sebelum mendaftar (U7); (c) `key_rejected` tersimpan sampai kunci baru atau node up (U8); (d) galat backend lain menjaga kunci dan tidak menjadi `key_rejected` (U8); (e) node terdaftar yang meminta login ulang: state dihapus dan kunci baru dari pairing dipakai (M2)
 - [ ] T107 [US2] Tes JVM merah `SyncPathTest.rejectedKeyDiscardedEvenIfStartFails` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: kunci yang ditolak dibuang dari penyimpanan meski start gagal (AMB-18), dan `remote_host` tetap ada (M7, A3)
 - [ ] T108 [US2] Buang kunci yang ditolak di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (`RemoteKeyStore`) hingga T107 hijau. Kunci dibuang saat ditolak, tidak menunggu start berhasil (M7).
-- [ ] T139 [US2] Implementasikan aturan FR-020 di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` dan `RemoteKeyStore`, hingga T138 hijau: pembanding `remote_host` dan penanda terdaftar (ditulis hanya setelah pendaftaran berhasil), serta penyimpanan `key_rejected` yang bertahan
+- [ ] T139 [US2] Implementasikan aturan FR-020 di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` dan `RemoteKeyStore`, hingga T138 hijau: pembanding `remote_host` dan penanda terdaftar (ditulis hanya setelah pendaftaran berhasil), serta penyimpanan `key_rejected` yang bertahan dan penghapusan state saat login ulang diminta (M2)
 - [ ] T063 [US2] Refaktor tanpa perubahan perilaku: pindahkan pembentuk bagian status dari `code/desktop-dashboard/src/main.ts` ke `code/desktop-dashboard/src/status-parts.ts`. Uji status yang sudah ada tetap hijau. Konstitusi Prinsip VIII: refaktor dipisah dari perubahan perilaku.
 - [ ] T064 [US2] Tes merah `key_relink_warning_listed_in_device_status` di `code/desktop-dashboard/src/status-parts.test.ts`: baris peringatan kunci ditolak muncul di daftar status per perangkat (FR-013). Dikerjakan setelah T063.
 - [ ] T060 [US2] Bagian Android: laporkan penolakan kunci lewat `path_reason` (contracts bagian 6, diturunkan dari `tailnet_state`) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` dan `strings.xml`, hingga T059 hijau. Bagian dasbor: tampilkan teks tetap bagian 5a sebagai baris peringatan di `code/desktop-dashboard/src/main.ts`, hingga T064 hijau (tanpa layar baru).
@@ -122,11 +125,11 @@
 - [ ] T030 [P] [US4] Tes merah `reconnect_keeps_remote_until_confirmed` di `code/desktop-dashboard/src-tauri/src/pairing.rs` (FR-007, SC-004): pairing ulang tidak mengubah `remote.json` dasbor dan tidak mengirim penghapusan ke HP tanpa konfirmasi.
 - [ ] T031 [P] [US4] Tes regresi `old_qr_still_parses` di `code/opg-core/src/pairing_qr.rs` (FR-009). **Tes penjaga: sudah hijau sejak awal**, karena parser QR tidak berubah. Dijalankan untuk mengunci Prinsip X.
 - [ ] T068 [US4] Tes merah `remote_json_untouched_by_pairing` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: pairing ulang, dengan atau tanpa parameter konfirmasi, tidak menghapus `remote.json` dasbor (FR-007, contracts 6)
-- [ ] T141 [US4] Tes merah `remote_dialog_required_when_device_had_remote_or_legacy` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: dialog diperlukan bila dasbor tidak punya `remote.json` dan ada HP terpasang yang pernah menerima konfigurasi; catatan lama tanpa status dianggap pernah; dialog tidak diperlukan bila dasbor punya konfigurasi remote (U2)
+- [ ] T141 [US4] Tes merah `remote_dialog_required_when_device_had_remote_or_legacy` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: dialog diperlukan saat "Kode baru" ditekan, bila dasbor tidak punya `remote.json` dan ada HP dengan `remote_carried` = true; catatan lama tanpa field dianggap tidak diketahui (dialog tidak muncul); dialog tidak diperlukan bila dasbor punya konfigurasi remote (U2, H3)
 - [ ] T061 [US4] Tes merah `remote_json_write_is_atomic_on_failure` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: kegagalan tulis tidak meninggalkan `remote.json` setengah jadi (konstitusi: operasi yang mengubah state bersifat atomik)
 - [ ] T114 [US4] Tes JVM merah `RemoteRetentionTest` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/RemoteRetentionTest.kt`: pairing tanpa `remote_host` baru dan tanpa `remote_removal_confirmed` = true tidak menghapus `remote_host` dan kunci di HP (FR-007, SC-004, C1)
 - [ ] T116 [US4] Tes merah `pair_response_carries_remote_removal_confirmed` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: respons pairing membawa `remote_removal_confirmed` hanya bila ketiga syarat contracts bagian 6 terpenuhi
-- [ ] T118 [US4] Tes merah `remote-dialog.test.ts` di `code/desktop-dashboard/src/remote-dialog.test.ts`: "Batal" tidak membuka kode pairing dan tidak mengubah `remote.json`; "Pasangkan ulang" membuka kode pairing dengan `confirm_remote_removal` = true (FR-007, H1, kontrak 5a)
+- [ ] T118 [US4] Tes merah `remote-dialog.test.ts` di `code/desktop-dashboard/src/remote-dialog.test.ts`: "Batal" tidak mengganti kode pairing dan tidak mengubah `remote.json`; "Pasangkan ulang" membuat kode baru dengan `confirm_remote_removal` = true (FR-007, H2, kontrak 5a)
 
 ### Implementasi US4
 
@@ -134,16 +137,16 @@
 - [ ] T033 [US4] Hapus jalur penghapusan `remote.json` dari alur pairing ulang di `code/desktop-dashboard/src-tauri/src/pairing.rs` (`merged`, `clear_remote_config`) hingga T030 dan T068 hijau. Pairing ulang tidak pernah memanggil penghapusan itu.
 - [ ] T034 [US4] Pastikan QR lama tetap diterima di `code/opg-core/src/pairing_qr.rs` hingga T031 hijau (regresi; tidak ada perubahan parser)
 - [ ] T062 [US4] Pastikan penulisan `remote.json` memakai `write_atomic` di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T061 hijau
-- [ ] T069 [US4] Tambahkan parameter `confirm_remote_removal` ke perintah dasbor yang membuka kode pairing di `code/desktop-dashboard/src-tauri/src/pairing.rs`: nilainya disimpan di memori bersama kode itu dan habis bersama kode itu (contracts bagian 6), hingga T116 hijau. Bukan parameter `handle_pair` dan bukan permintaan dari HP.
-- [ ] T142 [US4] Implementasikan syarat dialog di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T141 hijau: perintah yang mengembalikan kebutuhan dialog, berdasarkan `remote.json` dasbor dan catatan HP terpasang yang pernah menerima konfigurasi
+- [ ] T069 [US4] Tambahkan parameter `confirm_remote_removal` ke perintah dasbor "Kode baru" di `code/desktop-dashboard/src-tauri/src/pairing.rs`: nilainya melekat pada kode baru itu dan habis bersama kode itu (contracts bagian 6), hingga T116 hijau. Bukan parameter `handle_pair` dan bukan permintaan dari HP.
+- [ ] T142 [US4] Implementasikan syarat dialog di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T141 hijau: perintah yang mengembalikan kebutuhan dialog, berdasarkan `remote.json` dasbor dan catatan `remote_carried` = true pada HP terpasang
 - [ ] T117 [US4] Tambahkan `remote_removal_confirmed` ke respons pairing di `code/desktop-dashboard/src-tauri/src/pairing.rs` hingga T116 hijau (field aditif, FR-009).
 - [ ] T115 [US4] Di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` (baris 216 sampai 221, kini menghapus `remote_host` dan kunci tanpa syarat), hapus `remote_host` dan kunci hanya bila respons membawa konfigurasi baru atau `remote_removal_confirmed` = true, hingga T114 hijau (C1)
-- [ ] T119 [US4] Buat dialog pairing ulang baru di `code/desktop-dashboard/src/remote-dialog.ts` dengan teks kontrak 5a ("Pasangkan ulang HP anak?", isi, tombol "Batal" dan "Pasangkan ulang"), dan pasang di `code/desktop-dashboard/src/main.ts` pada aksi buka kode pairing (hingga T118 dan T141 hijau). Dialog ini belum ada di `main.ts`. Tombol lama "Hapus jalur jarak jauh lama" tidak dipakai.
+- [ ] T119 [US4] Buat dialog pairing ulang baru di `code/desktop-dashboard/src/remote-dialog.ts` dengan teks kontrak 5a ("Pasangkan ulang HP anak?", isi, tombol "Batal" dan "Pasangkan ulang"), dan pasang di `code/desktop-dashboard/src/main.ts` pada aksi "Kode baru" (hingga T118 dan T141 hijau). Dialog ini belum ada di `main.ts`. Tombol lama "Hapus jalur jarak jauh lama" tidak dipakai.
 
 ### Pairing dan pendaftaran tailnet (A1, A2)
 
 - [ ] T125 [US4] Tes JVM merah `SyncPathTest.pairingRegistersRemoteWithTimeout` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: bila pairing membawa konfigurasi remote, pendaftaran dicoba di latar belakang dengan batas 30 detik; pairing tidak menunggu; hasil dicatat `pairing.tailnet_daftar` (ok, timeout, failed, key_rejected); kegagalan tidak menggagalkan pairing LAN (A1, A2)
-- [ ] T126 [US4] Jalankan pendaftaran tailnet saat pairing di latar belakang dengan batas 30 detik di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T125 hijau. Node berhenti setelah pendaftaran selesai.
+- [ ] T126 [US4] Jalankan pendaftaran tailnet saat pairing di latar belakang dengan batas 30 detik di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T125 hijau. Node pendaftaran berhenti setelah pendaftaran selesai, atau ditutup bila melewati 30 detik (M1).
 
 ## Phase 6: User Story 3 - Memilih ulang saat jaringan berganti (P2)
 
@@ -153,16 +156,16 @@
 
 ### Tes merah US3
 
-- [ ] T035 [US3] Tes merah `reselects_on_network_change_event` di `code/opg-core/src/path.rs` (FR-003)
-- [ ] T036 [US3] Tes merah `no_polling_timer_is_started` di `code/opg-core/src/path.rs` (FR-003, Assumptions; tes statis: modul tidak memanggil fungsi timer atau sleep)
+- [ ] T035 [US3] Tes merah `networkEventMarksPathStale` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt` (FR-003). Dipindah dari `path.rs` karena peristiwa jaringan hidup di Android (M12)
+- [ ] T036 [US3] Tes merah `no_polling_timer_is_started` di `code/opg-core/src/path.rs` (FR-003, Assumptions; tes statis di `path.rs`: tidak ada pemanggilan timer atau sleep; tes pembuktian, M12)
 - [ ] T075 [US3] Tes merah `r8_interrupted_sync_returns_offline_network_changed` di `code/opg-core/src/path.rs`: `sync_interrupted` = true menghasilkan `kind` = `offline`, `reason` = `network_changed`, dan baris `jalur.pindah_jaringan` dengan result `interrupted` (contracts bagian 3, R8; A2).
-- [ ] T038 [P] [US3] Tes merah `mid_sync_network_change_returns_interrupted` dan `one_log_line_per_sync` di `code/opg-net/tests/path_events.rs` (edge case FR-003; SC-003)
+- [ ] T038 [P] [US3] Tes merah `mid_sync_network_change_returns_interrupted` dan `last_log_line_is_final_per_sync` di `code/opg-net/tests/path_events.rs` (edge case FR-003; SC-003)
 - [ ] T074 [P] [US3] Tes JVM merah `SyncPathTest.networkCallbacksMapToEvents` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: pemetaan callback ke peristiwa perubahan jaringan (B3)
 - [ ] T098 [P] [US3] Tes JVM merah `NetworkDebounceTest.networkEventsCoalesceWithin1000ms` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/NetworkDebounceTest.kt`: peristiwa jaringan beruntun dalam 1000 ms memicu satu sinkron (H2). Debounce di Android, bukan di `opg-core`.
 
 ### Implementasi US3
 
-- [ ] T039 [US3] Implementasikan evaluasi ulang pada peristiwa di `code/opg-core/src/path.rs` hingga T035 hijau
+- [ ] T039 [US3] Implementasikan penandaan jalur usang pada peristiwa di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T035 hijau (M12)
 - [ ] T041 [US3] Tambahkan peristiwa perubahan jaringan dari Android (`onAvailable`, `onLost`, `onCapabilitiesChanged` bila transport berubah) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T074 hijau (hanya peristiwa)
 - [ ] T042 [US3] Implementasikan R8 di `code/opg-core/src/path.rs` hingga T075 dan T038 hijau, dan di Android: melaporkan `sync_interrupted` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`. Sinkron berikutnya mulai dari LAN (R1) setelah jeda debounce.
 - [ ] T110 [US3] Debounce 1000 ms peristiwa jaringan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T098 hijau (FR-003, H8)
@@ -195,20 +198,20 @@
 
 ### Tes merah US5
 
-- [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-core/src/path.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2)
+- [ ] T072 [P] [US5] Tes merah `SyncClientDiscoveryTest.discoveryFailureLeadsToTailscale` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: penemuan gagal, lalu keputusan `choose_path` memakai Tailscale (US5 skenario 2; dipindah dari `path.rs`, M12)
 - [ ] T082 [P] [US5] Tes merah `android_rejects_candidate_when_pin_mismatch` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: kandidat dengan sidik tidak cocok ke `cert_pin` gagal saat handshake, tidak ada byte token yang terkirim (FR-004, FR-005)
 - [ ] T083 [P] [US5] Tes merah `android_updates_stored_host_only_after_pin_match` dan `android_unpinned_device_skips_discovery` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: host tersimpan diperbarui hanya setelah pin TLS cocok; ID dari mDNS tidak dipakai; perangkat tanpa `cert_pin` tidak mencari otomatis
 - [ ] T146 [P] [US5] Tes JVM merah `SyncClientDiscoveryTest.discoveryRunsOncePerCycleWithin3000ms` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClientDiscoveryTest.kt`: penemuan dijalankan sekali per siklus setelah percobaan pertama gagal, paling lama 3000 ms, tidak menambah waktu siklus, kandidat dipakai pada percobaan berikutnya bila ada, dan SOS tidak menunggunya (U5)
 - [ ] T100 [P] [US5] Tes merah `dashboard_advertises_mdns_while_running` di `code/desktop-dashboard/src-tauri/src/lib.rs`: selama server dasbor berjalan, `mdns::advertise` dipanggil dengan `_opg._tcp` dan nama `pagari-` ditambah id acak (C2, FR-019)
 - [ ] T143 [P] [US5] Tes merah `advertise_failure_is_logged_and_dashboard_keeps_running` di `code/desktop-dashboard/src-tauri/src/lib.rs`: kegagalan pengumuman dicatat sebagai galat terstruktur, dasbor tetap berjalan (FR-019, U6)
 - [ ] T102 [P] [US5] Tes merah `status_request_accepts_path_fields` di `code/desktop-dashboard/src-tauri/src/sync.rs`: `StatusRequest` menerima `path_kind` dan `path_reason` opsional; status tanpa field tetap diterima (FR-009, FR-013, H2)
-- [ ] T099 [US5] Tes merah `pin_mismatch_message_and_log_without_pin` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/PinMismatchMessageTest.kt`: pesan "Sertifikat dasbor tidak cocok..." tampil di baris status HP untuk host tersimpan, dan log `dasbor.pin_tidak_cocok` tidak memuat nilai pin (H1, FR-005)
+- [ ] T099 [US5] Tes merah `pin_mismatch_message_and_log_without_pin` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/pairing/PinMismatchMessageTest.kt`: pesan "Sertifikat dasbor tidak cocok..." tampil di baris status HP untuk host tersimpan hanya bila penemuan juga gagal, hilang saat sinkron berhasil (M6), dan log `dasbor.pin_tidak_cocok` tidak memuat nilai pin (H1, FR-005)
 
 ### Implementasi US5
 
 - [ ] T084 [US5] Penemuan mDNS di Android (`NsdManager` browse `_opg._tcp`, izin jaringan dan multicast lock) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`, hanya menghasilkan kandidat alamat, dijalankan sekali per siklus dengan batas 3000 ms, hingga T082, T083, dan T146 hijau. Keputusan jalur tetap di Rust.
 - [ ] T085 [US5] Simpan host baru ke prefs `host` hanya setelah pin TLS lolos, lalu teruskan hasil sebagai `lan_reachable` ke `choose_path`, di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `sync/SyncClient.kt`, hingga T083 hijau
-- [ ] T144 [US5] Pesan "Sertifikat dasbor tidak cocok..." di baris status HP untuk host tersimpan dan pencatatan `dasbor.pin_tidak_cocok` tanpa nilai pin di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `SyncClient.kt`, hingga T099 hijau (C1, FR-005)
+- [ ] T144 [US5] Pesan "Sertifikat dasbor tidak cocok..." di baris status HP untuk host tersimpan (hanya bila penemuan juga gagal; hilang saat sinkron berhasil, M6) dan pencatatan `dasbor.pin_tidak_cocok` tanpa nilai pin di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` dan `SyncClient.kt`, hingga T099 hijau (C1, FR-005)
 - [ ] T101 [US5] Panggil `mdns::advertise` dengan nama `pagari-` ditambah id acak yang dibuat sekali saat pemasangan dasbor, saat server dasbor dimulai dan lepaskan saat berhenti, di `code/desktop-dashboard/src-tauri/src/lib.rs`. Kegagalan dicatat dan dasbor tetap berjalan, hingga T100 dan T143 hijau (C2, FR-019)
 - [ ] T103 [US5] Tambahkan field opsional `path_kind` dan `path_reason` ke `StatusRequest` dan simpan ke status per perangkat di `code/desktop-dashboard/src-tauri/src/sync.rs`, hingga T102 hijau (H2).
 
@@ -223,6 +226,7 @@
 - [ ] T096 [FR-017] Tes pembuktian (bukan merah, tidak ada implementasi) `tailscale_hostinfo_has_no_location` di `code/remote/tsnetshim/tsnetshim_logs_test.go`: setelah `Start`, Hostinfo tidak punya `Location` (nil). Bukti ada di research.md.
 - [ ] T097 [FR-015] Tes pembuktian (bukan merah) `android_hostinfo_device_model_empty` di `code/remote/tsnetshim/hostinfo_android_test.go` dengan `//go:build android`: `hostinfo.New().DeviceModel` bernilai kosong. Dijalankan di emulator prototipe `opg_proto_api36` (emulator-5680), bukan emulator AirDroid.
 - [ ] T109 [FR-015] Bangun ulang AAR shim dengan tag `ts_omit_logtail` di skrip build, hingga T080 hijau. Perbarui perintah `gomobile bind` di `code/remote/tsnetshim/README.md` (H8).
+- [ ] T164 [FR-015] Tes JVM merah `TailnetHostnameTest.existingNodeKeepsOldNameUntilReregistration` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/TailnetHostnameTest.kt`: node yang sudah terdaftar dengan nama lama tetap di tailnet sampai pendaftaran ulang; nama baru berlaku saat itu (L6)
 - [ ] T113 [FR-015] Id acak node di `remoteHostname()` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`, disimpan di HP, hingga T081 hijau (H8). Ganti `pagari-<model>` dengan `pagari-` ditambah id acak netral.
 
 ## Phase 10: FR-016 dan gerbang Tailscale di HP
@@ -274,17 +278,36 @@
 - [ ] T133 [FR-018] Tambah field `urgent` ke `PathInputs` dan aturan R3a di `code/opg-core/src/path.rs`, hingga T129 sampai T131 hijau. Regenerasi binding sesuai T014b.
 - [ ] T134 [FR-018] Tekan SOS memicu sinkron segera, menghentikan jeda coba ulang yang sedang berjalan, dan meneruskan `urgent` = true selama antrean SOS tidak kosong di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` dan `SosSender.kt`, hingga T132 dan T149 hijau. SOS yang gagal terkirim tetap tersimpan dan dicoba lagi.
 
-## Urutan per potongan (Core dulu, lalu Android dan dashboard paralel)
+## Phase 14: Revisi ketiga (analisa resmi 7eb8fe9)
 
-Setiap potongan hanya menyentuh modulnya sendiri. Di dalam potongan, tes merah ditulis dan dilihat gagal sebelum implementasinya (M2).
+Tugas di bagian ini menutup H1, H3, M1, M4, M5, M10. Setiap tes merah ditulis sebelum implementasinya.
 
-Potongan 1, Core (`opg-core`, `opg-net`): T001, T004, T002, T003, T006, T065, T067, T005, T008, T009, T010, T012, T013, T014, T016 sampai T026 (kecuali T020 yang merah di awal), T031 (regresi), T034, T035, T036, T038, T039, T043, T058, T072, T075, T077, T127, T128, T129, T130, T131, T133, T051 sampai T053 (bagian Rust). Build: `cargo test` dan `clippy` hijau.
+- [ ] T150 [US1] Tes JVM merah `SyncPathTest.writesEveryDecisionLogLine` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: setiap keputusan menghasilkan satu baris `log_line` yang ditulis Android ke log; baris terakhir per sinkron adalah hasil akhir (H1, SC-003)
+- [ ] T151 [US1] Tulis `log_line` dari setiap keputusan di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T150 hijau. Rust hanya membentuk baris; Android yang menulisnya (H1)
+- [ ] T152 [US1] Tes merah `cid_shared_by_one_sync` di `code/opg-core/src/path.rs`: `PathInputs.cid` yang diisi dipakai apa adanya untuk semua keputusan satu sinkron; bila kosong, Rust membangkitkan cid (H1; disetujui kartu 2027-01-02 04:57 UTC)
+- [ ] T153 [US1] Tambahkan field opsional `cid` ke `PathInputs` di `code/opg-core/src/path.rs` dan ekspos di `code/opg-core/src/lib.rs` hingga T152 hijau; regenerasi binding lewat T014b
+- [ ] T154 [US1] Android mengirim `cid` yang sama untuk satu sinkron di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T150 hijau (H1)
+- [ ] T155 [US4] Tes merah `paired_device_remote_carried_defaults_unknown` di `code/desktop-dashboard/src-tauri/src/pairing.rs`: data lama tanpa field `remote_carried` dibaca sebagai tidak diketahui (dialog tidak muncul, tidak ada yang dihapus); pairing baru menulis nilai sesuai respons (H3, FR-007)
+- [ ] T156 [US4] Tambahkan field opsional `remote_carried` (serde default, ditulis saat pairing) ke struct `PairedDevice` di `code/desktop-dashboard/src-tauri/src/` hingga T155 hijau; catatan migrasi di `data-model.md` (H3)
+- [ ] T157 [FR-018] Tes merah `sos_id_prevents_duplicate_record` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SosSenderTest.kt` dan `code/desktop-dashboard/src-tauri/src/sync.rs`: SOS yang dicoba ulang dengan `sos_id` sama tidak membuat catatan ganda (M4). Saat ini `SosSender.kt` tidak punya id
+- [ ] T158 [FR-018] Buat `sos_id` sekali per SOS di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SosSender.kt` dan terima idempoten di `code/desktop-dashboard/src-tauri/src/sync.rs` hingga T157 hijau (M4)
+- [ ] T159 [US2] Tes Go merah `TestStartHonorsTimeoutParam` dan `TestStatusDoesNotWaitForStart` di `code/remote/tsnetshim/tsnetshim_logs_test.go`: `Start` menerima batas waktu; `status` tidak menunggu `start` (M1, U1)
+- [ ] T160 [US2] Ganti batas 90 detik tetap di `Start` pada `code/remote/tsnetshim/tsnetshim.go` dengan parameter batas waktu, pisahkan kunci start dan status, dan tutup node pendaftaran yang melewati batas di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/RemoteNode.kt`, hingga T159 hijau (M1)
+- [ ] T161 [US2] Tes JVM merah `SyncPathTest.policyEnforcementNotBlockedByNetworkCycle` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncPathTest.kt`: penegakan kebijakan tersimpan dan pemeriksaan izin tetap berjalan saat siklus jaringan menunggu; diuji dengan batas waktu (M5, FR-010)
+- [ ] T162 [P] [US1] Tes JVM merah `SyncLanLoopbackTest.lanSucceeds10Of10` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncLanLoopbackTest.kt`: `SyncClient` memakai socket LAN lokal (`ServerSocket`) dan berhasil 10 dari 10 kali tanpa Tailscale; bukti SC-001 pada kode produk (M10)
+- [ ] T163 [P] [US2] Tes JVM merah `SyncLanLoopbackTest.lanBlocked10Of10UsesTailnetWhenUp` di `SyncLanLoopbackTest.kt`: LAN ditolak (port tertutup), shim tiruan `up`; 10 dari 10 sinkron memakai Tailscale setelah empat percobaan (SC-002), dan SOS setelah satu percobaan (SC-006) (M10)
 
-Potongan 2, Android dan shim tsnet, paralel dengan potongan 3: T011, T014b, T015, T076, T120, T136, T022, T027, T028, T137, T071, T059, T060 (bagian Android), T138, T139, T107, T108, T041, T042 (bagian Android), T074, T098, T110, T082 sampai T085, T146, T144, T092, T095, T123, T078 sampai T081, T096, T097, T109, T113, T105, T106, T114, T115, T125, T126, T132, T134, T147, T149, T099, T054. Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau, serta `go test -tags ts_omit_logtail ./...` di `code/remote/tsnetshim`.
+## Urutan per potongan (tes merah dulu, lalu implementasi)
 
-Potongan 3, Dashboard (Tauri dan `main.ts`), paralel dengan potongan 2: T007 (ditunda), T063, T064, T029, T030, T032, T033, T061, T062, T068, T069, T116, T117, T141, T142, T118, T119, T086 sampai T089, T093, T100, T101, T102, T103, T143, T066 (ditunda), T112 (ditunda). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` dan `npm test` hijau.
+Setiap potongan hanya menyentuh modulnya sendiri. Dalam potongan, tes merah ditulis dan dilihat gagal sebelum implementasinya (M2, M11). Urutan di bawah adalah urutan eksekusi. ID yang dihapus 2027-01-02 tetap tidak dipakai: T037, T040, T044 sampai T050, T070, T090, T091, T094, T121, T122, T124, T135, T140, T145, T148. ID T150 sampai T165 dipakai revisi ketiga.
 
-Potongan 4, Uji fisik: T056, T057, T073.
+Potongan 1, Core (`opg-core`, `opg-net`): T001, T004, T002, T003, T006, T065, T067, T005, T008, T009, T016, T017, T018, T019, T127, T165, T077, T129, T130, T131, T075, T038, T058, T020, T010, T021, T023, T024, T025, T128, T026, T012, T013, T152, T153, T042 (bagian core), T133, T014, T036, T043, T031, T034, T051 sampai T053 (bagian Rust). Build: `cargo test` dan `clippy` hijau.
+
+Potongan 2, Android dan shim tsnet, paralel dengan potongan 3: T014b, T011, T076, T120, T015, T136, T137, T071, T022, T027, T028, T059, T060 (bagian Android), T107, T138, T108, T139, T161, T162, T163, T074, T098, T041, T110, T042 (bagian Android), T082, T083, T146, T084, T085, T099, T144, T125, T126, T092, T123, T095, T078, T079, T080, T081, T096, T097, T164, T113, T109, T105, T106, T114, T115, T150, T151, T154, T157, T158, T132, T149, T147, T134, T159, T160. Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau, serta `go test -tags ts_omit_logtail ./...` di `code/remote/tsnetshim`.
+
+Potongan 3, Dashboard (Tauri dan `main.ts`), paralel dengan potongan 2: T063, T064, T093, T029, T030, T068, T061, T141, T116, T118, T155, T086, T087, T088, T100, T143, T102, T007 (ditunda), T032, T033, T062, T069, T117, T142, T156, T119, T089, T101, T103, T066 (ditunda), T112 (ditunda). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` dan `npm test` hijau.
+
+Potongan 4, Uji fisik: T073, T056, T057.
 
 **ID yang dihapus 2027-01-02**: T037 dan T040 (jarak minimum, FR-014, R7), T044 dan T045 (QR dan `dashboard_id`, C3), T046 sampai T050 (identitas di `mdns.rs`, M3), T090 dan T091 (FR-014), T094 (QR lama, C3). ID T070, T121, T122, T124, T135, T140, T145, dan T148 tidak dipakai.
 
@@ -295,6 +318,7 @@ Potongan 4, Uji fisik: T056, T057, T073.
 - T015 dinyatakan selesai hanya setelah T011 dan T120 hijau. T076 hijau di checkpoint Phase 6.
 - US5 (P1) setelah FR-011 (T089) selesai. US3 (P2) setelah US1 dan US2.
 - Phase 13 (SOS) setelah T001, T012, T023 sampai T025, T039, dan T042. T134 setelah T132 dan T149 hijau.
+- Revisi ketiga: T152 sebelum T153; T150 sebelum T151 dan T154; T155 sebelum T156; T157 sebelum T158; T159 sebelum T160; T161 sebelum T028 (bagian penegakan kebijakan).
 - T104 selesai. T105 dan T106 menunggu gerbang analisa (dikerjakan setelah gerbang, sesuai catatan koordinator).
 - T066 dan T112 menunggu PR 170.
 - Phase 12 setelah semua fase implementasi dan diagnosis TCP. SC-005 diblokir sampai diagnosis itu selesai.
