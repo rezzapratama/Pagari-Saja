@@ -126,3 +126,14 @@ Semua nama di bawah adalah pengenal mesin (Prinsip IX, pengecualian tidak diperl
 Untuk `DISMISSED` (dialog ditutup paksa): "Pairing masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan."
 
 `CancelError` hanya dipetakan ke kode tetap; teks untuk pengguna hanya dari tabel di atas.
+
+## Permukaan UniFFI (D1 opsi A)
+
+Android tidak menyusun body dan tidak mengurai jawaban `/cancel-pair`. Keduanya dari inti Rust:
+
+- `cancel_pair_body(token: String, code: String) -> String`: body JSON `{"token": ..., "code": ...}`.
+- `parse_cancel_response(status: u16, body: String) -> CancelOutcome`: memetakan jawaban 200, 401, 409, 429, dan 500 ke hasil.
+- `CancelOutcome` (`uniffi::Record`): `succeeded: bool`, `code: String` (kode mesin tetap), `message: String` (teks Indonesia dari tabel di atas, kosong bila tidak ada).
+- `dialog_allows_cancel(choice: DialogChoice) -> bool` dan `DialogChoice` (C1 opsi A, sudah ada).
+
+`CancelError` tetap di dalam inti dan tidak diekspor. Sumber: Kartu D1 cmsg_016kTmogb9rJ9QiMZT9oyoNKBe8pVejnvHL8LA9mc6foHF (Rezza memilih A "Pindahkan ke inti Rust", 2027-01-02 04:56 UTC).
