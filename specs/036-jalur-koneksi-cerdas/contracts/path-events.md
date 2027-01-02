@@ -137,6 +137,6 @@ Ini perluasan permukaan FFI yang menunggu persetujuan maintainer (Prinsip XI). D
 
 Kanal status di bagian 6 bukan FFI. Kanal itu memakai protokol sinkron yang sudah ada dengan field aditif.
 
-**Dicabut (approves_nothing), belum berlaku:** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan empat field masukan `previous_kind`, `previous_chosen_at_ms`, `now_ms`, dan `sync_interrupted`. `last_choice_at_ms` berganti nama menjadi `previous_chosen_at_ms`.
+**Disetujui ulang, persetujuan asal dicabut karena perangkat dihapus:** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan empat field masukan `previous_kind`, `previous_chosen_at_ms`, `now_ms`, dan `sync_interrupted`. `last_choice_at_ms` berganti nama menjadi `previous_chosen_at_ms`.
 
-**Dicabut (approves_nothing), belum berlaku:** status `key_rejected` di dasbor (FR-013), kartu 2026-12-31 03:15 UTC, saran 4.
+**Disetujui ulang, persetujuan asal dicabut karena perangkat dihapus:** status `key_rejected` di dasbor (FR-013), kartu 2026-12-31 03:15 UTC, saran 4.
