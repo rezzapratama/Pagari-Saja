@@ -79,7 +79,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T025 [US1] [FR-005] Tes merah `dialog_allows_cancel_only_for_negative_button` di `code/opg-core/src/pairing.rs` (`mod tests`) untuk fungsi murni `dialog_allows_cancel(choice: DialogChoice) -> bool`: `true` hanya bila `choice` adalah `NegativeButton` (K1, koordinator 2027-01-01). Merah karena fungsi belum ada (kompilasi)
 - [ ] T025b [US1] [FR-005] Tes merah `dialog_choice_dismissed_never_cancels` di `code/opg-core/src/pairing.rs` (`mod tests`): `DialogChoice::Dismissed` (dialog ditutup paksa) memberi `false`; `NegativeButton` memberi `true`. Merah karena fungsi belum ada (H-03, H-04; C2 koordinator 2027-01-01).
 - [ ] T025c [US1] [FR-005] Tes merah `cancel_failure_shows_indonesian_not_done_message` di `CancelPairingTest.kt`: saat `doCancel` mengembalikan `false`, teks yang tampil adalah pesan Indonesia bahwa pembatalan belum berhasil dan pairing perlu dilepas lewat aplikasi orang tua yang memegangnya. Teks "Pairing dibatalkan" tidak tampil. Tampilan Android tetap, hanya teks yang berubah
-- [ ] T026 [US1] [FR-005] Implementasi `dialog_allows_cancel` dan `DialogChoice` di `code/opg-core/src/pairing.rs` (`pub`, diekspor lewat UniFFI; bindings Kotlin dibangkitkan ulang). Lalu T025 dan T025b hijau. Di `PairingClient.kt`, tambahkan pemetaan tombol ke `DialogChoice` dan panggil `cancel` hanya bila `dialog_allows_cancel(...)` dari inti bernilai true. Kotlin tidak menilai sendiri. Sambungan dites lewat T026c (A1, K1 2027-01-01).
+- [ ] T026 [US1] [FR-005] Implementasi `dialog_allows_cancel` dan `DialogChoice` di `code/opg-core/src/pairing.rs` (`pub`, diekspor lewat UniFFI; bindings Kotlin dibangkitkan ulang). Lalu T025 dan T025b hijau. Di `PairingClient.kt`, tambahkan pemetaan tombol ke `DialogChoice` saja; pemanggil `cancel` hanya `MainActivity` (T026a). Kotlin tidak menilai sendiri. Sambungan dites lewat T026c (A1, K1 2027-01-01).
 
 ### Perangkat anak saat `/status` gagal (FR-006)
 
@@ -109,7 +109,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T033 [FR-005] Tes merah `cancel_request_times_out_after_5000_ms` di `CancelPairingTest.kt`: `doCancel` memakai batas 5000 ms; bila tidak dijawab, galat masuk `LastErrorStore` tanpa token.
 - [ ] T034 [FR-002] Tes merah `cancel_body_over_limit_is_refused` di `pairing.rs`: body di atas batas `MAX_BODY` (1 MiB) dijawab 413 tanpa tanda pengenal dan tanpa baris log, dan daftar pairing tidak berubah (U2). Asersi tambahan (U-6): body tanpa panjang yang diketahui (411) dijawab sesuai routing yang ada, tanpa baris log.
 - [ ] T035 [FR-006] Tes merah `sos_sms_sent_once_across_repeated_status_failures` di `SosSenderTest.kt` (berkas baru, L-04): `sendSmsFallback` untuk satu SOS tertunda hanya menghasilkan satu `sendTextMessage` walau `/status` berulang menjawab 500 (Prinsip III, F-05). Asersi tambahan (U-3, 2027-01-01): tanpa izin SMS tidak ada `sendTextMessage`; tanpa nomor darurat yang diisi tidak ada `sendTextMessage`.
-- [ ] T036 [FR-012] PR-1b. Tes merah `re_pairing_keeps_old_entry` di `pairing.rs` (dashboard, mod tests): pairing ulang menambah entri baru tanpa menghapus entri lama (`handle_pair`, keputusan koordinator 2026-12-31). Bagian pembatalan dipindah ke T036b.
+- [ ] T036 [FR-012] PR-1b. Tes regresi (hijau sejak awal, perilaku sudah ada; tidak ada perubahan logika) `re_pairing_keeps_old_entry` di `pairing.rs` (dashboard, mod tests): pairing ulang menambah entri baru tanpa menghapus entri lama (`handle_pair`, keputusan koordinator 2026-12-31). Bagian pembatalan dipindah ke T036b.
 - [ ] T036b [FR-012] PR-2. Tes merah `cancel_targets_only_the_new_entry` di `pairing.rs` (dashboard, mod tests): pembatalan entri baru tidak mengubah entri lama.
 - [ ] T037 [FR-005] Tes merah `consent_token_saved_only_after_positive_choice` di `CancelPairingTest.kt`: token baru disimpan ke preferensi hanya setelah dialog disetujui, sehingga pembatalan pairing pertama tidak pernah membawa token yang belum tersimpan (blok konsen di `MainActivity.kt`; fungsi sinkron di `SyncClient.kt`).
 
@@ -123,11 +123,13 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T042a [US1] [FR-004] Tes merah `unreadable_rules_skip_orphan_cleanup` di `sync.rs` (U-1, 2027-01-01): berkas aturan per perangkat rusak atau tidak terbaca. Tes `missing_rules_file_is_no_error` (M-8): berkas hilang tidak menjadi galat, tidak ada yang dihapus, dan tidak ada yang dicatat. Hasil yang diharapkan: pembersihan dilewati, tidak ada berkas aturan yang ditulis ulang, kejadian dicatat tanpa token, dan dashboard tetap termuat tanpa galat fatal. PR-2.
 
 - [ ] T043 [US1] [FR-011] Tes merah di `pairing.rs`: (a) `pairing_save_failure_leaves_no_device_in_memory`: simpan pairing yang gagal tidak menyisakan perangkat di memori; (b) `pairing_save_failure_keeps_old_code_usable`: simpan gagal setelah kode dihitung di salinan, kode lama masih bisa dipakai dan perangkat tidak terdaftar; (c) `concurrent_pairs_with_same_code_only_one_succeeds`: dua permintaan bersamaan dengan kode sama, hanya satu yang berhasil. Lalu implementasi dalam satu penguncian: cek kode, hitung kode baru di salinan, simpan ke disk, baru ganti memori (C1, koordinator 2027-01-01 pilihan B). Alasan PR (C-1, koordinator 2027-01-01, opsi 1): komit pembatalan menyalin daftar dari memori, jadi daftar itu harus sudah benar sebelum PR-2. Tanpa perbaikan ini, salinan pembatalan bisa memuat perangkat yang gagal tersimpan. Prinsip VIII terjaga karena PR ini hanya untuk rotasi kode pairing, tanpa pengecualian (I-7, M7, C-1). PR-1b.
-- [ ] T043a [FR-009] PR-1b (C2 opsi B, koordinator 2027-01-01; revisi C-01 opsi B). Tes regresi (hijau sejak awal, tidak ada perubahan logika) `pair_save_failure_body_stays_plain_text` di `pairing.rs`: 500 `/pair` (`pairing_not_saved`) tetap berbody teks biasa, sama seperti sebelum 045. Tes `old_phone_treats_pair_500_as_failure` di `PairingClientE2ETest.kt`: perangkat lama tetap menganggap 500 sebagai gagal.
+- [ ] T043a [FR-009] PR-1b (C2-pair opsi B, koordinator 2027-01-01; revisi C-01 opsi B). Tes regresi (hijau sejak awal, tidak ada perubahan logika) `pair_save_failure_body_stays_plain_text` di `pairing.rs`: 500 `/pair` (`pairing_not_saved`) tetap berbody teks biasa, sama seperti sebelum 045. Tes `old_phone_treats_pair_500_as_failure` di `PairingClientE2ETest.kt`: perangkat lama tetap menganggap 500 sebagai gagal.
 - [ ] T044 [US1] [FR-001] Tes paritas lebih dulu (hijau sebelum refaktor, M-04): `lockout_parity_matches_pair_mechanism` di `pairing.rs` menguji kunci 60 detik dan 5 kegagalan seperti `/pair` yang ada. Refaktor paritas: pindahkan penghitung kegagalan dan kunci ke fungsi murni di `code/opg-core/src/pairing.rs`, dipakai `/pair` dan `/cancel-pair`. Mekanisme yang dipakai: yang sekarang dipakai `/pair` (5 kegagalan, kunci tetap 60 detik, per sumber, disimpan ke berkas kunci di adaptor `code/desktop-dashboard/src-tauri/src/pairing.rs`). Bukan `PairingAttempts` di opg-core (backoff berlipat; utang terpisah di plan). Hitungan `/pair` dan `/cancel-pair` tetap terpisah sesuai spec (Assumptions, lockout). Tes paritas memastikan perilaku `/pair` yang ada (5 kegagalan, 60 detik, reset) tidak berubah sebelum dan sesudah (C5, koordinator 2026-12-31). PR-0.
 - [ ] T045 [US1] [FR-003] Tes merah `pairing_without_marker_is_refused_until_a_status_arrives` di `pairing.rs`: `None` ditolak 409 `too_old`, `Some(false)` diizinkan, dan `Some(true)` ditolak (H1, koordinator 2026-12-31). PR-2, karena bergantung pada `cancel_transition` (H2, 2027-01-01).
 - [ ] T045b [US1] [FR-003] PR-2 (syarat Rezza, koordinator 2027-01-01). Tes merah `status_seen_refuses_cancel_after_restart` di `pairing.rs` (dashboard, mod tests): pairing yang sudah menerima status, disimpan lalu dimuat ulang dari berkas, menolak pembatalan 409 `too_old`.
 - [ ] T046 [US1] [FR-002] Tes merah `locked_try_later_is_not_success_on_the_phone` di `CancelPairingTest.kt` dan `cancel_lockout_answers_429_with_error_body` di `pairing.rs`: jawaban 429 `locked_try_later` dibaca HP sebagai gagal, tidak pernah sebagai sukses. Route `/cancel-pair` menjawab 429 dengan body `{code, message}`; teks `message` dicocokkan dengan kontrak (satu sumber teks: kontrak, koordinator 2027-01-01), dan `/pair` tetap 200 (U1, koordinator 2026-12-31). PR-2.
+- [ ] T046a [US1] [FR-002] Tes merah `lockout_checked_before_credentials` di `pairing.rs` (mod tests): sumber yang terkunci dijawab 429 baik kredensial benar maupun salah, dan daftar pairing tidak berubah (G1, urutan cek kontrak langkah 0).
+- [ ] T046b [FR-002] Tes merah `cancel_code_is_32_hex_from_os_rng` di `pairing.rs` (mod tests): kode pembatalan 32 karakter heksadesimal, tidak kosong, dari RNG OS (G2).
 
 ---
 
@@ -256,16 +258,18 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T045 | PR-2 | T017 | dash/pairing.rs |
 | T045b | PR-2 | T017, T006 | dash/pairing.rs |
 | T046 | PR-2 | T013h, T017 | test/pairing/CancelPairingTest.kt, dash/pairing.rs |
+| T046a | PR-2 | T013h, T017 | dash/pairing.rs |
+| T046b | PR-2 | T017 | dash/pairing.rs |
 | T036b | PR-2 | T036, T017 | dash/pairing.rs |
 | T021 | PR-2 | T002 | test/pairing/CancelPairingTest.kt |
-| T022 | PR-2 | T021 | android/pairing/PairingClient.kt |
+| T022 | PR-2 | T002, T021 | android/pairing/PairingClient.kt |
 | T023 | PR-2 | T022 | test/pairing/CancelPairingTest.kt |
 | T024 | PR-2 | T023 | android/pairing/PairingClient.kt, android/report/LastErrorStore.kt |
-| T025 | PR-2 | T002 | test/pairing/CancelPairingTest.kt |
+| T025 | PR-2 | T001 | opg-core/src/pairing.rs |
 | T025b | PR-2 | T025 | opg-core/src/pairing.rs |
 | T025c | PR-2 | T002 | test/pairing/CancelPairingTest.kt |
 | T026b | PR-2 | T025c | res/values/strings.xml, res/values-en/strings.xml, res/values-ms-rMY/strings.xml |
-| T026 | PR-2 | T025, T025b | opg-core/src/pairing.rs, android/pairing/PairingClient.kt, android/MainActivity.kt |
+| T026 | PR-2 | T025, T025b | opg-core/src/pairing.rs, opg-core/src/lib.rs, android/uniffi/opg_core/, android/pairing/PairingClient.kt, android/MainActivity.kt |
 | T026a | PR-2 | T025b, T026, T026c | android/MainActivity.kt |
 | T026c | PR-2 | T026, T026b | androidTest/MainActivityConsentWiringTest.kt |
 | T026d | PR-2 | T026c | uji/ (ringkasan, terlacak) |
