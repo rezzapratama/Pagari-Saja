@@ -29,6 +29,7 @@ cargo fmt --manifest-path code/opg-net/Cargo.toml --all -- --check
 cargo clippy --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo fmt --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml --all -- --check
 cd code/android-agent && ./gradlew assembleDebug
+cd code/android-agent && ./gradlew lint
 cd code/desktop-dashboard && npm run build
 cd code/remote/tsnetshim && gofmt -l . && go vet -tags ts_omit_logtail ./...
 ```
