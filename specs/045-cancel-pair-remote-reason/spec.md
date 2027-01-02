@@ -160,7 +160,7 @@ Tidak semua perangkat anak dan dashboard orang tua diperbarui bersamaan. Perangk
 
 ## Assumptions
 
-- "Pesan untuk orang tua" berarti teks yang tampil di dasbor orang tua. Teks yang tampil di layar perangkat anak disebut "teks layar anak" dan tidak disebut pesan untuk orang tua.
+- "Pesan untuk orang tua" berarti teks galat yang tampil ke pengguna di HP anak. Tidak ada panel pesan di dasbor (D5).
 - Dashboard orang tua dan perangkat anak berada di jaringan LAN yang sama selama pairing (satu subnet, tanpa rute antar-subnet). Permintaan pembatalan hanya lewat LAN, tidak lewat Tailscale, dalam 045.
 - Pairing yang dibuat sebelum field `release_code` ada dibaca dengan kode kosong dan tidak bisa dibatalkan lewat permintaan ini (M6, I2).
 - Pemeriksaan "belum menerima status" memakai penanda yang disimpan di data pairing (FR-003), dan catatan status di memori diperiksa sebagai pengaman tambahan.
