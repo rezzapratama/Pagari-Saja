@@ -199,7 +199,8 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2 → PR-2b**. Setiap tugas ada d
 | PR-0 | Refaktor penghitung kegagalan dan kunci, tanpa perubahan perilaku | `cargo test --lib` (src-tauri), `cargo test` (opg-core), tes paritas `/pair` hijau, `cargo clippy`, `cargo fmt --check` |
 | PR-1 | Jawaban gagal `/status` dan versi protokol | T012c: `cargo fmt`, `clippy`, dan `test` di opg-core dan src-tauri, `./gradlew testDebugUnitTest assembleDebug` |
 | PR-1b | Rotasi kode pairing atomik (C-1) dan alur `/pair` yang tetap | `cargo test` (src-tauri dan opg-core), `cargo clippy`, `cargo fmt --check`, `./gradlew testDebugUnitTest assembleDebug` |
-| PR-2 | Pembatalan pairing dan pembersihan aturan | T030, T031, T032. T029 (emulator) wajib sebelum merge. T029b tidak menahan merge |
+| PR-2 | Pembatalan pairing dan penghapusan aturan per perangkat | T030, T031, T032. T029 (emulator) wajib sebelum merge. T029b tidak menahan merge |
+| PR-2b | Pembersihan aturan yatim (keputusan koordinator 2027-01-02) | T030b. Dikerjakan setelah PR-2, tidak dipakai PR-2 |
 
 **Legenda berkas.** `core/` = `code/opg-core/src/`. `dash/` = `code/desktop-dashboard/src-tauri/src/`. `ui/` = `code/desktop-dashboard/src/`. `android/` = `code/android-agent/app/src/main/java/org/openparentalguard/agent/`. `test/` = `code/android-agent/app/src/test/java/org/openparentalguard/agent/`. `androidTest/` = `code/android-agent/app/src/androidTest/java/org/openparentalguard/agent/`. `res/` = `code/android-agent/app/src/main/res/`. Berkas mengikuti teks tugas dan plan; dicek ulang saat implementasi.
 
