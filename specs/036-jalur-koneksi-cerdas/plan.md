@@ -132,7 +132,7 @@ code/remote/tsnetshim/
 
 **Structure Decision**: keputusan jalur ada di `opg-core/src/path.rs` agar bisa diuji tanpa perangkat. Android memanggil keputusan itu lewat jembatan `opg-core`, lalu menjalankan koneksi. Pairing tetap di `pairing.rs`.
 
-**Siklus hidup node (H5, A1, C2, U1, I2, AMB-21)**: `RemoteSupervisor.kt` hanya mengelola siklus hidup node. Node dijalankan (a) saat pendaftaran pairing dengan konfigurasi remote, di latar belakang dengan batas 30 detik, atau (b) setelah percobaan LAN pertama gagal, termasuk untuk SOS. Sinkron yang LAN-nya berhasil pada percobaan pertama tidak menyalakan node. Start berjalan di luar thread sinkron, dan membaca status tidak menunggu start. Node berhenti setelah pendaftaran selesai, atau setelah siklus sinkron selesai. Pemilihan jalur tetap di Rust. Penghapusan konfigurasi lama di HP hanya lewat `MainActivity.kt` dengan syarat kontrak bagian 6 (C1).
+**Siklus hidup node (H5, A1, C2, U1, I2, AMB-21)**: `RemoteSupervisor.kt` hanya mengelola siklus hidup node. Node dijalankan (a) saat pendaftaran pairing dengan konfigurasi remote, di latar belakang dengan batas 30 detik, atau (b) setelah percobaan LAN pertama gagal, termasuk untuk SOS. Sinkron yang LAN-nya berhasil pada percobaan pertama tidak menyalakan node. Start berjalan di luar thread sinkron, dan membaca status tidak menunggu start. Node pendaftaran berhenti setelah pendaftaran selesai. Node sinkron mengikuti aturan RemoteSupervisor yang sudah ada: berhenti setelah 5 menit tanpa kebutuhan, diperiksa di setiap sinkron (AMB-21, koreksi koordinator 2027-01-02). Pemilihan jalur tetap di Rust. Penghapusan konfigurasi lama di HP hanya lewat `MainActivity.kt` dengan syarat kontrak bagian 6 (C1).
 
 ## Complexity Tracking
 

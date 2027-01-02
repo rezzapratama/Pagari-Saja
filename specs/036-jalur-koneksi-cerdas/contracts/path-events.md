@@ -81,9 +81,9 @@ Tailnet `up` tidak pernah menghasilkan `offline` dari R1 sampai R4, karena keput
 
 **Kapan node dijalankan (I2, A2, C2).**
 - (a) Pairing dengan konfigurasi remote: pendaftaran di latar belakang dengan batas 30 detik. Pairing tidak menunggu (A2).
-- (b) Sinkron: hanya setelah percobaan LAN pertama gagal, termasuk untuk SOS, dan di luar thread sinkron (U1). Sinkron yang LAN-nya berhasil pada percobaan pertama tidak menyalakan node.
+- (b) Sinkron: setelah percobaan LAN pertama gagal, termasuk untuk SOS, dan di luar thread sinkron (U1). Sinkron yang LAN-nya berhasil pada percobaan pertama tidak menyalakan node. Kode lama memakai dua kegagalan berturut-turut; ambang itu diganti satu kegagalan (I2).
 
-**Kapan node berhenti (AMB-21).** Setelah pendaftaran selesai (a), atau setelah siklus sinkron selesai (b).
+**Kapan node berhenti (AMB-21).** Node untuk pendaftaran (a) berhenti setelah pendaftaran selesai. Node untuk sinkron (b) berhenti setelah 5 menit tanpa kebutuhan, yaitu percobaan LAN gagal atau lalu lintas Tailscale berhasil. Pemeriksaan dilakukan di setiap sinkron (tick) tanpa timer baru, sesuai aturan RemoteSupervisor yang sudah ada.
 
 **Status tidak menunggu start (U1).** Membaca status tidak menunggu node selesai naik. Start node berjalan di luar thread sinkron.
 
