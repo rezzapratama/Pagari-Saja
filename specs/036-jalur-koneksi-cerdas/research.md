@@ -27,7 +27,7 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 
 ## Tailscale saat LAN gagal (C1, diputuskan)
 
-- **Keputusan (Rezza, 2027-01-01, id cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco; berlaku juga cmsg_016kTmogb9rJ9QiMZT9oyoNK6jBuF7w2nRneP2Spz4Xzbt, 2027-01-02 04:57 UTC, jawaban atas cmsg_016kTmogb9rJ9QiMZT9oyoNKApZNYYYPJVYWV6WadpCqDE, opsi A):** HP boleh memakai Tailscale setiap kali sambungan langsung gagal, termasuk di Wi-Fi yang sama. Ini pengecualian Prinsip II khusus spec 036, bukan perubahan konstitusi.
+- **Keputusan (Rezza, 2027-01-01, id cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco; diperbarui oleh kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6jBuF7w2nRneP2Spz4Xzbt (2027-01-02 04:57 UTC); id lama hanya asal; jawaban atas cmsg_016kTmogb9rJ9QiMZT9oyoNKApZNYYYPJVYWV6WadpCqDE, opsi A):** HP boleh memakai Tailscale setiap kali sambungan langsung gagal, termasuk di Wi-Fi yang sama. Ini pengecualian Prinsip II khusus spec 036, bukan perubahan konstitusi.
 - **Alasan:** tanpa izin lokasi HP tidak bisa memastikan apakah jaringannya sama, sehingga pembatasan ke jaringan berbeda (opsi B) bisa salah menilai dan menghentikan sinkron saat Wi-Fi bermasalah.
 - **Batas:** sambungan langsung dicoba lebih dulu, isi data tetap ciphertext, dan Tailscale aktif saat pairing dengan konfigurasi remote dan mati tanpa konfigurasi itu (FR-016, AMB-16).
 

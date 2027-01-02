@@ -15,7 +15,7 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 - Dokumen `specs/036-jalur-koneksi-cerdas/` di cabang ini diambil dari commit `392bd08` (cabang `claude/spec-036-jalur-koneksi`). Commit itu pernah dianalisis. Analisa resmi `9691dd9` menemukan 3 CRITICAL dan 9 HIGH. Analisa resmi `85bdfca` menemukan 0 CRITICAL, 8 HIGH, 20 MEDIUM, 8 LOW, dan 4 Ambiguity. Revisi kedua menutup temuan 85bdfca. Revisi ketiga (2027-01-02) menutup temuan 7eb8fe9 (3 CRITICAL, 3 HIGH, 13 MEDIUM, 9 LOW, 2 Ambiguity). Stamp tidak dicatat sebelum analisa ulang bersih. Analisa ulang dijalankan koordinator di thread terpisah. Revisi keempat menutup temuan b869c4d (0 CRITICAL, 9 HIGH, 13 MEDIUM, 7 LOW, 1 Ambiguity). Revisi kelima menutup temuan 07cd88a (1 CRITICAL, 6 HIGH, 14 MEDIUM, 8 LOW, 0 Ambiguity).
 - Kode Rust dari `23b84d2` TIDAK dibawa. Kode itu masuk sebelum gate implement lulus, sehingga melanggar alur SpecKit (konstitusi, bagian Alur SpecKit*). Tes di commit itu tidak terbukti gagal karena asersi, dan `unwrap_or_default()` menelan galat (Prinsip IX).
 - Kode lama hanya dibaca sebagai referensi. Tidak ada baris yang disalin sebelum tes merahnya ada.
-- Cabang ini dimulai dari `origin/main` (`9eabeb6`, saat analisa 7eb8fe9; `118d295` usang). Folder `code/` hanya berbeda di README tsnetshim.
+- Cabang ini digabung dengan `origin/main` lewat merge, tanpa rebase dan tanpa force push (R6-L8). Folder `code/` hanya berbeda di README tsnetshim.
 - Refaktor T063 dikirim sebagai PR tersendiri dan digabung dulu, sebelum T060 dan T064 (Prinsip VIII).
 
 ## Technical Context
