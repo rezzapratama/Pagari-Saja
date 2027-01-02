@@ -108,7 +108,7 @@ Permintaan pembatalan aditif. Jawaban sukses `/status` memuat `"status_protocol"
 
 Teks Indonesia satu-satunya, dipakai T025c dan T026b:
 
-> Pembatalan belum berhasil. Pairing di HP masih aktif. Coba lagi, atau lepaskan pairing lewat aplikasi orang tua yang memegangnya.
+> Pembatalan belum berhasil. Pairing masih ada di dashboard orang tua. Coba lagi, atau lepaskan pairing lewat aplikasi orang tua yang memegangnya.
 
 ## Daftar nama baris log
 
@@ -123,7 +123,7 @@ Semua nama di bawah adalah pengenal mesin (Prinsip IX, pengecualian tidak diperl
 
 "Pairing masih aktif" merujuk pairing di dashboard orang tua, bukan status di HP anak.
 
-Untuk `DISMISSED` (dialog ditutup paksa): "Pairing di HP masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan."
+Untuk `DISMISSED` (dialog ditutup paksa): "Pairing masih ada di dashboard orang tua. Lepas lewat aplikasi orang tua bila tidak diinginkan."
 
 `CancelError` hanya dipetakan ke kode tetap; teks untuk pengguna hanya dari tabel di atas.
 

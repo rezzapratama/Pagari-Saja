@@ -66,7 +66,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T016 [US1] [FR-004] Tes merah `cancel_leaves_other_devices_alone` di `pairing.rs`: dua perangkat, satu dibatalkan, perangkat lain identik
 - [ ] T016a [US1] [FR-001] Tes merah di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni `cancel_transition` memetakan jendela 600 detik, kode pembatalan salah (401), status diterima (409), izin orang tua (409), dan jam mundur (umur nol) tanpa I/O. Merah karena fungsi belum ada (opsi B, maintainer 2026-12-31). Tes merah juga untuk `cancel_pair_body` (body JSON `{token, code}`) dan `parse_cancel_response(status, body)` (D1 opsi A, Kartu D1 cmsg_016kTmogb9rJ9QiMZT9oyoNKBe8pVejnvHL8LA9mc6foHF (maintainer memilih A "Pindahkan ke inti Rust", 2027-01-02 04:56 UTC)).
 - [ ] T016b [US1] [FR-003] Tes merah `status_seen_transition_marks_only_the_given_token` di `code/opg-core/src/pairing.rs` (`mod tests`): fungsi murni menandai `status_seen` hanya untuk token yang cocok, mengembalikan `None` untuk token yang tidak dikenal, dan tidak mengubah perangkat lain. Merah karena fungsi belum ada (kompilasi).
-- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `cancel_transition` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/pairing.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013j. Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `cancel_transition`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Tambahkan `cancel_pair_body`, `parse_cancel_response`, dan `CancelOutcome` (`uniffi::Record`) untuk permukaan FFI D1 opsi A. Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` (baris 2178) menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =`.
+- [ ] T017 [SC-001] [SC-004] [US1] [FR-001] Implementasi `cancel_transition` dan `CancelError` (`thiserror`, sudah ada di `opg-core`) di `code/opg-core/src/pairing.rs`. Hijau juga: T013c, T013d, T013e, T013f, T013g, T013h, T013j. Lalu route `/cancel-pair` di `pairing.rs` sebagai adaptor saja: baca body JSON, panggil `cancel_transition`, simpan, tulis audit, dan jawab, dengan galat dipetakan ke HTTP di adaptor. Tanpa dependensi baru di `code/desktop-dashboard/src-tauri/Cargo.toml`. Kembalikan daftar langkah berurutan (Prinsip IX, M-4). Tambahkan `cancel_pair_body`, `parse_cancel_response`, dan `CancelOutcome` (`uniffi::Record`) untuk permukaan FFI D1 opsi A. Lalu T009, T009a, T010, T011, T012, T012a, T012b, T013, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013a, T014, T015, T016 hijau, termasuk T009a, T013a, dan T028a yang tidak punya langkah hijau terpisah (M-06, M-2) Ubah `record_audit` di `sync.rs` () menjadi mengembalikan `Result` untuk jalur pembatalan, tanpa `let _ =`.
 
 ### Tanda pengenal permintaan dan log (FR-008, FR-010)
 
@@ -92,12 +92,12 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T026a [US1] [FR-005] Implementasi wiring `MainActivity`: callback dialog mengirim `DialogChoice` ke pemetaan di `PairingClient.kt` (T026). Tombol BATAL di `code/android-agent/app/src/main/java/org/openparentalguard/agent/MainActivity.kt` memanggil `cancel` hanya bila `dialog_allows_cancel` bernilai true. Tombol negatif mengirim `NegativeButton`; jalur ditutup paksa mengirim `Dismissed`. `DISMISSED` menampilkan pesan K-4 (lihat T026b), bukan "Pairing dibatalkan.". Tes wiring ada di T026c (instrumentasi, emulator; A1 koordinator 2027-01-01 menggantikan C2-dialog).
 - [ ] T026d [US1] [FR-005] PR-2 (M-7, 2027-01-01). Uji manual tampilan: pairing orang tua tidak menampilkan BATAL (spec, Assumptions). Hasil di `uji/` (terlacak). Prasyarat T026c.
 - [ ] T026e [US1] [FR-005] Bangun `.so` per ABI dan komit manual sesuai Batasan Teknis konstitusi (`cargo-ndk` belum ada). T026c dan T031 bergantung pada ini (C2, d214bc5). Juga memuat `cancel_pair_body`, `parse_cancel_response`, `CancelOutcome`, `dialog_allows_cancel`, dan `DialogChoice` (D1 opsi A).
-- [ ] T026b [US1] [FR-005] Tes merah lalu implementasi string galat Indonesia di `code/android-agent/app/src/main/res/values/strings.xml`: pesan gagal baru untuk pembatalan, `pair_cancelled` tetap untuk sukses. Hanya `values/strings.xml` (Indonesia), tanpa terjemahan en atau ms (Prinsip IX). Untuk K-4 hanya teks Indonesia. Teks Indonesia persis ada di kontrak (`contracts/cancel-pair.md`), sumber teks tunggal (D6) Juga string netral K-4 untuk `DISMISSED`: "Pairing di HP masih aktif. Lepas lewat aplikasi orang tua bila tidak diinginkan."
+- [ ] T026b [US1] [FR-005] Tes merah lalu implementasi string galat Indonesia di `code/android-agent/app/src/main/res/values/strings.xml`: pesan gagal baru untuk pembatalan, `pair_cancelled` tetap untuk sukses. Hanya `values/strings.xml` (Indonesia), tanpa terjemahan en atau ms (Prinsip IX). Untuk K-4 hanya teks Indonesia. Teks Indonesia persis ada di kontrak (`contracts/cancel-pair.md`), sumber teks tunggal (D6) Juga string netral K-4 untuk `DISMISSED`: "Pairing masih ada di dashboard orang tua. Lepas lewat aplikasi orang tua bila tidak diinginkan."
 - [ ] T027 [US1] [FR-006] PR-1 (dipindah dari PR-2, H-2 2027-01-01). Verifikasi `pushStatus` di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt`: non-2xx dilempar dan dicoba ulang di tick berikutnya. Hasilnya dicatat: ringkasan hasil tanpa data pribadi di `specs/045-cancel-pair-remote-reason/uji/` (terlacak), catatan mentah di folder lokal di luar repo (lokal, diabaikan git). Bila tidak sesuai, tulis tes merah dulu, lalu perbaiki
 
 ### Kompatibilitas pairing tanpa kolom (FR-007, SC-003)
 
-- [ ] T028 [US1] [FR-002] Tes merah `old_device_without_release_code_gets_401_and_stays` di `pairing.rs`: pairing lama tanpa kode pembatalan ditolak 401 dan tetap ada. Merah karena `cancel_transition` belum ada
+- [ ] T028 [US1] [FR-002] Tes merah `old_device_without_release_code_gets_401_and_stays` di `pairing.rs`: pairing tanpa kolom tanpa kode pembatalan ditolak 401 dan tetap ada. Merah karena `cancel_transition` belum ada
 - [ ] T028a [US1] [FR-003] [FR-006] Tes merah `failed_status_then_retry_then_cancel_is_refused` di `sync.rs` dan `pairing.rs`: `/status` pertama gagal disimpan (500), `/status` berikutnya tersimpan (200), lalu pembatalan ditolak 409 `too_old`. Merah karena `/cancel-pair` belum ada. Skenario ini menjadi acceptance scenario 6 di spec
 - [ ] T028b [US1] [SC-003] PR-1b (dipindah dari PR-1, 2027-01-01). Tes regresi `pair_response_wire_format_matches_agent_parser` (sudah ada di `pairing.rs`) dijalankan eksplisit sebagai bukti perangkat anak lama bisa dipasangkan. Lulus sebelum dan sesudah perubahan. Asersi `status_protocol` (M-07) dipindah ke T028d di PR-1 (SC-003 a)
 
@@ -150,7 +150,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - T009, T009a, T010, T011, T012, T012a, T012b, T013, T013c, T013d, T013e, T013f, T013g, T013h, T013i, T013j, T013a, T014, T015, T016 dan T028 sebelum T017 (T028 ditulis merah sebelum implementasinya). T028a ada di PR-2 dan dijalankan setelah T017 (butuh rute 409 `too_old`), bukan sebelum T008. T017 sebelum T020 dan T028 hijau.
 - T018, T019 sebelum T020. T021 sebelum T022. T023 sebelum T024. T025 sebelum T026.
 - T027 sebelum finalisasi Android.
-- T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026 dan T026c sebelum T026a (M-03, K2). T026b hanya bergantung pada T025c.
+- T012b sebelum T008 dan T017 (T012a hijau setelah T012b). T026 sebelum T026a. T026c ditulis dan dibuktikan merah sebelum T026a, lalu hijau sesudahnya (I2). T026b hanya bergantung pada T025c.
 - T009a deterministik: thread status menahan kunci sync sampai thread batal mencoba masuk, dengan `Barrier`.
 - Final Phase setelah semua.
 
@@ -274,7 +274,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2 → PR-2b**. Setiap tugas ada d
 | T046d | PR-2 | T017 | dash/pairing.rs |
 | T036b | PR-2 | T036, T017 | dash/pairing.rs |
 | T021 | PR-2 | T002 | test/pairing/CancelPairingTest.kt |
-| T022 | PR-2 | T002, T021 | android/pairing/PairingClient.kt |
+| T022 | PR-2 | T002, T017, T021, T026e | android/pairing/PairingClient.kt |
 | T023 | PR-2 | T022 | test/pairing/CancelPairingTest.kt |
 | T024 | PR-2 | T023 | android/pairing/PairingClient.kt, android/report/LastErrorStore.kt |
 | T025 | PR-2 | T001 | opg-core/src/pairing.rs |
@@ -301,3 +301,6 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2 → PR-2b**. Setiap tugas ada d
 **Urutan eksekusi.** PR-0, PR-1, PR-1b, PR-2, lalu PR-2b. Di dalam PR-2: inti (T016a, T017) dulu, lalu Android dan dashboard berjalan paralel.
 
 **Koreksi dari analisa b4b520d.** C-1 ditutup dengan T043 di PR-1b (opsi 1 koordinator). H-2 ditutup dengan T006 di PR-1. H-3 ditutup dengan T026c di PR-2. H-6 ditutup dengan berkas uji dan dokumen di daftar plan. H-1 ditutup dengan body JSON `{code, message}` untuk `/cancel-pair` di kontrak.
+
+- [ ] T-L1 [K2] Tes merah `log_never_carries_url_or_message`: galat yang membawa URL tidak menghasilkan URL atau pesan galat di baris log. Sisi Kotlin: `SyncClient.kt` baris 86, 110, 140, 179, 217, 559 dan `PairingClient.kt` baris 42. Log hanya memuat nama kelas galat dan kode status.
+- [ ] T-L2 [K2] Tes merah untuk galat `request` di tsnetshim: galat HTTP tidak membawa URL atau `cause`. Prinsip VII dipenuhi setelah PR-L digabung.
