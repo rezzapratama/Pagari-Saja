@@ -50,3 +50,21 @@ Hal yang TIDAK bisa dicegah dari sisi Pagari dan tetap dinyatakan jujur:
 
 Temuan yang perlu dibawa ke koordinator (mengubah rancangan, belum ditangani):
 - `Hostinfo.DeviceModel` ikut dikirim (`hostinfo.New()` memanggil `deviceModelCached()`). Di Linux diisi dari DMI. Untuk Android, Pagari tidak memanggil `hostinfo.SetDeviceModel`, dan sumber model Android di v1.106.6 belum diverifikasi. Model perangkat bukan lokasi, tetapi FR-015 melarang model di nama node, dan pengiriman model lewat Hostinfo belum diatur. Perlu keputusan koordinator: tambah tes bahwa `DeviceModel` kosong di Android, atau terima sebagai data teknis dan tulis di Assumptions.
+
+## Model perangkat di Hostinfo pada build Android (tsnet v1.106.6)
+
+Pertanyaan: dari mana `Hostinfo.DeviceModel` diisi pada build Android yang dipakai shim Pagari?
+
+Bukti kode (tag `v1.106.6`, `bd219a18`):
+- `hostinfo/hostinfo.go:65`: `DeviceModel: deviceModelCached()` di `hostinfo.New()`.
+- `hostinfo/hostinfo.go:194-205`: `deviceModelCached()` memakai nilai dari `SetDeviceModel` (`hostinfo.go:192`), atau fungsi hook `deviceModel` bila terdaftar. Bila keduanya kosong, hasilnya kosong.
+- `hostinfo/hostinfo_linux.go:4`: build tag `//go:build linux && !android`. Build Android (GOOS=android) dikecualikan secara eksplisit.
+- `hostinfo/hostinfo_linux.go:28`: `deviceModel = deviceModelLinux` hanya ada di file itu. Pembaca model di `deviceModelLinux` (baris 55) membaca `/proc/sys/kernel/syno_hw_version` dan `/sys/firmware/devicetree/base/model`.
+- Tidak ada file `hostinfo_android.go`. `hostinfo/hostinfo_uname.go` memakai build tag `linux || freebsd || openbsd || darwin`, dan hanya mengisi metadata uname, bukan model.
+- Pemanggil `SetDeviceModel` di v1.106.6: tidak ada, selain definisinya.
+- Pagari: `grep` pada `code/remote/tsnetshim/` dan `code/android-agent/` tidak menemukan `SetDeviceModel` atau `hostinfo.`. `internal/tsnetpatch/` juga tidak mengubahnya.
+- Build Android memakai gomobile (`code/android-agent/app/build.gradle.kts:66`), yang mengompilasi dengan GOOS=android.
+
+Kesimpulan berdasarkan kode: di build Android, `DeviceModel` kosong. Ini BELUM terbukti oleh tes. Bukti pasti memerlukan T097 dijalankan di emulator.
+
+Catatan konstitusi: Prinsip IV (origin/main, v2.1.0) memasukkan "model atau arsitektur perangkat" ke kategori "Informasi klien". Jadi model tidak melanggar Prinsip IV bila dikirim. FR-015 tetap berlaku untuk nama node, dan tidak terkait pengiriman model.

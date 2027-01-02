@@ -197,6 +197,7 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 
 - Kode alasan jalur dan teks tetapnya didefinisikan di `contracts/path-events.md` bagian 5 dan 5a. Keadaan `tailnet_state` ada di bagian 1.
 - Istilah: "jalur remote" dan "Tailscale" merujuk ke jalur yang sama. `remote.json` dan `remote_host` adalah nama teknis yang tetap.
+- Model perangkat: Prinsip IV mengizinkan model atau arsitektur perangkat sebagai informasi klien. Berdasarkan kode tsnet v1.106.6, `Hostinfo.DeviceModel` di build Android kosong, karena pengisinya hanya ada di build Linux non-Android dan Pagari tidak memanggil `SetDeviceModel`. Klaim ini baru terbukti setelah T097 lulus; sampai itu, statusnya "berdasarkan kode".
 - Lokasi: Pagari tidak mengisi lokasi GPS atau data lokasi anak, dan tidak mengisi `Hostinfo.Location` (FR-017). Layanan Tailscale bisa memperkirakan lokasi dari alamat IP publik; itu di luar kendali Pagari dan dinyatakan di Prinsip IV.
 - Metadata yang diterima layanan koordinasi Tailscale, menurut dokumentasi resmi: kunci publik node dan mesin, alamat IP, versi klien, sistem operasi, model perangkat, perkiraan lokasi dari alamat IP (bukan GPS), dan log koneksi antarperangkat (pasangan node dan alamat IP publik). Log klien tidak diunggah ke log.tailscale.com (FR-015).
 
