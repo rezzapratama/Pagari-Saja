@@ -36,7 +36,7 @@ Keputusan pembagian peran (koordinator, 2026-12-29): Rust memutuskan, shim menja
 
 **Constraints**: tanpa server Pagari (Prinsip II); E2E tetap (Prinsip IV); aditif terhadap protokol (Prinsip X); tanpa izin lokasi Android untuk membaca Wi-Fi; kegagalan Tailscale tidak menghentikan LAN (FR-012)
 
-**Scale/Scope**: satu dasbor dan beberapa perangkat anak per profil; lingkup spec ini hanya backend dan pemicu di Android, tanpa UI baru selain empat tampilan di layar yang sudah ada
+**Scale/Scope**: satu dasbor dan beberapa perangkat anak per profil; lingkup spec ini hanya backend dan pemicu di Android, tanpa UI baru selain empat tampilan di layar yang sudah ada dan satu tombol dasbor ("Pasangkan ulang tanpa Tailscale", disetujui 2027-01-02 10:42:39 UTC, kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK4tZ9Jny7Fuk7NGzJnNd6DW)
 
 ## Constitution Check
 
@@ -139,7 +139,7 @@ code/scripts/
 
 ## Complexity Tracking
 
-**Status verifikasi (diperbarui 2027-01-02, 04:57 UTC):** Rezza memilih A di kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6jBuF7w2nRneP2Spz4Xzbt setelah perangkat dikeluarkan (pilihan dilaporkan koordinator dari kartu itu). Kartu itu menjadi satu-satunya id berlaku untuk pengecualian dan FFI di bawah; mencakup penempatan Rust dan FFI, `key_rejected`, Tailscale opsi A, dan nomor pelacakan (`cid`). Id lain yang disebut dokumen ini adalah asal atau pembaruan yang sudah dicabut, dan tidak berlaku. Rencana migrasi FFI tidak termasuk, karena belum pernah disetujui maintainer.
+**Status verifikasi (diperbarui 2027-01-02, 04:57 UTC):** Rezza memilih A di kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6jBuF7w2nRneP2Spz4Xzbt setelah perangkat dikeluarkan (pilihan dilaporkan koordinator dari kartu itu). Kartu itu menjadi satu-satunya id berlaku untuk pengecualian dan FFI di bawah; mencakup penempatan Rust dan FFI, `key_rejected`, Tailscale opsi A, dan nomor pelacakan (`cid`). Id lain yang disebut dokumen ini adalah asal atau pembaruan yang sudah dicabut, dan tidak berlaku. Rencana migrasi FFI tidak termasuk, karena belum pernah disetujui maintainer. Tombol "Pasangkan ulang tanpa Tailscale" disetujui lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK4tZ9Jny7Fuk7NGzJnNd6DW (2027-01-02 10:42:39 UTC, pilihan A).
 
 - FR-013 (kunci Tailscale ditolak): tidak ada layar baru. Pesan tetap tampil sebagai baris peringatan di daftar status per perangkat dasbor yang sudah ada (`code/desktop-dashboard/src/main.ts`). Android melaporkan penolakan lewat status sinkron (`SyncClient.kt`); pesan ditampilkan dasbor, tidak di HP (R4-H2). Alasan tetap `key_rejected` (kode baru yang aditif, contracts bagian 5). **Disetujui ulang** (persetujuan asal dicabut karena perangkat dihapus): kartu keputusan 2026-12-31 03:15 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKBZsxfyFGK87UxZGtyvUKym, saran 4). Pembaruan: cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M (2027-01-01 07:28 UTC). Berlaku: cmsg_016kTmogb9rJ9QiMZT9oyoNK6jBuF7w2nRneP2Spz4Xzbt (2027-01-02 04:57 UTC); id asal tidak berlaku.
 
@@ -167,7 +167,7 @@ Bagian ini memuat nama API, berkas, dan bukti kode yang sebelumnya ada di spec. 
 - **Peristiwa jaringan (FR-003)**: callback sistem `onAvailable`, `onLost`, dan `onCapabilitiesChanged` (bila jenis transport berubah). Debounce 1000 ms di Android (T110). Jam monotonik dari `SystemClock.elapsedRealtime()`.
 - **Penyimpanan jalur remote**: `remote.json` dan `remote_host` di dasbor (tidak dihapus oleh pairing ulang). Di HP: `remote_host`, kunci sekali pakai dan `remote_authkey` lewat `RemoteKeyStore`, penanda terdaftar, status `key_rejected`, dan id acak node. Nama teknis ini tetap.
 - **Pendaftaran saat pairing (A2)**: dijalankan di latar belakang dengan batas 30 detik. Hasil dicatat `pairing.tailnet_daftar` (T125, T126).
-- **Dialog pairing ulang (H2, U2)**: dibuat di `code/desktop-dashboard/src/remote-dialog.ts` (T119). Syaratnya dihitung di `opg-core/src/pairing.rs` (T142, R7-1), dan perintah "Kode baru" ada di `lib.rs` (`new_pairing_code`, T069). Tombol pemicu dialog ialah "Pasangkan ulang tanpa Tailscale" (H2). Flag konfirmasi melekat pada kode baru dan habis bersama kode itu (T069). Catatan HP `remote_carried` ada di `PairedDevice` (T155, T156, H3).
+- **Dialog pairing ulang (H2, U2)**: dibuat di `code/desktop-dashboard/src/remote-dialog.ts` (T119). Syaratnya dihitung di `opg-core/src/pairing.rs` (T142, R7-1), dan perintah "Kode baru" ada di `lib.rs` (`new_pairing_code`, T069). Tombol pemicu dialog ialah "Pasangkan ulang tanpa Tailscale" (H2, disetujui kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK4tZ9Jny7Fuk7NGzJnNd6DW, pilihan A). Tombol diletakkan dekat `#new-code-btn` di `main.ts` dengan teks EN/MS di `dom-i18n.ts` (T180, T181). Flag konfirmasi melekat pada kode baru dan habis bersama kode itu (T069). Catatan HP `remote_carried` ada di `PairedDevice` (T155, T156, H3).
 - **Batas shim (M1)**: `tsnetshim.go` `Start` memakai batas tetap 90 detik (baris 101). Ganti dengan parameter dari Android; start dan status tidak berbagi kunci (T159, T160).
 - **Id SOS (H5)**: `SosSender.kt` sudah membuat `UUID` dan mengirimnya sebagai `id`, dan dasbor menolak id ganda. Tidak ada field baru; T157 menjadi tes penjaga.
 - **Log per keputusan (H1)**: Rust membentuk `log_line`; Android menulisnya (T150, T151, T154).
