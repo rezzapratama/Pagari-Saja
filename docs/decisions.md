@@ -3,6 +3,14 @@
 Load-bearing decisions only. Each: date, WHY, impact. **Check before "fixing"
 something that looks wrong — it may be intentional.**
 
+## 2027-01-02 — Tailscale tetap tertanam di HP anak, pembaruannya dipantau
+
+**WHY:** Aplikasi Tailscale terpisah memakai satu-satunya slot VPN Android, sehingga filter web berhenti. Maintainer memilih tetap tertanam; dashboard tetap memakai aplikasi Tailscale resmi di komputer.
+
+**Impact:** `.github/workflows/tailscale-check.yml` tiap Senin membuat issue bila ada versi `tailscale.com` baru atau `govulncheck` menemukan celah pada versi modul yang dipakai `tsnetshim`. Versi tidak naik otomatis karena ada patch lokal (`code/remote/tsnetshim/README.md`). Tanpa spec: hanya CI, tanpa perubahan perilaku di `code/`.
+
+**Status:** active
+
 ## 2026-12-31 — Aturan agen dirapikan: analyze, merge, dan siapa yang memutuskan
 
 **WHY:** Aturan yang sama tertulis di beberapa berkas dengan bunyi berbeda, sehingga agen berhenti dan bertanya.
