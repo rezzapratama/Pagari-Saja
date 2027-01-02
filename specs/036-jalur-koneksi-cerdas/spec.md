@@ -25,9 +25,9 @@ Catatan: keputusan bertanda "Keputusan agen" atau "Keputusan koordinator" belum 
 - Q: Apa yang terjadi setelah tiga kali coba ulang gagal di kedua jalur? → A: Perangkat ditandai offline dengan alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya, bukan dengan timer.
 - Q: Siapa yang memutuskan jalur, Rust atau Android? → A: Rust (`opg-core/src/path.rs`) memutuskan jalur. Shim Tailscale di Android menjalankan koneksi Tailscale dan melaporkan statusnya ke Rust. Kontrak ada di `contracts/path-events.md`. (Keputusan koordinator, 2026-12-29.)
 - Q: Berapa batas waktu satu percobaan koneksi? → A: 3 detik per percobaan. Jeda coba ulang tetap 2, 5, dan 10 detik, sehingga total jeda 17 detik di luar batas waktu koneksi.
-- Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu dicatat tetapi tidak memicu pindah jalur.
+- Q: Berapa jarak minimum antara dua pemilihan jalur, agar jalur tidak bolak-balik? → A: 10 detik sejak pilihan terakhir. Peristiwa jaringan dalam jendela itu tidak memicu pindah jalur; pilihan sukarela yang ditahan dicatat sebagai `jalur.pindah_jaringan` dengan `deferred_min_gap` (contracts bagian 3, R7).
 - Q: Apa yang terjadi bila shim Tailscale belum punya kunci atau gagal berjalan? → A: Jalur Tailscale dianggap tidak tersedia dengan alasan `no_tailscale`. Sinkron lewat LAN dan kebijakan tersimpan tetap berjalan (FR-010, FR-012).
-- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `key_rejected` (revisi dari `no_tailscale`), dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Disetujui Rezza lewat kartu keputusan 2026-12-31 03:15 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKBZsxfyFGK87UxZGtyvUKym); bisa dikoreksi Rezza.)
+- Q: Apa yang terjadi bila Tailscale menolak kunci sekali pakai karena kedaluwarsa atau dicabut? → A: Alasan `key_rejected` (revisi dari `no_tailscale`), dengan satu pesan tetap yang meminta orang tua membuat kunci baru di konsol Tailscale lalu memasangkan ulang dari dasbor (FR-013). Tidak ada percobaan ulang diam-diam dan tidak ada tebakan masa berlaku. Penempatan pesan: baris status per perangkat yang sudah ada di dasbor. (Disetujui Rezza lewat kartu keputusan 2026-12-31 03:15 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKBZsxfyFGK87UxZGtyvUKym); **dicabut**, karena pesan itu ditandai approves_nothing setelah perangkat dihapus. Menunggu pembaruan Rezza.)
 
 - Q: Berapa percobaan LAN dalam satu siklus? → A: Empat, yaitu satu percobaan awal dan tiga coba ulang dengan jeda 2, 5, dan 10 detik. Maksimum 29 detik (contracts bagian 2a). (Keputusan agen.)
 - Q: Apa alasan saat Tailscale menolak kunci? → A: `key_rejected`, terpisah dari `no_tailscale` (contracts bagian 5). (Keputusan agen.)
@@ -122,6 +122,7 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - Perangkat sudah dipasangkan sebelumnya: sinkron berjalan tanpa pairing ulang.
 - Penemuan lokal menemukan dua dasbor dengan nama sama: sidik sertifikat yang menentukan, bukan nama.
 - Shim Tailscale gagal saat sinkron sedang berjalan: jalur lokal tetap dipakai, dan pemilihan berikutnya memakai alasan `no_tailscale` (FR-012).
+- Tailscale terpilih tetapi sambungannya gagal di tengah sinkron: sinkron itu gagal dengan alasan `no_tailscale` (kontrak bagian 3, R9) dan tidak pindah ke LAN dalam sinkron yang sama. Data tetap di HP dan dicoba lagi pada sinkron berikutnya, yang mulai dari LAN (R1).
 
 ## Requirements *(mandatory)*
 
@@ -143,13 +144,14 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 - **FR-014**: Pergantian jalur antara LAN dan Tailscale MUST berjarak minimal 10 detik dari pilihan sebelumnya, kecuali karena kegagalan dan coba ulang (lihat `contracts/path-events.md` bagian 3, R7).
 - **FR-015**: Shim Tailscale MUST mematikan unggahan log ke layanan Tailscale (build dengan tag `ts_omit_logtail` (`HasLogTail` = false) dan `TS_NO_LOGS_NO_SUPPORT` aktif sebelum server dijalankan). Nama node MUST berbentuk `pagari-` diikuti id acak yang tidak diturunkan dari model perangkat, nama anak, atau id perangkat. Orang tua tetap melihat nama yang mereka beri lewat pemetaan lokal di dasbor. Keduanya dibuktikan lewat tes (T078).
 
+- **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Jalur aktif hanya saat pairing dengan konfigurasi remote (AMB-16). Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
+- **FR-017**: Pagari MUST NOT mengirim lokasi GPS atau data lokasi anak ke Tailscale, termasuk lewat Hostinfo, nama node, dan log. Kolom `Hostinfo.Location` tidak pernah diisi oleh klien (bukti: research.md, tailscale v1.106.6). Perkiraan lokasi dari alamat IP dilakukan layanan Tailscale dan tidak bisa dicegah dari sisi Pagari; ini dinyatakan jujur di Assumptions (tes: `tailscale_hostinfo_has_no_location`).
+
 ### Key Entities *(include if feature involves data)*
 
 - **Jalur koneksi**: cara sambung yang dipilih untuk satu perangkat, bisa lokal atau Tailscale, dengan alasan dan waktu pemilihan.
 - **Konfigurasi jalur jarak jauh**: alamat dan kunci Tailscale yang dikirim orang tua, disimpan terpisah dari identitas perangkat.
 - **Identitas dasbor**: sidik sertifikat yang dipakai untuk mengenali dasbor. ID dasbor hanya label dari QR, bukan bukti identitas.
-- **FR-016**: Jalur Tailscale MUST nonaktif secara bawaan. Jalur aktif hanya saat pairing dengan konfigurasi remote (AMB-16). Tanpa konfigurasi remote, tidak ada koneksi ke layanan koordinasi Tailscale, dan LAN tetap berjalan (tes: `tailscale_off_by_default_no_coordination_contact`).
-- **FR-017**: Pagari MUST NOT mengirim lokasi GPS atau data lokasi anak ke Tailscale, termasuk lewat Hostinfo, nama node, dan log. Kolom `Hostinfo.Location` tidak pernah diisi oleh klien (bukti: research.md, tailscale v1.106.6). Perkiraan lokasi dari alamat IP dilakukan layanan Tailscale dan tidak bisa dicegah dari sisi Pagari; ini dinyatakan jujur di Assumptions (tes: `tailscale_hostinfo_has_no_location`).
 
 ## Success Criteria *(mandatory)*
 
@@ -163,8 +165,8 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 ### Rujukan persetujuan untuk jawaban di atas
 
-- **Rust memutuskan jalur:** disetujui Rezza, "Ya setuju" pada 2026-12-29 18:04 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKEYV9TQbCoKkeCGWh7EV3YS), dan kartu cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M nomor 4 (2027-01-01 07.28 UTC).
-- **Jalur Tailscale nonaktif secara bawaan, dan pengecualian Prinsip II dan IV:** disetujui Rezza lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6pqbMojWvSPZvv4fcUh1Ce, ditambah kartu cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M nomor 4. "Mati secara bawaan" tertulis di Prinsip II konstitusi 2.1.0.
+- **Penempatan keputusan jalur di Rust dan FFI:** **dicabut**. Persetujuan asal: "Ya setuju" pada 2026-12-29 18:04 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKEYV9TQbCoKkeCGWh7EV3YS) dan "Ya saya setuju. Itu yang dibutuhkan" pada 2026-12-29 17:00 UTC (cmsg_016kTmogb9rJ9QiMZT9oyoNKRg9Zjsnrq9HuB5Xpouz7cm). Kedua pesan ditandai approves_nothing setelah perangkat dihapus. Pilihan 2027-01-01 07:28 UTC pada kartu cmsg_016kTmogb9rJ9QiMZT9oyoNKYQGFvCkPYPLGMhrvsid97M belum terbaca isinya, jadi belum dihitung sebagai pembaruan. Menunggu pembaruan Rezza.
+- **Jalur Tailscale nonaktif secara bawaan, dan pengecualian Prinsip II dan IV:** persetujuan asal lewat kartu cmsg_016kTmogb9rJ9QiMZT9oyoNK6pqbMojWvSPZvv4fcUh1Ce (2026-12-31) **dicabut** (approves_nothing). Pembaruan yang terbaca: "Ya" atas rekomendasi A pada cmsg_016kTmogb9rJ9QiMZT9oyoNK8yu7zm9A7LuEsMwwMz8pco (2027-01-01 23:42 UTC). Pengecualian Prinsip II dan IV tertulis di konstitusi 2.2.0 (origin/main), yang disetujui lewat cmsg_016kTmogb9rJ9QiMZT9oyoNK3iUJUBoRLEB7uehUVcmA18 ("Ya opsi A", 2027-01-02 00:18 UTC). "Mati secara bawaan" tertulis di Prinsip II konstitusi 2.2.0.
 - **Orang tua mengonfirmasi penghapusan jalur remote di dasbor:** keputusan koordinator, bukan persetujuan Rezza. Anak tidak boleh menjadi pihak yang mengonfirmasi.
 - Jawaban teknis lain di sesi ini (batas waktu, jeda, jarak minimum, alasan `no_tailscale` dan `key_rejected`, socket LAN, Correlation ID sementara) adalah keputusan koordinator atau agen, bukan persetujuan Rezza.
 
@@ -201,13 +203,13 @@ Bukti penemuan dan pin (kode saat ini): sambungan dipasang pin di `TlsPinning.kt
 - Lokasi: Pagari tidak mengisi lokasi GPS atau data lokasi anak, dan tidak mengisi `Hostinfo.Location` (FR-017). Layanan Tailscale bisa memperkirakan lokasi dari alamat IP publik; itu di luar kendali Pagari dan dinyatakan di Prinsip IV.
 - Metadata yang diterima layanan koordinasi Tailscale, menurut dokumentasi resmi: kunci publik node dan mesin, alamat IP, versi klien, sistem operasi, model perangkat, perkiraan lokasi dari alamat IP (bukan GPS), dan log koneksi antarperangkat (pasangan node dan alamat IP publik). Log klien tidak diunggah ke log.tailscale.com (FR-015).
 
-- Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini disetujui Rezza (2026-12-31 03:31 UTC); pengecualian tertulisnya ada di plan, Complexity Tracking.
+- Jalur Tailscale nonaktif secara bawaan dan hanya aktif setelah HP anak masuk tailnet dengan kunci sekali pakai saat pairing. Yang dikirim ke layanan koordinasi Tailscale (pihak ketiga) adalah kunci sekali pakai dan metadata node. Catatan terenkripsi tidak dikirim ke sana. Ketergantungan ini disetujui Rezza (2026-12-31 03:31 UTC), tetapi persetujuan itu **dicabut** (approves_nothing). Pembaruan ada di bagian rujukan di atas dan di plan, Complexity Tracking.
 
 - Urutan jalur LAN lalu Tailscale dipilih karena jalur lokal paling cepat dan tidak melibatkan pihak ketiga.
 - Angka coba ulang 3 kali dengan jeda 2, 5, dan 10 detik dikunci sebagai nilai tetap di contracts bagian 1, tidak dikonfigurasi dari luar. Keputusan agen.
 - Alamat IP tidak dipakai sebagai identitas. Pemilihan memakai sidik (pin TLS).
 - Izin lokasi di Android tidak diminta untuk membaca jaringan Wi-Fi. Pesan koneksi tertahan memakai teks umum.
-- Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat pendaftaran, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
+- Kunci sekali pakai dikonsumsi saat HP anak mendaftar ke tailnet saat pairing. Penolakan kunci (kedaluwarsa, sudah dipakai, atau dicabut) bisa terjadi saat pendaftaran itu atau saat sinkron berikutnya, dan dilaporkan sebagai `key_rejected` (FR-013). Aplikasi tidak menebak masa berlakunya.
 - UI tampilan jalur, sakelar, dan layar baru ada di spec terpisah dan tidak masuk spec ini.
 - Konfirmasi penghapusan jalur jarak jauh (FR-007) memakai dialog pairing ulang yang sudah ada di dasbor, dengan satu tombol konfirmasi tambahan. Tidak ada layar baru. Judul dan isi dialog ada di contracts bagian 5a, memakai istilah "Pasangkan" dari glosarium. Tombol batal membiarkan konfigurasi utuh. Keputusan koordinator yang ditetapkan sebagai keputusan final tanpa menunggu maintainer; bisa diubah.
 - Diagnosis TCP antar-perangkat di perangkat Android fisik belum selesai. Pengujian fisik SC-005 bergantung pada hasil diagnosis itu.

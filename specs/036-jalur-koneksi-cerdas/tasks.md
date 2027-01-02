@@ -151,7 +151,7 @@
 
 ### Tes merah US5
 
-- [ ] T046 [P] [US5] Tes merah `identity_uses_id_and_cert_fingerprint_not_ip` di `code/opg-net/src/mdns.rs` (FR-004; sidik sertifikat, bukan PIN pairing)
+- [ ] T046 [P] [US5] Tes merah `identity_uses_cert_fingerprint_not_ip_or_mdns_id` di `code/opg-net/src/mdns.rs` (FR-004; identitas hanya sidik sertifikat, bukan IP, ID mDNS, atau PIN pairing)
 - [ ] T047 [P] [US5] Tes merah `rediscovers_dashboard_after_ip_change` di `code/opg-net/src/mdns.rs` (FR-005)
 - [ ] T048 [P] [US5] Tes merah `duplicate_name_dashboards_resolved_by_fingerprint` di `code/opg-net/src/mdns.rs` (edge case: dua dasbor dengan nama sama)
 - [ ] T072 [P] [US5] Tes merah `discovery_fails_then_tailscale_selected` di `code/opg-core/src/path.rs`: penemuan gagal, lalu keputusan memakai Tailscale (US5 skenario 2). Diimplementasikan lewat T024 (E2)
@@ -186,10 +186,10 @@
 - [ ] T041 [US3] Tambahkan peristiwa perubahan jaringan dari Android (`onAvailable`, `onLost`, `onCapabilitiesChanged` bila transport berubah) di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` (hanya peristiwa; tes JVM T074)
 - [ ] T075 [US3] Tes merah `r8_interrupted_sync_counts_as_lan_failure` di `code/opg-core/src/path.rs`: bila `sync_interrupted` = true, `lan_reachable` diperlakukan false. R1 sampai R6 berlaku apa adanya dan tidak ada kode alasan baru (contracts bagian 3, R8). Urutan: dikerjakan sebelum T042.
 - [ ] T077 [US2] Tes merah `shim_failure_mid_sync_keeps_lan` di `code/opg-core/src/path.rs`: shim gagal saat sinkron berjalan, LAN tetap dipilih, dan pemilihan berikutnya memakai alasan `no_tailscale` (FR-012; edge case spec)
-- [ ] T078 [FR-015] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/`: build tanpa logtail (`buildfeatures.HasLogTail` = false), `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-015). Sumber: tsnet `startLogger` hanya dilewati oleh build tag `ts_omit_logtail`; `TS_NO_LOGS_NO_SUPPORT` membuat transport logtail menjadi no-op.
+- [ ] T078 [FR-015] Tes merah `tsnet_logs_off_and_neutral_hostname` di `code/remote/tsnetshim/tsnetshim_logs_test.go`: build tanpa logtail (`buildfeatures.HasLogTail` = false), `TS_NO_LOGS_NO_SUPPORT` aktif, dan nama node netral (FR-015). Sumber: tsnet `startLogger` hanya dilewati oleh build tag `ts_omit_logtail`; `TS_NO_LOGS_NO_SUPPORT` membuat transport logtail menjadi no-op.
 - [ ] T079 [FR-015, regresi] Tes regresi (sudah hijau di main, PR 167) `log_upload_off_before_server_start` di `code/remote/tsnetshim/tsnetshim.go`: `Start` mengatur `TS_NO_LOGS_NO_SUPPORT=true` sebelum `srv.Up`, dan tes gagal bila unggahan log ke log.tailscale.com terdeteksi (FR-015). Ini perbaikan kode yang sudah ada di main, bukan kode baru (`tsnetshim.go` baris 85 sudah memanggil `disableClientLogUpload()` sebelum `srv.Up`).
-- [ ] T080 [FR-015] Tes merah `build_omits_logtail` pada skrip build AAR shim (`code/remote/tsnetshim/`, nama berkas dikunci saat implementasi): AAR dibangun dengan tag `ts_omit_logtail` sehingga `buildfeatures.HasLogTail` = false (FR-015). Sumber: upstream `startLogger` dilewati oleh tag ini.
-- [ ] T081 [FR-015] Tes merah `tailnet_hostname_has_random_id` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/SyncClient.kt`: nama node dari `remoteHostname()` tidak memuat model perangkat atau data pribadi (sekarang `pagari-<model>`); ganti dengan pengenal acak netral (FR-015).
+- [ ] T080 [FR-015] Tes merah `build_omits_logtail` pada skrip build AAR shim (`code/remote/tsnetshim/buildtags_test.go`): AAR dibangun dengan tag `ts_omit_logtail` sehingga `buildfeatures.HasLogTail` = false (FR-015). Sumber: upstream `startLogger` dilewati oleh tag ini.
+- [ ] T081 [FR-015] Tes merah `tailnet_hostname_has_random_id` di `code/android-agent/app/src/test/java/org/openparentalguard/agent/sync/TailnetHostnameTest.kt` (menguji `remoteHostname()` di `SyncClient.kt`): nama node dari `remoteHostname()` tidak memuat model perangkat atau data pribadi (sekarang `pagari-<model>`); ganti dengan pengenal acak netral (FR-015).
 - [ ] T042 [US3] Implementasikan kegagalan sinkron di tengah dengan alasan tetap `network_changed`. Android melaporkan fakta sinkron terpotong lewat masukan `sync_interrupted` (disetujui Rezza 2026-12-29 18:04 UTC, lihat plan) dan Rust yang membentuk alasan dan log (D2), lalu percobaan baru di `code/android-agent/app/src/main/java/org/openparentalguard/agent/sync/SyncClient.kt` hingga T038 dan T075 hijau
 - [ ] T043 [US3] Pastikan tidak ada timer di `code/opg-core/src/path.rs` hingga T036 hijau
 
@@ -213,10 +213,10 @@
 
 Potongan 1 (Core) punya gerbangnya sendiri: build dan tes `opg-core` dan `opg-net` hijau sebelum potongan lain dimulai. Potongan 2 (Android) dan potongan 3 (dashboard orang tua) boleh dikerjakan paralel setelah gerbang Core lulus. iOS tidak dikerjakan, kecuali diminta secara eksplisit. Istilah mengikuti `docs/GLOSSARY.md`: "dashboard orang tua", "kode pairing", "pemulihan".
 
-1. **Potongan 1, Core (`opg-core`, `opg-net`)**: T001 sampai T006, T065, T067, T005, T008 sampai T013, T016 sampai T026, T035 sampai T043, T058, T075, T077, T020, T021, T031, T034, T044, T045, T046 sampai T050, T051 sampai T053. Build: `cargo test` dan `clippy` hijau.
-2. **Potongan 2, Android, paralel dengan potongan 3**: T076 (sebelum T015), T081, T010, T011, T014, T014b, T015, T022, T027, T028, T059, T060 (bagian Android), T071, T074, T041 (T081 sudah masuk di atas, FR-015). Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau. T076 harus gagal sebelum T015.
-3. **Potongan 3, Dashboard orang tua (Tauri dan `main.ts`), paralel dengan potongan 2**: T007 (ditunda sampai PR 170 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066, T068, T069, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` hijau.
-Tambahan (M2): T092, T093, T094, T096, T097, dan T099 masuk potongan 1 dan 2 sesuai tugasnya; T095 dan T098 masuk potongan 2. Tugas yang belum masuk potongan mana pun: T054, T055, T072, T078 sampai T080 (tsnet, Core), T082 sampai T085 (Android US5), T086 sampai T089 (`local_lan_ip`, Core dan dasbor), dan T090 sampai T091 (Core, FR-014). Masukkan ke potongan 1 sampai 3 sebelum implementasi.
+1. **Potongan 1, Core (`opg-core`, `opg-net`)**: T001 sampai T006, T065, T067, T005, T008 sampai T013, T016 sampai T026, T035 sampai T043, T058, T072, T075, T077, T090 sampai T092, T094, T020, T021, T031, T034, T044, T045, T046 sampai T050, T051 sampai T053. Build: `cargo test` dan `clippy` hijau.
+2. **Potongan 2, Android dan shim tsnet, paralel dengan potongan 3**: T076 (sebelum T015), T010, T011, T014, T014b, T015, T022, T027, T028, T041, T059, T060 (bagian Android), T071, T074, T078 sampai T085, T095 sampai T099. Build: `./gradlew testDebugUnitTest` dan `assembleDebug` hijau, serta `go test ./...` di `code/remote/tsnetshim`. T076 harus gagal sebelum T015.
+3. **Potongan 3, Dashboard orang tua (Tauri dan `main.ts`), paralel dengan potongan 2**: T007 (ditunda sampai PR 170 merge), T029, T030, T032, T033, T061, T062, T063, T064, T066 (ditunda bersama T007), T068, T069, T086 sampai T089, T093, T060 (bagian dasbor). Build: `cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml` dan `npm test` hijau.
+Pemetaan lengkap: setiap tugas T001 sampai T099 sudah masuk salah satu potongan 1 sampai 3, potongan 4 (uji fisik), atau fase polish (T051 sampai T055). T070 tidak dipakai. T007 dan T066 tetap ditunda sampai PR 170 masuk main.
 4. **Potongan 4, Uji fisik**: T056, T057, T073. Ini tidak bisa dibalik; lihat catatan di bawah.
 
 **Tugas yang tidak bisa dibalik atau butuh izin**
@@ -235,6 +235,7 @@ Tambahan (M2): T092, T093, T094, T096, T097, dan T099 masuk potongan 1 dan 2 ses
 ## Notes
 
 - Setiap tes ditulis dan dilihat gagal dulu sebelum implementasi.
+- Urutan blok fase di berkas tidak berurutan (Phase 5 dan 6 muncul sebelum Phase 7 dan 8). Eksekusi mengikuti bagian "Urutan per potongan".
 - Berkas `code/opg-core/src/path.rs` dipakai banyak tugas; kerjakan berurutan.
 - Sasaran sinkron adalah `SyncClient.kt` (Android), bukan `sync.rs`. Ini koreksi dari H1.
 - Dependensi eksternal: T073 (diagnosis perangkat Android fisik, pemilik Rezza) dan PR 170 (spec 045). Kondisi selesai: hasil T073 tercatat di `local/research`, dan PR 170 sudah masuk main.

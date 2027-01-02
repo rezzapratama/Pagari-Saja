@@ -67,4 +67,4 @@ Bukti kode (tag `v1.106.6`, `bd219a18`):
 
 Kesimpulan berdasarkan kode: di build Android, `DeviceModel` kosong. Ini BELUM terbukti oleh tes. Bukti pasti memerlukan T097 dijalankan di emulator.
 
-Catatan konstitusi: Prinsip IV (origin/main, v2.1.0) memasukkan "model atau arsitektur perangkat" ke kategori "Informasi klien". Jadi model tidak melanggar Prinsip IV bila dikirim. FR-015 tetap berlaku untuk nama node, dan tidak terkait pengiriman model.
+Catatan konstitusi: Prinsip IV (origin/main, konstitusi 2.2.0) memasukkan "model atau arsitektur perangkat" ke kategori "Informasi klien". Jadi model tidak melanggar Prinsip IV bila dikirim. FR-015 tetap berlaku untuk nama node, dan tidak terkait pengiriman model.

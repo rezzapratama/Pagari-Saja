@@ -12,6 +12,14 @@ cargo test --manifest-path code/desktop-dashboard/src-tauri/Cargo.toml
 ```
 Hasil yang diharapkan: tes `path_*` dan `pairing_*` dari `tasks.md` hijau.
 
+## 1b. Uji Android, shim, dan dasbor
+```bash
+cd code/android-agent && ./gradlew testDebugUnitTest
+cd code/remote/tsnetshim && go test ./...
+cd code/desktop-dashboard && npm test
+```
+`hostinfo_android_test.go` (T097) memakai `//go:build android` dan tidak ikut `go test` di host. Jalankan di emulator prototipe `opg_proto_api36` (emulator-5680), bukan emulator AirDroid.
+
 ## 2. Gerbang kualitas
 ```bash
 cargo clippy --manifest-path code/opg-core/Cargo.toml --all-targets -- -D warnings

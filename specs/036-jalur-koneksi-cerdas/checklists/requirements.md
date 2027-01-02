@@ -33,3 +33,4 @@
 
 - Keputusan yang tidak dibahas Rezza (urutan jalur, angka coba ulang, identitas memakai ID dan sidik, tanpa izin lokasi) dicatat di Assumptions sebagai asumsi yang bisa dikoreksi. Ini keputusan koordinator, bukan jawaban Rezza.
 - SC-005 bergantung pada pengujian fisik di perangkat Android fisik dan diagnosis TCP yang belum selesai.
+- Item 'Tidak ada detail implementasi' tetap belum lulus. FR-015, FR-017, dan Assumptions masih menyebut nama API tsnet dan Android. Memindahkannya ke plan belum dikerjakan; koordinator diminta memutuskan.

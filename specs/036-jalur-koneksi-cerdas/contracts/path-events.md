@@ -49,7 +49,7 @@ Satu siklus berisi **4 percobaan LAN**: 1 percobaan awal dan 3 coba ulang. Setia
 
 Total maksimum sebelum keputusan final: 4 x 3000 ms + (2000 + 5000 + 10000) ms = 29 detik.
 
-## 3. Aturan keputusan (kondisinya saling lepas dan mencakup semua masukan)
+## 3. Aturan keputusan (urutan evaluasi tetap)
 
 Aturan di bagian ini netral terhadap peran. Tidak ada yang merujuk anak atau orang tua. Sisi yang memulai koneksi tidak mengubah keputusan, sehingga aturan tetap berlaku bila HP orang tua yang memulai (model C).
 
@@ -68,12 +68,15 @@ Tailnet `up` tidak pernah menghasilkan `offline`, karena keputusannya `tailscale
 
 - **R8. Sinkron terputus di tengah jalan.** Bila `sync_interrupted` = true, `lan_reachable` diperlakukan sebagai false untuk keputusan ini, lalu R1 sampai R6 berlaku apa adanya. Tidak ada kode alasan baru. Keputusan agen (mudah dibalik): R8 mencegah koneksi yang jatuh dihitung sebagai LAN yang sehat.
 
+- **R9. Tailscale terpilih tetapi sambungan gagal.** Bila `kind` = `tailscale` dan sambungan Tailscale gagal di tengah sinkron (Android melaporkan `tailnet_state` = `down`), sinkron itu gagal. Keputusan tidak dihitung ulang dalam sinkron yang sama: tidak ada pemanggilan `choose_path` kedua dan tidak pindah ke LAN. Hasil: `kind = offline`, `reason = no_tailscale`, dicatat sebagai `jalur.offline` dengan `result = no_tailscale`. Data tetap tersimpan di HP dan tidak hilang. Sinkron berikutnya memulai siklus baru dari R1 (`attempts_done` = 0): empat percobaan LAN dengan jeda 2, 5, dan 10 detik, lalu Tailscale bila tersedia (R2 sampai R4). Tidak ada timer (FR-003). Keputusan koordinator (relay 2027-01-02), sejalan dengan pemetaan `down` dan `no_tailscale` di F-01.
+
 ## 4. Perilaku shim Tailscale
 
 - `not_ready` atau `down`: keputusan Rust tidak memilih `tailscale`. Alasan `no_tailscale` (FR-012). Sinkron LAN tetap berjalan.
 - `key_rejected`: shim melaporkan penolakan kunci sekali pakai. Alasan `key_rejected` (FR-013). Shim tidak mencoba ulang kunci secara diam-diam dan tidak menebak masa berlaku.
 - Android tidak menggugurkan sinkron LAN yang sedang berjalan karena shim gagal.
 - Kebijakan tersimpan tidak dihapus karena kegagalan jalur (FR-010).
+- Tailscale gagal setelah dipilih: sinkron gagal dengan `no_tailscale`, data tetap di HP, dan sinkron berikutnya mulai dari LAN (R9).
 
 ## 5. Kode alasan (tetap)
 
@@ -134,6 +137,6 @@ Ini perluasan permukaan FFI yang menunggu persetujuan maintainer (Prinsip XI). D
 
 Kanal status di bagian 6 bukan FFI. Kanal itu memakai protokol sinkron yang sudah ada dengan field aditif.
 
-**Disetujui (Rezza, 2026-12-29 18:04 UTC):** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan empat field masukan `previous_kind`, `previous_chosen_at_ms`, `now_ms`, dan `sync_interrupted`. `last_choice_at_ms` berganti nama menjadi `previous_chosen_at_ms`.
+**Dicabut (approves_nothing), belum berlaku:** aturan pemilihan LAN atau Tailscale ditempatkan di inti Rust (`opg-core`, berkas `code/opg-core/src/path.rs`), dengan empat field masukan `previous_kind`, `previous_chosen_at_ms`, `now_ms`, dan `sync_interrupted`. `last_choice_at_ms` berganti nama menjadi `previous_chosen_at_ms`.
 
-**Disetujui (Rezza, 2026-12-31 03:15 UTC, kartu keputusan, saran 4):** status `key_rejected` di dasbor (FR-013).
+**Dicabut (approves_nothing), belum berlaku:** status `key_rejected` di dasbor (FR-013), kartu 2026-12-31 03:15 UTC, saran 4.

@@ -8,7 +8,7 @@ Keputusan: Rust menghitung keputusan dari masukan. Android menyimpan fakta statu
 - `reason`: kode tetap dari `contracts/path-events.md`
 - `cid`: Correlation ID pemilihan
 
-Aturan penggantian: pilihan baru menggantikan pilihan lama bila jenisnya berbeda **dan** jarak sejak `chosen_at_ms` minimal 10 detik. Di dalam jendela 10 detik, peristiwa dicatat sebagai `deferred_min_gap`. `retry_lan` dan `offline` tidak dihitung sebagai perpindahan.
+Aturan penggantian: pilihan baru menggantikan pilihan lama bila jenisnya berbeda **dan** jarak sejak `chosen_at_ms` minimal 10 detik. Di dalam jendela 10 detik, pilihan sukarela yang berbeda ditahan dan dicatat sebagai `jalur.pindah_jaringan` dengan `deferred_min_gap` (kontrak bagian 3, R7). `retry_lan` dan `offline` tidak dihitung sebagai perpindahan.
 
 ## Status shim Tailscale (dipegang Android, dilaporkan ke Rust)
 - `tailnet_state`: `up` | `not_ready` | `down` | `key_rejected` (sesuai contracts bagian 1)
@@ -28,3 +28,4 @@ Aturan: pairing ulang tanpa berkas ini tidak menghapus nilai lama. Penghapusan h
 ## Status jalur yang terlihat oleh sinkron
 - `kind`: `lan` | `retry_lan` | `tailscale` | `offline` (contracts bagian 2)
 - `offline` berisi alasan tetap. Percobaan berikutnya dimulai saat sinkron berikutnya atau saat peristiwa jaringan diterima, yang memicu satu sinkron dengan jeda 1000 ms (FR-003, AMB-06). Tidak ada timer polling.
+- Tailscale terpilih lalu gagal di tengah sinkron: `offline` dengan `no_tailscale` untuk sinkron itu saja (kontrak bagian 3, R9).
