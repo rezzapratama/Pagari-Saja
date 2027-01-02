@@ -19,14 +19,14 @@ Aturan: setiap keputusan menghasilkan satu baris log; baris terakhir per sinkron
 - Di dasbor, `remote.json`: `remote_host`, alamat Tailscale dari orang tua. Pairing ulang tidak menghapus berkas ini.
 - Di HP: `remote_host`, sama dengan di dasbor saat pairing.
 - `remote_authkey`: kunci sekali pakai (tidak pernah masuk log). Dihapus dari penyimpanan setelah pendaftaran tailnet berhasil (AMB-10), dan juga saat ditolak (AMB-18).
-- Penanda terdaftar: ditulis hanya setelah pendaftaran berhasil. Gerbang node memakai penanda ini atau auth key (FR-016, I3).
+- Penanda terdaftar: ditulis hanya setelah pendaftaran berhasil, dan menyimpan `remote_host` yang dipakai mendaftar (M6). Gerbang node memakai penanda ini atau auth key (FR-016, I3).
 - `remote_carried` (dasbor, `PairedDevice`, H3): opsional, serde default. Ditulis saat pairing sesuai respons. Data lama tanpa field berarti tidak diketahui: dialog tidak muncul dan tidak ada yang dihapus. Migrasi: field baru opsional, versi lama mengabaikannya; rollback: revert.
 
 Aturan: pairing ulang tanpa konfigurasi baru tidak menghapus nilai lama di HP. Penghapusan hanya bila respons membawa konfigurasi baru atau `remote_removal_confirmed` = true (FR-007, contracts bagian 6).
 
 ## Identitas dasbor
 - `cert_pin`: pin sertifikat dasbor (SHA-256 dari sertifikat DER, hex huruf kecil, AMB-02). Bukan PIN pairing.
-- `last_ip`: petunjuk saja, tidak dipakai sebagai identitas (FR-004).
+- `host` (prefs HP, bukan `last_ip`): petunjuk saja, tidak dipakai sebagai identitas (FR-004, L4).
 - Nama pengumuman mDNS `pagari-` plus id acak: bukan bukti identitas (FR-019).
 
 ## Status jalur yang terlihat oleh sinkron

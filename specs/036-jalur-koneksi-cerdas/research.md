@@ -86,6 +86,6 @@ Bukti dengan server kontrol tiruan (`tstest/integration/testcontrol`, `RequireAu
 
 Kesimpulan:
 - Penolakan dari server bisa dibedakan dari gagal jaringan lewat prefiks `tsnet.Up: backend:` dan tidak adanya batas waktu.
-- Aturan untuk `key_rejected` (U8, keputusan koordinator): hanya teks galat server yang jelas menyebut kunci tidak sah, kedaluwarsa, atau dicabut. Teks `rate limited` tidak dihitung. Status bertahan sampai kunci baru atau node up, dan kunci dibuang (FR-020).
-- Belum terbukti: teks lain yang mungkin dikirim sebagai `ErrMessage` yang bukan soal kunci. Itu ditangani dengan syarat bahwa hanya teks server yang jelas dihitung `key_rejected` (U8, contracts bagian 4). Pembatasan laju 429 belum bisa dipicu lewat `testcontrol`; pengecualiannya didasarkan pada kode saja.
+- Aturan untuk `key_rejected` (U8, keputusan koordinator): hanya teks `invalid authkey` yang menjadi `key_rejected` (A1, keputusan koordinator 2027-01-02). `authkey expired`, `authkey revoked`, dan `rate limited` menjadi `no_tailscale`, dan kunci tetap disimpan. Status bertahan sampai kunci baru atau node up, dan kunci dibuang (FR-020).
+- Belum terbukti: teks lain yang mungkin dikirim sebagai `ErrMessage` yang bukan soal kunci. Itu ditangani dengan syarat bahwa hanya `invalid authkey` yang dihitung `key_rejected` (A1, contracts bagian 4). Pembatasan laju 429 belum bisa dipicu lewat `testcontrol`; pengecualiannya didasarkan pada kode saja.
 - Eksperimen dijalankan sebagai berkas sementara di modul `tsnetshim` dan sudah dihapus. Tidak ada kode yang masuk commit. T105 dan T106 dikerjakan setelah gerbang analisa.
