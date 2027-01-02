@@ -3,6 +3,7 @@ package org.openparentalguard.agent.pairing
 import android.os.Handler
 import android.os.Looper
 import org.openparentalguard.agent.report.LastErrorStore
+import org.openparentalguard.agent.sync.failureSummary
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -39,7 +40,7 @@ object PairingClient {
                 else PairingResult(false, null, "this phone is paired with another dashboard. Unpair it there first")
             } catch (e: Exception) {
                 LastErrorStore.record(e.javaClass.simpleName)
-                PairingResult(false, null, e.message ?: "connection failed")
+                PairingResult(false, null, "connection failed (${failureSummary(e)})")
             }
             mainHandler.post { callback(result) }
         }.start()

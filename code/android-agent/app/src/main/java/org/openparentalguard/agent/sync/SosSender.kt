@@ -72,7 +72,7 @@ object SosSender {
                 )
             }.toMutableList()
         } catch (e: Exception) {
-            Log.w(TAG, "Unreadable SOS queue; dropping it", e)
+            Log.w(TAG, "Unreadable SOS queue; dropping it: ${failureSummary(e)}")
             mutableListOf()
         }
     }
@@ -111,7 +111,7 @@ object SosSender {
             true
         } catch (e: Exception) {
             // No radio or a refused message: the alert stays queued for the next try.
-            Log.w(TAG, "SOS SMS failed", e)
+            Log.w(TAG, "SOS SMS failed: ${failureSummary(e)}")
             false
         }
     }

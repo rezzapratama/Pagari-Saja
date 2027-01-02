@@ -50,7 +50,7 @@ object ExceptionRequests {
                 )
             }.toMutableList()
         } catch (e: Exception) {
-            Log.w(TAG, "Unreadable exception request queue; dropping it", e)
+            Log.w(TAG, "Unreadable exception request queue; dropping it: ${failureSummary(e)}")
             mutableListOf()
         }
     }

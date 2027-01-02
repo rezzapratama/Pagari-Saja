@@ -83,7 +83,7 @@ object SyncClient {
                 } catch (e: Exception) {
                     // Satu kegagalan tidak boleh mematikan pemantau permanen.
                     LastErrorStore.record(e.javaClass.simpleName)
-                    Log.w(TAG, "Permission watcher failed", e)
+                    Log.w(TAG, "Permission watcher failed: ${failureSummary(e)}")
                 }
                 try {
                     Thread.sleep(5_000)
@@ -107,7 +107,7 @@ object SyncClient {
         try {
             pushStatus(host, port, token, pin, context, DeviceOwnerTier.tier(context, hasReleaseCode), permission)
         } catch (e: Exception) {
-            Log.w(TAG, "Immediate permission push failed", e)
+            Log.w(TAG, "Immediate permission push failed: ${failureSummary(e)}")
         }
     }
 
@@ -137,7 +137,7 @@ object SyncClient {
                     )
                 } catch (e: Exception) {
                     LastErrorStore.record(e.javaClass.simpleName)
-                    Log.w(TAG, "SMS keyword scan failed", e)
+                    Log.w(TAG, "SMS keyword scan failed: ${failureSummary(e)}")
                 }
                 val token = prefs.getString("token", null)
                 val host = prefs.getString("host", null)
@@ -176,7 +176,7 @@ object SyncClient {
                         LastErrorStore.record(e.javaClass.simpleName)
                         // LAN hiccup or dashboard offline; the remote path may cover it.
                         // Logged, because a bug in building the push lands here too.
-                        Log.w(TAG, "LAN sync failed; retrying next tick", e)
+                        Log.w(TAG, "LAN sync failed; retrying next tick: ${failureSummary(e)}")
                         // Data could not get through: text the parent's number once per SOS.
                         SosSender.sendSmsFallback(context)
                         false
@@ -214,7 +214,7 @@ object SyncClient {
                         remote.remoteTrafficOk()
                     } catch (e: Exception) {
                         LastErrorStore.record(e.javaClass.simpleName)
-                        Log.w(TAG, "Remote sync failed", e)
+                        Log.w(TAG, "Remote sync failed: ${failureSummary(e)}")
                     }
                 }
                 // Also with the dashboard unreachable: limits still run out and Accessibility can still go off.
@@ -462,7 +462,7 @@ object SyncClient {
         } catch (e: Exception) {
             LastErrorStore.record(e.javaClass.simpleName)
             EnforcementFailures.report("suspend_error")
-            Log.w(TAG, "Device Owner policies failed; retrying next tick", e)
+            Log.w(TAG, "Device Owner policies failed; retrying next tick: ${failureSummary(e)}")
         }
     }
 
@@ -556,7 +556,7 @@ object SyncClient {
             ok
         } catch (e: Exception) {
             LastErrorStore.record(e.javaClass.simpleName)
-            Log.w(TAG, "Release report failed; keeping data for a retry", e)
+            Log.w(TAG, "Release report failed; keeping data for a retry: ${failureSummary(e)}")
             false
         }
     }

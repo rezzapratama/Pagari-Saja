@@ -49,7 +49,7 @@ object NotificationContentStore {
             prune(context, timeMs)
             id
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot store notification content", e)
+            Log.w(TAG, "Cannot store notification content: ${failureSummary(e)}")
             null
         }
     }
@@ -63,7 +63,7 @@ object NotificationContentStore {
         val records = try {
             storage.query(RecordKind.NOTIFICATION_RECORD, 0u, ULong.MAX_VALUE, QUERY_LIMIT, 0u)
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot read notification content", e)
+            Log.w(TAG, "Cannot read notification content: ${failureSummary(e)}")
             return null
         }
         val exact = records.firstOrNull { it.id == id }
@@ -89,7 +89,7 @@ object NotificationContentStore {
         val records = try {
             storage.query(RecordKind.NOTIFICATION_RECORD, 0u, nowMs.toULong(), QUERY_LIMIT, 0u)
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot read notification content", e)
+            Log.w(TAG, "Cannot read notification content: ${failureSummary(e)}")
             return 0
         }
         var removed = 0

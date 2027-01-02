@@ -32,7 +32,7 @@ object RemoteKeyStore {
         target.writeBytes(cipher.iv + cipher.doFinal(authKey.toByteArray(Charsets.UTF_8)))
         true
     } catch (e: Exception) {
-        Log.w(TAG, "could not store the auth key: ${e.message}")
+        Log.w(TAG, "could not store the auth key: ${failureSummary(e)}")
         false
     }
 
@@ -49,7 +49,7 @@ object RemoteKeyStore {
     } catch (e: Exception) {
         // A Keystore key can die with a factory reset or a re-enrollment; the
         // parent then has to pair the remote path again.
-        Log.w(TAG, "stored auth key unreadable: ${e.message}")
+        Log.w(TAG, "stored auth key unreadable: ${failureSummary(e)}")
         null
     }
 
@@ -65,7 +65,7 @@ object RemoteKeyStore {
         try {
             KeyStore.getInstance(KEYSTORE).apply { load(null) }.deleteEntry(ALIAS)
         } catch (e: Exception) {
-            Log.w(TAG, "could not delete the Keystore key: ${e.message}")
+            Log.w(TAG, "could not delete the Keystore key: ${failureSummary(e)}")
         }
     }
 

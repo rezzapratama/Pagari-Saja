@@ -44,7 +44,7 @@ object ChatEvidenceStore {
             prune(context, nowMs)
             id
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot store chat evidence", e)
+            Log.w(TAG, "Cannot store chat evidence: ${failureSummary(e)}")
             null
         }
     }
@@ -69,7 +69,7 @@ object ChatEvidenceStore {
                 offset += QUERY_LIMIT
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot read chat evidence", e)
+            Log.w(TAG, "Cannot read chat evidence: ${failureSummary(e)}")
             return 0
         }
         var kept = 0
