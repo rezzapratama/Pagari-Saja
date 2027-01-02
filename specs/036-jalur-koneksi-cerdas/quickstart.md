@@ -15,7 +15,7 @@ Hasil yang diharapkan: tes `path_*` dan `pairing_*` dari `tasks.md` hijau.
 ## 1b. Uji Android, shim, dan dasbor
 ```bash
 cd code/android-agent && ./gradlew testDebugUnitTest
-cd code/remote/tsnetshim && go test ./...
+cd code/remote/tsnetshim && go test -tags ts_omit_logtail ./...
 cd code/desktop-dashboard && npm test
 ```
 `hostinfo_android_test.go` (T097) memakai `//go:build android` dan tidak ikut `go test` di host. Jalankan di emulator prototipe `opg_proto_api36` (emulator-5680), bukan emulator AirDroid.

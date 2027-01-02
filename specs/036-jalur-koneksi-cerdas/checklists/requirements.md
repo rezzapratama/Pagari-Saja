@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Keputusan yang tidak dibahas Rezza (urutan jalur, angka coba ulang, identitas memakai ID dan sidik, tanpa izin lokasi) dicatat di Assumptions sebagai asumsi yang bisa dikoreksi. Ini keputusan koordinator, bukan jawaban Rezza.
+- Keputusan yang tidak dibahas Rezza (urutan jalur, angka coba ulang, identitas memakai sidik, tanpa izin lokasi) dicatat di Assumptions sebagai asumsi yang bisa dikoreksi. Ini keputusan koordinator, bukan jawaban Rezza.
 - SC-005 bergantung pada pengujian fisik di perangkat Android fisik dan diagnosis TCP yang belum selesai.
 - Item 'Tidak ada detail implementasi' sudah dipenuhi 2027-01-02: nama API, berkas, dan bukti kode dipindah ke plan (bagian Rincian teknis). Spec hanya memuat perilaku.

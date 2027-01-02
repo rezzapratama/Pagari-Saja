@@ -22,7 +22,7 @@ Ringkasan keputusan ada di `plan.md` (Phase 0). Dokumen ini mencatat bukti dari 
 
 - **Keputusan (C3, opsi C):** identitas dasbor dibuktikan hanya oleh pin TLS (`cert_pin`). ID dari mDNS tidak dipakai. Alasan: `cert.rs` membuat sertifikat sekali dan memakainya terus (`load_or_generate`), sehingga pin yang cocok sudah membuktikan identitas, sedangkan ID mDNS bisa ditiru siapa pun di jaringan.
 - **Batas yang ditemukan:** sertifikat dibuat ulang bila berkas cert atau key hilang atau tidak bisa dibaca, dan bila penyimpanan gagal (`cert.rs` baris 25 sampai 45). Dalam kasus itu pin lama tidak cocok.
-- **Aturan yang berlaku:** HP tidak pernah menerima pin baru secara otomatis. Jalannya hanya pairing ulang oleh orang tua. Pesan "sertifikat dasbor tidak cocok, pasangkan ulang bila dasbor baru dipasang ulang" tampil di baris status HP untuk host tersimpan saja, tanpa layar baru. Peristiwanya dicatat di log tanpa nilai pin. Kandidat mDNS yang tidak cocok diabaikan.
+- **Aturan yang berlaku:** HP tidak pernah menerima pin baru secara otomatis. Jalannya hanya pairing ulang oleh orang tua. Pesan "Sertifikat dasbor tidak cocok. Pasangkan ulang bila dasbor baru dipasang ulang." (contracts 5a) tampil di baris status HP untuk host tersimpan saja, tanpa layar baru. Peristiwanya dicatat di log tanpa nilai pin. Kandidat mDNS yang tidak cocok diabaikan.
 - **Di luar 036:** kegagalan menyimpan cert di dasbor dicatat sebagai temuan terpisah.
 
 ## Tailscale saat LAN gagal (C1, diputuskan)
@@ -71,7 +71,7 @@ Catatan konstitusi: Prinsip IV (origin/main, konstitusi 2.2.0) memasukkan "model
 
 ## Sinyal kunci ditolak (H3, T104 ditutup 2027-01-02)
 
-Sumber: `tailscale.com v1.106.6` di cache modul lokal (`/Users/mac/go/pkg/mod`), rujukan berkas dan baris di tag yang sama.
+Sumber: `tailscale.com v1.106.6` di cache modul Go lokal, rujukan berkas dan baris di tag yang sama.
 
 Rantai galat dari server kontrol sampai tsnet:
 - `control/controlclient/direct.go:850`: balasan `RegisterResponse` dengan `Error` menjadi `vizerror.New(resp.Error)`.
@@ -86,6 +86,6 @@ Bukti dengan server kontrol tiruan (`tstest/integration/testcontrol`, `RequireAu
 
 Kesimpulan:
 - Penolakan dari server bisa dibedakan dari gagal jaringan lewat prefiks `tsnet.Up: backend:` dan tidak adanya batas waktu.
-- Aturan untuk `key_rejected` (keputusan koordinator): hanya saat pendaftaran pertama dengan auth key, tanpa state node tersimpan, dan teks galat tidak memuat `rate limited`.
+- Aturan untuk `key_rejected` (U8, keputusan koordinator): hanya teks galat server yang jelas menyebut kunci tidak sah, kedaluwarsa, atau dicabut. Teks `rate limited` tidak dihitung. Status bertahan sampai kunci baru atau node up, dan kunci dibuang (FR-020).
 - Belum terbukti: teks lain yang mungkin dikirim sebagai `ErrMessage` yang bukan soal kunci. Itu ditangani dengan syarat pendaftaran pertama di atas. Pembatasan laju 429 belum bisa dipicu lewat `testcontrol`; pengecualiannya didasarkan pada kode saja.
-- Eksperimen dijalankan sebagai berkas sementara di modul `tsnetshim` dan sudah dihapus. Tidak ada kode yang masuk commit. T105 dan T106 dilepas dan dikerjakan setelah gerbang analisa.
+- Eksperimen dijalankan sebagai berkas sementara di modul `tsnetshim` dan sudah dihapus. Tidak ada kode yang masuk commit. T105 dan T106 dikerjakan setelah gerbang analisa.
