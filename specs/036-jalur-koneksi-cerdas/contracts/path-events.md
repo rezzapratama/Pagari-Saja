@@ -157,6 +157,8 @@ Kode `lan_refused` dan `lan_timeout` tidak dipakai. Kegagalan LAN per percobaan 
 
 `remote_removal_confirmed` = true hanya bila ketiga syarat ini terpenuhi: flag tersimpan pada kode itu bernilai true, `child_id` pada pairing cocok dengan HP terpasang dengan `remote_carried` = true, dan konfigurasi memang tidak dibawa.
 
+**Lokasi logika (R7-1, keputusan koordinator 2027-01-02).** Aturan `remote_carried`, catatan terbaru, unpair, dan syarat dialog adalah fungsi murni di `code/opg-core/src/pairing.rs`, dikerjakan setelah PR-0 spec 045 masuk main. Adaptor dasbor hanya menyimpan hasilnya. Tidak ada simbol UniFFI baru: dasbor memakai crate `opg-core` langsung.
+
 **Penghapusan di HP.** HP hanya menghapus `remote_host` dan kunci bila respons membawa konfigurasi baru atau `remote_removal_confirmed` = true (C1).
 
 **Catatan lama tidak dihapus (R3-H3, R5-H1).** Pairing ulang dengan `child_id` sama menambah catatan baru dan tidak menghapus catatan lama (FR-012 spec 045). Terbaru berarti posisi terakhir di daftar. Dialog, tombol, dan `remote_carried` hanya membaca catatan terbaru per `child_id`. `child_id` kosong tidak pernah dianggap sama. Unpair menulis `false` pada catatan lain dengan `child_id` sama tanpa menghapusnya (R6-M3). Tidak ada penundaan sampai status pertama. Saat BATAL (spec 045) menghapus catatan baru, catatan lama otomatis menjadi yang terbaru lagi, sehingga pengetahuan lamanya kembali. Batasan yang diketahui sampai spec 045 masuk main: catatan ditulis dasbor sebelum HP menyetujui, dan BATAL belum ada, sehingga kasus BATAL baru diuji di uji gabungan setelah 045 masuk (R6-M2).

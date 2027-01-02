@@ -82,6 +82,7 @@ Catatan: keputusan bertanda "Keputusan koordinator" berasal dari analisa dan kep
 
 Catatan: keputusan bertanda "Keputusan koordinator" berasal dari analisa dan keputusan teknis koordinator, bukan persetujuan Rezza. Jawaban sesi ini menggantikan jawaban sebelumnya bila bertentangan.
 
+- Q: Di mana logika pairing ulang dan pelepasan ditulis? → A: Di `opg-core/src/pairing.rs` sebagai fungsi murni, setelah PR-0 spec 045 masuk main. Adaptor dasbor hanya menyimpan hasil. Tidak ada ekspor UniFFI baru, karena dasbor memakai crate `opg-core` langsung (keputusan koordinator 2027-01-02, R7-1).
 - Q: Apakah catatan lama ber-`child_id` sama dihapus saat pairing ulang? → A: Tidak. Catatan lama tetap ada (FR-012 spec 045). Dialog, tombol, dan `remote_carried` hanya membaca catatan terbaru per `child_id`; `child_id` kosong tidak pernah dianggap sama; tanpa penundaan sampai status pertama. Bila BATAL menghapus catatan baru, catatan lama menjadi yang terbaru lagi. Terbaru berarti posisi terakhir di daftar; unpair menulis `false` pada catatan lain tanpa menghapusnya (R3-H3, R5-H1, R6-M3; menggantikan jawaban sebelumnya). Sampai spec 045 masuk main, BATAL belum ada dan kasusnya diuji di uji gabungan (R6-M2).
 - Q: Bagaimana sinkron data setelah gagal? → A: Tetap tiap 30 detik tanpa backoff. Backoff hanya untuk menyalakan node Tailscale (R4-H1).
 - Q: Apakah HP anak menampilkan pesan pasang ulang? → A: Tidak. HP hanya mengirim `path_reason`, dan pesannya tampil di dasbor (R4-H2).
