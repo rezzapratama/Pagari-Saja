@@ -224,5 +224,6 @@ Urutan langkah pembatalan dihasilkan `cancel_transition` sebagai daftar langkah 
 
 - **Risiko residual certPin (C3)**: `certPin` hanya di memori aktivitas BATAL. Bila proses mati saat dialog terbuka, pembatalan tidak terjadi; token belum tersimpan (FR-013), jadi tidak ada pairing yatim. Diterima sebagai risiko residual.
 - **Lokasi `cancel_log_line` (B7)**: adaptor desktop, `code/desktop-dashboard/src-tauri/src/pairing.rs`. Penyusunan baris dan asersi tanpa I/O.
+- **Ekspor UniFFI (A4)**: hanya `dialog_allows_cancel` dan `DialogChoice`. `CancelError` tidak diekspor.
 - **Fungsi murni di `opg-core` (F4)**: `cancel_transition`, `status_seen_transition`, `CancelError`, `dialog_allows_cancel`, `DialogChoice`, `orphan_rule_tokens`, fungsi keadaan berkas (T042), dan penghitung serta kunci lockout (T044).
 - **Keamanan PR-2 berdiri sendiri (keputusan koordinator 2027-01-02)**: `device_rules` dikunci per token (M-3). Pairing ulang memberi token baru, sehingga aturan yatim dari token lama tidak berlaku untuk HP yang dipasangkan ulang. Ini diuji T046d di PR-2. Bila tes itu tidak bisa dibuktikan, PR-2b harus didahulukan dan alasannya ditulis di plan.

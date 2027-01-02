@@ -57,7 +57,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T013h [US1] [FR-002] Tes merah `cancel_failures_use_separate_counter` di `pairing.rs`: 401 pembatalan memakai penghitung terpisah dari `/pair`, sehingga percobaan pembatalan yang salah tidak bisa mengunci pairing baru (koordinator 2026-12-31, nomor 4; AM-06 direvisi). Ambang 5 kegagalan per sumber, kunci 60 detik, dan reset setelah kunci berakhir. Asersi tambahan (L-05, M-06): penghitung tidak dihapus saat pembatalan sukses; penghitung kosong setelah dashboard restart (risiko diterima, spec Assumptions); jendela 600 detik tetap dihitung dari waktu pembuatan pairing tersimpan; ukuran penghitung dibatasi 1024 sumber, entri tertua dibuang.
 - [ ] T013i [US1] [FR-010] Tes merah `status_save_failure_logs_once_and_sets_last_error` di `pairing.rs` atau `sync.rs`: gagal menyimpan penanda menghasilkan tepat satu baris log dan `last_error` = `status_not_saved`.
 - [ ] T013j [US1] [FR-002] Tes merah `backwards_clock_treated_as_zero_age` di `pairing.rs`: `now` lebih kecil dari `paired_at` tidak panik dan tidak membuat umur negatif.
-- [ ] T013k [US1] [FR-004] Tes merah `unreadable_pairing_file_skips_orphan_cleanup` di `sync.rs`: file hilang, nol byte (tidak terurai), atau rusak melewati pembersihan aturan (AM-01, R9-01). JSON valid tanpa entri tidak termasuk (dibersihkan, lihat T042).
+- [ ] T013k [US1] [FR-004] Tes merah `unreadable_pairing_file_skips_orphan_cleanup` di `sync.rs`: file hilang, nol byte (tidak terurai), atau rusak melewati pembersihan aturan (AM-01, R9-01). JSON valid tanpa entri tidak termasuk (dibersihkan, lihat T042). Asersi tambahan: tepat satu baris log tanpa token untuk tiap keadaan itu.
 - [ ] T013l [US1] [FR-004] Tes merah `repaired_phone_gets_no_old_rules` di `sync.rs`: setelah pembatalan lalu pairing ulang perangkat anak yang sama (token baru), aturan lama untuk token lama tidak berlaku pada token baru. Pembersihan saat dimuat tetap berjalan.
 - [ ] T014 [US1] [FR-001] Tes merah `the_route_reads_cancel_from_a_json_body_and_only_for_post` di `pairing.rs`: POST `/cancel-pair` dengan body JSON membatalkan, GET tidak, dan token di query string tidak diterima. GET dijawab sebelum routing tanpa tanda pengenal dan tanpa baris log
 - [ ] T015 [SC-002] [US1] [FR-002] Tes merah `a_second_cancel_is_unauthorized_and_changes_nothing` di `pairing.rs`: pembatalan kedua menjawab 401 dan daftar tidak berubah. Setelah pembatalan berhasil, token itu tidak valid lagi: `/status` dan `/rules` dengan token tersebut dijawab 401
@@ -81,7 +81,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 - [ ] T025 [US1] [FR-005] Tes merah `dialog_allows_cancel_only_for_negative_button` di `code/opg-core/src/pairing.rs` (`mod tests`) untuk fungsi murni `dialog_allows_cancel(choice: DialogChoice) -> bool`: `true` hanya bila `choice` adalah `NegativeButton` (K1, koordinator 2027-01-01). Merah karena fungsi belum ada (kompilasi)
 - [ ] T025b [US1] [FR-005] Tes merah `dialog_choice_dismissed_never_cancels` di `code/opg-core/src/pairing.rs` (`mod tests`): `DialogChoice::Dismissed` (dialog ditutup paksa) memberi `false`; `NegativeButton` memberi `true`. Merah karena fungsi belum ada (H-03, H-04; C2 koordinator 2027-01-01).
 - [ ] T025c [US1] [FR-005] Tes merah `cancel_failure_shows_indonesian_not_done_message` di `CancelPairingTest.kt`: saat `doCancel` mengembalikan `false`, teks yang tampil sama persis dengan teks di contracts/cancel-pair.md (bagian "Teks galat Android"). Teks "Pairing dibatalkan" tidak tampil. Tampilan Android tetap, hanya teks yang berubah
-- [ ] T025d [US1] [FR-005] Tes paritas (hijau setelah T026, sebelum T026a; Prinsip VI): `dialog_decision_matches_old_is_finishing_branch` di `CancelPairingTest.kt`: tabel keputusan lama dari cabang `isFinishing` di `MainActivity.kt` (dialog ditutup paksa tidak membatalkan; tombol negatif membatalkan) sama dengan `dialog_allows_cancel`.
+- [ ] T025d [US1] [FR-005] Tes paritas merah lebih dulu (gagal karena fungsi belum ada, kompilasi), hijau setelah T026 dan sebelum T026a (Prinsip VI): `dialog_decision_matches_old_is_finishing_branch` di `CancelPairingTest.kt`: tabel keputusan lama dari cabang `isFinishing` di `MainActivity.kt` (dialog ditutup paksa tidak membatalkan; tombol negatif membatalkan) sama dengan `dialog_allows_cancel`.
 - [ ] T026 [US1] [FR-005] Implementasi `dialog_allows_cancel` dan `DialogChoice` di `code/opg-core/src/pairing.rs` (`pub`, diekspor lewat UniFFI; bindings Kotlin dibangkitkan ulang). Lalu T025 dan T025b hijau. Di `PairingClient.kt`, tambahkan pemetaan tombol ke `DialogChoice` saja; pemanggil `cancel` hanya `MainActivity` (T026a). Kotlin tidak menilai sendiri. Sambungan dites lewat T026c (A1, K1 2027-01-01).
 
 ### Perangkat anak saat `/status` gagal (FR-006)
@@ -164,7 +164,7 @@ Semua tes di bagian ini memakai `cancel_transition` yang mengembalikan daftar la
 | FR-006 | T027, T028a, T027b, T035 |
 | FR-007 | T005, T005a, T008, T028c, T028d, T040, T040b |
 | FR-008 | T018, T020 |
-| FR-009 | T023, T024, T043a |
+| FR-009 | T011, T012, T013d, T013e, T023, T024, T043a, T046 |
 | FR-010 | T012a, T012b, T013i, T019, T020, T039 |
 | FR-011 | T043 |
 | FR-012 | T036, T036b |
@@ -281,7 +281,7 @@ Urutan tetap: **PR-0 → PR-1 → PR-1b → PR-2**. Setiap tugas ada di tepat sa
 | T026b | PR-2 | T025c | res/values/strings.xml |
 | T026 | PR-2 | T025, T025b | opg-core/src/pairing.rs, opg-core/src/lib.rs, android/uniffi/opg_core/, android/pairing/PairingClient.kt, android/MainActivity.kt |
 | T026a | PR-2 | T025b, T026, T026c | android/MainActivity.kt |
-| T026c | PR-2 | T026, T026b | androidTest/MainActivityConsentWiringTest.kt |
+| T026c | PR-2 | T026, T026b, T026e | androidTest/MainActivityConsentWiringTest.kt |
 | T026e | PR-2 | T026 | android/jniLibs |
 | T026d | PR-2 | T026c | uji/ (ringkasan, terlacak) |
 | T033 | PR-2 | T022 | test/pairing/CancelPairingTest.kt, android/pairing/PairingClient.kt |
