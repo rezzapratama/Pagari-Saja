@@ -170,13 +170,13 @@ Perangkat anak menemukan dasbor di jaringan lokal secara otomatis. Alamat IP yan
 
 ## Assumptions
 
-Jawaban untuk delapan ambiguitas hasil analisa (ditulis di spec, bukan hanya di laporan):
+Jawaban untuk dua puluh ambiguitas (AMB-01 sampai AMB-20) hasil analisa (ditulis di spec, bukan hanya di laporan):
 - AMB-01 (arti "netral" untuk nama node): nama berbentuk `pagari-` diikuti id acak. Tidak memuat model perangkat, nama anak, atau id perangkat. Keputusan koordinator.
 - AMB-02 (format sidik): SHA-256 dari sertifikat DER, hex huruf kecil, dibandingkan utuh. Bukan PIN.
 - AMB-03 (tempat auth key dan host di Android): memakai penyimpanan yang sudah dipakai `remoteKey`. Tidak pernah dicatat.
 - AMB-04 (`previous_chosen_at_ms`): diperbarui setiap kali pilihan baru ditetapkan (`lan`, `tailscale`, atau `offline`), sehingga jarak 10 detik dihitung dari pilihan terakhir sesuai klarifikasi. `retry_lan` dan `deferred` tidak memperbarui waktu.
 - AMB-05 (R7 pada keputusan awal dan fallback): R7 tidak menahan R1 dan R4. Lihat kontrak bagian 3, R7.
-- AMB-06 (`attempts_done` saat peristiwa jaringan, I-01): peristiwa jaringan menandai jalur lama usang dan memicu satu sinkron dengan jeda 1000 ms. Bila sinkron sedang berjalan, sinkron itu dihentikan (`network_changed`) dan sinkron baru dimulai setelah jeda. Keputusan koordinator; jeda 1000 ms keputusan agen.
+- AMB-06 (`attempts_done` saat peristiwa jaringan, I-01): peristiwa jaringan menandai jalur lama usang dan memicu satu sinkron dengan jeda 1000 ms. Jeda ini (debounce) ada di Android, karena Rust tidak punya timer (H2). Bila sinkron sedang berjalan, sinkron itu dihentikan (`network_changed`) dan sinkron baru dimulai setelah jeda. Keputusan koordinator; jeda 1000 ms keputusan agen.
 - AMB-07 (kapan `key_rejected` dihapus): saat shim melaporkan `up`, atau sinkron berikutnya sukses dengan tailnet `up`. Sinkron LAN sukses saja tidak menghapusnya.
 - AMB-08 (sumber `now_ms` di Android): `SystemClock.elapsedRealtime()` (monotonik). Rust tidak punya jam sendiri.
 - AMB-09 (sinkron berikutnya setelah `sync_interrupted`): mulai dari LAN lagi (R1), lalu Tailscale bila LAN gagal. Keputusan koordinator.
