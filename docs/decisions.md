@@ -7,7 +7,7 @@ something that looks wrong — it may be intentional.**
 
 **WHY:** Aplikasi Tailscale terpisah memakai satu-satunya slot VPN Android, sehingga filter web berhenti. Maintainer memilih tetap tertanam; dashboard tetap memakai aplikasi Tailscale resmi di komputer.
 
-**Impact:** `.github/workflows/tailscale-check.yml` tiap Senin membuat issue bila ada versi `tailscale.com` baru atau `govulncheck` menemukan celah yang terjangkau di `tsnetshim`. Versi tidak naik otomatis karena ada patch lokal (`code/remote/tsnetshim/README.md`). Tanpa spec: hanya CI, tanpa perubahan perilaku di `code/`.
+**Impact:** `.github/workflows/tailscale-check.yml` tiap Senin membuat issue bila ada versi `tailscale.com` baru atau `govulncheck` menemukan celah pada versi modul yang dipakai `tsnetshim`. Versi tidak naik otomatis karena ada patch lokal (`code/remote/tsnetshim/README.md`). Tanpa spec: hanya CI, tanpa perubahan perilaku di `code/`.
 
 **Status:** active
 
