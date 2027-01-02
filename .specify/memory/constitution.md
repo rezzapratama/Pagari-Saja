@@ -6,7 +6,7 @@ Alasan MINOR (2.0.0 → 2.1.0): menambah aturan baru pada Alur SpecKit* (Pengecu
 Perubahan 2.2.0 saja: Prinsip IV (perkiraan lokasi dari alamat IP). Daftar prinsip dan bagian di bawah bersifat kumulatif sejak 1.7.0.
 Modified principles:
 - II. Tanpa Server Developer: pengecualian terbatas untuk jalur antarperangkat via Tailscale (opsional, mati secara bawaan, LAN didahulukan dan tetap berjalan tanpanya)
-- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat (termasuk perkiraan lokasi dari alamat IP),
+- IV. Enkripsi End-to-End: rincian metadata Tailscale yang boleh lewat (termasuk perkiraan lokasi dari alamat IP), isi data hanya boleh lewat sebagai ciphertext (tidak pernah terbuka), kunci privat tidak pernah keluar, dan kewajiban mematikan log klien
 Added principles: tidak ada
 Added sections: tidak ada
 Removed sections: tidak ada
