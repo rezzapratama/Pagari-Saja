@@ -84,9 +84,9 @@ code/opg-net/src/
 ├── mdns.rs              # penemuan lokal (sudah ada); dasbor memanggil advertise (T100, T101) dengan nama pagari- dan id acak. Identitas dari sidik dicek di Android (T082 sampai T085)
 ├── tcp.rs               # koneksi (sudah ada); batas sambung 3 detik hanya untuk loopback uji. Socket LAN produksi ada di Android (lihat pembagian peran di contracts)
 ├── discovery.rs         # isi TXT (sudah ada)
-└── lib.rs               # daftar modul (tambah path)
+└── lib.rs               # daftar modul (tidak berubah; `path.rs` ada di opg-core)
 
-code/opg-net/tests/      # BARU: uji integrasi loopback (Prinsip VI)
+code/opg-net/tests/      # sudah ada, tambah tiga berkas: uji integrasi loopback (Prinsip VI)
 ├── sync_loopback.rs     # SC-001, FR-001, FR-002 pada loopback
 ├── sync_fallback.rs     # SC-002: LAN ditolak lalu Tailscale, 10 dari 10 percobaan
 └── path_events.rs       # SC-003: satu baris keputusan akhir per sinkron. Ditempatkan di `opg-net` karena `opg-net` sudah bergantung pada `opg-core`; logika tetap di `opg-core/src/path.rs`
@@ -94,6 +94,7 @@ code/opg-net/tests/      # BARU: uji integrasi loopback (Prinsip VI)
 code/opg-core/src/
 ├── pairing_qr.rs        # QR tidak berubah; QR lama tetap diterima (tes regresi T031)
 ├── path.rs              # BARU: keputusan jalur, coba ulang, offline, R3a, R8, R9, pembangkit cid, kode alasan, dan pembentuk baris log (L5)
+├── pairing.rs           # aturan pairing 036 (remote_carried, remote_removal_confirmed, remote_dialog_required); dipakai setelah PR-0 spec 045 (R7-1, R7-L3)
 └── lib.rs               # ekspos UniFFI: choose_path, PathInputs, PathDecision (contracts bagian 8)
 
 code/desktop-dashboard/src-tauri/src/
@@ -101,9 +102,10 @@ code/desktop-dashboard/src-tauri/src/
 └── lib.rs               # perintah Tauri `new_pairing_code`: parameter confirm_remote_removal dan syarat dialog (T069, T142, L4)
 
 code/desktop-dashboard/src/
-├── main.ts              # daftar status per perangkat (sudah ada); baris peringatan FR-013; dialog pairing ulang dipasang di sini
+├── main.ts              # daftar status per perangkat (sudah ada); baris peringatan FR-013; dialog pairing ulang dan tombol "Pasangkan ulang tanpa Tailscale" (T181) dipasang di sini
 ├── remote-dialog.ts     # BARU (T119): dialog pairing ulang dengan teks contracts 5a
 ├── remote-dialog.test.ts # BARU (T118)
+├── remote-pair-button.test.ts # BARU (T180)
 ├── status-parts.ts      # BARU (T063 refaktor): pembentuk bagian status, dipindah dari main.ts tanpa ubah perilaku
 └── status-parts.test.ts # BARU (T064, T093): uji baris peringatan kunci dan tanda jalur tidak dibawa
 
@@ -174,7 +176,7 @@ Bagian ini memuat nama API, berkas, dan bukti kode yang sebelumnya ada di spec. 
 - **Refaktor SyncClient (H7)**: dikirim sebagai PR tersendiri sebelum tes Android (T166), tanpa perubahan perilaku. `RemotePath.kt` dihapus (T015, M3).
 - **Pembangkit cid pairing (M2)**: 16 karakter hex dari pembangkit acak aman Android per permintaan pairing; tidak lewat FFI.
 - **Keputusan desain: daftar antarmuka (M9, FR-011, R4-L1)**: `if-addrs` 0.13.4 dipakai untuk T089. Keputusan teknis koordinator, bukan persetujuan Rezza dan bukan pelanggaran aturan. Versi itu sudah ada di Cargo.lock dasbor dan `opg-net` lewat `mdns-sd`, jadi hanya menjadi dependensi langsung; batas crate dan FFI tidak berubah. Ditolak: `std` tidak menyediakan daftar antarmuka, dan shell `ifconfig` tidak portabel antara macOS dan Windows.
-- **Berkas kode yang disentuh**: `code/opg-core/src/path.rs`, `lib.rs`, `pairing.rs` (fungsi murni, setelah PR-0 045); `code/desktop-dashboard/src-tauri/src/pairing.rs`, `sync.rs`, `lib.rs`; `code/desktop-dashboard/src/main.ts`, `status-parts.ts`, `remote-dialog.ts`; `code/android-agent/.../sync/SyncClient.kt`, `RemoteSupervisor.kt`, `RemoteNode.kt`; `MainActivity.kt`; `code/remote/tsnetshim/`; `code/scripts/build-tsnetshim-aar.sh`; `code/desktop-dashboard/src/dom-i18n.ts` (teks EN/MS); `code/desktop-dashboard/src-tauri/src/access.rs` (peran perintah baru); `code/android-agent/app/src/main/AndroidManifest.xml` (izin multicast); `code/android-agent/app/src/androidTest/` (RemoteNodeTest.kt, RemotePairingLiveTest.kt).
+- **Berkas kode yang disentuh**: `code/opg-core/src/path.rs`, `lib.rs`, `pairing.rs` (fungsi murni, setelah PR-0 045); `code/desktop-dashboard/src-tauri/src/pairing.rs`, `sync.rs`, `lib.rs`; `code/desktop-dashboard/src/main.ts`, `status-parts.ts`, `remote-dialog.ts`, `remote-pair-button.test.ts`, `code/desktop-dashboard/index.html`, `preview.html`, `src/dev/mock-invoke.ts`; `code/android-agent/.../sync/SyncClient.kt`, `RemoteSupervisor.kt`, `RemoteNode.kt`; `MainActivity.kt`; `code/remote/tsnetshim/`; `code/scripts/build-tsnetshim-aar.sh`; `code/desktop-dashboard/src/dom-i18n.ts` (teks EN/MS); `code/desktop-dashboard/src-tauri/src/access.rs` (peran perintah baru); `code/android-agent/app/src/main/AndroidManifest.xml` (izin multicast); `code/android-agent/app/src/androidTest/` (RemoteNodeTest.kt, RemotePairingLiveTest.kt).
 
 ## Phase 0: Research (ringkas)
 
